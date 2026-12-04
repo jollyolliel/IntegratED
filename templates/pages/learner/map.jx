@@ -11,6 +11,7 @@
 {#import "@components/mc_options.jx" as McOptions #}
 {#import "@components/journey_loader.jx" as JourneyLoader #}
 {#import "@components/journey_scene.jx" as JourneyScene #}
+{#import "@components/read_aloud.jx" as ReadAloud #}
 <Page title={{ t('learner.map.title') }} styles="learning-nav">
   <main class="flex-1 flex flex-col relative w-full">
     <div class="container mx-auto px-4 py-10 flex-1 flex flex-col items-center justify-start max-w-2xl">
@@ -43,7 +44,6 @@
               <AudioButton size="lg" label={{ t('learner.map.play_audio') }} onclick="playQuestionAudio()" />
             </div>
           </div>
-          <audio id="question-audio"></audio>
         </Card>
 
         <div id="options-container" class="grid gap-3"></div>
@@ -103,6 +103,7 @@
 
   <JourneyLoader scene="quiz" step={{ 3 }} working={{ t('journey.quiz.working') }} done={{ t('journey.quiz.done') }} />
   <McOptions />
+  <ReadAloud />
   <script>
     var currentQuestion = null;
     var selectedAnswer = null;
@@ -114,30 +115,22 @@
       recommendCourse: {{ t('learner.map.recommend_course') | tojson }},
     };
 
-    // Read the question aloud with the browser's voice (no recording, or the recording failed).
-    function speakQuestion() {
-      if (!currentQuestion || !("speechSynthesis" in window)) return;
-      const holder = document.createElement("div");
-      holder.innerHTML = currentQuestion.question_text || currentQuestion.question_prompt || "";
-      speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(
-        holder.textContent.replace(/_{2,}/g, " blank "),
-      );
-      utterance.lang = "en-US";
-      utterance.rate = 0.85;
-      speechSynthesis.speak(utterance);
-    }
-
-    // `auto` is the play on arrival, which the browser may block until a tap: say nothing then.
+    // The AI voice, else the browser's. `auto` is the play on arrival, which the browser may block
+    // until a tap: say nothing then. A listening question whose clip cannot play shows its words, so
+    // the learner is never left with a question they can neither hear nor read.
     function playQuestionAudio(auto = false) {
-      const audio = document.getElementById("question-audio");
-      if (audio.getAttribute("src")) {
-        audio.play().catch(() => {
-          if (!auto) speakQuestion();
-        });
-      } else if (!auto) {
-        speakQuestion();
-      }
+      const question = currentQuestion;
+      if (!question) return;
+      const listening = !!(question.audio_only && question.question_sound_url);
+      ReadAloud.play(question.question_text || question.question_prompt, {
+        url: question.question_sound_url,
+        auto: auto,
+        onError: listening
+          ? () => {
+              if (currentQuestion === question) showQuestionWords(question, false);
+            }
+          : null,
+      });
     }
 
     document.addEventListener("DOMContentLoaded", () => {
@@ -162,11 +155,10 @@
       el.append(text.slice(last));
     }
 
-    // Every question can be heard: its recording, else the browser's voice. A listening question
-    // swaps the small speaker row for one big speaker.
+    // Every question can be heard: the AI voice, else the browser's. A listening question swaps the
+    // small speaker row for one big speaker.
     function showAudioControls(question, listening) {
-      const hasRecording = !!(question.question_sound && question.question_sound_url);
-      const canHear = hasRecording || "speechSynthesis" in window;
+      const canHear = ReadAloud.available(question.question_sound_url);
       document.getElementById("listen-card").classList.toggle("hidden", !listening);
       document.getElementById("audio-container").classList.toggle("hidden", listening || !canHear);
     }
@@ -203,21 +195,8 @@
       const audioOnly = !!(question.audio_only && question.question_sound_url);
       showQuestionWords(question, audioOnly);
 
-      const audioEl = document.getElementById("question-audio");
-      // Audio is made on first request, so it can fail (no key, ElevenLabs down). A listening
-      // question must not leave the learner with nothing to read: show its words instead.
-      audioEl.onerror = audioOnly
-        ? () => {
-            if (currentQuestion === question) showQuestionWords(question, false);
-          }
-        : null;
-      if (question.question_sound && question.question_sound_url) {
-        audioEl.src = question.question_sound_url;
-        audioEl.load();
-        if (audioOnly) playQuestionAudio(true); // may be blocked until a tap; the big button replays
-      } else {
-        audioEl.removeAttribute("src");
-      }
+      ReadAloud.stop();
+      if (audioOnly) playQuestionAudio(true); // may be blocked until a tap; the big button replays
 
       const optionsContainer = document.getElementById("options-container");
       const openAnswerContainer = document.getElementById(

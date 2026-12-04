@@ -106,7 +106,7 @@
     ["IconBox", "StatTile", "QuickAction", "EmptyState", "PageHeader", "SectionTitle", "SectionBadge", "CountPill",
      "StatusPill", "FileTypeBadge", "MatchScoreChip", "GoogleButton", "LangButton", "AudioButton", "FormHeading",
      "LanguageRow", "StepIndicator", "JourneyScene", "JourneyLoader", "BackLink", "Pagination", "WorksheetCard", "TopicCard", "WorksheetViewer", "WorksheetProse",
-     "WorksheetMeta", "McOptions", "LevelUpModal", "GameKit", "FeatureAnnouncement", "AssistantPanel"]),
+     "WorksheetMeta", "McOptions", "LevelUpModal", "GameKit", "ReadAloud", "FeatureAnnouncement", "AssistantPanel"]),
   ("shell", "Shell", "templates/components/shell/ — whole pages and the header / footer chrome.",
     ["NavLink", "NavButton", "Header", "GamePage", "LegalPage", "WorksheetLibrary"]),
 ] -%}
@@ -563,8 +563,9 @@
           <section id="LevelUpModal" data-component="LevelUpModal" class="scroll-mt-24 space-y-2">
             <span id="CompletionOverlay" data-component="CompletionOverlay"></span>
             <span id="GameKit" data-component="GameKit"></span>
-            <h3 class="{{ heading }}">LevelUpModal, CompletionOverlay, GameKit <span class="{{ label }}">Card + StatTile look + Button</span></h3>
-            <p class="text-sm text-ink-muted">Every game page carries all three (GameKit is the games' shared script and its save-failed bar): open them with the buttons in the <a class="underline" href="#GamePage">GamePage</a> frame below.</p>
+            <span id="ReadAloud" data-component="ReadAloud"></span>
+            <h3 class="{{ heading }}">LevelUpModal, CompletionOverlay, GameKit, ReadAloud <span class="{{ label }}">Card + StatTile look + Button</span></h3>
+            <p class="text-sm text-ink-muted">Every game page carries all four (GameKit is the games' shared script and its save-failed bar; ReadAloud is the script behind every read-aloud button, also on the placement test and the landing demo): open them with the buttons in the <a class="underline" href="#GamePage">GamePage</a> frame below.</p>
           </section>
 
           {%- for name, shell_name, height in [("FeatureAnnouncement", "announcement", "h-[32rem]"), ("AssistantPanel", "assistant", "h-[36rem]")] %}

@@ -510,16 +510,19 @@ def test_a_placement_question_is_only_audio_only_if_it_has_sound(client, db_sess
     payload = assert_success(client.post("/api/map/question", json={})).get_json()
 
     assert payload["audio_only"] is False
-    assert payload["question_sound_url"] is None
 
 
-def test_a_placement_question_without_sound_has_no_audio_url(client, db_session, authenticated_learner):
+def test_a_placement_question_without_a_sound_flag_still_points_at_its_audio(
+    client, db_session, authenticated_learner
+):
+    from helpers import audio_cache
+
     subject = make_subject(db_session)
-    make_map_question(db_session, subject, level=1, question_sound=False)
+    make_map_question(db_session, subject, level=1, question_text="Which word is a colour?", question_sound=False)
 
     payload = assert_success(client.post("/api/map/question", json={})).get_json()
 
-    assert payload["question_sound_url"] is None
+    assert payload["question_sound_url"] == audio_cache.audio_url("Which word is a colour?")
 
 
 def test_an_unconfigured_placement_test_answers_with_a_configuration_error(
