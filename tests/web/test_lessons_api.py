@@ -271,8 +271,20 @@ def test_a_quiz_question_with_sound_points_at_its_audio(client, db_session, auth
     assert payload["questions"][0]["question_sound_url"] == audio_cache.audio_url(question.question_text)
 
 
-def test_a_quiz_question_without_sound_has_no_audio_url(client, db_session, authenticated_learner):
-    _subject, _topic, lesson, _question = make_learning_content(db_session)
+def test_a_quiz_question_without_a_sound_flag_still_points_at_its_audio(client, db_session, authenticated_learner):
+    from helpers import audio_cache
+
+    _subject, _topic, lesson, question = make_learning_content(db_session)
+
+    payload = assert_success(client.get(f"/api/quiz/{lesson.id}/questions")).get_json()
+
+    assert payload["questions"][0]["question_sound_url"] == audio_cache.audio_url(question.question_text)
+
+
+def test_a_quiz_question_with_no_text_has_no_audio_url(client, db_session, authenticated_learner):
+    _subject, _topic, lesson, question = make_learning_content(db_session)
+    question.question_text = ""
+    db_session.commit()
 
     payload = assert_success(client.get(f"/api/quiz/{lesson.id}/questions")).get_json()
 

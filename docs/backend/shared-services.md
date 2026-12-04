@@ -101,11 +101,12 @@ Python must produce a translated string, use
 
 ## Speech — `helpers/eleven_labs.py`
 
-ElevenLabs text-to-speech generates question audio the first time `/audio/<file>`
-asks for it, only for text on the spoken list (`helpers/audio_cache.py`; the
-rules are in [../learning/content.md](../learning/content.md)). The key
-is read when called, so a missing key disables audio without breaking boot;
-the browser's `speechSynthesis` is the runtime fallback.
+ElevenLabs text-to-speech is called only by the batch that pre-generates
+read-aloud audio (`flask release`, `flask import-questions --sound`;
+`helpers/audio_cache.py`, rules in [../learning/content.md](../learning/content.md)),
+never by a request. The key is read when called, so a missing key disables
+audio without breaking boot; the browser's `speechSynthesis` is the runtime
+fallback.
 
 ## Documents — `helpers/documents.py`, `helpers/md_to_pdf.py`
 

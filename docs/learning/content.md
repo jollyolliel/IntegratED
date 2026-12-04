@@ -15,8 +15,8 @@ copy in a folder (`questions.json` plus `worksheets/` with the PDFs) and set
 The rest of this page describes the file format, which both copies share. It is
 loaded by `helpers/content/` — automatically into an empty dev database,
 in production by `flask release` at every deploy (with `--prune`), and on demand
-with `flask import-questions` (add `--sound` to generate the ElevenLabs audio
-ahead of first play: see "Audio" below). Importing never generates audio itself.
+with `flask import-questions` (add `--sound` to generate the ElevenLabs audio:
+see "Audio" below). Importing never generates audio itself.
 
 ## The model
 
@@ -145,7 +145,8 @@ questions per level (see below), and real lessons in place of `"…"`.
 
 - `subject_name` (the scale), `level` (whole number from 1), `content_type`,
   `question_prompt`, `question_text`, `answer`, and `options` for multiple
-  choice. `question_sound: true` asks for audio of `question_text`.
+  choice. Every question is read aloud (see "Audio"); `question_sound: true`
+  only matters for `audio_only` below.
 - `audio_only: true` makes a listening question: the learner gets a big
   speaker and the options but none of the question's words (`question_text`
   is what the voice says, e.g. "Select the word book."). It needs
@@ -205,9 +206,9 @@ What the grader actually distinguishes (`grade` in
 Every type but `match` also needs `question_text`. `question_subtext` adds a
 second instruction line. **`text_group`** is import-only: it wraps several
 questions (never another `text_group`) under one shared `context_text` /
-`context_image`, which is copied onto each of them. `question_sound: true`
-puts the question text on the spoken list, `option_sound: true` each option
-(see "Audio").
+`context_image`, which is copied onto each of them. Every question, option,
+word-bank word and Match Up item is read aloud (see "Audio"); the
+`question_sound` and `option_sound` flags no longer change that.
 
 ## Writing for the games
 
@@ -259,26 +260,28 @@ content_type 'fill_gap'`). `flask import-questions` exits 1. It refuses:
 
 ## Audio
 
-Audio is a cache in front of ElevenLabs (`helpers/audio_cache.py`). A question
-stores no URL: the API points it at `/audio/<md5 of "text:voice">.mp3`
-(`audio_url`). A request for that name serves the stored file (the bucket's `audio/`
-folder: `instance/bucket/audio/` in dev, GCS in production), or, if it is missing,
-generates it, stores it and serves it. The first play takes a couple of
-seconds; every later one is a stored file.
+Every read-aloud plays pre-generated ElevenLabs audio (`helpers/audio_cache.py`).
+A file is named by its words: `/audio/<md5 of "text:voice">.mp3` (`audio_url`), in
+the bucket's `audio/` folder (`instance/bucket/audio/` in dev, GCS in
+production). A request serves the stored file or is a 404; it never calls
+ElevenLabs. On a 404 the page uses the browser's `speechSynthesis` (or, for a
+listening question, shows its written words).
 
-`/audio/` is public and generating costs money, so only text on the **spoken
-list** can be generated: question text with `question_sound`, options with
-`option_sound`, and placement question text with `question_sound`. Any other
-name is a 404 that never reaches ElevenLabs. The list is read from the
-database, so new content is picked up within seconds of an import. Failed
-generations are not retried for a minute, and the web service needs
-`ELEVEN_API_KEY`: without it a file that is not yet stored is a 404 and the
-page falls back to speech synthesis (or, for a listening question, to its
-written words).
+The files are made in one batch for every text the app can read aloud
+(`spoken_texts`): question text, options, word banks and Match Up items,
+placement questions and options, the landing demo, and the game lines in
+`SPOKEN_UI_KEYS` in every language. Text is voiced in its spoken form: markup
+dropped, a blank (`___`, `{input}`) said as "blank". The batch runs at the end
+of every `flask release` when that job has `TTS_ENABLED=true` and
+`ELEVEN_API_KEY`, or by hand with `flask import-questions --sound`. It skips
+files that exist, gives up after three failures in a row, and never fails a
+deploy. New or edited words use the browser's voice until it runs; so does a
+new `ELEVEN_VOICE_ID`, which changes every name.
 
-The importer never calls ElevenLabs. `flask import-questions --sound`
-pre-generates every missing file, so the first learner doesn't wait; it is
-optional.
+The API sends `question_sound_url` for each question; a page that only has
+the words (a tapped option, a tile, a game line) asks
+`/audio/speak?text=…`, which redirects to that file. The browser side is one
+helper, `window.ReadAloud` (`components/read_aloud.jx`).
 
 ## Retiring old content — `--prune`
 

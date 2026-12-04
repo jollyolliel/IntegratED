@@ -158,7 +158,7 @@ def api_map_question():
         "question_text": chosen.question_text,
         "options": chosen.options if chosen.content_type == "multiple_choice" else [],
         "question_sound": chosen.question_sound,
-        "question_sound_url": audio_url(chosen.question_text) if chosen.question_sound else None,
+        "question_sound_url": audio_url(chosen.question_text),
         "count": map_session.count,
     })
 

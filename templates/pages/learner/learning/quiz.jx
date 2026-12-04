@@ -271,29 +271,11 @@
 
         const optionLabels = ['A', 'B', 'C', 'D', 'E', 'F'];
         let currentQuestionAudioURL = null;
-        let audioPlayer = new Audio();
-
-        function playAudio(url, fallbackText) {
-          if (!url) { if (fallbackText) speakWord(fallbackText); return; }
-          audioPlayer.src = url;
-          // The stored clip may not exist yet (TTS off, or still generating) — speak instead.
-          audioPlayer.play().catch(() => { if (fallbackText) speakWord(fallbackText); });
-        }
 
         function playQuestionAudio() {
           const question = questions[currentQuestionIndex];
           if (!question) return;
-          const plain = document.createElement('div');
-          plain.innerHTML = DOMPurify.sanitize(question.question_text || question.question_prompt || '');
-          playAudio(currentQuestionAudioURL, plain.textContent.trim());
-        }
-
-        function speakWord(fullText) {
-          if ('speechSynthesis' in window) {
-            const utterance = new SpeechSynthesisUtterance(fullText);
-            utterance.lang = 'en-US';
-            window.speechSynthesis.speak(utterance);
-          }
+          window.ReadAloud.play(question.question_text || question.question_prompt, { url: currentQuestionAudioURL });
         }
 
         function renderMath() {
@@ -415,8 +397,9 @@
 
           renderProgress();
 
-          currentQuestionAudioURL = question.question_sound ? question.question_sound_url : null;
-          document.getElementById('playQuestionAudio').classList.toggle('hidden', !question.question_sound);
+          currentQuestionAudioURL = question.question_text ? question.question_sound_url : null;
+          document.getElementById('playQuestionAudio').classList.toggle(
+            'hidden', !(question.question_text || question.question_prompt) || !window.ReadAloud.available(currentQuestionAudioURL));
 
           const mainLayout = document.getElementById('mainLayout');
           const contextPanel = document.getElementById('contextPanel');
@@ -484,7 +467,7 @@
           } else if (question.content_type === 'vocabulary_audio') {
             qTextEl.innerHTML = DOMPurify.sanitize(question.question_text || QUIZ_T.vocabularyPrompt);
             if (question.word_bank && question.word_bank.length > 0) {
-              renderWordBankAudio(question.word_bank, question.option_sound_url);
+              renderWordBankAudio(question.word_bank);
             }
           } else if (question.content_type === 'text_comprehension_word_selection') {
             qTextEl.innerHTML = DOMPurify.sanitize(question.question_text || QUIZ_T.wordSelectionPrompt);
@@ -606,10 +589,10 @@
           });
         }
 
-        function renderWordBankAudio(words, audioUrls) {
+        function renderWordBankAudio(words) {
           const container = document.getElementById('wordBankContainer');
           container.classList.remove('hidden');
-          words.forEach((word, idx) => {
+          words.forEach((word) => {
             const chip = document.createElement('button');
             chip.type = 'button';
             chip.className = "word-audio-chip";
@@ -618,13 +601,7 @@
               <span class="word-audio-chip-label"></span>
             `;
             chip.querySelector('.word-audio-chip-label').textContent = word;
-            chip.onclick = () => {
-              if (audioUrls && audioUrls.length > idx && audioUrls[idx]) {
-                playAudio(audioUrls[idx]);
-              } else {
-                speakWord(word);
-              }
-            };
+            chip.onclick = () => window.ReadAloud.play(word);
             container.appendChild(chip);
           });
         }

@@ -313,7 +313,7 @@ def test_the_placement_test_page_holds_its_question_and_completion_ui(client, db
 
     for marker in [
         "Assessment in Progress", "Assessment Complete!", 'id="loading-indicator"', 'id="quiz-interface"',
-        'id="audio-container"', 'onclick="playQuestionAudio()"', 'id="question-audio"', 'id="question-prompt"',
+        'id="audio-container"', 'onclick="playQuestionAudio()"', "window.ReadAloud = ", 'id="question-prompt"',
         'id="question-text-title"', 'id="question-text"', 'id="options-container"', 'id="open-answer-input"',
         'id="next-button"', 'id="completion-state"', 'id="recommendation-section"',
         'id="recommendation-start-btn"', 'id="recommendation-topic"', 'id="dashboard-link"',
@@ -696,6 +696,7 @@ def test_each_game_page_renders_its_game_and_one_of_each_overlay(
     assert body.count('id="levelUpModal"') == 1
     assert body.count('id="completionScreen"') == 1
     assert body.count("window.GameKit = ") == 1
+    assert body.count("window.ReadAloud = ") == 1
     assert "gsap.min.js" in body
     assert re.search(r"<title>[^<]*" + re.escape(lesson.title), body)
 
