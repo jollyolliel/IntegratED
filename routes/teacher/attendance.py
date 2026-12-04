@@ -66,20 +66,27 @@ def _volunteer_records_for(records):
     """Each learner record's matching volunteer own-record, keyed by the
     learner record's id — the volunteer's single record for that day, found by
     the volunteer alone: they keep one record however many learners they hold,
-    so it names at most one of them back. One lookup per row (page-sized,
-    never the whole table)."""
-    by_learner_record_id = {}
-    for record in records:
-        if not record.partner_id:
-            continue
-        day_start, day_end = day_bounds(record.date.date())
-        volunteer_record = db.session.scalar(
-            db.select(Attendance).where(
-                Attendance.user_id == record.partner_id,
-                Attendance.date >= day_start,
-                Attendance.date < day_end,
-            )
+    so it names at most one of them back. One query for the whole page, bounded
+    to the days the page covers, then matched up by (volunteer, day)."""
+    paired = [record for record in records if record.partner_id]
+    if not paired:
+        return {}
+    days = [record.date.date() for record in paired]
+    candidates = db.session.scalars(
+        db.select(Attendance)
+        .where(
+            Attendance.user_id.in_({record.partner_id for record in paired}),
+            Attendance.date >= day_bounds(min(days))[0],
+            Attendance.date < day_bounds(max(days))[1],
         )
+        .order_by(Attendance.id)
+    ).all()
+    by_volunteer_day = {}
+    for candidate in candidates:
+        by_volunteer_day.setdefault((candidate.user_id, candidate.date.date()), candidate)
+    by_learner_record_id = {}
+    for record in paired:
+        volunteer_record = by_volunteer_day.get((record.partner_id, record.date.date()))
         if volunteer_record:
             by_learner_record_id[record.id] = volunteer_record
     return by_learner_record_id
@@ -150,7 +157,8 @@ def teacher_attendance():
             Attendance.date < day_end,
         )
     ).all()
-    learner_ids = {learner.id for learner in teacher.managed_learners}
+    learners = teacher.learners_with_volunteers()
+    learner_ids = {learner.id for learner in learners}
     # Each pairing is now two independent records — the learner's own and (when
     # matched) the volunteer's own — so the day's rows split by whose record
     # they are, not by a single shared (learner, volunteer) key.
@@ -162,7 +170,7 @@ def teacher_attendance():
     # One row per learner — matched or not. An unmatched learner still attends,
     # so excluding them would make the sheet an incomplete register.
     groups = {}
-    for learner in teacher.managed_learners:
+    for learner in learners:
         volunteer = learner.volunteer_match if learner.is_matched else None
         key = volunteer.id if volunteer else 0
         group = groups.setdefault(key, {"volunteer": volunteer, "rows": []})
@@ -250,6 +258,7 @@ def teacher_attendance_history():
         .offset((page - 1) * ATTENDANCE_PAGE_SIZE)
         .limit(ATTENDANCE_PAGE_SIZE)
     ).all()
+    Attendance.load_people(records)
     volunteer_records = _volunteer_records_for(records)
 
     capture_event(

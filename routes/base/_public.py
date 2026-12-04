@@ -6,6 +6,7 @@ from extensions import db
 from helpers.analytics import capture_event
 from helpers.images import IMAGE_FILENAME_RE, image_key, image_mimetype
 from helpers.programme_stats import programme_stats
+from helpers.public_content import about_content
 from helpers.render import render_template
 from helpers.utils import clamp_page, wants_fragment
 from models import Donation, Learner, School, Volunteer
@@ -157,17 +158,14 @@ def school_detail(id):
 @base_bp.route("/about")
 def about():
     """Public about page — impact stats, team roster, editable site copy."""
-    from models import SiteContent, TeamMember
     capture_event(None, "page_viewed", properties={"page": "about"})
-
-    team_members = db.session.scalars(db.select(TeamMember)).all()
-    site_content = {sc.key: sc.value for sc in db.session.scalars(db.select(SiteContent)).all()}
+    content = about_content()
 
     return render_template(
         "@pages/about.jx",
         stats=programme_stats(),
-        team_members=team_members,
-        site_content=site_content
+        team_members=content["team_members"],
+        site_content=content["site_content"],
     )
 
 
