@@ -123,6 +123,21 @@ def test_markup_and_blanks_are_spoken_as_words(app):
     assert audio_cache.audio_url("<b>cat</b>") == audio_cache.audio_url("cat")
 
 
+def test_a_run_of_unclosed_brackets_is_read_in_linear_time(app):
+    import time
+
+    started = time.perf_counter()
+    audio_cache.spoken_form("<" * 50_000)
+
+    assert time.perf_counter() - started < 0.5
+
+
+def test_speak_refuses_text_longer_than_any_read_aloud(client, db_session, storage, no_api):
+    response = client.get("/audio/speak", query_string={"text": "a" * (audio_cache.MAX_SPOKEN_CHARS + 1)})
+
+    assert response.status_code == 404
+
+
 @pytest.mark.parametrize("text", ["", "   ", "<p></p>", None])
 def test_text_with_nothing_to_say_has_no_audio_url(app, text):
     assert audio_cache.audio_url(text) is None

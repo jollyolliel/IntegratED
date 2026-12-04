@@ -29,7 +29,11 @@ from helpers.storage import get_bucket
 GIVE_UP_AFTER_FAILURES = 3
 
 _FILENAME = re.compile(r"[0-9a-f]{32}\.mp3")
-_TAG = re.compile(r"<[^>]*>")
+#: `/audio/speak` refuses longer text: no read-aloud is this long, and it bounds the work per request.
+MAX_SPOKEN_CHARS = 2000
+
+# `[^<>]` rather than `[^>]`: a run of unclosed `<` then costs linear time, not quadratic.
+_TAG = re.compile(r"<[^<>]*>")
 _BLANK = re.compile(r"_{2,}|\{input\}")
 _SPACE = re.compile(r"\s+")
 _SPACE_BEFORE_PUNCTUATION = re.compile(r" ([.,!?;:])")
@@ -119,7 +123,9 @@ def generate_spoken_audio() -> tuple[int, int]:
 
 def speak_redirect(text: str | None):
     """Answer `GET /audio/speak?text=…`: a redirect to the file for `text` (itself a 404 if it was
-    never generated); a 404 when there is nothing to say."""
+    never generated); a 404 when there is nothing to say or the text is over `MAX_SPOKEN_CHARS`."""
+    if text and len(text) > MAX_SPOKEN_CHARS:
+        abort(404)
     url = audio_url(text)
     if url is None:
         abort(404)
