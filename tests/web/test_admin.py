@@ -434,6 +434,20 @@ def test_the_user_list_shows_every_role(client, db_session, authenticated_admin)
         assert name in body
 
 
+def test_the_user_list_survives_a_users_row_without_its_role_row(client, db_session, authenticated_admin):
+    from sqlalchemy import text
+
+    school = make_school(db_session)
+    make_learner(db_session, school, make_teacher(db_session, school), name="Ada")
+    db_session.execute(text("INSERT INTO users (user_type, name) VALUES ('learner', 'Orphaned Row')"))
+    db_session.commit()
+
+    body = assert_success(client.get("/admin/users")).get_data(as_text=True)
+
+    assert "Ada" in body
+    assert "Orphaned Row" in body
+
+
 def test_deleting_a_learner_removes_the_row(client, db_session, authenticated_admin):
     from models import Learner
 
