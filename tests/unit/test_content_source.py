@@ -37,5 +37,5 @@ def test_the_dev_sample_is_shaped_like_the_bucket():
 
     sample = get_resource_path("seed/files/content")
     assert os.path.isfile(os.path.join(sample, "questions.json"))
-    assert os.path.isfile(os.path.join(sample, "announcements.json"))
+    assert not os.path.exists(os.path.join(sample, "announcements.json"))
     assert os.path.isfile(os.path.join(sample, "worksheets", "manifest.json"))

@@ -8,7 +8,7 @@ Every push to `master` builds and deploys through `.github/workflows/deploy.yml`
 `DOCKERFILE` (uppercase — the only spelling git tracks, and Linux CI is
 case-sensitive) with `GIT_SHA` baked in, pushes it tagged with the commit
 SHA, runs the `integrated-release` job on that image (`flask release`:
-migrate, sync announcements, back up, import content, sync worksheets —
+back up, migrate, import content, sync worksheets —
 [database.md](database.md); a failure stops the deploy here), runs
 `gcloud run deploy integrated --image …:<sha>`, and points the
 `integrated-backup` job at the new image. The footer shows that SHA, linked
@@ -39,7 +39,7 @@ Two stages build production; a third, `preview`, exists only for PR previews
 
 `.dockerignore` keeps out `.env`, tests, scripts (except `tailwind.py`),
 `.claude/`, docs, lint and the whole of `seed/`, with no exceptions:
-production reads questions, worksheets, announcements, PDFs and audio from the
+production reads questions, worksheets, PDFs and audio from the
 bucket. It also excludes `gha-creds-*.json`: CI authenticates to Google
 *before* `docker build`, and `COPY . .` would otherwise bake the credential
 into the image.

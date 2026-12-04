@@ -749,7 +749,7 @@ def test_dismissing_an_announcement_records_a_high_water_mark(
     assert_success(client.post(f"/api/announcements/{announcement.id}/dismiss"))
 
     db_session.expire_all()
-    assert authenticated_learner.last_seen_announcement_id == announcement.id
+    assert authenticated_learner.last_seen_announcement_id == announcement.live_seq
 
 
 def test_dismissing_an_older_announcement_never_re_exposes_a_newer_one(
@@ -762,11 +762,20 @@ def test_dismissing_an_older_announcement_never_re_exposes_a_newer_one(
     client.post(f"/api/announcements/{older.id}/dismiss")
 
     db_session.expire_all()
-    assert authenticated_learner.last_seen_announcement_id == newer.id
+    assert authenticated_learner.last_seen_announcement_id == newer.live_seq
 
 
 def test_dismissing_an_unknown_announcement_is_a_404(client, db_session, authenticated_learner):
     assert client.post("/api/announcements/999999/dismiss").status_code == 404
+
+
+def test_dismissing_a_draft_is_a_404_and_moves_no_mark(client, db_session, authenticated_learner):
+    """A draft has no place in the order yet; dismissing it must not mark anything seen."""
+    draft = make_feature_announcement(db_session, live=False)
+
+    assert client.post(f"/api/announcements/{draft.id}/dismiss").status_code == 404
+    db_session.expire_all()
+    assert authenticated_learner.last_seen_announcement_id is None
 
 
 def test_any_signed_in_role_may_dismiss_an_announcement(client, db_session, authenticated_teacher):

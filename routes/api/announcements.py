@@ -11,20 +11,17 @@ from routes.api import api_bp
 @api_bp.route("/announcements/<int:announcement_id>/dismiss", methods=["POST"])
 @login_required
 def dismiss_announcement(announcement_id):
-    """Mark the popup the user just acted on as seen.
-
-    Called on close, backdrop click, secondary button and CTA click — never on
-    mere render, so an announcement keeps reappearing until the user acts on it.
-    Stores a high-water mark, so this also catches the user up past any older
-    unseen announcement (by design — only the newest ever shows).
-    """
+    """Mark the popup the user just acted on, and every older one, as seen (ADR 0003)."""
+    # Called on close, backdrop click, secondary button and CTA click — never on
+    # mere render, so an announcement keeps reappearing until the user acts on it.
     announcement = db.session.get(FeatureAnnouncement, announcement_id)
-    if announcement is None:
+    # A draft or a scheduled one has no place in go-live order yet, so nothing to mark.
+    if announcement is None or announcement.live_seq is None:
         return jsonify({"error": "Unknown announcement."}), 404
 
     # Monotonic: dismissing an older announcement must never re-expose newer ones.
     previous = current_user.last_seen_announcement_id or 0
-    current_user.last_seen_announcement_id = max(previous, announcement.id)
+    current_user.last_seen_announcement_id = max(previous, announcement.live_seq)
     db.session.commit()
 
     capture_event(

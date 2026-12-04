@@ -6,13 +6,12 @@ from tests.support.app import use_environment
 pytestmark = pytest.mark.integration
 
 
-def _content(app, monkeypatch, *, questions="[]", announcements="[]"):
+def _content(app, monkeypatch, *, questions="[]"):
     """Give the app a bucket whose `content/` holds these files."""
     from tests.support.storage import FakeBucket
 
     storage = FakeBucket()
     storage.write_key("content/questions.json", questions)
-    storage.write_key("content/announcements.json", announcements)
     monkeypatch.setitem(app.config, "BUCKET", storage)
     return storage
 
@@ -112,34 +111,6 @@ def test_backup_db_is_a_no_op_outside_production(app, db_session, monkeypatch):
     result = app.test_cli_runner().invoke(args=["backup-db"])
 
     assert result.exit_code == 0
-
-
-def test_sync_announcements_reports_what_it_inserted(app, db_session, monkeypatch, tmp_path):
-    import json
-
-    from models import FeatureAnnouncement
-
-    source = tmp_path / "announcements.json"
-    source.write_text(
-        json.dumps([{"uid": "cli-thing", "roles": ["learner"]}]), encoding="utf-8"
-    )
-    _content(app, monkeypatch, announcements=source.read_text(encoding="utf-8"))
-
-    result = app.test_cli_runner().invoke(args=["sync-announcements"])
-
-    assert result.exit_code == 0
-    assert "cli-thing" in result.output
-    assert db_session.scalar(select(func.count()).select_from(FeatureAnnouncement).filter_by(uid="cli-thing")) == 1
-
-
-def test_sync_announcements_reports_none_when_nothing_is_new(app, db_session, monkeypatch, tmp_path):
-
-    _content(app, monkeypatch, announcements="[]")
-
-    result = app.test_cli_runner().invoke(args=["sync-announcements"])
-
-    assert result.exit_code == 0
-    assert "none" in result.output
 
 
 def test_import_questions_loads_a_question_file(app, isolated_database, monkeypatch, tmp_path):

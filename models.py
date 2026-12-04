@@ -90,10 +90,11 @@ class User(db.Model, UserMixin):
     user_type: Mapped[str] = db.Column(db.String(50), nullable=False)
     name: Mapped[str | None] = db.Column(db.String(100), nullable=True)
 
-    # Highest FeatureAnnouncement.id this user has dismissed. Deliberately not a
-    # ForeignKey: it is a high-water mark, not a reference — deleting the
-    # announcement it names must not cascade or null it, or every user would be
-    # re-shown the announcements below it. NULL = has never dismissed one.
+    # Highest FeatureAnnouncement.live_seq this user has dismissed (the column
+    # name predates live_seq, which equals id for every announcement published
+    # before the admin screen). Deliberately not a ForeignKey: it is a
+    # high-water mark, not a reference — see ADR 0003. NULL = has never
+    # dismissed one.
     last_seen_announcement_id: Mapped[int | None] = db.Column(db.Integer, nullable=True)
 
     __mapper_args__: ClassVar[dict[str, Any]] = {
@@ -805,26 +806,44 @@ class Donation(db.Model):
 class FeatureAnnouncement(db.Model):
     """A "what's new" popup shown once per user on their role's dashboard.
 
-    Authored in `seed/announcements.json` and synced into this table on boot
-    (`helpers/announcements.py`). `id` is the ordering/high-water key compared
-    against `User.last_seen_announcement_id`; `uid` is the stable author-chosen
-    key the sync matches on, so re-authoring the file never duplicates a row.
+    Authored by administrators at /admin/announcements (`routes/administrator/announcements.py`).
+    Lifecycle: a draft has no `publish_at`; a scheduled one has a future `publish_at`; it is live
+    once it holds a `live_seq`, which `helpers.announcements.go_live` hands out in the order
+    announcements go live; it is retired once `retired_at` is set. `live_seq` is the
+    ordering/high-water key compared against `User.last_seen_announcement_id` (ADR 0003); `uid`
+    is a stable key for analytics.
     """
 
     __tablename__ = "feature_announcements"
+    # Named, so the migration that adds it and `db.create_all()` agree on every dialect.
+    __table_args__ = (db.UniqueConstraint("live_seq", name="uq_feature_announcements_live_seq"),)
 
     id: Mapped[int] = db.Column(db.Integer, primary_key=True, autoincrement=True)
     uid: Mapped[str] = db.Column(db.String(100), unique=True, nullable=False, index=True)
 
     # The whole authored payload — layout, badge, title, body, image_url,
-    # cta_*, secondary_label, roles. Kept as one JSON blob rather than columns
-    # so a new layout's fields need no migration. English only; announcement
-    # copy does not go through t() (see docs/development/translations.md).
+    # cta_*, secondary_label, roles, school_ids. Kept as one JSON blob rather
+    # than columns so a new layout's fields need no migration. English only;
+    # announcement copy does not go through t() (see docs/development/translations.md).
     content: Mapped[dict[str, Any]] = db.Column(db.JSON, nullable=False, default=dict)
 
     created_at: Mapped[datetime] = db.Column(
         db.DateTime, nullable=False, default=lambda: datetime.now(UTC)
     )
+    # When it goes (or went) live, naive UTC. NULL = draft.
+    publish_at: Mapped[datetime | None] = db.Column(db.DateTime, nullable=True)
+    # Position in go-live order, set once and never changed. NULL = not live yet.
+    live_seq: Mapped[int | None] = db.Column(db.Integer, nullable=True)
+    retired_at: Mapped[datetime | None] = db.Column(db.DateTime, nullable=True)
+
+    @property
+    def status(self) -> str:
+        """`draft`, `scheduled`, `live` or `retired`. A due scheduled row reads `scheduled` until `go_live` runs."""
+        if self.retired_at is not None:
+            return "retired"
+        if self.live_seq is not None:
+            return "live"
+        return "scheduled" if self.publish_at is not None else "draft"
 
 
 # Re-export learning-content models so `from models import Subject` (etc.)

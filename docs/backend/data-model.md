@@ -64,7 +64,8 @@ hour twice.
 ## Other shapes worth knowing
 
 - **Announcement dismissal** is one integer per user, the highest
-  announcement id dismissed, never a foreign key (ADR 0003).
+  announcement `live_seq` (go-live order) dismissed, never a foreign key
+  (ADR 0003).
 - **Placement-test detail is thrown away** on completion; only the
   per-placement-scale levels and two flags remain (ADR 0002, ADR 0004).
 - **Content is deleted only by `flask import-questions --prune --apply`**

@@ -3,7 +3,7 @@
 **The repo holds only a small dev sample** (2 courses, every question type and
 game, a few worksheets). The real curriculum is proprietary and lives in the
 bucket's `content/` folder: `questions.json`, `worksheets/manifest.json` and
-`worksheets/*.md` (the PDFs are in `worksheets/`), plus `announcements.json`.
+`worksheets/*.md` (the PDFs are in `worksheets/`).
 Every environment reads its bucket's copy (`helpers/content_source.py`): the dev
 bucket's is the sample from `seed/files/content/`, and `flask release` refuses to
 run if production's is missing. To edit the real content, copy `content/` down,

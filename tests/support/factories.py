@@ -283,18 +283,26 @@ def make_donation(session, *, amount=2500, school=None, donor_name="Anonymous", 
     return _save(session, Donation(**fields), persist)
 
 
-def make_feature_announcement(session, *, roles=None, title="What's new", persist=True, **overrides):
+def make_feature_announcement(session, *, roles=None, title="What's new", live=True, school_ids=None,
+                              persist=True, **overrides):
+    """A live announcement by default; `live=False` leaves a draft (or, with `publish_at`, a scheduled one)."""
+    from helpers.announcements import next_live_seq
+    from helpers.utils import utcnow_naive
     from models import FeatureAnnouncement
 
     fields = {
         "uid": _unique("announcement", "feature"),
         "content": {
-            "layout": "standard",
+            "layout": "text_only",
             "title": title,
             "body": "A new thing landed.",
             "roles": list(roles) if roles else ["learner", "volunteer", "teacher"],
+            "school_ids": list(school_ids or []),
         },
     }
+    if live:
+        fields["publish_at"] = utcnow_naive()
+        fields["live_seq"] = next_live_seq()
     fields.update(overrides)
     return _save(session, FeatureAnnouncement(**fields), persist)
 

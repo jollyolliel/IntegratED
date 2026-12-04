@@ -18,4 +18,12 @@ this only works because announcement ids are monotonically increasing and
 announcement 5 but not 4," which the schema deliberately doesn't need to
 express.
 
+The integer compared is `live_seq`, not the row id: once administrators could
+write a draft or schedule one and publish it later, id order (the order they
+were written) stopped matching the order they reached people. Each
+announcement gets the next `live_seq` when it goes live, past every existing
+place and every user's mark, and a live one is retired rather than deleted.
+Rows published before this have `live_seq = id`, so the marks users already
+held kept their meaning.
+
 Status: accepted.
