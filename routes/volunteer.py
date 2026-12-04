@@ -13,6 +13,7 @@ from helpers.announcements import get_pending_announcement
 from helpers.auth_utils import match_required
 from helpers.current_user import current_volunteer as current_user
 from helpers.documents import render_worksheet_html
+from helpers.http_method import HttpMethod, current_method
 from helpers.learning import get_pair_learning_snapshot
 from helpers.render import render_template
 from helpers.utils import wants_fragment
@@ -187,7 +188,7 @@ def volunteer_worksheet_file(worksheet_id):
 @volunteer_bp.route("/survey", methods=["GET", "POST"])
 @match_required(redirect_to="volunteer.volunteer_dashboard")
 def volunteer_survey():
-    if request.method == "POST":
+    if current_method() is HttpMethod.POST:
         languages = [l for l in request.form.getlist("languages") if l != "None"]
         languages_data = [{"language": l, "level": request.form.get(f"language_level_{l}")} for l in languages]
 

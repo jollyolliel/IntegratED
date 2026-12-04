@@ -14,6 +14,7 @@ from helpers import roster_ops
 from helpers.announcements import get_pending_announcement
 from helpers.auth_utils import clean_credential, has_whitespace
 from helpers.current_user import current_school_admin as current_user
+from helpers.http_method import HttpMethod, current_method
 from helpers.render import render_template
 from helpers.utils import clamp_page, wants_fragment, wants_json
 from models import (
@@ -310,7 +311,7 @@ def donations():
 @school_admin_bp.route("/settings", methods=["GET", "POST"])
 def settings():
     school = current_user.school
-    if request.method == "POST":
+    if current_method() is HttpMethod.POST:
         mission = request.form.get("mission_statement", "").strip()
         vol_domain = request.form.get("volunteer_domain", "").strip().lower() or None
         tch_domain = request.form.get("teacher_domain", "").strip().lower() or None

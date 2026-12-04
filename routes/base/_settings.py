@@ -11,6 +11,7 @@ from helpers.auth_utils import (
     username_taken,
 )
 from helpers.current_user import current_user
+from helpers.http_method import HttpMethod, current_method
 from helpers.render import render_template
 from models import User
 from routes.base import base_bp
@@ -30,7 +31,7 @@ def settings():
     """
     from routes.auth import is_password_strong
 
-    if request.method == "POST":
+    if current_method() is HttpMethod.POST:
         action = request.form.get("action")
 
         if action == "update_profile":

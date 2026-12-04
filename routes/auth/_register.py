@@ -12,6 +12,7 @@ from helpers.auth_utils import (
     username_taken,
     validate_invite_code,
 )
+from helpers.http_method import HttpMethod, current_method
 from helpers.render import render_template
 from models import Learner
 from routes.auth import auth_bp
@@ -35,7 +36,7 @@ def register():
     or consume the code, so it must be checked again at the point of actual
     account creation.
     """
-    if request.method == "POST":
+    if current_method() is HttpMethod.POST:
         data = request.get_json()
         if not data:
             return jsonify({"status": "error", "message": "No data provided"}), 400
@@ -112,7 +113,7 @@ def register():
             },
         )
         return redirect(url_for("learner.learner_survey"))
-    elif request.method == "GET":
+    elif current_method() is HttpMethod.GET:
         return render_template("@pages/register.jx")
     else:
         return jsonify({"status": "error", "message": "Method not allowed"}), 405

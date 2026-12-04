@@ -13,6 +13,7 @@ from helpers.gamification import (
     get_face_item_type,
     resolve_face,
 )
+from helpers.http_method import HttpMethod, current_method
 from helpers.learning import GARDEN_PLOTS
 from models import Learner
 from routes.api import learner_api
@@ -23,7 +24,7 @@ def api_garden():
     """Persistent Garden Grow state on the learner. GET returns it, POST
     replaces it after validating the shape (8 stages 0-3, 8 colors)."""
 
-    if request.method == "GET":
+    if current_method() is HttpMethod.GET:
         return jsonify({"garden": current_user.garden_state or {}})
 
     data = request.get_json(silent=True)

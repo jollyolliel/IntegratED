@@ -10,6 +10,7 @@ from helpers import roster_ops
 from helpers.announcements import get_pending_announcement
 from helpers.auth_utils import clean_credential, has_whitespace, username_taken
 from helpers.current_user import current_administrator as current_user
+from helpers.http_method import HttpMethod, current_method
 from helpers.render import render_template
 from helpers.utils import clamp_page, wants_fragment, wants_json
 from models import (
@@ -127,7 +128,7 @@ def create_school():
     """Create a school and, optionally, its first `SchoolAdmin` in one step —
     the admin account isn't required, but a school with no admin has no one
     who can log in and manage it until one is added later."""
-    if request.method == "POST":
+    if current_method() is HttpMethod.POST:
         name = request.form.get("name", "").strip()
         volunteer_domain = request.form.get("volunteer_domain", "").strip().lower() or None
         teacher_domain = request.form.get("teacher_domain", "").strip().lower() or None

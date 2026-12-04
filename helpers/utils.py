@@ -6,6 +6,7 @@ from urllib.parse import urlsplit
 from flask import request
 lazy import markdown  # loaded on the first page that renders Markdown, not at app start
 
+from helpers.http_method import current_method
 from models import Learner, Volunteer
 
 __all__ = [
@@ -64,15 +65,14 @@ def same_site_referrer_path() -> str | None:
     path = referrer.path + (f"?{referrer.query}" if referrer.query else "")
     return safe_local_path(path)
 
-_UNSAFE_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
-
 def is_cross_site_write() -> bool:
     """Whether this is a write a browser sent from another site — the CSRF guard beside SameSite=Lax.
 
     Returns:
         bool: True when the request should be refused with a 403.
     """
-    if request.method not in _UNSAFE_METHODS:
+    method = current_method()
+    if method is None or not method.is_write:
         return False
     # `Origin: null` is a sandboxed or data: page. No Origin and no Referer is a
     # non-browser client (the Stripe webhook), which carries no session to abuse.

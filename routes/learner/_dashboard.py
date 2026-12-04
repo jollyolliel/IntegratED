@@ -15,6 +15,7 @@ from helpers.gamification import (
     level_progress,
     resolve_face,
 )
+from helpers.http_method import HttpMethod, current_method
 from helpers.learning import (
     learner_journey,
 )
@@ -58,7 +59,7 @@ def learner_dashboard():
 @learner_bp.route("/survey", methods=["GET", "POST"])
 @match_required(redirect_to="learner.learner_map_intro")
 def learner_survey():
-    if request.method == "POST":
+    if current_method() is HttpMethod.POST:
         languages = [l for l in request.form.getlist("languages") if l != "None"]
         languages_data = [{"language": l, "level": request.form.get(f"language_level_{l}")} for l in languages]
 
