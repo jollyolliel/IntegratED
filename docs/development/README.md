@@ -16,12 +16,12 @@ translations, and the automatic checks that will stop you.
   SQLite at `instance/site.db` and a local bucket at `instance/bucket/`, both
   filled on first run from `seed/`. Restart it after adding a new `.jx` file.
 - **`seed/` and `instance/` hold throwaway development data.** The questions,
-  worksheets, announcements, schools and users in them are samples; delete
+  worksheets, schools and users in them are samples; delete
   `instance/` and they come back.
 - `seed/seed.toml` is where dev schools, users (with their fake plaintext
   passwords), articles, team members and site text are configured;
-  `seed/files/` mirrors the bucket (`content/` for questions, worksheets and
-  announcements, `worksheets/` for PDFs) and is copied into the dev bucket
+  `seed/files/` mirrors the bucket (`content/` for questions and worksheets,
+  `worksheets/` for PDFs) and is copied into the dev bucket
   while it holds no file at all. Dev then imports from the bucket's `content/`.
   `uv run flask seed` re-applies it (insert-only);
   it only runs with `APP_ENV=development`, and nothing outside `helpers/seed/`

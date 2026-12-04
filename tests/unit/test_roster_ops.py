@@ -7,8 +7,6 @@ through the routes.
 
 from __future__ import annotations
 
-import json
-
 import pytest
 from sqlalchemy import func, select
 
@@ -371,7 +369,7 @@ def test_an_already_seen_announcement_is_not_repeated(db_session, pair):
     from helpers.announcements import get_pending_announcement
 
     announcement = make_feature_announcement(db_session, roles=["learner"])
-    pair["learner"].last_seen_announcement_id = announcement.id
+    pair["learner"].last_seen_announcement_id = announcement.live_seq
     db_session.commit()
 
     assert get_pending_announcement(pair["learner"]) is None
@@ -395,74 +393,3 @@ def test_a_user_with_no_role_gets_no_announcement(db_session):
         user_type = None
 
     assert get_pending_announcement(_Odd()) is None
-
-
-# ── syncing from the source file ─────────────────────────────────────────────
-
-
-def test_syncing_inserts_new_announcements(db_session, tmp_path):
-    from helpers.announcements import sync_announcements
-    from models import FeatureAnnouncement
-
-    source = tmp_path / "announcements.json"
-    source.write_text(
-        json.dumps([{"uid": "first-thing", "title": "Hello", "roles": ["learner"]}]),
-        encoding="utf-8",
-    )
-
-    inserted = sync_announcements(str(source))
-
-    assert inserted == ["first-thing"]
-    assert db_session.scalar(select(func.count()).select_from(FeatureAnnouncement).filter_by(uid="first-thing")) == 1
-
-
-def test_syncing_twice_inserts_nothing_the_second_time(db_session, tmp_path):
-    from helpers.announcements import sync_announcements
-    from models import FeatureAnnouncement
-
-    source = tmp_path / "announcements.json"
-    source.write_text(json.dumps([{"uid": "once", "roles": ["learner"]}]), encoding="utf-8")
-
-    sync_announcements(str(source))
-    second = sync_announcements(str(source))
-
-    assert second == []
-    assert db_session.scalar(select(func.count()).select_from(FeatureAnnouncement).filter_by(uid="once")) == 1
-
-
-def test_syncing_never_clobbers_an_edited_row(db_session, tmp_path):
-    """The file is only ever the seed copy — insert-only, by design."""
-
-    from helpers.announcements import sync_announcements
-    from models import FeatureAnnouncement
-
-    source = tmp_path / "announcements.json"
-    source.write_text(json.dumps([{"uid": "keep", "title": "From file"}]), encoding="utf-8")
-    sync_announcements(str(source))
-    row = db_session.scalars(select(FeatureAnnouncement).filter_by(uid="keep")).one()
-    row.content = {"title": "Edited in the admin"}
-    db_session.commit()
-
-    sync_announcements(str(source))
-
-    db_session.expire_all()
-    assert db_session.scalars(select(FeatureAnnouncement).filter_by(uid="keep")).one().content["title"] == (
-        "Edited in the admin"
-    )
-
-
-def test_an_entry_without_a_uid_is_skipped(db_session, tmp_path):
-    from helpers.announcements import sync_announcements
-    from models import FeatureAnnouncement
-
-    source = tmp_path / "announcements.json"
-    source.write_text(json.dumps([{"title": "No uid"}]), encoding="utf-8")
-
-    assert sync_announcements(str(source)) == []
-    assert db_session.scalar(select(func.count()).select_from(FeatureAnnouncement)) == 0
-
-
-def test_a_missing_source_file_is_not_an_error(db_session, tmp_path):
-    from helpers.announcements import sync_announcements
-
-    assert sync_announcements(str(tmp_path / "absent.json")) == []

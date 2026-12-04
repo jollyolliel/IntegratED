@@ -29,7 +29,7 @@
       <StatTile tone="green" label={{ t('admin.dashboard.stat_donations') }} value={{ "$%.0f" | format(total_donations) }} />
     </div>
 
-    <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-10">
+    <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4 mb-10">
       <QuickAction href={{ url_for('administrator.schools') }} icon="building-office"
         title={{ t('admin.dashboard.stat_schools') }} description={{ t('admin.dashboard.nav_schools_desc') }} />
       <QuickAction href={{ url_for('administrator.users') }} icon="users"
@@ -38,6 +38,8 @@
         title={{ t('admin.dashboard.nav_donations') }} description={{ t('admin.dashboard.nav_donations_desc') }} />
       <QuickAction tone="amber" href={{ url_for('administrator.db_stats') }} icon="circle-stack"
         title={{ t('admin.dashboard.nav_database') }} description={{ t('admin.dashboard.nav_database_desc') }} />
+      <QuickAction tone="rose" href={{ url_for('administrator.announcements') }} icon="megaphone"
+        title={{ t('admin.dashboard.nav_announcements') }} description={{ t('admin.dashboard.nav_announcements_desc') }} />
       <QuickAction tone="green" href={{ url_for('administrator.create_school') }} icon="plus"
         title={{ t('admin.dashboard.nav_new_school') }} description={{ t('admin.dashboard.nav_new_school_desc') }} />
     </div>

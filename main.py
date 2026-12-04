@@ -127,7 +127,7 @@ def create_app(config_class=None):
     # Tests bring their own schema + fixtures (conftest.py's setup_db drops and
     # recreates everything per test), so seeding here would be thrown away —
     # skip it and keep the suite fast and deterministic. Production lands
-    # content and announcements with `flask release` at deploy (ADR 0015),
+    # content with `flask release` at deploy (ADR 0015),
     # because a query here would hold gunicorn's port shut while Neon wakes.
     if settings.is_development and not app.config["TESTING_DB"]:
         # Dev: run synchronously — no need for the loading gate locally

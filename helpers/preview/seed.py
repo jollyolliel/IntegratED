@@ -74,9 +74,8 @@ def _empty_database_and_bucket() -> None:
 
 
 def _load_content() -> None:
-    """The sample curriculum, worksheets and announcements. A failure stops the boot: a preview
+    """The sample curriculum and worksheets. A failure stops the boot: a preview
     that silently lacks its questions would look like the PR broke them."""
-    from helpers.announcements import sync_announcements
     from helpers.content import import_questions
     from helpers.content_source import staged_content
     from helpers.seed import FILES_DIR
@@ -89,7 +88,6 @@ def _load_content() -> None:
     with staged_content(bucket) as folder:
         import_questions(db, os.path.join(folder, "questions.json"))
         sync_worksheet_manifest(bucket, os.path.join(folder, "worksheets"))
-        sync_announcements(os.path.join(folder, "announcements.json"))
 
 
 def _survey(rng: random.Random) -> dict[str, object]:

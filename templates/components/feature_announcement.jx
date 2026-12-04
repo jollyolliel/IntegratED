@@ -1,6 +1,6 @@
 {#- The "what's new" popup, rendered by <Header> when a dashboard route passed a pending
     announcement (helpers/announcements.py). One component, three layouts. Content is authored
-    English in data/announcements.json and is NOT run through t() — only the chrome is. See
+    English at /admin/announcements and is NOT run through t() — only the chrome is. See
     docs/ui-design/page-behaviour.md. -#}
 {#import "@components/section_badge.jx" as SectionBadge #}
 {#import "@components/base/button.jx" as Button #}

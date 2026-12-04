@@ -11,8 +11,8 @@ stops startup; a preview is covered in [../operations/previews.md](../operations
 `GCS_BUCKET_NAME` (both required, or startup stops), JSON logs. Development →
 SQLite at `instance/site.db`, the local bucket at `instance/bucket/` (or
 `LOCAL_BUCKET_DIR`), `db.create_all()` and dev seeding (`helpers/seed/`: an
-empty bucket is filled from `seed/files/`, the bucket's `content/` questions,
-worksheets and announcements are imported, and `seed/seed.toml` creates the
+empty bucket is filled from `seed/files/`, the bucket's `content/` questions
+and worksheets are imported, and `seed/seed.toml` creates the
 schools, users, articles and site text when the database has no school and no
 user). No account is created by default in any environment. Tests point the
 app at in-memory SQLite through `TEST_DATABASE_URL`, which also skips seeding,

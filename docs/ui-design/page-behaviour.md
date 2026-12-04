@@ -125,14 +125,24 @@ batch number never does.
 
 ## "What's new" popup
 
-Content is English, authored in the bucket's `content/announcements.json`
-(the dev sample: `seed/files/content/announcements.json`) and inserted into
-the database at deploy (`flask release`; the dev server at startup; an
-in-app authoring flow is issue #179) — insert-only, keyed on `uid`, so editing a shipped entry
-changes nothing and renaming its `uid` re-shows it to everyone. Fields:
-`uid`, `roles` (user types), `layout` (`text_only` | `text_image_side` |
-`text_image_top`), `title`, `body`, optional `badge`, `image_url`,
-`cta_label` + `cta_url` (one green button), `secondary_label` (dismiss-only).
-Only the newest unseen announcement for the user's role shows, on dashboards,
-and dismissing it also dismisses every older one (ADR 0003). To add one,
-append to the file and restart.
+Administrators write announcements at `/admin/announcements` (Dashboard →
+Announcements), in English, and save each as a draft, publish it now, or
+schedule it for a date and time in Athens time. No deploy or bucket access is
+involved. The form checks every field on save
+(`read_announcement_form` in `helpers/announcements.py`): `title`, `body`,
+optional `badge`, `layout` (`text_only` | `text_image_side` |
+`text_image_top`; the image layouts need an `image_url`), `cta_label` +
+`cta_url` (one green button, both or neither), `secondary_label`
+(dismiss-only), `roles` (at least one user type) and `school_ids` (none means
+every school; a user with no school, such as an administrator, only gets
+all-school announcements). Links must be a same-site path or `https://`.
+
+An announcement goes live when it gets a `live_seq`, its place in go-live
+order: at once for "publish now", or on the first dashboard load after its
+scheduled time. Only the newest live, unretired announcement for the user's
+role and school that they have not dismissed shows, on dashboards, and
+dismissing it also dismisses every older one (ADR 0003). Editing a live one
+keeps its place, so people who closed it don't see it again. A live one can
+only be retired, which hides it for good; drafts and scheduled ones can be
+deleted. PostHog gets `announcement_created`, `announcement_updated`,
+`announcement_published` and `announcement_retired`.
