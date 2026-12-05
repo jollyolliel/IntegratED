@@ -128,5 +128,5 @@ elements (each game page carries its own copy), `<AudioButton>` and GSAP.
   ([../ui-design/designing-for-learners.md](../ui-design/designing-for-learners.md)).
 - Answer buttons are the shared clickable card (`<Card clickable>`, or the
   `quick-action-card` class when built in script), sized per instance.
-- Speech: the question's `question_sound_url` if present, else
-  `speechSynthesis`, which also takes over when the audio fails to play.
+- Speech: `GameKit.speak` / `speakQuestion` go through `window.ReadAloud`: the
+  pre-generated AI clip, else `speechSynthesis` when it is missing or fails.

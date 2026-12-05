@@ -200,6 +200,12 @@ def create_app(config_class=None):
     # Audio: a cache in front of ElevenLabs — stored file, else generated if listed (helpers/audio_cache.py)
     from helpers import audio_cache
 
+    @app.route("/audio/speak")
+    def speak_audio():
+        from flask import request
+
+        return audio_cache.speak_redirect(request.args.get("text"))
+
     @app.route("/audio/<path:filename>")
     def serve_audio(filename):
         return audio_cache.serve(filename)

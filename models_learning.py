@@ -136,8 +136,8 @@ class Question(db.Model):
     # Fields
     content_type: Mapped[str] = db.Column(db.String(50), nullable=False)
 
-    # Whether the question's text / each option is spoken. The audio itself is served on request
-    # from the text (helpers/audio_cache.py). The *_sound_url columns are no longer read or written
+    # Every question and option is read aloud whatever these flags say (audio is pre-generated from
+    # the text, helpers/audio_cache.py). The *_sound_url columns are no longer read or written
     # and go in a later migration, so a deploy never drops a column the running revision selects.
     question_sound: Mapped[bool | None] = db.Column(db.Boolean, default=False)
     question_sound_url: Mapped[str | None] = db.Column(db.String(500), nullable=True)

@@ -139,7 +139,7 @@ def test_a_placement_question_records_its_sound_and_audio_only_flags(db_session,
 
 
 def test_generating_ahead_makes_every_spoken_text(db_session, content_file, monkeypatch):
-    from helpers.audio_cache import generate_spoken_audio
+    from helpers.audio_cache import generate_spoken_audio, spoken_texts
     from helpers.content import import_questions
 
     storage = FakeBucket()
@@ -154,8 +154,10 @@ def test_generating_ahead_makes_every_spoken_text(db_session, content_file, monk
     ))
     import_questions(db, content_file.path)
 
-    assert generate_spoken_audio() == (4, 4)
-    assert set(storage.under("audio/")) == {_name(text) for text in ("Which is the cat?", "cat", "dog", "Tap the cat")}
+    listed = spoken_texts()
+    assert {"Which is the cat?", "cat", "dog", "Silent question", "Tap the cat"} <= listed
+    assert generate_spoken_audio() == (len(listed), len(listed))
+    assert set(storage.under("audio/")) == {_name(text) for text in listed}
 
 
 def test_importing_never_generates_audio(db_session, content_file, audio_storage):
@@ -186,6 +188,22 @@ def test_generating_ahead_does_not_regenerate_a_file_that_exists(db_session, con
     generate_spoken_audio()
 
     assert storage.under("audio/")[_name("Which is the cat?")] == b"ID3old"
+
+
+def test_generating_ahead_gives_up_after_a_run_of_failures(db_session, content_file, monkeypatch):
+    """ElevenLabs down must not hold the deploy for a timeout per text."""
+    from helpers import audio_cache
+    from helpers.content import import_questions
+
+    calls = []
+    monkeypatch.setattr(eleven_labs, "generate_audio", lambda text: calls.append(text))
+    content_file(_curriculum([_mc("Which is the cat?")]))
+    import_questions(db, content_file.path)
+
+    ready, total = audio_cache.generate_spoken_audio()
+
+    assert ready == 0
+    assert len(calls) == audio_cache.GIVE_UP_AFTER_FAILURES < total
 
 
 # ── an unchanged file writes nothing ─────────────────────────────────────────
