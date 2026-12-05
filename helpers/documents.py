@@ -5,7 +5,6 @@ from io import BytesIO
 from typing import TYPE_CHECKING, Any
 
 from flask import Response, send_file
-lazy import markdown  # loaded on the first page that renders Markdown, not at app start
 
 if TYPE_CHECKING:
     from pypdf import PdfReader
@@ -14,7 +13,7 @@ if TYPE_CHECKING:
     from models import Worksheet, WorksheetAssignment
 
 from helpers.analytics import capture_event
-from helpers.utils import get_pair_display_name
+from helpers.utils import get_pair_display_name, render_markdown
 
 __all__ = ["generate_assignments_pdf", "render_worksheet_html", "worksheet_markdown"]
 
@@ -82,7 +81,7 @@ def render_worksheet_html(worksheet: Worksheet) -> str | None:
     """
     if _is_pdf_worksheet(worksheet):
         return None
-    return markdown.markdown(worksheet_markdown(worksheet), extensions=["fenced_code", "tables"])
+    return render_markdown(worksheet_markdown(worksheet))
 
 
 def _load_pdf_worksheet(ws: Worksheet, storage: Bucket) -> PdfReader | None:

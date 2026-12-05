@@ -79,6 +79,20 @@ def test_markdown_worksheet_is_rendered_without_author_line(app, db_session):
     assert "<table>" in html
 
 
+def test_markdown_worksheet_html_is_sanitised(app, db_session):
+    from helpers.documents import render_worksheet_html
+    from tests.support.factories import make_worksheet
+
+    worksheet = make_worksheet(db_session, content="# Title\n\n<script>alert(document.cookie)</script>")
+
+    with app.app_context():
+        html = render_worksheet_html(worksheet)
+
+    assert html is not None
+    assert "<h1>Title</h1>" in html
+    assert "<script" not in html
+
+
 def test_assignment_packet_generates_a_valid_pdf_response(app, db_session, school, teacher, learner):
     from helpers.documents import generate_assignments_pdf
 
