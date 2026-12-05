@@ -14,7 +14,6 @@ from werkzeug.exceptions import HTTPException
 
 from commands import register_commands
 from extensions import compress, db, limiter, login_manager
-from helpers.http_method import HttpMethod, current_method, request_label
 from helpers.i18n import i18n_context_processor
 from helpers.jx_catalog import build_catalog
 from helpers.paths import get_data_path
@@ -226,13 +225,13 @@ def create_app(config_class=None):
     @app.after_request
     def set_cache_headers(response):
         endpoint = request.endpoint or ""
-        if endpoint in PUBLIC_CACHEABLE_ENDPOINTS and current_method() is HttpMethod.GET and response.status_code == 200:
+        if endpoint in PUBLIC_CACHEABLE_ENDPOINTS and request.method == "GET" and response.status_code == 200:
             response.headers["Cache-Control"] = "public, max-age=60, stale-while-revalidate=300"
             # A fragment response (ui.pagination's swap fetch, X-Fragment: 1) and
             # the full page live at the same URL — without Vary, a shared/CDN
             # cache primed by one would serve it back for the other.
             response.headers["Vary"] = "X-Fragment"
-        elif response.status_code == 200 and current_method() is HttpMethod.GET:
+        elif response.status_code == 200 and request.method == "GET":
             response.headers.setdefault("Cache-Control", "no-store")
         return response
 
@@ -285,7 +284,8 @@ def create_app(config_class=None):
             db.session.rollback()
         except Exception as rollback_error:  # noqa: BLE001 - rolling back a session already broken by a DB outage can fail its own unpredictable ways; this handler must never itself raise
             app.logger.debug("Rollback in handle_db_unavailable failed: %s", rollback_error)
-        app.logger.warning("DB unavailable (cold start / waking) on %s: %s", request_label(), one_line(e))
+        app.logger.warning("DB unavailable (cold start / waking) on %s %s: %s",
+                           one_line(request.method), one_line(request.path), one_line(e))
 
         # JSON for API / AJAX callers so they can retry; HTML page for browsers.
         if request.path.startswith('/api/') or request.is_json or request.headers.get('X-Requested-With') == 'XMLHttpRequest':
@@ -321,9 +321,9 @@ def create_app(config_class=None):
             status_code = 500
 
         if status_code >= 500:
-            app.logger.error("Unhandled Exception on %s: %s", request_label(), one_line(e))
+            app.logger.error("Unhandled Exception on %s %s: %s", one_line(request.method), one_line(request.path), one_line(e))
         elif status_code >= 400:
-            app.logger.warning("HTTP %s on %s", status_code, request_label())
+            app.logger.warning("HTTP %s on %s %s", status_code, one_line(request.method), one_line(request.path))
 
         if isinstance(e, HTTPException) and status_code < 500:
             log_warning(
@@ -365,7 +365,7 @@ def create_app(config_class=None):
         try:
             return render_template("@pages/error.jx", error_code=status_code, error_message=error_message), status_code
         except Exception:
-            app.logger.exception("error page render failed on %s", request_label())
+            app.logger.exception("error page render failed on %s %s", one_line(request.method), one_line(request.path))
             return (
                 (f"<!doctype html><html><head><title>{status_code} Error</title></head>"
                 f"<body style=\"font-family:sans-serif;text-align:center;padding:4rem 1rem;\">"

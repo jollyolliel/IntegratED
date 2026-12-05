@@ -25,7 +25,6 @@ from helpers.auth_utils import (
     sign_in,
     validate_invite_code,
 )
-from helpers.http_method import HttpMethod, current_method
 from helpers.render import render_template
 from models import School, Teacher, Volunteer
 from routes.auth import auth_bp
@@ -89,7 +88,7 @@ def dev_google_sign_in():
     own, so the volunteer registration wizard works end to end."""
     if not is_local_dev_request():
         abort(404)
-    if current_method() is HttpMethod.GET:
+    if request.method == "GET":
         return render_template("@pages/dev/google_sign_in.jx", google_configured=_google_configured())
     preset = request.form.get("preset")
     if preset in _DEV_PRESETS:

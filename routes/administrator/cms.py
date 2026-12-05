@@ -7,7 +7,6 @@ from flask_login import login_required
 from extensions import db
 from helpers.analytics import capture_event
 from helpers.current_user import current_administrator as current_user
-from helpers.http_method import HttpMethod, current_method
 from helpers.images import IMAGE_TYPES, MAX_IMAGE_BYTES, image_key, sniff_image
 from helpers.render import render_template
 from helpers.utils import wants_json
@@ -37,7 +36,7 @@ def update_settings():
 @admin_required
 def create_team_member():
     """Add a public "About" page team member."""
-    if current_method() is HttpMethod.POST:
+    if request.method == "POST":
         name = request.form.get("name")
         job = request.form.get("job")
         strengths = request.form.get("strengths")
@@ -61,7 +60,7 @@ def create_team_member():
 def edit_team_member(id):
     """Edit a team member's public profile fields."""
     member = db.get_or_404(TeamMember, id)
-    if current_method() is HttpMethod.POST:
+    if request.method == "POST":
         member.name = request.form.get("name", "")
         member.job = request.form.get("job")
         member.strengths = request.form.get("strengths")
@@ -139,7 +138,7 @@ def _delete_replaced_image(filename: str | None) -> None:
 def create_article():
     """Publish a blog article, authored as the current admin — Markdown
     content, rendered on the public side, with an optional hero image."""
-    if current_method() is HttpMethod.POST:
+    if request.method == "POST":
         title = request.form.get("title")
         content = request.form.get("content")
         upload, error = _hero_upload()
@@ -167,7 +166,7 @@ def edit_article(id):
     """Edit an existing article's title, content and hero image — author is
     not reassigned, stays whoever created it."""
     article = db.get_or_404(Article, id)
-    if current_method() is HttpMethod.POST:
+    if request.method == "POST":
         article.title = request.form.get("title", "")
         article.content_markdown = request.form.get("content", "")
         upload, error = _hero_upload()

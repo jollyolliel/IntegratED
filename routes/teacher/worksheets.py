@@ -16,7 +16,6 @@ from helpers import teacher_ops
 from helpers.analytics import capture_event
 from helpers.current_user import current_teacher as current_user
 from helpers.documents import generate_assignments_pdf, render_worksheet_html
-from helpers.http_method import HttpMethod, current_method
 from helpers.learning import (
     build_teacher_pair_summaries,
     get_pair_learning_snapshot,
@@ -144,7 +143,7 @@ def teacher_bulk_assign_worksheets():
         db.select(Worksheet).order_by(Worksheet.subject.asc(), Worksheet.title.asc())
     ).all()
 
-    if current_method() is HttpMethod.POST:
+    if request.method == "POST":
         created_assignments = []
         double_sided = "on" in request.form.getlist("double_sided")
         for pair in matched_pairs:

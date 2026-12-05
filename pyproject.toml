@@ -78,15 +78,12 @@ extend-select = ["TID251"]
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
 "flask_login.current_user".msg = "untyped LocalProxy — use `from helpers.current_user import current_user` (or a role-specific name, e.g. `current_learner as current_user`); see docs/development/python-conventions.md."
 "flask.render_template".msg = "use `from helpers.render import render_template` — it also renders `.jx` pages through the jx catalog."
-"flask.request.method".msg = "raw, untyped string — use `current_method()` / `HttpMethod` (or `request_label()` in a log line) from `helpers.http_method`."
 
 [tool.ruff.lint.per-file-ignores]
 # The one module that wraps flask_login's proxy in typed casts.
 "helpers/current_user.py" = ["TID251"]
 # The one module that wraps Flask's render_template for `.jx` dispatch.
 "helpers/render.py" = ["TID251"]
-# The one module that reads the raw request.method and hands back a typed HttpMethod.
-"helpers/http_method.py" = ["TID251"]
 
 [tool.ty.environment]
 # Analyse every `sys.platform` branch, not just the host's. Without this ty

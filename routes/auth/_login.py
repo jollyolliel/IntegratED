@@ -11,7 +11,6 @@ from helpers.auth_utils import (
     sign_in,
 )
 from helpers.current_user import current_user
-from helpers.http_method import HttpMethod, current_method
 from helpers.render import render_template
 from routes.auth import auth_bp
 
@@ -27,7 +26,7 @@ def login():
     guard on the password check itself. Whitespace around either credential is
     ignored (`clean_credential`, issue #176).
     """
-    if current_method() is HttpMethod.POST:
+    if request.method == "POST":
         username = clean_credential(request.form.get("username"))
         password = request.form.get("password") or ""
 

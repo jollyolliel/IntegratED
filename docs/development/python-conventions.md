@@ -8,9 +8,7 @@ conventions they can't. Run both on every Python change, as CI does:
 
 - **Banned imports** (ruff `TID251`): `flask_login.current_user` → use
   `helpers/current_user.py`; `flask.render_template` → use
-  `helpers/render.py`; `flask.request.method` → use `current_method()` /
-  `HttpMethod` (and `request_label()` in log lines) from
-  `helpers/http_method.py`. Each ban's message says where to go.
+  `helpers/render.py`. Each ban's message says where to go.
 - **ty checks every platform** (`python-platform = "all"`), so a
   `# ty: ignore[...]` inside a `sys.platform` branch must be needed on all of
   them, or CI reports it unused even when Windows is clean.
