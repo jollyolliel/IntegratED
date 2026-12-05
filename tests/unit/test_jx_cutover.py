@@ -66,7 +66,7 @@ def render_template_names(source: str) -> list[tuple[int, str | None]]:
             calls.append((node.lineno, constants.get(first.id)))
         elif isinstance(first, ast.JoinedStr) and first.values and isinstance(first.values[-1], ast.Constant):
             calls.append((node.lineno, "".join(
-                part.value if isinstance(part, ast.Constant) else "{}" for part in first.values
+                str(part.value) if isinstance(part, ast.Constant) else "{}" for part in first.values
             )))
         else:
             calls.append((node.lineno, None))
