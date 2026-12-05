@@ -14,7 +14,7 @@ The workflows in `.github/workflows/` and the labels that steer them.
 | `auto-tag.yml` | after `tests.yml` succeeds on `master` | tags `vX.Y.Z` and creates the GitHub Release |
 | `release.yml` | a hand-pushed `v*.*.*` tag | creates a Release |
 | `labels.yml` | its own change, or manually | creates the CI labels |
-| `claude.yml`, `dependabot-claude-review.yml` | `@claude` comments; Dependabot PRs | Claude in GitHub |
+| `claude.yml` | `@claude` comments | Claude in GitHub |
 
 So a red test run blocks the version tag, not the deploy. Run ruff, ty and the
 relevant tests before pushing.
@@ -46,22 +46,9 @@ targeting `severity:critical` opens the pull requests. Dependabot PRs never depl
 author, not only by label) and skip the full suite; the full suite runs on the
 merge commit instead, so tagging is still gated on it.
 
-`dependabot-claude-review.yml` posts a "does this bump break anything?"
-verdict. Its shape is deliberate:
-
-- It runs on `pull_request_target`, because a Dependabot `pull_request` run
-  has no secrets and a read-only token. Secrets are therefore in scope, so it
-  **never checks out or runs the PR's code** — Claude gets the trusted base
-  branch and read-only tools only.
-- Claude returns the verdict as structured output and a separate trusted step
-  posts it: a multi-line comment body passed as a shell argument is refused by
-  Claude Code's permission matcher while the run still exits green. When no
-  verdict comes back, the step comments the failure and fails the job.
-- It passes `github_token` explicitly, because the action's default OIDC
-  token exchange is rejected for `pull_request_target` events; the comment is
-  therefore authored by `github-actions[bot]`. `allowed_bots:
-  "dependabot[bot]"` lets the bot-triggered run past the action's human-actor
-  check.
+The "does this bump break anything?" judgement is not a workflow: a scheduled
+Claude Code session reviews the weekly Dependabot PR on Monday mornings, after
+the 06:00 Europe/Athens run has opened it.
 
 ## Security scanning
 

@@ -15,7 +15,7 @@ from helpers.announcements import get_pending_announcement
 from helpers.auth_utils import clean_credential, has_whitespace
 from helpers.current_user import current_school_admin as current_user
 from helpers.render import render_template
-from helpers.utils import clamp_page, wants_fragment, wants_json
+from helpers.utils import clamp_page, scalars_together, wants_fragment, wants_json
 from models import (
     Attendance,
     Donation,
@@ -46,27 +46,15 @@ def require_school_admin():
 @school_admin_bp.route("/")
 def dashboard():
     school = current_user.school
-    learner_count = db.session.scalar(
-        db.select(db.func.count()).select_from(Learner).filter_by(school_id=school.id)
+    learner_count, volunteer_count, teacher_count, total_hours, total_donations_cents = scalars_together(
+        db.select(db.func.count()).select_from(Learner).filter_by(school_id=school.id),
+        db.select(db.func.count()).select_from(Volunteer).filter_by(school_id=school.id),
+        db.select(db.func.count()).select_from(Teacher).filter_by(school_id=school.id),
+        Attendance.programme_hours_select().where(Learner.school_id == school.id),
+        db.select(db.func.sum(Donation.amount)).filter_by(school_id=school.id),
     )
-    volunteer_count = db.session.scalar(
-        db.select(db.func.count()).select_from(Volunteer).filter_by(school_id=school.id)
-    )
-    teacher_count = db.session.scalar(
-        db.select(db.func.count()).select_from(Teacher).filter_by(school_id=school.id)
-    )
-
-    learner_ids = db.session.scalars(
-        db.select(Learner.id).filter_by(school_id=school.id)
-    ).all()
-    total_hours = db.session.scalar(
-        db.select(db.func.sum(Attendance.duration))
-        .where(Attendance.user_id.in_(learner_ids), Attendance.is_present)
-    ) or 0
-
-    total_donations_cents = db.session.scalar(
-        db.select(db.func.sum(Donation.amount)).filter_by(school_id=school.id)
-    ) or 0
+    total_hours = float(total_hours or 0)
+    total_donations_cents = total_donations_cents or 0
     recent_donations = db.session.scalars(
         db.select(Donation)
         .filter_by(school_id=school.id)
@@ -92,14 +80,9 @@ def people():
     `?<kind>_page=` so paging one never resets the other two."""
     school = current_user.school
 
-    teacher_total = db.session.scalar(
-        db.select(db.func.count()).select_from(Teacher).filter_by(school_id=school.id)
-    )
-    learner_total = db.session.scalar(
-        db.select(db.func.count()).select_from(Learner).filter_by(school_id=school.id)
-    )
-    volunteer_total = db.session.scalar(
-        db.select(db.func.count()).select_from(Volunteer).filter_by(school_id=school.id)
+    teacher_total, learner_total, volunteer_total = scalars_together(
+        *(db.select(db.func.count()).select_from(model).filter_by(school_id=school.id)
+          for model in (Teacher, Learner, Volunteer))
     )
     teacher_page, teacher_page_count = clamp_page(teacher_total, _PAGE_SIZE, arg="teacher_page")
     learner_page, learner_page_count = clamp_page(learner_total, _PAGE_SIZE, arg="learner_page")
@@ -347,13 +330,13 @@ def attendance():
     `learner_detail` preview and link out to via `?teacher=`/`?volunteer=`/
     `?learner=`."""
     school = current_user.school
-    learner_ids = db.session.scalars(
-        db.select(Learner.id).filter_by(school_id=school.id)
-    ).all()
     teacher_id_filter = request.args.get("teacher", type=int)
     learner_id_filter = request.args.get("learner", type=int)
     volunteer_id_filter = request.args.get("volunteer", type=int)
 
+    # The school's learners as a subquery, not a fetched id list: one round
+    # trip fewer, and no IN list that grows with the school.
+    learner_ids = db.select(Learner.id).filter_by(school_id=school.id)
     stmt = db.select(Attendance).where(Attendance.user_id.in_(learner_ids))
     if teacher_id_filter:
         stmt = stmt.where(Attendance.teacher_id == teacher_id_filter)
@@ -362,18 +345,17 @@ def attendance():
     if volunteer_id_filter:
         stmt = stmt.where(Attendance.partner_id == volunteer_id_filter)
 
-    total = db.session.scalar(db.select(db.func.count()).select_from(stmt.subquery()))
+    total, total_hours = db.session.execute(
+        stmt.with_only_columns(db.func.count(Attendance.id), db.func.coalesce(db.func.sum(Attendance.duration), 0.0))
+    ).one()
     page, page_count = clamp_page(total, _PAGE_SIZE)
-    total_hours = round(
-        db.session.scalar(
-            stmt.with_only_columns(db.func.coalesce(db.func.sum(Attendance.duration), 0.0))
-        ) or 0.0, 1
-    )
+    total_hours = round(total_hours or 0.0, 1)
     records = db.session.scalars(
         stmt.order_by(Attendance.date.desc())
         .offset((page - 1) * _PAGE_SIZE)
         .limit(_PAGE_SIZE)
     ).all()
+    Attendance.load_people(records)
     ctx = {
         "school": school,
         "records": records,

@@ -70,9 +70,10 @@ def reset_module_caches():
 
     yield
 
-    from helpers import i18n
+    from helpers import cache, i18n
     from helpers.ai import loop
 
+    cache.clear()
     i18n._translations_cache.clear()
     loop._classification_logged.cache_clear()
 

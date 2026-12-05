@@ -51,9 +51,12 @@ would waste slots on pairs that then fail.
 - Capacity: a volunteer holds up to `match_capacity` learners; matching and
   unmatching go through `teacher_ops` / `Learner.unmatch()` so `is_matched`
   stays right on both sides ([../backend/data-model.md](../backend/data-model.md)).
-- The AI assistant's `preview_auto_match` is deliberately narrower: it only
-  fills open slots with unmatched learners, because a staged change that
-  silently breaks up an existing pair is not something to approve blind.
+- The AI assistant runs the same planner (`teacher_ops.plan_rebalance`) as
+  the button. `stage_auto_match` stages the whole plan as **one** change,
+  applied through the same `apply_moves`: a swap between two full volunteers
+  only lands when both moves go together. Its review card lists every learner
+  whose pairing changes, and applying it asks for confirmation, since it can
+  break up existing pairs.
 
 ## Showing pairs
 

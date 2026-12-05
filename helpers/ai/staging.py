@@ -734,3 +734,47 @@ register(WriteOp(
         ),
     ),
 ))
+
+
+def _auto_match_build(teacher: Teacher, args: dict[str, Any], resolved: dict[str, Any]) -> tuple[None, None, dict[str, Any], str]:
+    """Review card for a whole Auto-Match plan: one line per learner whose pairing changes.
+
+    No `before`: the plan spans many rows, and `apply_moves` already skips a
+    pair that no longer fits, so the change is never reported stale.
+
+    Args:
+        teacher (Teacher): Teacher logging the plan.
+        args (dict[str, Any]): Tool arguments (`moves`).
+        resolved (dict[str, Any]): From `teacher_ops.validate_apply_planned_moves`.
+
+    Returns:
+        tuple[None, None, dict[str, Any], str]: `(pk, before, after, summary)`.
+    """
+    volunteers, current = resolved["volunteers"], resolved["current"]
+
+    def who(volunteer_id: int | None) -> str:
+        if volunteer_id is None:
+            return "nobody"
+        volunteer = volunteers[volunteer_id]
+        return _name(volunteer, volunteer.email)
+
+    lines = []
+    for learner_id, volunteer_id in resolved["moves"].items():
+        learner = resolved["learners"][learner_id]
+        lines.append(f"{_name(learner, learner.username)}: {who(current.get(learner_id))} → {who(volunteer_id)}")
+    moved = sum(1 for lid in resolved["moves"] if lid in current)
+    summary = f"Auto-Match: {len(lines)} change(s), {moved} of them moving an existing pair"
+    return None, None, {"moves": "; ".join(lines)}, summary
+
+
+register(WriteOp(
+    name="stage_auto_match",
+    entity="Learner",
+    op="update",
+    validate=lambda teacher, a: teacher_ops.validate_apply_planned_moves(teacher, a["moves"]),
+    apply=lambda teacher, a: teacher_ops.apply_planned_moves(teacher, a["moves"]),
+    # Applied as one plan: a swap between two full volunteers only lands when
+    # both moves go together, so the moves are not editable one by one.
+    fields=[DiffField("moves", "", editable=False, label="changes")],
+    build=_auto_match_build,
+))

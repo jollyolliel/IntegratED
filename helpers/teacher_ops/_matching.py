@@ -8,6 +8,8 @@ from helpers.matching import (
     SPREAD_PENALTIES,
     WEIGHT_MULTIPLIERS,
     MatchLevels,
+    ScoreMatrix,
+    Scorer,
 )
 from helpers.refusal import Refusal
 from helpers.teacher_ops._shared import MAX_VOLUNTEER_CAPACITY, _owned
@@ -234,6 +236,89 @@ def _pair(learner: Learner, volunteer: Volunteer) -> None:
     volunteer.is_matched = True
 
 
+class MatchPlan(TypedDict):
+    """One matching run, computed but not applied."""
+
+    learners: list[Learner]
+    volunteers: list[Volunteer]
+    # learner id -> volunteer id they end up with, `None` meaning nobody. Only
+    # learners whose pairing the run changes.
+    moves: dict[int, int | None]
+    current: dict[int, int]
+    # Every pair's score, as the run that produced `moves` computed them.
+    scores: ScoreMatrix
+
+
+def _own_roster(teacher: Teacher) -> tuple[list[Learner], list[Volunteer]]:
+    """Every learner and volunteer the teacher owns.
+
+    The matching pool is the teacher's own roster, not the school:
+    `match_pair` refuses a row owned by a colleague, and a rejected pair has
+    already spent its volunteer's slot inside the matcher, so a wider pool
+    burns slots and leaves own learners unmatched.
+
+    Args:
+        teacher (Teacher): The owning teacher.
+
+    Returns:
+        tuple[list[Learner], list[Volunteer]]: Their learners and volunteers.
+    """
+    learners = list(db.session.scalars(db.select(Learner).filter_by(teacher_id=teacher.id)).all())
+    volunteers = list(db.session.scalars(db.select(Volunteer).filter_by(teacher_id=teacher.id)).all())
+    return learners, volunteers
+
+
+def plan_rebalance(teacher: Teacher) -> MatchPlan | None:
+    """Runs the matcher over the teacher's whole own roster without touching it.
+
+    The pool is every learner and every volunteer the teacher owns, matched or
+    not, because the matcher spreads learners across volunteers and can only
+    do that if it may move a pairing as well as create one. A roster with no
+    unmatched learners left would otherwise be frozen in whatever shape the
+    first run — or the seeder — happened to leave it. Pairings the run would
+    have made anyway are left alone (`KEEP_BONUS` settles ties in the
+    incumbent's favour), so running it twice proposes nothing the second time.
+
+    Args:
+        teacher (Teacher): The owning teacher; their saved match settings pick
+            factor importance and spread strength.
+
+    Returns:
+        MatchPlan | None: The plan, or None when the roster has no learners or
+            no volunteers.
+    """
+    # The teacher's own roster, not the whole school — `teacher_ops.match_pair`
+    # refuses a row owned by a colleague, and a rejected pair has already spent
+    # its volunteer's slot inside the matcher, so a wider pool burns slots and
+    # leaves own learners unmatched.
+    if not teacher.school_id:
+        raise Refusal("You are not assigned to a school, so matching has no pool to draw from.")
+    learners, volunteers = _own_roster(teacher)
+    if not learners or not volunteers:
+        return None
+
+    # Full capacity, not open slots: everyone is being placed from scratch, so
+    # the learners a volunteer already holds are part of what's being decided
+    # rather than a head start on their tier.
+    capacities = {v.id: v.capacity for v in volunteers}
+    current = {l.id: l.volunteer_id for l in learners if l.volunteer_id}
+
+    matches, scores = Scorer.for_teacher(teacher.match_settings).match_all(
+        learners, volunteers, capacities=capacities, keep=current,
+    )
+    # `None` — "ends up with nobody" — is only reachable when the roster has
+    # more learners than slots.
+    moves = {
+        learner.id: (volunteer.id if volunteer else None)
+        for learner, volunteer in matches
+        if (volunteer.id if volunteer else None) != current.get(learner.id)
+    }
+    return {
+        "learners": learners, "volunteers": volunteers, "moves": moves,
+        "current": current, "scores": scores,
+    }
+
+
 class AppliedMoves(TypedDict):
     """What `apply_moves` did."""
 
@@ -338,6 +423,73 @@ def assign_unassigned(teacher: Teacher, dry_run: bool = False, all_schools: bool
             db.session.commit()
 
     return {"learners": learners, "volunteers": volunteers}
+
+
+def parse_moves(raw: object) -> dict[int, int | None] | None:
+    """Approved moves sent back from a preview, or None if malformed.
+
+    Args:
+        raw (object): A list of `{"learner_id": int, "volunteer_id": int | None}`.
+
+    Returns:
+        dict[int, int | None] | None: learner id -> volunteer id.
+    """
+    if not isinstance(raw, list):
+        return None
+    moves: dict[int, int | None] = {}
+    for item in raw:
+        if not isinstance(item, dict):
+            return None
+        learner_id, volunteer_id = item.get("learner_id"), item.get("volunteer_id")
+        if not isinstance(learner_id, int) or isinstance(learner_id, bool):
+            return None
+        if volunteer_id is not None and (not isinstance(volunteer_id, int) or isinstance(volunteer_id, bool)):
+            return None
+        moves[learner_id] = volunteer_id
+    return moves
+
+
+def validate_apply_planned_moves(teacher: Teacher, raw_moves: object) -> dict[str, Any]:
+    """Normalize an Auto-Match plan's moves; every learner and volunteer must be the teacher's own.
+
+    Moves the roster already reflects are dropped, so `moves` holds only real changes.
+
+    Args:
+        teacher (Teacher): Owning teacher.
+        raw_moves (object): A list of `{"learner_id", "volunteer_id"}`, as `parse_moves` reads.
+
+    Returns:
+        dict[str, Any]: `{"moves", "current", "learners", "volunteers"}` — the
+            last two keyed by id, for building a review summary.
+    """
+    moves = parse_moves(raw_moves)
+    if moves is None:
+        raise Refusal("Each move needs a learner_id and a volunteer_id (or null).")
+    learners = {lid: _owned(Learner, lid, teacher, "learner") for lid in moves}
+    volunteers = {
+        vid: _owned(Volunteer, vid, teacher, "volunteer")
+        for vid in {*moves.values(), *(l.volunteer_id for l in learners.values())}
+        if vid is not None
+    }
+    current = {lid: l.volunteer_id for lid, l in learners.items() if l.volunteer_id}
+    moves = {lid: vid for lid, vid in moves.items() if vid != current.get(lid)}
+    if not moves:
+        raise Refusal("Those moves are already how the roster stands.")
+    return {"moves": moves, "current": current, "learners": learners, "volunteers": volunteers}
+
+
+def apply_planned_moves(teacher: Teacher, raw_moves: object) -> AppliedMoves:
+    """Validate an Auto-Match plan's moves and apply them with `apply_moves`.
+
+    Args:
+        teacher (Teacher): Owning teacher.
+        raw_moves (object): A list of `{"learner_id", "volunteer_id"}`.
+
+    Returns:
+        AppliedMoves: Pairs made, pairs skipped, and learners moved.
+    """
+    resolved = validate_apply_planned_moves(teacher, raw_moves)
+    return apply_moves(teacher, resolved["moves"], resolved["current"])
 
 
 def validate_unmatch_pair(teacher: Teacher, learner_id: int) -> dict[str, Any]:

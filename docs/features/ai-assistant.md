@@ -47,7 +47,8 @@ re-deriving.
 2. A `WriteOp` in `staging.py`. Each `DiffField.normalize` must match how
    `build` produced `before` — they're compared literally, and a mismatch
    makes every change read as stale.
-3. An `@ai_tool(writes=True)` in `tools/writes.py` that stages it.
+3. A `staged_tool(...)` declaration in `tools/writes.py` with the same name
+   (or an `@ai_tool(writes=True)` when one call stages several changes).
 4. If destructive, add it to the panel's `DESTRUCTIVE` list
    (`assistant_panel.jx`) so applying asks for confirmation.
 

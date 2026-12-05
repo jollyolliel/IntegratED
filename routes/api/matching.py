@@ -7,25 +7,12 @@ from flask_login import login_required
 
 from extensions import db
 from helpers import teacher_ops
-from helpers.ai.tools.domain import learner_name, volunteer_name
 from helpers.analytics import capture_event
 from helpers.current_user import current_teacher as current_user
-from helpers.matching import ScoreMatrix, Scorer, match_band
-from models import Learner, Teacher, Volunteer
+from helpers.matching import match_band
+from helpers.teacher_ops import learner_name, volunteer_name
+from models import Learner, Teacher
 from routes.api import api_bp
-
-
-class MatchPlan(TypedDict):
-    """One matching run, computed but not applied."""
-
-    learners: list[Learner]
-    volunteers: list[Volunteer]
-    # learner id -> volunteer id they end up with, `None` meaning nobody. Only
-    # learners whose pairing the run changes.
-    moves: dict[int, int | None]
-    current: dict[int, int]
-    # Every pair's score, as the run that produced `moves` computed them.
-    scores: ScoreMatrix
 
 
 class MatchScore(TypedDict):
@@ -71,81 +58,6 @@ def _teacher_or_error() -> tuple[Teacher, None] | tuple[None, tuple[Response, in
     return current_user, None
 
 
-def _plan(teacher: Teacher) -> MatchPlan | None:
-    """Runs the matcher over the teacher's whole own roster without touching it.
-
-    The pool is every learner and every volunteer the teacher owns, matched or
-    not, because the matcher spreads learners across volunteers and can only
-    do that if it may move a pairing as well as create one. A roster with no
-    unmatched learners left would otherwise be frozen in whatever shape the
-    first run — or the seeder — happened to leave it. Pairings the run would
-    have made anyway are left alone (`KEEP_BONUS` settles ties in the
-    incumbent's favour), so running it twice proposes nothing the second time.
-
-    Args:
-        teacher (Teacher): The owning teacher; their saved match settings pick
-            factor importance and spread strength.
-
-    Returns:
-        MatchPlan | None: The plan, or None when the roster has no learners or
-            no volunteers.
-    """
-    # The teacher's own roster, not the whole school — `teacher_ops.match_pair`
-    # refuses a row owned by a colleague, and a rejected pair has already spent
-    # its volunteer's slot inside the matcher, so a wider pool burns slots and
-    # leaves own learners unmatched.
-    learners = list(db.session.scalars(db.select(Learner).filter_by(teacher_id=teacher.id)).all())
-    volunteers = list(db.session.scalars(db.select(Volunteer).filter_by(teacher_id=teacher.id)).all())
-    if not learners or not volunteers:
-        return None
-
-    # Full capacity, not open slots: everyone is being placed from scratch, so
-    # the learners a volunteer already holds are part of what's being decided
-    # rather than a head start on their tier.
-    capacities = {v.id: v.capacity for v in volunteers}
-    current = {l.id: l.volunteer_id for l in learners if l.volunteer_id}
-
-    matches, scores = Scorer.for_teacher(teacher.match_settings).match_all(
-        learners, volunteers, capacities=capacities, keep=current,
-    )
-    # `None` — "ends up with nobody" — is only reachable when the roster has
-    # more learners than slots.
-    moves = {
-        learner.id: (volunteer.id if volunteer else None)
-        for learner, volunteer in matches
-        if (volunteer.id if volunteer else None) != current.get(learner.id)
-    }
-    return {
-        "learners": learners, "volunteers": volunteers, "moves": moves,
-        "current": current, "scores": scores,
-    }
-
-
-def _parse_moves(raw: object) -> dict[int, int | None] | None:
-    """Approved moves sent back from a preview, or None if malformed.
-
-    Args:
-        raw (object): The request's `moves` value — a list of
-            `{"learner_id": int, "volunteer_id": int | None}`.
-
-    Returns:
-        dict[int, int | None] | None: learner id -> volunteer id.
-    """
-    if not isinstance(raw, list):
-        return None
-    moves: dict[int, int | None] = {}
-    for item in raw:
-        if not isinstance(item, dict):
-            return None
-        learner_id, volunteer_id = item.get("learner_id"), item.get("volunteer_id")
-        if not isinstance(learner_id, int) or isinstance(learner_id, bool):
-            return None
-        if volunteer_id is not None and (not isinstance(volunteer_id, int) or isinstance(volunteer_id, bool)):
-            return None
-        moves[learner_id] = volunteer_id
-    return moves
-
-
 @api_bp.route("/matching/preview", methods=["POST"])
 @login_required
 def api_preview_matching():
@@ -168,7 +80,7 @@ def api_preview_matching():
     if teacher is None:
         return error
 
-    plan = _plan(teacher)
+    plan = teacher_ops.plan_rebalance(teacher)
     if plan is None:
         return jsonify({
             "status": "no_op", "moves": [], "volunteers": [], "unchanged_count": 0,
@@ -248,7 +160,7 @@ def api_run_matching():
     )
 
     if from_preview:
-        moves = _parse_moves(raw_moves)
+        moves = teacher_ops.parse_moves(raw_moves)
         if moves is None:
             return jsonify({"error": "Invalid moves"}), 400
         # Own roster only. `teacher_ops.match_pair` / `unmatch_pair` refuse a
@@ -265,7 +177,7 @@ def api_run_matching():
         # A move the roster already reflects is not a change to apply.
         moves = {lid: vid for lid, vid in moves.items() if vid != current.get(lid)}
     else:
-        plan = _plan(teacher)
+        plan = teacher_ops.plan_rebalance(teacher)
         if plan is None:
             return jsonify({"status": "no_op", "message": "Your roster has no learners or no volunteers to match them with yet."})
         moves, current = plan["moves"], plan["current"]

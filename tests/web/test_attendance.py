@@ -264,3 +264,78 @@ def test_attendance_history_can_filter_by_status(client, db_session, authenticat
     assert response.status_code == 200
     solo_record = db_session.scalars(select(Attendance).filter_by(user_id=solo.id)).one()
     assert f'data-record-id="{solo_record.id}"' in response.get_data(as_text=True)
+
+
+@pytest.fixture
+def volunteer_with_two_learners(db_session, school, teacher):
+    volunteer = make_volunteer(db_session, school, teacher, email="group@example.com")
+    first = make_learner(db_session, school, teacher, username="first")
+    second = make_learner(db_session, school, teacher, username="second")
+    for learner in (first, second):
+        learner.volunteer_match = volunteer
+        learner.is_matched = True
+    volunteer.is_matched = True
+    db_session.commit()
+    return volunteer, first, second
+
+
+def _volunteer_rows(db_session, volunteer):
+    return db_session.scalars(select(Attendance).filter_by(user_id=volunteer.id)).all()
+
+
+@pytest.mark.parametrize("order", ["present_first", "absent_first"])
+def test_logging_pairs_one_at_a_time_gives_the_volunteer_the_same_day_as_the_register(
+    db_session, teacher, volunteer_with_two_learners, order
+):
+    """The assistant logs one pair per staged write; the volunteer's day must still cover every learner they held."""
+    from helpers import teacher_ops
+
+    volunteer, first, second = volunteer_with_two_learners
+    present = {"learner_id": first.id, "volunteer_id": volunteer.id, "is_present": True, "duration": 1.5}
+    absent = {"learner_id": second.id, "volunteer_id": volunteer.id, "is_present": False}
+    pairs = [present, absent] if order == "present_first" else [absent, present]
+
+    for pair in pairs:
+        teacher_ops.log_attendance_pair(teacher, "2026-08-10", pair)
+
+    (row,) = _volunteer_rows(db_session, volunteer)
+    assert row.is_present is True
+    assert row.duration == 1.5
+    assert row.partner_id is None
+
+
+def test_relogging_one_pair_lowers_the_volunteer_day_when_it_is_their_only_learner(
+    db_session, teacher, volunteer_with_two_learners
+):
+    from helpers import teacher_ops
+
+    volunteer, first, _ = volunteer_with_two_learners
+    pair = {"learner_id": first.id, "volunteer_id": volunteer.id, "is_present": True}
+
+    teacher_ops.log_attendance_pair(teacher, "2026-08-10", {**pair, "duration": 3})
+    teacher_ops.log_attendance_pair(teacher, "2026-08-10", {**pair, "duration": 1})
+
+    (row,) = _volunteer_rows(db_session, volunteer)
+    assert row.duration == 1
+    assert row.partner_id == first.id
+
+
+def test_register_and_assistant_agree_on_a_volunteer_holding_two_learners(
+    client, db_session, authenticated_teacher, teacher, volunteer_with_two_learners
+):
+    from helpers import teacher_ops
+
+    volunteer, first, second = volunteer_with_two_learners
+    assert log_attendance(client, [
+        {"learner_id": first.id, "volunteer_id": volunteer.id, "status": "present", "duration": 2},
+        {"learner_id": second.id, "volunteer_id": volunteer.id, "status": "present", "duration": 2},
+    ]).status_code == 200
+
+    # The assistant then marks one learner absent; the other still sat for 2 h.
+    teacher_ops.log_attendance_pair(
+        teacher, "2026-08-10", {"learner_id": second.id, "volunteer_id": volunteer.id, "is_present": False})
+
+    (row,) = _volunteer_rows(db_session, volunteer)
+    assert row.is_present is True
+    assert row.duration == 2
+    assert row.partner_id is None

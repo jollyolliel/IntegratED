@@ -84,7 +84,7 @@ def staged(db_session, authenticated_teacher):
     volunteer = make_volunteer(db_session, school, teacher)
     record = make_attendance(db_session, teacher, learner, duration=1.0)
     result = writes.update_attendance(
-        ToolContext(teacher=teacher), record.id, duration=2.5
+        ToolContext(teacher=teacher), record.id, record.date.date().isoformat(), duration=2.5
     )
     return {
         "teacher": teacher,
