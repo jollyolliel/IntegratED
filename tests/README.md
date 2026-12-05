@@ -111,5 +111,5 @@ No application code was changed to accommodate them.
 | Defect | Pinned by |
 |---|---|
 | `POST /api/map/question` returns a 500 `"Configuration error"` when no `MapQuestion` rows are authored, so a fresh install shows a 500 to the first learner | `web/test_api.py::test_an_unconfigured_placement_test_answers_with_a_configuration_error` |
-| `/admin/impersonate/stop` carries no `@login_required` and no `@admin_required`. It only pops a session key and redirects, so the effect is harmless — but the gate is missing | `web/test_authorization.py::test_impersonate_stop_is_a_harmless_no_op_when_signed_out` |
+| `/admin/impersonate/stop` is exempt from the admin blueprint's role gate. It only pops a session key and redirects, so the effect is harmless — but the gate is missing | `web/test_authorization.py::test_impersonate_stop_is_a_harmless_no_op_when_signed_out` |
 | The AI assistant sees only local-table columns, so `name` — which lives on the `users` base table — is not queryable on `Learner` or `Volunteer` | `unit/test_ai_scope.py::test_base_class_columns_are_not_filterable_on_a_subclass` |

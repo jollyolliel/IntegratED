@@ -3,7 +3,6 @@ from flask import redirect, request, url_for
 from extensions import db
 from helpers.analytics import capture_event
 from helpers.announcements import get_pending_announcement
-from helpers.auth_utils import match_required
 from helpers.current_user import current_learner as current_user
 from helpers.gamification import (
     FACE_CATEGORIES,
@@ -56,7 +55,6 @@ def learner_dashboard():
 
 
 @learner_bp.route("/survey", methods=["GET", "POST"])
-@match_required(redirect_to="learner.learner_map_intro")
 def learner_survey():
     if request.method == "POST":
         languages = [l for l in request.form.getlist("languages") if l != "None"]

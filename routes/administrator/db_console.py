@@ -24,7 +24,6 @@ from flask import (
     request,
     url_for,
 )
-from flask_login import login_required
 from sqlalchemy import and_, column, delete, func, insert, select, table, text, update
 from sqlalchemy import inspect as sa_inspect
 from sqlalchemy.dialects import postgresql
@@ -35,7 +34,7 @@ from sqlalchemy.sql.expression import TableClause
 from extensions import db
 from helpers.render import render_template
 from helpers.utils import clamp_page, utcnow_naive, wants_fragment
-from routes.administrator import admin_required, administrator_bp
+from routes.administrator import administrator_bp
 
 # ===================== DB Stats =====================
 
@@ -121,8 +120,6 @@ def _build_db_stats():
     return stats, all_tables
 
 @administrator_bp.route("/db")
-@login_required
-@admin_required
 def db_stats():
     """Landing page for the DB console: per-table counts + DB size, no query
     run yet. `db_query` below renders the same page with a query result or
@@ -140,8 +137,6 @@ def db_stats():
     )
 
 @administrator_bp.route("/db/query", methods=["POST"])
-@login_required
-@admin_required
 def db_query():
     """Run an admin-typed SQL string and show up to 100 rows. Two guards:
     `_safe_is_select` refuses anything that isn't one SELECT, and
@@ -297,8 +292,6 @@ def _parse_focus(cols_info):
     return col, value
 
 @administrator_bp.route("/db/table/<table_name>")
-@login_required
-@admin_required
 def db_table(table_name):
     """Paginated raw dump of one table, any table the DB has — `table_name`
     is only checked against the live DB's own table list, not against a
@@ -369,8 +362,6 @@ def db_table(table_name):
     return render_template("@pages/administrator/db_table.jx", **ctx)
 
 @administrator_bp.route("/db/table/<table_name>/update-row", methods=["POST"])
-@login_required
-@admin_required
 def db_update_row(table_name):
     """Update one row in any table by primary key, bypassing every ORM
     validator/hook a model would normally run (password hashing, cascades,
@@ -404,8 +395,6 @@ def db_update_row(table_name):
         return jsonify({"error": _db_error_message(e)}), 500
 
 @administrator_bp.route("/db/table/<table_name>/delete-row", methods=["POST"])
-@login_required
-@admin_required
 def db_delete_row(table_name):
     """Delete one row by primary key from any table — a raw `DELETE`, so no
     cascade/unmatch logic a model-level delete would trigger runs here.
@@ -440,8 +429,6 @@ def db_delete_row(table_name):
         return jsonify({"error": _db_error_message(e)}), 500
 
 @administrator_bp.route("/db/table/<table_name>/add-row", methods=["POST"])
-@login_required
-@admin_required
 def db_add_row(table_name):
     """Insert one row into any table from raw column values — no model
     validation, no default/hook logic (e.g. no password hashing if the
@@ -488,8 +475,6 @@ def _export_rows(tbl: TableClause):
     ]
 
 @administrator_bp.route("/db/export")
-@login_required
-@admin_required
 def db_export_full():
     """Dump every table to one JSON file — full fidelity, no column
     filtering, including password hashes and any other sensitive fields.
@@ -513,8 +498,6 @@ def db_export_full():
     )
 
 @administrator_bp.route("/db/export/<table_name>")
-@login_required
-@admin_required
 def db_export_table(table_name):
     """Single-table counterpart to `db_export_full` — same no-filtering
     caveat applies, and the output shape (a bare JSON array of row objects)
@@ -593,8 +576,6 @@ def _check_rows(tbl: TableClause, rows):
             _col(tbl, key)
 
 @administrator_bp.route("/db/import", methods=["POST"])
-@login_required
-@admin_required
 def db_import():
     """Restore or merge a JSON export back into the DB. The most destructive
     route in the admin panel — no confirmation step beyond the form itself,

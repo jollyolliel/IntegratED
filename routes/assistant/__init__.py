@@ -22,11 +22,10 @@ Layout:
 
 import logging
 
-from flask import Blueprint, abort
-from flask_login import login_required
+from flask import Blueprint
 
 from extensions import limiter
-from helpers.current_user import current_teacher as current_user
+from helpers.auth_utils import require_role
 
 logger = logging.getLogger(__name__)
 
@@ -35,12 +34,7 @@ limiter.limit("20 per minute")(assistant_bp)
 
 MAX_MESSAGE_CHARS = 2000
 
-
-@assistant_bp.before_request
-@login_required
-def limit_to_teachers():
-    if current_user.user_type != "teacher":
-        abort(403)
+require_role(assistant_bp, "teacher")
 
 
 # Imported at the bottom so each submodule's `@assistant_bp.route(...)`

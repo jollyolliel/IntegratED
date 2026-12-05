@@ -12,21 +12,14 @@ Layout:
 module is still initializing, because `teacher_bp` is already bound in
 `routes.teacher`'s namespace by the time the bottom-of-file imports run.
 """
-from flask import Blueprint, abort
-from flask_login import login_required
+from flask import Blueprint
 
 from extensions import limiter
-from helpers.current_user import current_teacher as current_user
+from helpers.auth_utils import require_role
 
 teacher_bp = Blueprint("teacher", __name__, url_prefix="/teacher")
 limiter.limit("120 per minute")(teacher_bp)
-
-
-@teacher_bp.before_request
-@login_required
-def limit_to_teachers():
-    if current_user.user_type != "teacher":
-        abort(403)
+require_role(teacher_bp, "teacher")
 
 
 # Imported at the bottom so each submodule's `@teacher_bp.route(...)`

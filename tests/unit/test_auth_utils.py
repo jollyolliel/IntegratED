@@ -1,28 +1,70 @@
 import pytest
 
-from helpers.auth_utils import limit_to_type
-
 pytestmark = pytest.mark.unit
 
 
-def test_limit_to_type_allows_matching_authenticated_user(app, teacher):
-    from flask_login import login_user
+@pytest.fixture
+def gated(app):
+    """A throwaway blueprint gated to teachers, with one exempt route; `use` signs a user in."""
+    from flask import Blueprint, Flask
+    from flask_login import LoginManager, login_user
 
-    with app.test_request_context("/"):
-        login_user(teacher)
+    from helpers.auth_utils import require_role
 
-        assert limit_to_type("teacher") is None
+    gated_app = Flask(__name__)
+    gated_app.config.update(SECRET_KEY="x", TESTING=True)
+    manager = LoginManager(gated_app)
+    users = {}
+    manager.user_loader(lambda user_id: users.get(user_id))
+    # The app's own login endpoint name, which the shared login manager redirects to.
+    gated_app.add_url_rule("/login", "auth.login", lambda: "login")
+
+    blueprint = Blueprint("area", __name__)
+    blueprint.add_url_rule("/inside", "inside", lambda: "inside")
+    blueprint.add_url_rule("/open", "open", lambda: "open")
+    require_role(blueprint, "teacher", exempt={"area.open"})
+    gated_app.register_blueprint(blueprint)
+
+    @gated_app.route("/as/<user_id>")
+    def sign_in_as(user_id):
+        login_user(users[user_id])
+        return "ok"
+
+    client = gated_app.test_client()
+
+    def use(user):
+        users[str(user.id)] = user
+        client.get(f"/as/{user.id}")
+        return client
+
+    return client, use
 
 
-def test_limit_to_type_rejects_a_different_role(app, learner):
-    from flask_login import login_user
-    from werkzeug.exceptions import Forbidden
+def test_require_role_lets_the_role_through(gated, teacher):
+    _client, use = gated
 
-    with app.test_request_context("/"):
-        login_user(learner)
+    assert use(teacher).get("/inside").get_data(as_text=True) == "inside"
 
-        with pytest.raises(Forbidden):
-            limit_to_type("teacher")
+
+def test_require_role_refuses_another_role(gated, learner):
+    _client, use = gated
+
+    assert use(learner).get("/inside").status_code == 403
+
+
+def test_require_role_sends_a_signed_out_visitor_to_login(gated):
+    client, _use = gated
+
+    response = client.get("/inside")
+
+    assert response.status_code == 302
+    assert response.headers["Location"].startswith("/login?next=")
+
+
+def test_require_role_leaves_an_exempt_route_open(gated):
+    client, _use = gated
+
+    assert client.get("/open").get_data(as_text=True) == "open"
 
 
 # ── usernames are one namespace across every role that signs in with one ─────

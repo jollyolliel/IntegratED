@@ -5,12 +5,11 @@ from flask import (
     request,
     url_for,
 )
-from flask_login import login_required
 
 from extensions import db, limiter
 from helpers.analytics import capture_event
 from helpers.announcements import get_pending_announcement
-from helpers.auth_utils import match_required
+from helpers.auth_utils import require_role
 from helpers.current_user import current_volunteer as current_user
 from helpers.documents import render_worksheet_html
 from helpers.learning import get_pair_learning_snapshot
@@ -34,14 +33,17 @@ limiter.limit("120 per minute")(volunteer_bp)
 # newest first — no full paged archive exists for this list yet.
 _ASSIGNMENTS_PREVIEW_SIZE = 7
 
+require_role(volunteer_bp, "volunteer")
+
+
 @volunteer_bp.before_request
-@login_required
-def limit_to_volunteers():
-    if current_user.user_type != "volunteer":
-        abort(403)
+def send_to_the_survey_first():
+    """Every volunteer page waits for the matching survey (runs after the role gate above)."""
+    if not current_user.completed_survey and request.endpoint != "volunteer.volunteer_survey":
+        return redirect(url_for("volunteer.volunteer_survey"))
+    return None
 
 @volunteer_bp.route("/")
-@match_required(completed_survey=True, redirect_to="volunteer.volunteer_survey")
 def volunteer_dashboard():
     volunteer = current_user
     capture_event(str(current_user.id), "dashboard_viewed", properties={"role": "volunteer"})
@@ -76,7 +78,6 @@ def volunteer_dashboard():
     return render_template("@pages/volunteer/dashboard.jx", **context)
 
 @volunteer_bp.route("/my-partner")
-@match_required(completed_survey=True, redirect_to="volunteer.volunteer_survey")
 def volunteer_my_partner():
     volunteer = current_user
     partners = list(volunteer.learner_matches)
@@ -122,13 +123,11 @@ def volunteer_my_partner():
     return render_template("@pages/volunteer/my_partner.jx", **context)
 
 @volunteer_bp.route("/profile")
-@match_required(completed_survey=True, redirect_to="volunteer.volunteer_survey")
 def volunteer_profile():
     capture_event(str(current_user.id), "page_viewed", properties={"page": "volunteer_profile"})
     return render_template("@pages/volunteer/profile.jx", volunteer=current_user)
 
 @volunteer_bp.route("/resources")
-@match_required(completed_survey=True, redirect_to="volunteer.volunteer_survey")
 def volunteer_resources():
     """Browse the worksheet library, load-more at `WORKSHEETS_LIBRARY_PAGE_SIZE`
     and filtered server-side by `?subject=`, `?level=` and `?q=`. `wants_fragment()` (the
@@ -155,7 +154,6 @@ def volunteer_resources():
     )
 
 @volunteer_bp.route("/worksheets/<int:worksheet_id>")
-@match_required(completed_survey=True, redirect_to="volunteer.volunteer_survey")
 def volunteer_worksheet_preview(worksheet_id):
     worksheet = db.session.get(Worksheet, worksheet_id)
     if not worksheet: abort(404)
@@ -171,7 +169,6 @@ def volunteer_worksheet_preview(worksheet_id):
     )
 
 @volunteer_bp.route("/worksheets/<int:worksheet_id>/file")
-@match_required(completed_survey=True, redirect_to="volunteer.volunteer_survey")
 def volunteer_worksheet_file(worksheet_id):
     from helpers.storage import get_bucket
     worksheet = db.session.get(Worksheet, worksheet_id)
@@ -185,7 +182,6 @@ def volunteer_worksheet_file(worksheet_id):
     return storage.send(worksheet.filepath, "application/pdf")
 
 @volunteer_bp.route("/survey", methods=["GET", "POST"])
-@match_required(redirect_to="volunteer.volunteer_dashboard")
 def volunteer_survey():
     if request.method == "POST":
         languages = [l for l in request.form.getlist("languages") if l != "None"]
