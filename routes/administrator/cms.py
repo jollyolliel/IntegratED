@@ -8,6 +8,7 @@ from extensions import db
 from helpers.analytics import capture_event
 from helpers.current_user import current_administrator as current_user
 from helpers.images import IMAGE_TYPES, MAX_IMAGE_BYTES, image_key, sniff_image
+from helpers.public_content import invalidate_about_content
 from helpers.render import render_template
 from helpers.utils import wants_json
 from models import Article, SiteContent, TeamMember
@@ -28,6 +29,7 @@ def update_settings():
         else:
             db.session.add(SiteContent(key=key, value=value))
     db.session.commit()
+    invalidate_about_content()
     flash("Settings updated successfully!", "success")
     return redirect(url_for("administrator.dashboard"))
 
@@ -49,6 +51,7 @@ def create_team_member():
         member = TeamMember(name=name, job=job, strengths=strengths, bio=bio)
         db.session.add(member)
         db.session.commit()
+        invalidate_about_content()
         flash("Team member added successfully!", "success")
         return redirect(url_for("administrator.dashboard"))
 
@@ -66,6 +69,7 @@ def edit_team_member(id):
         member.strengths = request.form.get("strengths")
         member.bio = request.form.get("bio")
         db.session.commit()
+        invalidate_about_content()
         flash("Team member updated successfully!", "success")
         return redirect(url_for("administrator.dashboard"))
 
@@ -79,6 +83,7 @@ def delete_team_member(id):
     member = db.get_or_404(TeamMember, id)
     db.session.delete(member)
     db.session.commit()
+    invalidate_about_content()
     if wants_json():
         return jsonify(success=True, message="Team member removed successfully!")
     flash("Team member removed successfully!", "success")

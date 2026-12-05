@@ -65,10 +65,10 @@ def _session_partners_for(volunteer, records):
     Their own record names at most one learner and often nobody —
     `_collapse_volunteer_sides` nulls `partner_id` for a group of several — so
     the names come from the other side: the learner rows pointing back at this
-    volunteer that day. `_volunteer_records_for` runs the same lookup inverted,
-    one row at a time; this one takes the whole preview in a single query and
-    buckets it by day, bounded to the days those rows cover so it stays
-    preview-sized however long the volunteer's history grows."""
+    volunteer that day. `_volunteer_records_for` runs the same lookup inverted;
+    both take the whole page in a single query and bucket it by day, bounded
+    to the days those rows cover so it stays preview-sized however long the
+    volunteer's history grows."""
     if not records:
         return {}
     days = [record.date.date() for record in records]
@@ -107,8 +107,10 @@ def teacher_dashboard():
     # Auto-assign students/volunteers from the same school
     teacher_ops.assign_unassigned(teacher)
 
-    managed_learners = teacher.managed_learners
+    # Volunteers first: the learners' own load then finds each one already in
+    # the session instead of fetching the same rows a second time.
     managed_volunteers = teacher.managed_volunteers
+    managed_learners = teacher.learners_with_volunteers()
     matched_pairs = build_teacher_pair_summaries(teacher, recommendation_limit=3)
 
     invite_code = get_or_create_invite_code(teacher.school) if teacher.school else None
