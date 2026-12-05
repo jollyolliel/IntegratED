@@ -1,7 +1,7 @@
 """The development seed: what a fresh dev database and dev bucket are filled with.
 
 `seed/seed.toml` says which schools, users, articles, team members and site text to create.
-`seed/files/` mirrors the bucket (`content/` for questions, worksheets and announcements,
+`seed/files/` mirrors the bucket (`content/` for questions and worksheets,
 `worksheets/` for PDFs) and is copied in while the dev bucket is empty. Content is then read
 from the bucket's `content/` exactly as production reads it (helpers/content_source.py).
 Rows from `seed.toml` are insert-only on a natural key, so running it again never duplicates
@@ -58,14 +58,13 @@ def database_is_empty() -> bool:
 
 
 def seed_content(storage: Bucket) -> None:
-    """Import the bucket's sample questions, worksheets and announcements; each step skips what exists.
+    """Import the bucket's sample questions and worksheets; each step skips what exists.
 
     Best-effort: a failing step is reported and the dev server still starts.
 
     Args:
         storage (Bucket): The dev bucket, already filled from `seed/files/`.
     """
-    from helpers.announcements import sync_announcements
     from helpers.content import import_questions
     from helpers.content_source import ContentSourceError, staged_content
     from helpers.worksheet_manifest import sync_worksheet_manifest
@@ -86,11 +85,6 @@ def seed_content(storage: Bucket) -> None:
             except Exception as error:  # noqa: BLE001 - dev-only best-effort seeding, a bad manifest must not stop the app from starting
                 db.session.rollback()
                 print(f" * Worksheet manifest sync skipped: {error}")
-            try:
-                sync_announcements(os.path.join(folder, "announcements.json"))
-            except Exception as error:  # noqa: BLE001 - dev-only best-effort seeding, any failure here must not stop the app from starting
-                db.session.rollback()
-                print(f" * Feature announcement sync skipped: {error}")
     except ContentSourceError:
         print(" * The dev bucket has no content/: delete instance/bucket/ to refill it from seed/files/.")
 

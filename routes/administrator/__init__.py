@@ -5,6 +5,7 @@ Layout:
   db_console.py      raw-SQL query/table browser/export/import tool
   impersonation.py   impersonate / impersonate_stop
   cms.py              site settings, team-member CMS, article CMS
+  announcements.py   "what's new" popup authoring
 """
 
 from functools import wraps
@@ -38,6 +39,7 @@ def admin_required(f):
 # which works because both names already exist in this partially-initialized
 # module's namespace by the time these imports run.
 from routes.administrator import (  # noqa: F401
+    announcements,
     cms,
     db_console,
     impersonation,

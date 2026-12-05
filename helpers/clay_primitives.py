@@ -319,10 +319,12 @@ COMPONENTS: dict[str, Spec] = {
     "WorksheetMeta": Spec(file="templates/components/worksheet_meta.jx", classes=frozenset({"meta-label", "meta-value"})),
     "FeatureAnnouncement": Spec(
         file="templates/components/feature_announcement.jx",
+        props={"mode": Prop(("popup", "editor"), "popup")},
         classes=frozenset({
             "announce-overlay", "announce-card", "announce-card-narrow", "announce-card-wide", "announce-close",
-            "announce-body", "announce-split", "announce-media", "announce-media-top", "announce-icon",
-            "announce-title", "announce-text", "announce-actions",
+            "announce-body", "announce-frame", "announce-frame-text", "announce-frame-top", "announce-frame-side",
+            "announce-media", "announce-icon", "announce-title", "announce-text", "announce-actions",
+            "announce-stage", "announce-editable", "announce-media-pick",
         }),
     ),
     "AssistantPanel": Spec(

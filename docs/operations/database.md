@@ -47,18 +47,17 @@ Each deploy brings the database in line with the image and the bucket's
    the migration or the prune can change anything. If it fails in production
    the job fails here. On SQLite it does nothing.
 3. `flask db upgrade`.
-4. Insert new announcements from `content/announcements.json`.
-5. Import `content/questions.json` with pruning
+4. Import `content/questions.json` with pruning
    ([../learning/content.md](../learning/content.md)). The prune plan is
    printed to the job log before it is applied.
-6. Sync the worksheet library from `content/worksheets/manifest.json`
+5. Sync the worksheet library from `content/worksheets/manifest.json`
    ([../features/worksheets.md](../features/worksheets.md)).
-7. Generate missing read-aloud audio, only when the job has
+6. Generate missing read-aloud audio, only when the job has
    `TTS_ENABLED=true` and `ELEVEN_API_KEY`. A failure here is logged and
    never fails the deploy ([../learning/content.md](../learning/content.md)).
 
 Every step is idempotent: a second run with the same image prints "Nothing to
-remove", `0 added, 0 updated` and writes nothing. A failure after step 4
+remove", `0 added, 0 updated` and writes nothing. A failure after step 3
 leaves what came before it committed; rerunning the job is safe. The job's task
 timeout must cover a forced `pg_dump` (capped at 5 minutes) plus the import.
 

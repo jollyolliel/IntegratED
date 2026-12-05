@@ -1,0 +1,88 @@
+{#- Every "what's new" popup: live and scheduled first, then drafts, then retired ones kept as
+    history. Delete removes its row in place (`js-ajax-form`); retire reloads the page. The table stays unpaged: a
+    programme publishes a handful of these a term. -#}
+{#import "@components/shell/page.jx" as Page #}
+{#import "@components/back_link.jx" as BackLink #}
+{#import "@components/base/badge.jx" as Badge #}
+{#import "@components/base/button.jx" as Button #}
+{#import "@components/base/table.jx" as Table #}
+{#import "@components/empty_state.jx" as EmptyState #}
+{#import "@components/shell/main.jx" as Main #}
+{#def announcements, school_names, local_time #}
+{%- set tones = {"live": "green", "scheduled": "amber", "draft": "sky", "retired": "red"} %}
+<Page title={{ t('admin.announcements.heading') ~ " — Admin" }}>
+  <Main>
+    <div class="flex flex-wrap justify-between items-start gap-4 mb-8">
+      <div>
+        <BackLink href={{ url_for('administrator.dashboard') }} label="Dashboard" />
+        <h1 class="display-font text-4xl font-extrabold text-sky-950 mt-1">{{ t('admin.announcements.heading') }}</h1>
+        <p class="text-sm mt-1 text-ink-heading/60 max-w-2xl">{{ t('admin.announcements.intro') }}</p>
+      </div>
+      <Button href={{ url_for('administrator.create_announcement') }} icon="plus">{{ t('admin.announcements.new') }}</Button>
+    </div>
+
+    {%- if announcements %}
+    <Table wrap_class="overflow-x-auto">
+      <thead>
+        <tr>
+          <th>{{ t('admin.announcements.col_title') }}</th>
+          <th>{{ t('admin.announcements.col_status') }}</th>
+          <th>{{ t('admin.announcements.col_audience') }}</th>
+          <th class="text-right">{{ t('admin.announcements.col_actions') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {%- for a in announcements %}
+        {%- set content = a.content or {} %}
+        {%- set status = a.status %}
+        <tr data-announcement-status="{{ status }}">
+          <td class="max-w-[280px]">
+            <p class="font-bold text-sky-900 truncate">{{ content.get('title', '') }}</p>
+            <p class="text-xs text-ink-faint truncate">{{ content.get('body', '') }}</p>
+          </td>
+          <td class="whitespace-nowrap">
+            <Badge tone={{ tones[status] }}>{{ t('admin.announcements.status_' ~ status) }}</Badge>
+            {%- if status == 'scheduled' %}
+            <p class="text-xs text-ink-faint mt-1">{{ local_time(a.publish_at).strftime('%d %b %Y, %H:%M') }}</p>
+            {%- elif status == 'live' and a.publish_at %}
+            <p class="text-xs text-ink-faint mt-1">{{ t('admin.announcements.since', date=local_time(a.publish_at).strftime('%d %b %Y')) }}</p>
+            {%- endif %}
+          </td>
+          <td class="text-xs text-ink-muted">
+            <p>{% for role in content.get('roles', []) %}{{ t('admin.announcements.role_' ~ role) }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
+            <p class="text-ink-faint">
+              {%- if content.get('school_ids') -%}
+              {{ content['school_ids'] | map('extract', school_names) | select | join(', ') }}
+              {%- else -%}
+              {{ t('admin.announcements.all_schools') }}
+              {%- endif -%}
+            </p>
+          </td>
+          <td class="text-right">
+            <div class="flex items-center justify-end gap-3">
+              {%- if status != 'retired' %}
+              <Button variant="sky" flat href={{ url_for('administrator.edit_announcement', announcement_id=a.id) }}>{{ t('common.edit') }}</Button>
+              {%- endif %}
+              {%- if status == 'live' %}
+              {#- A full reload, not js-ajax-form: the row's status has to change, not disappear. #}
+              <form action="{{ url_for('administrator.retire_announcement', announcement_id=a.id) }}" method="POST"
+                    data-confirm="{{ t('confirm.retire_announcement') }}">
+                <Button type="submit" variant="danger" flat>{{ t('admin.announcements.retire') }}</Button>
+              </form>
+              {%- elif status in ('draft', 'scheduled') %}
+              <form action="{{ url_for('administrator.delete_announcement', announcement_id=a.id) }}" method="POST"
+                    class="js-ajax-form" data-remove-selector="tr" data-confirm="{{ t('confirm.delete_announcement') }}">
+                <Button type="submit" variant="danger" flat>{{ t('common.delete') }}</Button>
+              </form>
+              {%- endif %}
+            </div>
+          </td>
+        </tr>
+        {%- endfor %}
+      </tbody>
+    </Table>
+    {%- else %}
+    <EmptyState data-empty="announcements" message={{ t('admin.announcements.empty') }} />
+    {%- endif %}
+  </Main>
+</Page>

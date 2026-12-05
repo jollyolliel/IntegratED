@@ -2,8 +2,9 @@
 
 ADR 0015: Cloud Run throttles CPU outside requests, so work a container starts
 in the background at boot crawls, and the app must serve as soon as gunicorn
-has imported it. The schema and announcements are brought up to date by
+has imported it. The schema and content are brought up to date by
 ``flask release``, which the deploy runs before the new revision takes traffic.
+Announcements are not part of a release: administrators publish them in the app.
 """
 
 from __future__ import annotations
@@ -110,8 +111,12 @@ def test_production_import_leaves_cli_and_rare_route_libraries_unloaded(tmp_path
     assert boot["heavy_modules_loaded"] == []
 
 
-def test_release_migrates_an_empty_database_and_lands_the_announcements(tmp_path):
-    """The real `flask release` in a subprocess, against the sample content in a dev bucket."""
+def test_release_migrates_an_empty_database_and_ignores_an_announcements_file(tmp_path):
+    """The real `flask release` in a subprocess, against the sample content in a dev bucket.
+
+    A leftover `content/announcements.json` in the bucket is not read: announcements are authored
+    in the admin screen now, and the release must not insert them behind the administrators' backs.
+    """
 
     import shutil
 
@@ -128,10 +133,10 @@ def test_release_migrates_an_empty_database_and_lands_the_announcements(tmp_path
     engine = create_engine(database_url)
     with engine.connect() as connection:
         version = connection.execute(text("SELECT version_num FROM alembic_version")).scalar_one()
-        landed = set(connection.execute(text("SELECT uid FROM feature_announcements")).scalars())
+        landed = list(connection.execute(text("SELECT uid FROM feature_announcements")).scalars())
     engine.dispose()
     assert version
-    assert landed == {"release-test"}
+    assert landed == []
 
 
 # ── content: backup, questions, worksheets ───────────────────────────────────
@@ -171,10 +176,9 @@ def bucket(app, monkeypatch):
     storage.add_worksheet("01_the.pdf", b"%PDF-1.4")
     monkeypatch.setitem(app.config, "BUCKET", storage)
 
-    def content(questions=None, manifest=None, announcements=None):
+    def content(questions=None, manifest=None):
         storage.write_key("content/questions.json", json.dumps(_release_content() if questions is None else questions))
         storage.write_key("content/worksheets/manifest.json", json.dumps(_MANIFEST if manifest is None else manifest))
-        storage.write_key("content/announcements.json", json.dumps(announcements or []))
 
     return SimpleNamespace(storage=storage, content=content)
 
@@ -198,7 +202,6 @@ def _record_steps(monkeypatch, calls):
     from helpers.content import ImportResult
 
     monkeypatch.setattr("flask_migrate.upgrade", lambda *a, **k: calls.append("upgrade"))
-    monkeypatch.setattr(commands, "sync_announcements", lambda path: calls.append("announcements") or [])
     monkeypatch.setattr("helpers.backup.run_backup_check",
                         lambda app, force=False: calls.append(("backup", force)) and None)
 
@@ -220,7 +223,7 @@ def test_release_validates_then_backs_up_before_migrating_and_importing(app, buc
     result = app.test_cli_runner().invoke(args=["release"])
 
     assert result.exit_code == 0, result.output
-    assert calls == [("backup", True), "upgrade", "announcements", ("questions", True), "worksheets", "audio"]
+    assert calls == [("backup", True), "upgrade", ("questions", True), "worksheets", "audio"]
 
 
 def test_release_audio_is_skipped_when_tts_is_off(app, monkeypatch):
@@ -267,7 +270,7 @@ def test_release_stops_before_changing_anything_when_the_backup_fails(app, bucke
     assert calls == []
 
 
-def test_release_stops_before_the_announcements_when_the_migration_fails(app, bucket, monkeypatch):
+def test_release_stops_before_the_import_when_the_migration_fails(app, bucket, monkeypatch):
     calls = []
     bucket.content()
     _record_steps(monkeypatch, calls)

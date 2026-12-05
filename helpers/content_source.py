@@ -1,10 +1,10 @@
 """Where learning content is read from: the storage's `content/` folder, in every environment.
 
-The folder holds `questions.json`, `announcements.json` and `worksheets/` (`manifest.json` plus the
+The folder holds `questions.json` and `worksheets/` (`manifest.json` plus the
 markdown sheets it stores inline). Production keeps the real, proprietary curriculum there in the
 bucket; the dev bucket is filled with a small sample from `seed/files/content/`. `staged_content`
 copies the folder somewhere local for the length of a block and yields that path, so the importer,
-the manifest sync and the announcement sync read files the same way everywhere, and deploying
+and the manifest sync read files the same way everywhere, and deploying
 can never prune production content down to a sample (docs/operations/database.md).
 """
 
@@ -34,7 +34,7 @@ def staged_content(storage: Bucket) -> Generator[str]:
         storage (Bucket): The app's storage.
 
     Yields:
-        str: The local folder holding `questions.json`, `announcements.json` and `worksheets/`.
+        str: The local folder holding `questions.json` and `worksheets/`.
 
     Raises:
         ContentSourceError: The storage has no `content/questions.json`.

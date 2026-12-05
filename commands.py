@@ -8,7 +8,6 @@ from flask.cli import with_appcontext
 from sqlalchemy.exc import SQLAlchemyError
 
 from extensions import db
-from helpers.announcements import sync_announcements
 from helpers.audio_cache import generate_spoken_audio
 from helpers.content import (
     ContentError,
@@ -328,15 +327,6 @@ def seed_preview_command(size):
         click.echo(line)
 
 
-@click.command("sync-announcements")
-@with_appcontext
-def sync_announcements_command():
-    """Insert any new announcement from the storage's content/announcements.json."""
-    with _content_folder() as folder:
-        inserted = sync_announcements(os.path.join(folder, "announcements.json"))
-    click.echo(f"Inserted {len(inserted)} announcement(s): {', '.join(inserted) or 'none'}")
-
-
 def _echo_worksheet_sync(result: ManifestSync) -> None:
     if not result.found:
         click.echo("Worksheets: no content/worksheets/manifest.json, nothing to sync.")
@@ -375,9 +365,9 @@ def _echo_prune_plan(plan: PrunePlan) -> None:
 def release_command():
     """Bring the database in line with this image and the bucket's content.
 
-    Order: stage and validate the content, take a forced backup, migrate, sync
-    announcements, import questions with pruning, sync the worksheet manifest,
-    then generate any missing audio (`_release_audio`). Nothing is written
+    Order: stage and validate the content, take a forced backup, migrate,
+    import questions with pruning, sync the worksheet manifest, then generate
+    any missing audio (`_release_audio`). Nothing is written
     until the content has passed validation, and the backup is taken before the
     migration or the prune can change anything. Any failure exits non-zero.
     """
@@ -403,9 +393,6 @@ def release_command():
         upgrade()
         click.echo("Migrations applied.")
 
-        inserted = sync_announcements(os.path.join(folder, "announcements.json"))
-        click.echo(f"Inserted {len(inserted)} announcement(s): {', '.join(inserted) or 'none'}")
-
         _echo_import(import_content(db, content, prune=True, before_prune=_echo_prune_plan))
         _sync_worksheets(folder)
     _release_audio()
@@ -420,7 +407,6 @@ def register_commands(app: Flask) -> None:
     app.cli.add_command(fix_teacher_assignments_command)
     app.cli.add_command(unmatch_all_command)
     app.cli.add_command(sync_sequences_command)
-    app.cli.add_command(sync_announcements_command)
     app.cli.add_command(seed_command)
     app.cli.add_command(seed_preview_command)
     app.cli.add_command(release_command)
