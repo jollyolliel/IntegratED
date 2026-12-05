@@ -252,6 +252,12 @@ def _get_all_table_names():
     inspector = sa_inspect(db.engine)
     return sorted(inspector.get_table_names())
 
+def _tables_children_first():
+    """Every live table, each before any table it has a foreign key to, so deleting in this
+    order never trips a constraint."""
+    ordered = sa_inspect(db.engine).get_sorted_table_and_fkc_names()
+    return [name for name, _fks in reversed(ordered) if name is not None]
+
 def _get_table_meta(table_name):
     """Returns (columns_info, pk_col_names) or (None, None) if table missing."""
     inspector = sa_inspect(db.engine)
@@ -592,7 +598,8 @@ def _check_rows(tbl: TableClause, rows):
 def db_import():
     """Restore or merge a JSON export back into the DB. The most destructive
     route in the admin panel — no confirmation step beyond the form itself,
-    no automatic backup. Modes: `replace_all`/`merge_tables` (full-DB import,
+    no automatic backup. Every mode commits once, at the end, so a failure
+    changes nothing. Modes: `replace_all`/`merge_tables` (full-DB import,
     JSON object of table->rows) and `replace_table`/`merge_rows` (single-table
     import, bare JSON array + `table_name` — see `_bulk_insert`/`_upsert_rows`
     for exact per-mode delete/rollback semantics). Input shape (object vs
@@ -629,15 +636,12 @@ def db_import():
                     _check_rows(tbl, rows)
                     imports.append((tbl, rows))
             if mode == "replace_all":
-                # This delete is committed on its own, before any insert — unlike
-                # every other mode below, a wipe here is NOT covered by the
-                # rollback on the insert phase's exception handler. An insert
-                # failure leaves that table's data permanently gone.
-                for name in reversed(all_tables):
+                # Wipe and inserts share one transaction, so a failed insert rolls the wipe
+                # back too. Children are emptied before the tables they point at.
+                for name in _tables_children_first():
                     tbl = _table(name)
                     if tbl is not None:
                         db.session.execute(delete(tbl))
-                db.session.commit()
                 for tbl, rows in imports:
                     _bulk_insert(tbl, rows)
             else:
