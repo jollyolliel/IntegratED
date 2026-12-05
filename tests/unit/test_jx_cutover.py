@@ -47,7 +47,8 @@ def _module_strings(tree: ast.Module) -> dict[str, str]:
 
 def render_template_names(source: str) -> list[tuple[int, str | None]]:
     """(line, template name) for every `render_template(...)` call in one module; the name is None
-    when it is neither a string literal nor a module-level string constant."""
+    when it is neither a string literal, a module-level string constant, nor an f-string whose
+    literal tail fixes the extension (`f"@pages/x/{name}.jx"` reads as `"@pages/x/{}.jx"`)."""
     tree = ast.parse(source)
     constants = _module_strings(tree)
     calls = []
@@ -63,6 +64,10 @@ def render_template_names(source: str) -> list[tuple[int, str | None]]:
             calls.append((node.lineno, first.value))
         elif isinstance(first, ast.Name):
             calls.append((node.lineno, constants.get(first.id)))
+        elif isinstance(first, ast.JoinedStr) and first.values and isinstance(first.values[-1], ast.Constant):
+            calls.append((node.lineno, "".join(
+                part.value if isinstance(part, ast.Constant) else "{}" for part in first.values
+            )))
         else:
             calls.append((node.lineno, None))
     return calls
@@ -79,10 +84,14 @@ def test_the_route_scan_reads_literals_constants_and_attribute_calls():
         "render_template(PAGE)\n"
         'flask.render_template("old.html")\n'
         "render_template(name)\n"
+        'render_template(f"@pages/games/{game}.jx")\n'
+        'render_template(f"@pages/{page}")\n'
     )
 
-    assert render_template_names(source) == [(2, "@pages/a.jx"), (3, "@pages/x.jx"), (4, "old.html"), (5, None)]
-    assert [_renders_a_page(name) for _, name in render_template_names(source)] == [True, True, False, False]
+    assert render_template_names(source) == [
+        (2, "@pages/a.jx"), (3, "@pages/x.jx"), (4, "old.html"), (5, None), (6, "@pages/games/{}.jx"), (7, None),
+    ]
+    assert [_renders_a_page(name) for _, name in render_template_names(source)] == [True, True, False, False, True, False]
 
 
 def test_every_route_renders_a_jx_page_or_a_permanent_exception():
