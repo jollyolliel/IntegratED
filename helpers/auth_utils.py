@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import re
 import secrets
 import string
 from collections.abc import Collection
@@ -227,7 +226,23 @@ PUBLIC_MAIL_DOMAINS = frozenset({
     "yahoo.com", "ymail.com", "icloud.com", "me.com", "mac.com", "aol.com", "proton.me",
     "protonmail.com", "gmx.com", "gmx.net", "mail.com", "yandex.com",
 })
-_DOMAIN = re.compile(r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}")
+_LETTERS = frozenset("abcdefghijklmnopqrstuvwxyz")
+_LABEL_CHARS = _LETTERS | frozenset("0123456789-")
+
+
+def _looks_like_domain(value: str) -> bool:
+    """Dot-separated labels of letters, digits and inner hyphens, ending in a letters-only TLD.
+
+    Checked label by label rather than with one regex, which CodeQL rightly flags as able to
+    backtrack for a long time on a crafted value.
+    """
+    labels = value.split(".")
+    if len(value) > 253 or len(labels) < 2 or not (2 <= len(labels[-1]) <= 63 and set(labels[-1]) <= _LETTERS):
+        return False
+    return all(
+        0 < len(label) <= 63 and set(label) <= _LABEL_CHARS and not label.startswith("-") and not label.endswith("-")
+        for label in labels
+    )
 
 
 def school_domain_problem(domain: str | None, school_id: int | None = None) -> str | None:
@@ -248,7 +263,7 @@ def school_domain_problem(domain: str | None, school_id: int | None = None) -> s
 
     if not domain:
         return None
-    if not _DOMAIN.fullmatch(domain):
+    if not _looks_like_domain(domain):
         return f"{domain} is not a domain, like school.example.org."
     if domain in PUBLIC_MAIL_DOMAINS:
         return f"{domain} is a personal email provider, not a school's own domain."
