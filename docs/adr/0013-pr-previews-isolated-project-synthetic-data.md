@@ -138,9 +138,8 @@ same rule as `deploy.yml`) and validates each line:
 - path must match `^/[A-Za-z0-9/_.\-?=&%]*$`.
 
 Bad lines are dropped and listed. Valid lines become clickable
-`/_preview/enter` links in **one sticky PR comment** that is edited on every
-push, not reposted. No block in the description means the comment links only
-the hub.
+`/_preview/enter` links in the PR comment posted with each preview. No block
+in the description means the comment links only the hub.
 
 ### 7. Backend testing: seed sizes plus a baseline preview of `master`
 
@@ -180,7 +179,12 @@ and the real limits live in Google Cloud IAM:
 
 The workflow itself:
 
-- Triggers on `pull_request` (`opened`, `synchronize`, `reopened`, `closed`).
+- Deploys only on request (amended; originally on every push): a
+  `/preview` reply on the PR from someone with write access, through
+  `issue_comment`. That run uses `master`'s copy of the workflow, so the
+  `deploy` job checks out `master`, not the PR, and PR code still runs only in
+  `build`. `pull_request` (`opened`, `reopened`, `closed`) posts the comment
+  offering a preview and tears it down.
   It never uses `pull_request_target`, which runs with the base branch's
   secrets. It skips Dependabot (consistent with Dependabot's smoke-only CI)
   and cross-repo/fork PRs.
@@ -191,7 +195,7 @@ The workflow itself:
 - **`deploy` job:** authenticates to the preview deployer, loads, pushes and
   runs `gcloud run deploy pr-<N>` with fixed flags (zero-role runtime account,
   `--iap`, `--max-instances=1`, `--min-instances=0`, small CPU/memory, preview
-  env vars only, no `--set-secrets`). It then posts the sticky comment.
+  env vars only, no `--set-secrets`). It then replies with the links.
 - **`teardown` job** on `closed`: deletes the service and the PR's image tags.
   A nightly scheduled sweep deletes any `pr-*` service whose PR is no longer
   open, so a failed teardown can't leave orphans.
@@ -228,7 +232,7 @@ The workflow itself:
 ## Consequences
 
 - Previews are disposable. State resets on idle scale-to-zero and on every
-  push, so the comment links always lead back to a known starting point.
+  deploy, so the comment links always lead back to a known starting point.
 - Anything that needs a real third party (Stripe checkout, Google sign-in, real
   TTS, real LLM answers) can't be tested end-to-end in a preview and stays a
   local-dev check.
