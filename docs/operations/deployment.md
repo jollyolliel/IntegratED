@@ -90,6 +90,7 @@ secret version; running revisions keep the old one until the next deploy.
 | `ELEVEN_API_KEY` | secret | text-to-speech, generated on a question's first play (the web service needs it) |
 | `APP_ENV` | env, required | `development`, `production` or `preview` ([previews.md](previews.md)); no default, and anything else stops startup. The service and both Cloud Run jobs set `production`; nothing is auto-detected |
 | `CONTACT_EMAIL`, `GITHUB_REPO_URL` | env | legal-page contact line and footer link; each is left out when empty |
+| `GMAIL_TEACHER_EMAILS` | env | comma-separated Gmail addresses allowed to sign up as teachers; any other new `@gmail.com` sign-in is refused in production. Teachers who already have an account are not affected |
 | `TTS_ENABLED`, `ELEVEN_VOICE_ID`, `ELEVEN_MODEL_ID` | env | audio generation is off unless `TTS_ENABLED=true`; set it on the web service |
 | `RATELIMIT_STORAGE_URI` | env | default per-process memory |
 | `TEST_DATABASE_URL` | tests | set by the test harness |

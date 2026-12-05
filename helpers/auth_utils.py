@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 import secrets
 import string
 from collections.abc import Callable
@@ -14,8 +15,19 @@ if TYPE_CHECKING:
     from models import School, User
 
 __all__ = [
-    "clean_credential", "dashboard_url", "find_by_email", "find_by_username", "get_or_create_invite_code",
-    "has_whitespace", "limit_to_type", "match_required", "password_matches", "regenerate_invite_code", "sign_in", "username_taken",
+    "clean_credential",
+    "dashboard_url",
+    "find_by_email",
+    "find_by_username",
+    "get_or_create_invite_code",
+    "has_whitespace",
+    "limit_to_type",
+    "match_required",
+    "password_matches",
+    "regenerate_invite_code",
+    "school_domain_problem",
+    "sign_in",
+    "username_taken",
     "validate_invite_code",
 ]
 
@@ -222,6 +234,46 @@ def limit_to_type(user_type: str) -> Any:
         return redirect(url_for("auth.login"))
     if current_user.user_type != user_type:
         abort(403)
+    return None
+
+
+#: Personal mail providers: a school claiming one would make every holder of such an address a
+#: teacher or volunteer there, and gmail.com would bypass GMAIL_TEACHER_EMAILS.
+PUBLIC_MAIL_DOMAINS = frozenset({
+    "gmail.com", "googlemail.com", "outlook.com", "hotmail.com", "live.com", "msn.com",
+    "yahoo.com", "ymail.com", "icloud.com", "me.com", "mac.com", "aol.com", "proton.me",
+    "protonmail.com", "gmx.com", "gmx.net", "mail.com", "yandex.com",
+})
+_DOMAIN = re.compile(r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}")
+
+
+def school_domain_problem(domain: str | None, school_id: int | None = None) -> str | None:
+    """Why `domain` can't be a school's teacher or volunteer sign-in domain, or None if it can.
+
+    Sign-in looks a domain up in both columns of every school, so it must be free in both,
+    not only in the column being set.
+
+    Args:
+        domain (str | None): The lowercased domain; None or "" (clearing it) is always fine.
+        school_id (int | None): The school setting it, whose own domains don't count as taken.
+
+    Returns:
+        str | None: A message for the person setting it, or None.
+    """
+    from extensions import db
+    from models import School
+
+    if not domain:
+        return None
+    if not _DOMAIN.fullmatch(domain):
+        return f"{domain} is not a domain, like school.example.org."
+    if domain in PUBLIC_MAIL_DOMAINS:
+        return f"{domain} is a personal email provider, not a school's own domain."
+    taken = db.select(School).where((School.volunteer_domain == domain) | (School.teacher_domain == domain))
+    if school_id is not None:
+        taken = taken.where(School.id != school_id)
+    if db.session.scalar(taken.limit(1)) is not None:
+        return f"{domain} is already used by another school."
     return None
 
 

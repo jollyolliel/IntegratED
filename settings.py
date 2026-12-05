@@ -115,6 +115,9 @@ class Settings:
     tts_enabled: bool
     contact_email: str
     github_repo_url: str
+    # Gmail addresses that may sign up as a teacher (lowercase). Anyone else with a personal Gmail
+    # address is turned away in production; development lets any through for the sign-in stand-in.
+    gmail_teacher_emails: frozenset[str]
     preview_pr: str
     preview_links: str
     preview_data_dir: str
@@ -204,6 +207,9 @@ class Settings:
             tts_enabled=not preview and _read(environ, "TTS_ENABLED").lower() in _TRUE,
             contact_email=_read(environ, "CONTACT_EMAIL"),
             github_repo_url=_read(environ, "GITHUB_REPO_URL"),
+            gmail_teacher_emails=frozenset(
+                email.strip().lower() for email in _read(environ, "GMAIL_TEACHER_EMAILS").split(",") if email.strip()
+            ),
             preview_pr=_read(environ, "PREVIEW_PR"),
             preview_links=_read(environ, "PREVIEW_LINKS"),
             preview_data_dir=(

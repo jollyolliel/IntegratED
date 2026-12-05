@@ -534,8 +534,8 @@ def google_token(monkeypatch):
     monkeypatch.setattr(_oauth, "_google", lambda: fake)
 
     class _SetUser:
-        def __call__(self, email=None, name="Sam Google", sub="sub-123"):
-            info = {"name": name, "sub": sub, "picture": ""}
+        def __call__(self, email=None, name="Sam Google", sub="sub-123", email_verified=True):
+            info = {"name": name, "sub": sub, "picture": "", "email_verified": email_verified}
             if email is not None:
                 info["email"] = email
             holder["token"] = {"userinfo": info}
@@ -584,6 +584,106 @@ def test_a_gmail_address_becomes_an_unaffiliated_teacher(client, db_session, goo
     assert_redirects_to(response, "/teacher/")
     created = db_session.scalars(select(Teacher).filter_by(email="someone@gmail.com")).one()
     assert created.school_id is None
+
+
+@pytest.fixture
+def production_sign_in(app, monkeypatch):
+    """Run `/authorize` under production settings, with `allowed` as GMAIL_TEACHER_EMAILS."""
+    import dataclasses
+
+    from settings import Environment
+
+    def use(*allowed):
+        settings = dataclasses.replace(
+            app.config["SETTINGS"], env=Environment.PRODUCTION, gmail_teacher_emails=frozenset(allowed)
+        )
+        monkeypatch.setitem(app.config, "SETTINGS", settings)
+
+    return use
+
+
+def test_in_production_an_unlisted_gmail_address_is_refused(client, db_session, google_token, production_sign_in):
+    production_sign_in("listed@gmail.com")
+    google_token(email="stranger@gmail.com")
+
+    response = client.get("/authorize")
+
+    assert_redirects_to(response, "/login")
+    assert db_session.scalar(select(func.count()).select_from(Teacher)) == 0
+
+
+def test_in_production_a_listed_gmail_address_becomes_a_teacher(client, db_session, google_token, production_sign_in):
+    production_sign_in("listed@gmail.com")
+    google_token(email="Listed@gmail.com")
+
+    response = client.get("/authorize")
+
+    assert_redirects_to(response, "/teacher/")
+    assert db_session.scalar(select(func.count()).select_from(Teacher)) == 1
+
+
+def test_an_existing_gmail_teacher_still_signs_in_when_unlisted(client, db_session, google_token, production_sign_in):
+    existing = make_teacher(db_session, None, email="old.hand@gmail.com")
+    production_sign_in()
+    google_token(email="old.hand@gmail.com")
+
+    assert_redirects_to(client.get("/authorize"), "/teacher/")
+    with client.session_transaction() as session:
+        assert session["_user_id"] == str(existing.id)
+
+
+def test_the_gmail_teacher_list_is_read_from_the_environment():
+    from settings import Settings
+
+    settings = Settings.from_env({
+        "APP_ENV": "development", "SECRET_KEY": "x", "GMAIL_TEACHER_EMAILS": " A@gmail.com, b@gmail.com ,,",
+    })
+
+    assert settings.gmail_teacher_emails == frozenset({"a@gmail.com", "b@gmail.com"})
+
+
+def test_an_unverified_google_email_is_refused(client, db_session, google_token):
+    school = make_school(db_session, teacher_domain="staff.example.com")
+    make_teacher(db_session, school, email="known@staff.example.com")
+    google_token(email="known@staff.example.com", email_verified=False)
+
+    response = client.get("/authorize")
+
+    assert_redirects_to(response, "/login")
+    with client.session_transaction() as session:
+        assert "_user_id" not in session
+
+
+def test_an_email_linked_to_another_google_account_is_refused(client, db_session, google_token):
+    school = make_school(db_session, teacher_domain="staff.example.com")
+    make_teacher(db_session, school, email="known@staff.example.com", google_sub="1111111111")
+    google_token(email="known@staff.example.com", sub="2222222222")
+
+    response = client.get("/authorize")
+
+    assert_redirects_to(response, "/login")
+    with client.session_transaction() as session:
+        assert "_user_id" not in session
+
+
+def test_a_placeholder_google_id_is_replaced_by_the_real_one_on_first_sign_in(client, db_session, google_token):
+    school = make_school(db_session, teacher_domain="staff.example.com")
+    teacher = make_teacher(db_session, school, email="known@staff.example.com", google_sub="seed:known")
+    google_token(email="known@staff.example.com", sub="3333333333")
+
+    assert_redirects_to(client.get("/authorize"), "/teacher/")
+    db_session.expire_all()
+    assert teacher.google_sub == "3333333333"
+
+
+def test_a_known_google_account_signs_in_after_its_email_changes(client, db_session, google_token):
+    school = make_school(db_session, teacher_domain="staff.example.com")
+    teacher = make_teacher(db_session, school, email="old@staff.example.com", google_sub="4444444444")
+    google_token(email="renamed@staff.example.com", sub="4444444444")
+
+    assert_redirects_to(client.get("/authorize"), "/teacher/")
+    with client.session_transaction() as session:
+        assert session["_user_id"] == str(teacher.id)
 
 
 def test_an_unrecognised_domain_is_refused(client, db_session, google_token):

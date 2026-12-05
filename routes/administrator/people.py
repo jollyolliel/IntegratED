@@ -8,7 +8,12 @@ from sqlalchemy import text
 from extensions import db
 from helpers import roster_ops
 from helpers.announcements import get_pending_announcement
-from helpers.auth_utils import clean_credential, has_whitespace, username_taken
+from helpers.auth_utils import (
+    clean_credential,
+    has_whitespace,
+    school_domain_problem,
+    username_taken,
+)
 from helpers.current_user import current_administrator as current_user
 from helpers.render import render_template
 from helpers.utils import clamp_page, wants_fragment, wants_json
@@ -142,6 +147,15 @@ def create_school():
 
         if db.session.scalar(db.select(School).filter_by(name=name)):
             flash("A school with that name already exists.", "error")
+            return render_template("@pages/administrator/school_form.jx")
+
+        for domain in (volunteer_domain, teacher_domain):
+            problem = school_domain_problem(domain)
+            if problem:
+                flash(problem, "error")
+                return render_template("@pages/administrator/school_form.jx")
+        if volunteer_domain and volunteer_domain == teacher_domain:
+            flash("Teachers and volunteers need different domains.", "error")
             return render_template("@pages/administrator/school_form.jx")
 
         if has_whitespace(admin_username) or has_whitespace(admin_password):

@@ -99,7 +99,9 @@ def dev_google_sign_in():
     else:
         email = request.form.get("email", "").strip().lower()
         name = request.form.get("name", "").strip() or email.split("@")[0]
-    user_info = {"email": email, "name": name, "picture": "", "sub": f"dev-{email}"} if email else {}
+    user_info = (
+        {"email": email, "name": name, "picture": "", "sub": f"dev-{email}", "email_verified": True} if email else {}
+    )
     try:
         return _sign_in_with_google_account(user_info)
     except Exception as e:
@@ -145,14 +147,55 @@ def _sign_in_failed(error: Exception) -> ResponseReturnValue:
     return redirect(url_for("auth.login"))
 
 
-def _sign_in_with_google_account(user_info: Mapping[str, str]) -> ResponseReturnValue:
+def _account_for(google_sub: str, email: str) -> Teacher | Volunteer | None:
+    """The volunteer or teacher this Google account signs in as: by Google's id first, so a
+    renamed address still finds its owner, then by email."""
+    if google_sub:
+        for model in (Volunteer, Teacher):
+            found = db.session.scalar(db.select(model).filter_by(google_sub=google_sub))
+            if found is not None:
+                return found
+    for model in (Volunteer, Teacher):
+        found = db.session.scalar(db.select(model).filter_by(email=email))
+        if found is not None:
+            return found
+    return None
+
+
+def _claim_google_account(user: Teacher | Volunteer, google_sub: str) -> bool:
+    """Whether `user` may sign in with this Google id, recording it on first use.
+
+    Google ids are all digits. A row holding anything else (seeded, made in the DB console, or by
+    the dev stand-in) has never seen a real sign-in, so its first one claims it; a row holding a
+    different real id belongs to another Google account that once had this address.
+    """
+    if not google_sub or user.google_sub == google_sub:
+        return True
+    if user.google_sub and user.google_sub.isdigit():
+        return False
+    user.google_sub = google_sub
+    db.session.commit()
+    return True
+
+
+def _gmail_teacher_allowed(email: str) -> bool:
+    """Whether a new personal Gmail address may become a teacher (GMAIL_TEACHER_EMAILS)."""
+    settings = get_settings()
+    return not settings.is_production or email.lower() in settings.gmail_teacher_emails
+
+
+def _sign_in_with_google_account(user_info: Mapping[str, Any]) -> ResponseReturnValue:
     """Log in an existing Volunteer/Teacher by the email Google vouched for,
     or create one, with role decided by email domain — never by anything the
     client asserts.
 
+    - Google must have verified the email, and an existing account found by
+      email must not already belong to a different Google id
+      (`_claim_google_account`).
     - `gmail.com` is a hard-coded escape hatch: creates an unaffiliated
       Teacher (no school_id), since a personal Gmail address can't be
-      matched to any school's domain.
+      matched to any school's domain. In production only the addresses in
+      `GMAIL_TEACHER_EMAILS` may take it.
     - Otherwise the domain must match a School's `volunteer_domain` or
       `teacher_domain`. A `volunteer_domain` match additionally requires a
       valid invite code in `session["pending_invite_code"]` (stashed by
@@ -169,20 +212,44 @@ def _sign_in_with_google_account(user_info: Mapping[str, str]) -> ResponseReturn
     if not user_email:
         flash("Google authorization missing email. Please try again.", "error")
         return redirect(url_for("auth.login"))
+    # An address Google has not confirmed belongs to whoever signed in proves nothing.
+    if user_info.get("email_verified") is not True:
+        capture_event(None, "auth_login_failed", properties={"method": "google", "reason": "email_unverified"})
+        flash("Google has not verified this email address, so it can't be used to sign in.", "error")
+        return redirect(url_for("auth.login"))
 
     user_name = user_info.get("name", "Unknown User")
     user_picture = user_info.get("picture", "")
+    google_sub = user_info.get("sub", "")
 
-    user = db.session.scalar(db.select(Volunteer).filter_by(email=user_email)) or \
-           db.session.scalar(db.select(Teacher).filter_by(email=user_email))
+    user = _account_for(google_sub, user_email)
+    if user is not None and not _claim_google_account(user, google_sub):
+        capture_event(None, "auth_login_failed", properties={"method": "google", "reason": "google_account_mismatch"})
+        flash(
+            f"{user_email} is linked to a different Google account. Ask your school admin for help.",
+            "error",
+        )
+        return redirect(url_for("auth.login"))
 
     if not user:
         domain = user_email.split("@")[-1]
 
-        # Gmail special case: unaffiliated teacher
+        # Gmail special case: an unaffiliated teacher, in production only for listed addresses
         if domain == "gmail.com":
+            if not _gmail_teacher_allowed(user_email):
+                capture_event(
+                    None,
+                    "auth_signup_failed",
+                    properties={"method": "google", "reason": "gmail_not_listed", "domain": domain},
+                )
+                flash(
+                    f"{user_email} isn't a school account we recognise. Use your school Google "
+                    "account, or ask your teacher for help.",
+                    "error",
+                )
+                return redirect(url_for("auth.login"))
             user = Teacher(
-                google_sub=user_info.get("sub", ""),
+                google_sub=google_sub,
                 name=user_name,
                 email=user_email,
                 user_picture=user_picture,
@@ -247,7 +314,7 @@ def _sign_in_with_google_account(user_info: Mapping[str, str]) -> ResponseReturn
                 return redirect(url_for("auth.register") + "?role=volunteer")
             teacher = db.session.scalar(db.select(Teacher).filter_by(school_id=school.id))
             user = Volunteer(
-                google_sub=user_info.get("sub", ""),
+                google_sub=google_sub,
                 name=user_name,
                 email=user_email,
                 user_picture=user_picture,
@@ -273,7 +340,7 @@ def _sign_in_with_google_account(user_info: Mapping[str, str]) -> ResponseReturn
             return redirect(url_for("volunteer.volunteer_survey"))
         else:
             user = Teacher(
-                google_sub=user_info.get("sub", ""),
+                google_sub=google_sub,
                 name=user_name,
                 email=user_email,
                 user_picture=user_picture,

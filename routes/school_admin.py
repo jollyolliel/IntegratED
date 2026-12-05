@@ -12,7 +12,7 @@ from flask_login import login_required
 from extensions import db, limiter
 from helpers import roster_ops
 from helpers.announcements import get_pending_announcement
-from helpers.auth_utils import clean_credential, has_whitespace
+from helpers.auth_utils import clean_credential, has_whitespace, school_domain_problem
 from helpers.current_user import current_school_admin as current_user
 from helpers.render import render_template
 from helpers.utils import clamp_page, wants_fragment, wants_json
@@ -20,7 +20,6 @@ from models import (
     Attendance,
     Donation,
     Learner,
-    School,
     Teacher,
     Volunteer,
     WorksheetAssignment,
@@ -315,20 +314,13 @@ def settings():
         vol_domain = request.form.get("volunteer_domain", "").strip().lower() or None
         tch_domain = request.form.get("teacher_domain", "").strip().lower() or None
 
-        if vol_domain and db.session.scalar(
-            db.select(School).where(
-                School.volunteer_domain == vol_domain, School.id != school.id
-            )
-        ):
-            flash("Volunteer domain already claimed by another school.", "error")
-            return render_template("@pages/school_admin/settings.jx", school=school)
-
-        if tch_domain and db.session.scalar(
-            db.select(School).where(
-                School.teacher_domain == tch_domain, School.id != school.id
-            )
-        ):
-            flash("Teacher domain already claimed by another school.", "error")
+        for domain in (vol_domain, tch_domain):
+            problem = school_domain_problem(domain, school.id)
+            if problem:
+                flash(problem, "error")
+                return render_template("@pages/school_admin/settings.jx", school=school)
+        if vol_domain and vol_domain == tch_domain:
+            flash("Teachers and volunteers need different domains.", "error")
             return render_template("@pages/school_admin/settings.jx", school=school)
 
         school.mission_statement = mission or None
