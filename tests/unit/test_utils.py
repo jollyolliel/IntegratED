@@ -218,6 +218,35 @@ def test_markdown_supports_tables_and_fenced_code():
     assert "<code>" in code
 
 
+@pytest.mark.parametrize(
+    "text",
+    [
+        "<script>alert(1)</script>",
+        '<img src="x" onerror="alert(1)">',
+        '[click](javascript:alert(1))',
+        '<a href="/x" onclick="alert(1)">x</a>',
+        '<iframe src="https://example.com"></iframe>',
+    ],
+)
+def test_markdown_drops_scripts_handlers_and_script_links(text):
+    from helpers.utils import render_markdown
+
+    html = render_markdown(text).lower()
+
+    for unsafe in ("<script", "onerror", "onclick", "javascript:", "<iframe"):
+        assert unsafe not in html
+
+
+def test_markdown_keeps_links_images_and_lists():
+    from helpers.utils import render_markdown
+
+    html = render_markdown("- [Site](https://example.com)\n- ![Cat](/static/cat.png)")
+
+    assert '<a href="https://example.com"' in html
+    assert 'src="/static/cat.png"' in html
+    assert "<li>" in html
+
+
 @pytest.mark.parametrize("text", [None, ""])
 def test_empty_markdown_renders_nothing(text):
     from helpers.utils import render_markdown
