@@ -128,16 +128,17 @@ update_attendance = staged_tool(
     "Propose a correction to one attendance record — a learner's own or a "
     "volunteer's own, whichever id is given. Marking a session absent "
     "always zeroes its hours; a session that took place must carry more "
-    "than zero. Omitted fields keep their current value.",
+    "than zero. Always give the session date (the record's current date if "
+    "it isn't changing); other omitted fields keep their current value.",
     "Proposing an attendance fix",
     {
         "attendance_id": {"type": "integer"},
-        "date": {"type": "string", "description": "'YYYY-MM-DD'."},
+        "date": {"type": "string", "description": "'YYYY-MM-DD', the session's date."},
         "is_present": {"type": "boolean"},
         "duration": {"type": "number", "description": "Hours; ignored when absent."},
         "notes": {"type": "string"},
     },
-    required=["attendance_id"],
+    required=["attendance_id", "date"],
 )
 
 set_volunteer_capacity = staged_tool(
