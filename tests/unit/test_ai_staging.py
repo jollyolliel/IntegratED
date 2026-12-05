@@ -475,3 +475,36 @@ def test_pending_changes_from_two_turns_keep_turn_order(staging, writes, db_sess
     pending = staging.pending_changes(world["teacher"])
 
     assert [change.id for change in pending] == [a, b, c, d]
+
+
+def test_every_write_op_is_reachable_from_a_write_tool(staging, writes):
+    """A WriteOp nobody can stage is dead; a write tool with no WriteOp fails on first use."""
+    from helpers.ai.tools import all_tools
+
+    tool_names = {name for name, tool in all_tools().items() if tool.writes}
+    # log_attendance_pair is staged by the log_attendance_batch tool, one pair per change.
+    assert set(staging.WRITE_OPS) - {"log_attendance_pair"} <= tool_names
+
+
+def test_a_staged_tool_coerces_integer_arguments_the_model_sent_as_text(writes, world, db_session):
+    from models import AssistantChange
+
+    result = writes.set_volunteer_capacity(_ctx(world["teacher"]), str(world["volunteer"].id), "4")
+
+    change = db_session.get(AssistantChange, result["staged_change_id"])
+    assert change.tool_args == {"volunteer_id": world["volunteer"].id, "capacity": 4}
+
+
+def test_a_staged_tool_refuses_an_argument_it_does_not_declare(writes, world):
+    with pytest.raises(TypeError):
+        writes.unmatch_pair(_ctx(world["teacher"]), world["learner"].id, surprise=True)
+
+
+def test_a_staged_tool_leaves_omitted_optional_arguments_out_of_the_change(writes, world, db_session):
+    from models import AssistantChange
+
+    record = make_attendance(db_session, world["teacher"], world["learner"], duration=1.0)
+    result = writes.update_attendance(_ctx(world["teacher"]), record.id, notes="Late")
+
+    change = db_session.get(AssistantChange, result["staged_change_id"])
+    assert change.tool_args == {"attendance_id": record.id, "notes": "Late"}
