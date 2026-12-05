@@ -1,7 +1,7 @@
 /* =========================================
    Feature announcement popup — the "what's new" modal shown once per user on
-   their dashboard. Markup + JS in header.html, content authored in
-   data/announcements.json. Detail: docs/ui-design/page-behaviour.md
+   their dashboard, and the admin editor's in-place copy of it. Markup + JS in
+   components/feature_announcement.jx, content authored at /admin/announcements. Detail: docs/ui-design/page-behaviour.md
    Sky, not rose: this announces a feature, it is not a destructive-action
    confirm. Green stays the one primary action (the CTA).
    ========================================= */
@@ -66,17 +66,26 @@
 
 /* .announce-body: Feature popup — padded text column */
 .announce-body { padding: 32px; }
+
+/* One markup for every layout (and for the admin editor, which swaps these
+   classes as the layout changes): the image cell, then the text column. */
+/* .announce-frame: Feature popup — the image + text pair inside the card */
+.announce-frame { display: flex; flex-direction: column; }
+/* .announce-frame-text: Feature popup layout — text only, with the icon tile */
+.announce-frame-text { display: flex; }
+/* .announce-frame-top: Feature popup layout — image banner above the text */
+.announce-frame-top { display: flex; }
 /* The side layout's text column is vertically centred against a full-height
    image, so it gets its own roomier padding. */
-/* .announce-split: Feature popup — two-column text/image grid (text_image_side) */
-.announce-split { display: grid; grid-template-columns: 1.2fr 1fr; min-height: 300px; }
-.announce-split .announce-body {
+/* .announce-frame-side: Feature popup layout — two-column text/image grid */
+.announce-frame-side { display: grid; grid-template-columns: 1.2fr 1fr; min-height: 300px; }
+.announce-frame-side .announce-body {
   display: flex; flex-direction: column; justify-content: center;
   padding: 40px; min-width: 0;
 }
 /* The badge is inline-block, but a flex column stretches it edge to edge.
    Contextual alignment only — never redeclare .clay-badge itself. */
-.announce-split .announce-body .clay-badge { align-self: flex-start; }
+.announce-frame-side .announce-body .clay-badge { align-self: flex-start; }
 
 /* .announce-media: Feature popup — image cell */
 .announce-media {
@@ -85,10 +94,6 @@
   display: flex; align-items: center; justify-content: center;
 }
 .announce-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
-/* Top layout: a fixed-height banner, so a tall or short image can't reflow the
-   card. The side layout stretches to the text column instead. */
-/* .announce-media-top: Feature popup — fixed 170px banner (text_image_top) */
-.announce-media-top { height: 170px; }
 
 /* Icon tile for the text-only layout — the standard icon box at popup scale. */
 /* .announce-icon: Feature popup — sky icon tile (text_only layout only) */
@@ -98,16 +103,54 @@
   background: var(--color-sky-50); border: 2px solid var(--color-sky-200); color: var(--color-primary);
   margin-bottom: 18px;
 }
+/* Which pieces each layout shows; the image cell and icon are defined just above. */
+.announce-frame-text .announce-media { display: none; }
+.announce-frame-top .announce-media { height: 170px; }
+.announce-frame-side .announce-media { order: 2; }
+.announce-frame:not(.announce-frame-text) .announce-icon { display: none; }
 
 /* .announce-title: Feature popup heading */
 .announce-title {
   font-weight: 800; font-size: 1.5rem; line-height: 1.15;
   color: var(--color-ink-heading); margin: 0 0 12px;
 }
-/* .announce-text: Feature popup body copy */
+/* .announce-text: Feature popup body copy — may hold the editor's bold, italic, lists and links */
 .announce-text {
   font-size: 0.95rem; line-height: 1.7; color: var(--color-ink-body); margin: 0 0 26px;
 }
+.announce-text p, .announce-text div { margin: 0 0 0.5em; }
+.announce-text ul { list-style: disc; padding-inline-start: 1.4em; margin: 0 0 0.5em; }
+.announce-text ol { list-style: decimal; padding-inline-start: 1.4em; margin: 0 0 0.5em; }
+.announce-text a { color: var(--color-primary); text-decoration: underline; font-weight: 600; }
+.announce-text > :last-child { margin-bottom: 0; }
+
+/* ── Admin editor (mode="editor") ── */
+/* .announce-stage: Feature popup editor — the backdrop-tinted panel the card sits on */
+.announce-stage {
+  display: flex; justify-content: center; align-items: flex-start;
+  padding: 28px 16px; border-radius: 22px;
+  background: rgb(var(--color-ink-heading-rgb) / 0.08);
+}
+.announce-stage .announce-card { animation: none; }
+/* .announce-editable: Feature popup editor — a piece of text edited in place, dashed on hover/focus */
+.announce-editable {
+  outline: 2px dashed transparent; outline-offset: 3px; border-radius: 6px;
+  cursor: text; min-width: 2ch; transition: outline-color 150ms ease;
+}
+.announce-editable:hover { outline-color: var(--color-sky-200); }
+.announce-editable:focus { outline-color: var(--color-primary); }
+.announce-editable:empty::before { content: attr(data-placeholder); color: var(--color-ink-faint); font-weight: 500; }
+/* .announce-media-pick: Feature popup editor — "change image" button over the image cell */
+.announce-media-pick {
+  position: absolute; inset-inline-end: 12px; bottom: 12px;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 12px; border-radius: 12px; cursor: pointer;
+  font-size: 0.8rem; font-weight: 700; color: var(--color-primary-dark);
+  background: rgb(var(--color-surface-rgb) / 0.92); border: 2px solid var(--color-sky-200);
+}
+.announce-media-pick:focus-within { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.announce-media-pick[aria-busy="true"] { opacity: 0.6; pointer-events: none; }
+.announce-stage .announce-media { position: relative; min-height: 120px; }
 
 /* Stacked so a long CTA label never squeezes the secondary onto two lines. */
 /* .announce-actions: Feature popup — stacked CTA + secondary column */
@@ -115,11 +158,11 @@
 .announce-actions .btn-clay { width: 100%; justify-content: center; }
 
 @media (max-width: 640px) {
-  .announce-split { grid-template-columns: 1fr; }
+  .announce-frame-side { grid-template-columns: 1fr; }
   /* Image first on mobile: the split layout's media column is source-ordered
      after the text, so it would otherwise land below the buttons. */
-  .announce-split .announce-media { order: -1; height: 160px; }
-  .announce-split .announce-body { padding: 28px 24px; }
+  .announce-frame-side .announce-media { order: -1; height: 160px; }
+  .announce-frame-side .announce-body { padding: 28px 24px; }
   .announce-body { padding: 28px 24px; }
   .announce-title { font-size: 1.3rem; }
 }

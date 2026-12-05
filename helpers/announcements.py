@@ -6,6 +6,7 @@ for "publish now", or on the first dashboard load after its `publish_at` for a s
 `docs/ui-design/page-behaviour.md` for the popup itself and ADR 0003 for the dismissal mark.
 """
 
+import html
 import logging
 import re
 import secrets
@@ -14,6 +15,8 @@ from datetime import UTC, datetime
 from typing import Any
 from zoneinfo import ZoneInfo
 
+import nh3
+from markupsafe import Markup, escape
 from sqlalchemy.exc import IntegrityError
 from werkzeug.datastructures import MultiDict
 
@@ -23,11 +26,14 @@ from helpers.utils import utcnow_naive
 from models import FeatureAnnouncement, School, User
 
 __all__ = [
+    "BODY_TAGS",
     "LAYOUTS",
     "PROGRAMME_TZ",
     "ROLES",
     "AnnouncementForm",
     "activate_due_announcements",
+    "announcement_body",
+    "clean_body_html",
     "get_pending_announcement",
     "go_live",
     "local_time",
@@ -50,6 +56,9 @@ BODY_MAX = 600
 SHORT_MAX = 40
 URL_MAX = 500
 WHEN_CHOICES = ("draft", "now", "later")
+#: What the visual editor's toolbar can produce in a message: bold, italic, underline, lists, links.
+BODY_TAGS = frozenset({"p", "div", "br", "strong", "b", "em", "i", "u", "ul", "ol", "li", "a"})
+BODY_HTML_MAX = 6000
 
 
 @dataclass
@@ -71,6 +80,47 @@ def _is_safe_link(value: str) -> bool:
     if value.startswith("/"):
         return not value.startswith("//") and "\\" not in value
     return value.startswith("https://") and len(value) > len("https://")
+
+
+def _keep_attribute(tag: str, name: str, value: str) -> str | None:
+    if tag == "a" and name == "href":
+        return value if _is_safe_link(value) else None
+    return value
+
+
+def clean_body_html(value: str) -> str:
+    """A message's HTML reduced to `BODY_TAGS`, with links only to a same-site path or https."""
+    return nh3.clean(value, tags=set(BODY_TAGS), attributes={"a": {"href"}}, url_schemes={"https"},
+                     attribute_filter=_keep_attribute)
+
+
+def _plain_text(body_html: str) -> str:
+    return html.unescape(nh3.clean(body_html, tags=set())).strip()
+
+
+def announcement_body(content: dict[str, Any] | None) -> Markup:
+    """The popup's message: its cleaned formatting, or an older plain-text message escaped."""
+    content = content or {}
+    if content.get("body_html"):
+        return Markup(clean_body_html(content["body_html"]))
+    return escape(content.get("body", ""))
+
+
+def _read_body(form: MultiDict, content: dict[str, Any], errors: list[str]) -> None:
+    """The visual editor sends `body_html`; a plain `body` (no script) is escaped into HTML."""
+    raw_html = _text(form, "body_html")
+    if raw_html:
+        body_html = clean_body_html(raw_html)
+        body = _plain_text(body_html)
+    else:
+        body = _text(form, "body")
+        body_html = str(escape(body)).replace("\r\n", "\n").replace("\n", "<br>")
+    if not body:
+        errors.append("Write the message people will read.")
+    elif len(body) > BODY_MAX or len(body_html) > BODY_HTML_MAX:
+        errors.append(f"Keep the message under {BODY_MAX} characters.")
+    content["body"] = body
+    content["body_html"] = body_html
 
 
 def _read_schedule(form: MultiDict, errors: list[str]) -> tuple[str, datetime | None]:
@@ -109,12 +159,7 @@ def read_announcement_form(form: MultiDict) -> AnnouncementForm:
         errors.append(f"Keep the title under {TITLE_MAX} characters.")
     content["title"] = title
 
-    body = _text(form, "body")
-    if not body:
-        errors.append("Write the message people will read.")
-    elif len(body) > BODY_MAX:
-        errors.append(f"Keep the message under {BODY_MAX} characters.")
-    content["body"] = body
+    _read_body(form, content, errors)
 
     badge = _text(form, "badge")
     if len(badge) > SHORT_MAX:

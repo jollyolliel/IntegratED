@@ -1,69 +1,190 @@
-{#- The "what's new" popup, rendered by <Header> when a dashboard route passed a pending
-    announcement (helpers/announcements.py). One component, three layouts. Content is authored
-    English at /admin/announcements and is NOT run through t() — only the chrome is. See
-    docs/ui-design/page-behaviour.md. -#}
+{#- The "what's new" popup. `mode="popup"` (the default) is what <Header> renders when a dashboard
+    route passed a pending announcement (helpers/announcements.py). `mode="editor"` is the same
+    card, laid out in the page instead of over it, with every piece of text editable in place: the
+    admin editor (pages/administrator/edit_announcement.jx) puts it inside its form, and this file
+    keeps the hidden inputs it fills. Its layout follows the form's `layout` radios. One markup
+    for both, so what the admin edits is what people see. Content is authored English and is NOT
+    run through t() — only the chrome is. See docs/ui-design/page-behaviour.md. -#}
 {#import "@components/section_badge.jx" as SectionBadge #}
 {#import "@components/base/button.jx" as Button #}
-{#def announcement #}
-{%- set content = announcement.content or {} -%}
+{#import "@components/base/icon.jx" as Icon #}
+{#def announcement=None, mode=None, upload_url=None #}
+{%- set mode = prop("FeatureAnnouncement", "mode", mode) -%}
+{%- set editing = mode == "editor" -%}
+{%- set content = (announcement.content if announcement else none) or {} -%}
 {%- set layout = content.get("layout", "text_only") -%}
-{%- set body %}
-  {%- if layout == "text_only" %}
-    <div class="announce-icon">
-      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-              d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.196-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.783-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>
-      </svg>
-    </div>
-  {%- endif %}
-  {%- if content.get("badge") %}
-    <SectionBadge>{{ content["badge"] }}</SectionBadge>
-  {%- endif %}
-  <h2 id="feature-announcement-title" class="display-font announce-title">{{ content.get("title", "") }}</h2>
-  <p class="announce-text">{{ content.get("body", "") }}</p>
-  {%- if content.get("cta_label") or content.get("secondary_label") %}
-    <div class="announce-actions">
-      {%- if content.get("cta_label") %}
-        <Button href={{ content.get("cta_url", "#") }} data-announce-cta>{{ content["cta_label"] }}</Button>
-      {%- endif %}
-      {%- if content.get("secondary_label") %}
-        {#- Dismiss-only: closes and marks seen, never navigates. #}
-        <Button variant="gray" data-announce-dismiss>{{ content["secondary_label"] }}</Button>
-      {%- endif %}
-    </div>
-  {%- endif %}
-{%- endset -%}
+{%- set frames = {"text_only": "announce-frame-text", "text_image_top": "announce-frame-top", "text_image_side": "announce-frame-side"} -%}
+{%- set show_media = editing or (layout != "text_only" and content.get("image_url")) -%}
 
+{%- set card %}
+  <div class="announce-card {{ 'announce-card-wide' if layout == 'text_image_side' else 'announce-card-narrow' }}"
+       {%- if editing %} data-announce-editor data-upload-url="{{ upload_url }}" data-upload-error="{{ t('admin.announcements.ed_upload_failed') }}"{% endif %}>
+    {%- if not editing %}
+    <button type="button" class="announce-close" data-announce-dismiss aria-label="{{ t('common.close') }}">
+      <Icon name="x-mark" size="4" />
+    </button>
+    {%- endif %}
+    <div class="announce-frame {{ frames.get(layout, 'announce-frame-text') }}">
+      {%- if show_media %}
+      <div class="announce-media">
+        <img src="{{ content.get('image_url', '') }}" alt="" {% if editing and not content.get('image_url') %}hidden{% endif %} data-announce-image />
+        {%- if editing %}
+        <label class="announce-media-pick" data-image-upload>
+          <Icon name="photo" size="6" />
+          <span>{{ t('admin.announcements.ed_change_image') }}</span>
+          <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="sr-only" data-image-file />
+        </label>
+        {%- endif %}
+      </div>
+      {%- endif %}
+      <div class="announce-body">
+        <div class="announce-icon">
+          <Icon name="star" size="6" />
+        </div>
+        {%- if editing %}
+        <SectionBadge><span class="announce-editable" contenteditable="true" data-edit="badge" data-single-line
+          data-placeholder="{{ t('admin.announcements.ed_badge') }}">{{ content.get('badge', '') }}</span></SectionBadge>
+        {%- elif content.get("badge") %}
+        <SectionBadge>{{ content["badge"] }}</SectionBadge>
+        {%- endif %}
+        <h2 id="feature-announcement-title" class="display-font announce-title{{ ' announce-editable' if editing }}"
+          {%- if editing %} contenteditable="true" data-edit="title" data-single-line data-placeholder="{{ t('admin.announcements.ed_title') }}"{% endif %}>
+          {{- content.get("title", "") -}}
+        </h2>
+        <div class="announce-text{{ ' announce-editable' if editing }}"
+          {%- if editing %} contenteditable="true" data-edit="body" data-placeholder="{{ t('admin.announcements.ed_body') }}"{% endif %}>
+          {{- content | announcement_body -}}
+        </div>
+        {%- if editing or content.get("cta_label") or content.get("secondary_label") %}
+        <div class="announce-actions">
+          {%- if editing %}
+          <Button href="#" tabindex="-1" data-announce-cta><span class="announce-editable" contenteditable="true" data-edit="cta_label"
+            data-single-line data-placeholder="{{ t('admin.announcements.ed_cta') }}">{{ content.get('cta_label', '') }}</span></Button>
+          <Button href="#" variant="gray" tabindex="-1"><span class="announce-editable" contenteditable="true" data-edit="secondary_label"
+            data-single-line data-placeholder="{{ t('admin.announcements.ed_secondary') }}">{{ content.get('secondary_label', '') }}</span></Button>
+          {%- else %}
+          {%- if content.get("cta_label") %}
+          <Button href={{ content.get("cta_url", "#") }} data-announce-cta>{{ content["cta_label"] }}</Button>
+          {%- endif %}
+          {%- if content.get("secondary_label") %}
+          {#- Dismiss-only: closes and marks seen, never navigates. #}
+          <Button variant="gray" data-announce-dismiss>{{ content["secondary_label"] }}</Button>
+          {%- endif %}
+          {%- endif %}
+        </div>
+        {%- endif %}
+      </div>
+    </div>
+  </div>
+{%- endset %}
+
+{%- if editing %}
+{#- What the form submits: the editor script copies each edited piece in here. -#}
+{%- for name in ["title", "badge", "cta_label", "secondary_label"] %}
+<input type="hidden" name="{{ name }}" value="{{ content.get(name, '') }}" data-edit-input="{{ name }}" />
+{%- endfor %}
+<input type="hidden" name="body_html" value="{{ content | announcement_body | forceescape }}" data-edit-input="body" />
+<div class="announce-stage">{{ card }}</div>
+<script>
+  (function () {
+    const card = document.currentScript.previousElementSibling.querySelector("[data-announce-editor]");
+    const form = card.closest("form");
+    const frame = card.querySelector(".announce-frame");
+    const FRAMES = {{ frames | tojson }};
+
+    // Each edited piece lands in its hidden input; single-line pieces stay plain text.
+    function sync() {
+      card.querySelectorAll("[data-edit]").forEach((el) => {
+        const input = form.querySelector(`[data-edit-input="${el.dataset.edit}"]`);
+        const empty = !el.textContent.trim();
+        if (empty && el.dataset.edit !== "body") el.textContent = "";
+        input.value = el.dataset.edit === "body" ? (empty ? "" : el.innerHTML) : el.textContent.trim();
+      });
+    }
+    card.querySelectorAll("[data-single-line]").forEach((el) => {
+      el.addEventListener("keydown", (e) => { if (e.key === "Enter") e.preventDefault(); });
+    });
+    card.querySelectorAll("[data-edit]").forEach((el) => {
+      el.addEventListener("paste", (e) => {
+        e.preventDefault();
+        document.execCommand("insertText", false, (e.clipboardData || window.clipboardData).getData("text/plain"));
+      });
+      el.addEventListener("input", sync);
+    });
+    card.querySelectorAll("a[data-announce-cta], .announce-actions a").forEach((a) => {
+      a.addEventListener("click", (e) => e.preventDefault());
+    });
+    form.addEventListener("submit", sync);
+
+    // The toolbar formats the message: bold, italic, underline, lists and links.
+    const body = card.querySelector('[data-edit="body"]');
+    form.querySelectorAll("[data-format]").forEach((button) => {
+      button.addEventListener("mousedown", (e) => e.preventDefault());
+      button.addEventListener("click", () => {
+        body.focus();
+        const format = button.dataset.format;
+        if (format === "link") {
+          const url = (window.prompt(button.dataset.prompt, "https://") || "").trim();
+          if (!url) return;
+          if (!/^(https:\/\/.+|\/(?!\/))/.test(url)) { window.showToast?.(button.dataset.invalid, "error"); return; }
+          document.execCommand("createLink", false, url);
+        } else {
+          document.execCommand(format);
+        }
+        sync();
+      });
+    });
+
+    // The layout radios reshape the card the same way the popup does.
+    form.querySelectorAll('input[name="layout"]').forEach((radio) => {
+      radio.addEventListener("change", () => {
+        Object.values(FRAMES).forEach((name) => frame.classList.remove(name));
+        frame.classList.add(FRAMES[radio.value]);
+        card.classList.toggle("announce-card-wide", radio.value === "text_image_side");
+        card.classList.toggle("announce-card-narrow", radio.value !== "text_image_side");
+      });
+    });
+
+    // Picking an image uploads it and points the image address at it.
+    const image = card.querySelector("[data-announce-image]");
+    // The address field comes later in the page, so it is looked up when used, not now.
+    const address = () => form.querySelector('[name="image_url"]');
+    function showImage(url) {
+      image.src = url;
+      image.hidden = !url;
+    }
+    form.addEventListener("input", (e) => { if (e.target === address()) showImage(e.target.value.trim()); });
+    card.querySelector("[data-image-file]").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const data = new FormData();
+      data.append("image", file);
+      const pick = card.querySelector("[data-image-upload]");
+      pick.setAttribute("aria-busy", "true");
+      try {
+        const response = await fetch(card.dataset.uploadUrl, {
+          method: "POST", body: data, headers: { "X-Requested-With": "XMLHttpRequest" },
+        });
+        const result = await response.json();
+        if (!result.success) throw new Error(result.message);
+        if (address()) address().value = result.url;
+        showImage(result.url);
+      } catch (error) {
+        window.showToast?.(error.message || card.dataset.uploadError, "error");
+      } finally {
+        pick.removeAttribute("aria-busy");
+        e.target.value = "";
+      }
+    });
+    sync();
+  })();
+</script>
+{%- else %}
 <div id="feature-announcement-overlay"
      class="announce-overlay"
      data-announcement-id="{{ announcement.id }}"
      role="dialog" aria-modal="true" aria-labelledby="feature-announcement-title">
-  <div class="announce-card {{ 'announce-card-wide' if layout == 'text_image_side' else 'announce-card-narrow' }}">
-    <button type="button" class="announce-close" data-announce-dismiss
-            aria-label="{{ t('common.close') }}">
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-      </svg>
-    </button>
-
-    {%- if layout == "text_image_side" %}
-      <div class="announce-split">
-        <div class="announce-body">{{ body }}</div>
-        <div class="announce-media">
-          {%- if content.get("image_url") %}
-            <img src="{{ content['image_url'] }}" alt="" />
-          {%- endif %}
-        </div>
-      </div>
-    {%- else %}
-      {%- if layout == "text_image_top" and content.get("image_url") %}
-        <div class="announce-media announce-media-top">
-          <img src="{{ content['image_url'] }}" alt="" />
-        </div>
-      {%- endif %}
-      <div class="announce-body">{{ body }}</div>
-    {%- endif %}
-  </div>
+  {{ card }}
 </div>
 
 <script>
@@ -110,3 +231,4 @@
     }
   })();
 </script>
+{%- endif %}

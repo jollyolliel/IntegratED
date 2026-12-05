@@ -1,4 +1,7 @@
-"""The "what's new" popup authoring screen: list, create, schedule, edit, retire, delete a draft."""
+"""The "what's new" popup authoring screen: list, create, schedule, edit, retire, delete a draft,
+and the visual editor's image upload."""
+
+import uuid
 
 from flask import abort, flash, jsonify, redirect, request, url_for
 from flask_login import login_required
@@ -16,6 +19,7 @@ from helpers.announcements import (
     read_announcement_form,
 )
 from helpers.current_user import current_administrator as current_user
+from helpers.images import IMAGE_TYPES, MAX_IMAGE_BYTES, image_key, sniff_image
 from helpers.render import render_template
 from helpers.utils import utcnow_naive, wants_json
 from models import FeatureAnnouncement, School
@@ -190,3 +194,24 @@ def delete_announcement(announcement_id):
         return jsonify(success=True, message=message)
     flash(message, "success")
     return redirect(url_for("administrator.announcements"))
+
+
+@administrator_bp.route("/announcements/image", methods=["POST"])
+@login_required
+@admin_required
+def upload_announcement_image():
+    """Store an image picked in the visual editor and answer with its public URL (JSON)."""
+    from helpers.storage import get_bucket
+
+    file = request.files.get("image")
+    data = file.read(MAX_IMAGE_BYTES + 1) if file and file.filename else b""
+    ext = sniff_image(data) if data else None
+    if len(data) > MAX_IMAGE_BYTES:
+        return jsonify(success=False, message="Images must be 5 MB or smaller."), 400
+    if ext is None:
+        return jsonify(success=False, message="Choose a PNG, JPEG, WebP or GIF image."), 400
+    # Stored beside the article images and served by the same public, long-cached route.
+    name = f"{uuid.uuid4().hex}.{ext}"
+    get_bucket().write(image_key(name), data, IMAGE_TYPES[ext])
+    capture_event(str(current_user.id), "announcement_image_uploaded", {"format": ext})
+    return jsonify(success=True, url=url_for("base.article_image", filename=name))

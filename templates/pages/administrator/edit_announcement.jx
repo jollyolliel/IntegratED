@@ -1,5 +1,6 @@
-{#- Create (`announcement` is None) or edit one "what's new" popup: its words, layout, buttons,
-    who sees it and when it goes live. `fields` / `when` / `publish_date` / `publish_time`
+{#- Create (`announcement` is None) or edit one "what's new" popup: the popup itself, edited in
+    place (<FeatureAnnouncement mode="editor">) with a layout picker and formatting toolbar, then
+    its links, who sees it and when it goes live. `fields` / `when` / `publish_date` / `publish_time`
     refill the form, from the row or from a failed submit; `errors` lists what to fix. The popup
     copy is English and is shown as typed (docs/development/translations.md). -#}
 {#import "@components/shell/page.jx" as Page #}
@@ -8,9 +9,10 @@
 {#import "@components/base/card.jx" as Card #}
 {#import "@components/base/field.jx" as Field #}
 {#import "@components/base/input.jx" as Input #}
-{#import "@components/base/textarea.jx" as Textarea #}
 {#import "@components/base/button.jx" as Button #}
 {#import "@components/base/choice.jx" as Choice #}
+{#import "@components/base/icon.jx" as Icon #}
+{#import "@components/feature_announcement.jx" as FeatureAnnouncement #}
 {#import "@components/shell/main.jx" as Main #}
 {#def announcement, fields, when, publish_date, publish_time, schools, layouts, roles, errors #}
 {%- set heading = t('admin.announcements.edit_heading') if announcement else t('admin.announcements.create_heading') %}
@@ -34,21 +36,40 @@
 
       <form method="POST" class="space-y-6">
         <Card>
-          <div class="flex items-center gap-2 mb-5">
+          <div class="flex items-center gap-2 mb-1">
             <SectionBadge>{{ t('admin.announcements.section_message') }}</SectionBadge>
           </div>
-          <div class="space-y-5">
-            <Field label={{ t('admin.announcements.title_label') }} for_id="ann-title" required>
-              <Input name="title" id="ann-title" required maxlength="120" value={{ fields.get('title', '') }} />
-            </Field>
-            <Field label={{ t('admin.announcements.body_label') }} for_id="ann-body" required>
-              <Textarea name="body" id="ann-body" required rows="4" maxlength="600">{{ fields.get('body', '') }}</Textarea>
-            </Field>
-            <Field label={{ t('admin.announcements.badge_label') }} for_id="ann-badge">
-              <Input name="badge" id="ann-badge" maxlength="40" value={{ fields.get('badge', '') }} />
-              <p class="text-xs text-ink-faint mt-1.5">{{ t('admin.announcements.badge_hint') }}</p>
-            </Field>
+          <p class="text-sm text-ink-muted mb-5">{{ t('admin.announcements.ed_intro') }}</p>
+
+          <fieldset class="mb-5">
+            <legend class="block text-sm font-semibold text-primary-dark mb-1.5">{{ t('admin.announcements.layout_label') }}</legend>
+            <div class="grid grid-cols-3 gap-2">
+              {%- for layout in layouts %}
+              <Choice type="radio" name="layout" value={{ layout }} checked={{ fields.get('layout', 'text_only') == layout }}>
+                <span class="flex flex-col gap-1.5">
+                  <span class="flex {{ 'flex-row-reverse' if layout == 'text_image_side' else 'flex-col' }} gap-1 w-12 h-9 p-1 rounded-md border-2 border-sky-200 bg-white" aria-hidden="true">
+                    {%- if layout != 'text_only' %}<span class="{{ 'w-4 h-full' if layout == 'text_image_side' else 'h-3 w-full' }} rounded-sm bg-sky-300"></span>{% endif %}
+                    <span class="flex-1 flex flex-col gap-0.5 justify-center"><span class="h-1 w-3/4 rounded bg-sky-700"></span><span class="h-1 w-full rounded bg-sky-200"></span></span>
+                  </span>
+                  <span class="text-xs sm:text-sm">{{ t('admin.announcements.layout_' ~ layout) }}</span>
+                </span>
+              </Choice>
+              {%- endfor %}
+            </div>
+          </fieldset>
+
+          <div class="flex flex-wrap items-center gap-1 mb-3" role="toolbar" aria-label="{{ t('admin.announcements.ed_toolbar') }}">
+            {%- for format, icon in [("bold", "bold"), ("italic", "italic"), ("underline", "underline"),
+                                     ("insertUnorderedList", "list-bullet"), ("insertOrderedList", "numbered-list"), ("link", "link")] %}
+            <Button variant="gray" flat data-format={{ format }} aria-label={{ t('admin.announcements.ed_' ~ format) }} title={{ t('admin.announcements.ed_' ~ format) }}
+              data-prompt={{ t('admin.announcements.ed_link_prompt') if format == 'link' else none }}
+              data-invalid={{ t('admin.announcements.ed_link_invalid') if format == 'link' else none }}><Icon name={{ icon }} size="4" /></Button>
+            {%- endfor %}
+            <span class="text-xs text-ink-faint ms-2">{{ t('admin.announcements.ed_toolbar_hint') }}</span>
           </div>
+
+          <FeatureAnnouncement mode="editor" announcement={{ {"content": fields} }}
+            upload_url={{ url_for('administrator.upload_announcement_image') }} />
         </Card>
 
         <Card>
@@ -56,30 +77,13 @@
             <SectionBadge>{{ t('admin.announcements.section_look') }}</SectionBadge>
           </div>
           <div class="space-y-5">
-            <Field label={{ t('admin.announcements.layout_label') }} for_id="ann-layout">
-              <select id="ann-layout" name="layout">
-                <button><selectedcontent></selectedcontent></button>
-                {%- for layout in layouts %}
-                <option value="{{ layout }}" {% if fields.get('layout', 'text_only') == layout %}selected{% endif %}>{{ t('admin.announcements.layout_' ~ layout) }}</option>
-                {%- endfor %}
-              </select>
+            <Field label={{ t('admin.announcements.cta_url_label') }} for_id="ann-cta-url">
+              <Input name="cta_url" id="ann-cta-url" maxlength="500" class="font-mono" value={{ fields.get('cta_url', '') }} />
+              <p class="text-xs text-ink-faint mt-1.5">{{ t('admin.announcements.cta_hint') }}</p>
             </Field>
             <Field label={{ t('admin.announcements.image_label') }} for_id="ann-image">
               <Input name="image_url" id="ann-image" maxlength="500" class="font-mono" value={{ fields.get('image_url', '') }} />
               <p class="text-xs text-ink-faint mt-1.5">{{ t('admin.announcements.image_hint') }}</p>
-            </Field>
-            <div class="grid sm:grid-cols-2 gap-4">
-              <Field label={{ t('admin.announcements.cta_label_label') }} for_id="ann-cta-label">
-                <Input name="cta_label" id="ann-cta-label" maxlength="40" value={{ fields.get('cta_label', '') }} />
-              </Field>
-              <Field label={{ t('admin.announcements.cta_url_label') }} for_id="ann-cta-url">
-                <Input name="cta_url" id="ann-cta-url" maxlength="500" class="font-mono" value={{ fields.get('cta_url', '') }} />
-              </Field>
-            </div>
-            <p class="text-xs text-ink-faint -mt-3">{{ t('admin.announcements.cta_hint') }}</p>
-            <Field label={{ t('admin.announcements.secondary_label') }} for_id="ann-secondary">
-              <Input name="secondary_label" id="ann-secondary" maxlength="40" value={{ fields.get('secondary_label', '') }} />
-              <p class="text-xs text-ink-faint mt-1.5">{{ t('admin.announcements.secondary_hint') }}</p>
             </Field>
           </div>
         </Card>

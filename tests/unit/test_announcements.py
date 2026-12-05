@@ -201,6 +201,7 @@ def test_a_complete_form_reads_into_content(db_session):
     assert result.content == {
         "title": "Brand new garden",
         "body": "Plants grow when you finish a lesson.",
+        "body_html": "Plants grow when you finish a lesson.",
         "badge": "New",
         "layout": "text_image_top",
         "image_url": "https://example.com/garden.png",
@@ -292,3 +293,71 @@ def test_go_live_retries_when_another_request_took_the_same_place(db_session, mo
     announcements.go_live(waiting)
 
     assert waiting.live_seq == taken.live_seq + 1
+
+
+# ── formatted message (the visual editor) ────────────────────────────────────
+
+
+def test_a_formatted_message_keeps_its_formatting(db_session):
+    from helpers.announcements import read_announcement_form
+
+    html = '<p>Plants <strong>grow</strong> <em>fast</em>.</p><ul><li>Water</li></ul><a href="/learner/">Go</a>'
+    result = read_announcement_form(_form(body="", body_html=html))
+
+    assert result.errors == []
+    assert result.content["body_html"] == html.replace('href="/learner/"', 'href="/learner/" rel="noopener noreferrer"')
+    assert result.content["body"] == "Plants grow fast.WaterGo"
+
+
+@pytest.mark.parametrize(
+    ("html", "must_not_contain"),
+    [
+        ("<p>Hi<script>alert(1)</script></p>", "script"),
+        ('<p onclick="alert(1)">Hi</p>', "onclick"),
+        ('<a href="javascript:alert(1)">Hi</a>', "javascript"),
+        ('<a href="//evil.example">Hi</a>', "evil"),
+        ('<a href="http://plain.example">Hi</a>', "plain.example"),
+        ('<p style="color:red">Hi</p>', "style"),
+        ('<img src="x" onerror="alert(1)">Hi', "img"),
+    ],
+)
+def test_a_formatted_message_is_cleaned(db_session, html, must_not_contain):
+    from helpers.announcements import read_announcement_form
+
+    result = read_announcement_form(_form(body="", body_html=html))
+
+    assert must_not_contain not in result.content["body_html"]
+    assert "Hi" in result.content["body_html"]
+
+
+def test_a_formatted_message_with_no_words_is_empty(db_session):
+    from helpers.announcements import read_announcement_form
+
+    result = read_announcement_form(_form(body="", body_html="<p><br></p>"))
+
+    assert any("message" in error.lower() for error in result.errors), result.errors
+
+
+def test_a_long_formatted_message_is_measured_by_its_words(db_session):
+    from helpers.announcements import read_announcement_form
+
+    result = read_announcement_form(_form(body="", body_html="<p><strong>" + "x" * 601 + "</strong></p>"))
+
+    assert any("message" in error.lower() for error in result.errors), result.errors
+
+
+def test_a_plain_message_becomes_safe_html_with_its_line_breaks(db_session):
+    from helpers.announcements import read_announcement_form
+
+    result = read_announcement_form(_form(body="Line <one>\nLine two"))
+
+    assert result.content["body"] == "Line <one>\nLine two"
+    assert result.content["body_html"] == "Line &lt;one&gt;<br>Line two"
+
+
+def test_the_popup_body_renders_formatting_and_escapes_old_plain_text():
+    from helpers.announcements import announcement_body
+
+    assert str(announcement_body({"body": "a < b"})) == "a &lt; b"
+    assert str(announcement_body({"body_html": "<strong>Hi</strong><script>x</script>"})) == "<strong>Hi</strong>"
+    assert str(announcement_body({})) == ""

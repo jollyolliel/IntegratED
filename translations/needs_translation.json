@@ -16135,8 +16135,8 @@
       ]
     },
     "admin.announcements.section_look": {
-      "en": "Look and buttons",
-      "added": "2026-12-04",
+      "en": "Links and image",
+      "added": "2026-12-05",
       "langs_needing_translation": [
         "ar",
         "el",
@@ -16172,78 +16172,6 @@
     },
     "admin.announcements.section_publish": {
       "en": "When it goes live",
-      "added": "2026-12-04",
-      "langs_needing_translation": [
-        "ar",
-        "el",
-        "es",
-        "fa",
-        "fr",
-        "ps",
-        "rhg",
-        "so",
-        "sw",
-        "ti",
-        "tr",
-        "uk"
-      ]
-    },
-    "admin.announcements.title_label": {
-      "en": "Title",
-      "added": "2026-12-04",
-      "langs_needing_translation": [
-        "ar",
-        "el",
-        "es",
-        "fa",
-        "fr",
-        "ps",
-        "rhg",
-        "so",
-        "sw",
-        "ti",
-        "tr",
-        "uk"
-      ]
-    },
-    "admin.announcements.body_label": {
-      "en": "Message",
-      "added": "2026-12-04",
-      "langs_needing_translation": [
-        "ar",
-        "el",
-        "es",
-        "fa",
-        "fr",
-        "ps",
-        "rhg",
-        "so",
-        "sw",
-        "ti",
-        "tr",
-        "uk"
-      ]
-    },
-    "admin.announcements.badge_label": {
-      "en": "Badge",
-      "added": "2026-12-04",
-      "langs_needing_translation": [
-        "ar",
-        "el",
-        "es",
-        "fa",
-        "fr",
-        "ps",
-        "rhg",
-        "so",
-        "sw",
-        "ti",
-        "tr",
-        "uk"
-      ]
-    },
-    "admin.announcements.badge_hint": {
-      "en": "Optional. A short tag above the title, such as \"New\".",
       "added": "2026-12-04",
       "langs_needing_translation": [
         "ar",
@@ -16351,26 +16279,8 @@
       ]
     },
     "admin.announcements.image_hint": {
-      "en": "Needed for the image layouts. Starts with https:// or /.",
-      "added": "2026-12-04",
-      "langs_needing_translation": [
-        "ar",
-        "el",
-        "es",
-        "fa",
-        "fr",
-        "ps",
-        "rhg",
-        "so",
-        "sw",
-        "ti",
-        "tr",
-        "uk"
-      ]
-    },
-    "admin.announcements.cta_label_label": {
-      "en": "Green button label",
-      "added": "2026-12-04",
+      "en": "Filled in when you pick an image on the popup. You can also paste an address starting with https:// or /.",
+      "added": "2026-12-05",
       "langs_needing_translation": [
         "ar",
         "el",
@@ -16405,44 +16315,8 @@
       ]
     },
     "admin.announcements.cta_hint": {
-      "en": "Optional. Fill in both, or leave both empty. The link starts with / for a page in the app, or https://.",
-      "added": "2026-12-04",
-      "langs_needing_translation": [
-        "ar",
-        "el",
-        "es",
-        "fa",
-        "fr",
-        "ps",
-        "rhg",
-        "so",
-        "sw",
-        "ti",
-        "tr",
-        "uk"
-      ]
-    },
-    "admin.announcements.secondary_label": {
-      "en": "Close button label",
-      "added": "2026-12-04",
-      "langs_needing_translation": [
-        "ar",
-        "el",
-        "es",
-        "fa",
-        "fr",
-        "ps",
-        "rhg",
-        "so",
-        "sw",
-        "ti",
-        "tr",
-        "uk"
-      ]
-    },
-    "admin.announcements.secondary_hint": {
-      "en": "Optional. A grey button that just closes the popup.",
-      "added": "2026-12-04",
+      "en": "Where the green button goes. Starts with / for a page in the app, or https://. Needed only if the button has a label.",
+      "added": "2026-12-05",
       "langs_needing_translation": [
         "ar",
         "el",
@@ -16695,6 +16569,330 @@
     "confirm.delete_announcement": {
       "en": "Delete this announcement? It has never been shown, and it can't be undone.",
       "added": "2026-12-04",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "admin.announcements.ed_intro": {
+      "en": "Click any text on the popup below to change it. What you see here is what people will see.",
+      "added": "2026-12-05",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "admin.announcements.ed_toolbar": {
+      "en": "Text formatting",
+      "added": "2026-12-05",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "admin.announcements.ed_toolbar_hint": {
+      "en": "Formatting applies to the message.",
+      "added": "2026-12-05",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "admin.announcements.ed_bold": {
+      "en": "Bold",
+      "added": "2026-12-05",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "admin.announcements.ed_italic": {
+      "en": "Italic",
+      "added": "2026-12-05",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "admin.announcements.ed_underline": {
+      "en": "Underline",
+      "added": "2026-12-05",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "admin.announcements.ed_insertUnorderedList": {
+      "en": "Bulleted list",
+      "added": "2026-12-05",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "admin.announcements.ed_insertOrderedList": {
+      "en": "Numbered list",
+      "added": "2026-12-05",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "admin.announcements.ed_link": {
+      "en": "Link",
+      "added": "2026-12-05",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "admin.announcements.ed_link_prompt": {
+      "en": "Link address (starts with / for a page in the app, or https://)",
+      "added": "2026-12-05",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "admin.announcements.ed_link_invalid": {
+      "en": "A link must start with / or https://.",
+      "added": "2026-12-05",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "admin.announcements.ed_title": {
+      "en": "Click to write a title",
+      "added": "2026-12-05",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "admin.announcements.ed_body": {
+      "en": "Click to write the message",
+      "added": "2026-12-05",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "admin.announcements.ed_badge": {
+      "en": "Badge (optional)",
+      "added": "2026-12-05",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "admin.announcements.ed_cta": {
+      "en": "Green button (optional)",
+      "added": "2026-12-05",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "admin.announcements.ed_secondary": {
+      "en": "Close button (optional)",
+      "added": "2026-12-05",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "admin.announcements.ed_change_image": {
+      "en": "Change image",
+      "added": "2026-12-05",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "admin.announcements.ed_upload_failed": {
+      "en": "The image couldn't be uploaded.",
+      "added": "2026-12-05",
       "langs_needing_translation": [
         "ar",
         "el",

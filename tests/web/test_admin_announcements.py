@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from datetime import timedelta
 
 import pytest
@@ -74,7 +75,7 @@ def test_the_new_form_renders_every_field(client, db_session, authenticated_admi
 
     body = assert_success(client.get("/admin/announcements/new")).get_data(as_text=True)
 
-    for marker in ['name="title"', 'name="body"', 'name="layout"', 'name="image_url"', 'name="cta_label"',
+    for marker in ['name="title"', 'name="body_html"', 'name="layout"', 'name="image_url"', 'name="cta_label"',
                    'name="cta_url"', 'name="secondary_label"', 'name="roles"', 'name="school_ids"',
                    'name="when"', 'name="publish_date"', 'name="publish_time"', "ACS Athens"]:
         assert marker in body
@@ -241,3 +242,96 @@ def test_a_live_announcement_cannot_be_deleted(client, db_session, authenticated
     assert response.status_code == 400
     db_session.expire_all()
     assert db_session.get(FeatureAnnouncement, announcement.id) is not None
+
+
+# ── the visual editor ────────────────────────────────────────────────────────
+
+
+def test_the_editor_shows_the_popup_to_edit_in_place(client, db_session, authenticated_admin):
+    body = assert_success(client.get("/admin/announcements/new")).get_data(as_text=True)
+
+    for marker in ['data-announce-editor', 'data-edit="title"', 'data-edit="body"', 'data-edit="badge"',
+                   'data-edit="cta_label"', 'data-edit="secondary_label"', 'contenteditable',
+                   'name="body_html"', 'data-format="bold"', 'data-format="link"', 'data-image-upload']:
+        assert marker in body
+    assert len(re.findall(r'<input[^>]*name="layout"', body)) == 3
+
+
+def test_the_editor_is_filled_with_the_formatted_message(client, db_session, authenticated_admin):
+    announcement = make_feature_announcement(db_session, live=False)
+    announcement.content = {**announcement.content, "body_html": "<p>Now <strong>bold</strong></p>"}
+    db_session.commit()
+
+    body = assert_success(client.get(f"/admin/announcements/{announcement.id}/edit")).get_data(as_text=True)
+
+    assert "Now <strong>bold</strong>" in body
+
+
+def test_a_formatted_message_reaches_the_learner_popup(client, db_session, authenticated_admin):
+    from tests.support.auth import login_as
+
+    school = make_school(db_session)
+    learner = make_learner(db_session, school, make_teacher(db_session, school))
+
+    client.post("/admin/announcements/new", data=_form(body="", body_html="<p>Grow <strong>fast</strong><script>x</script></p>"))
+
+    from flask import g
+
+    # The suite's app context outlives requests, so Flask-Login's cached admin must go first.
+    g.pop("_login_user", None)
+    login_as(client, learner)
+    page = assert_success(client.get("/learner/")).get_data(as_text=True)
+    assert "Grow <strong>fast</strong>" in page
+    assert "<script>x</script>" not in page
+
+
+# ── image upload ─────────────────────────────────────────────────────────────
+
+PNG_BYTES = b"\x89PNG\r\n\x1a\n" + b"\x00" * 32
+
+
+def _storage(monkeypatch):
+    from routes.administrator import announcements
+    from tests.support.storage import use_fake_storage
+
+    return use_fake_storage(monkeypatch, targets=(announcements,))
+
+
+def test_an_image_can_be_uploaded_for_an_announcement(client, db_session, authenticated_admin, monkeypatch):
+    import io
+
+    storage = _storage(monkeypatch)
+
+    response = client.post("/admin/announcements/image", data={"image": (io.BytesIO(PNG_BYTES), "garden.png")},
+                           content_type="multipart/form-data", headers={"X-Requested-With": "XMLHttpRequest"})
+
+    data = response.get_json()
+    assert data["success"] is True
+    filename = data["url"].rsplit("/", 1)[1]
+    assert data["url"].startswith("/news/images/")
+    assert storage.under("images/")[filename] == PNG_BYTES
+
+
+def test_an_upload_that_is_not_an_image_is_refused(client, db_session, authenticated_admin, monkeypatch):
+    import io
+
+    storage = _storage(monkeypatch)
+
+    response = client.post("/admin/announcements/image", data={"image": (io.BytesIO(b"<svg/>"), "x.svg")},
+                           content_type="multipart/form-data", headers={"X-Requested-With": "XMLHttpRequest"})
+
+    assert response.status_code == 400
+    assert response.get_json()["success"] is False
+    assert storage.under("images/") == {}
+
+
+def test_a_non_admin_cannot_upload_an_image(client, db_session, authenticated_teacher, monkeypatch):
+    import io
+
+    storage = _storage(monkeypatch)
+
+    response = client.post("/admin/announcements/image", data={"image": (io.BytesIO(PNG_BYTES), "garden.png")},
+                           content_type="multipart/form-data")
+
+    assert response.status_code == 302
+    assert storage.under("images/") == {}

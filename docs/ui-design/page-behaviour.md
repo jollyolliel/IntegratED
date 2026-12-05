@@ -126,9 +126,14 @@ batch number never does.
 ## "What's new" popup
 
 Administrators write announcements at `/admin/announcements` (Dashboard →
-Announcements), in English, and save each as a draft, publish it now, or
+Announcements), in English, in a visual editor: the real popup
+(`<FeatureAnnouncement mode="editor">`, the same markup and CSS people see)
+with every piece of text edited in place, a layout picker, a toolbar for bold,
+italic, underline, lists and links in the message (stored as `body_html`,
+cleaned to those tags by `clean_body_html` on save and again on render), and
+an image picker that uploads beside the article images. They save each as a draft, publish it now, or
 schedule it for a date and time in Athens time. No deploy or bucket access is
-involved. The form checks every field on save
+involved. The editor needs JavaScript. The form checks every field on save
 (`read_announcement_form` in `helpers/announcements.py`): `title`, `body`,
 optional `badge`, `layout` (`text_only` | `text_image_side` |
 `text_image_top`; the image layouts need an `image_url`), `cta_label` +

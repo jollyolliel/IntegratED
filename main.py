@@ -173,6 +173,8 @@ def create_app(config_class=None):
 
     # Template Filters & Context Processors
     app.template_filter("markdown")(render_markdown)
+    from helpers.announcements import announcement_body
+    app.template_filter("announcement_body")(announcement_body)
     app.context_processor(inject_now)
     app.context_processor(inject_version)
     app.context_processor(inject_site_settings)
