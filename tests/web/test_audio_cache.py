@@ -1,19 +1,16 @@
-"""`/audio/<file>`: a cache in front of ElevenLabs.
+"""`/audio/<file>`: pre-generated ElevenLabs audio, served by the hash of its words.
 
-A stored file is served as it is. A missing one is generated, stored, then served, but only if
-its text is on the list of spoken text: quiz questions with `question_sound`, their options with
-`option_sound`, and placement questions with `question_sound`. Anything else is a 404 that never
-reaches ElevenLabs, so nobody can have arbitrary text voiced.
+A stored file is served as it is. A missing one is a 404 and never reaches ElevenLabs: the page
+falls back to the browser's voice. The files are made ahead, in one batch, for every text the app
+can read aloud (`spoken_texts`): question text, options, word banks, Match Up pairs, placement
+questions, the landing demo and a few spoken game lines.
 """
 
 from __future__ import annotations
 
-import os
-
 import pytest
 
 from helpers import audio_cache, eleven_labs
-from settings import Settings
 from tests.support.factories import (
     make_learning_content,
     make_map_question,
@@ -25,112 +22,52 @@ from tests.support.storage import FakeBucket
 pytestmark = pytest.mark.web
 
 
-class _Synth:
-    """Stands in for `eleven_labs._synthesize`: records each text it is asked to speak."""
-
-    def __init__(self) -> None:
-        self.calls: list[str] = []
-        self.fail = False
-
-    def __call__(self, text: str, voice_id: str) -> bytes:
-        self.calls.append(text)
-        if self.fail:
-            raise RuntimeError("ElevenLabs is down")
-        return b"ID3" + text.encode()
-
-
 @pytest.fixture
 def storage(app, monkeypatch):
     fake = FakeBucket()
     monkeypatch.setitem(app.config, "BUCKET", fake)
-    audio_cache.reset()
-    yield fake
-    audio_cache.reset()
-
-
-@pytest.fixture
-def synth(monkeypatch):
-    fake = _Synth()
-    monkeypatch.setattr(eleven_labs, "_synthesize", fake)
-    monkeypatch.setattr(
-        eleven_labs, "get_settings", lambda: Settings.from_env({**os.environ, "APP_ENV": "development", "TTS_ENABLED": "true"})
-    )
     return fake
 
 
-def _spoken_question(db_session, text="Which is the cat?", **overrides):
+@pytest.fixture
+def no_api(monkeypatch):
+    def refuse(*args, **kwargs):
+        raise AssertionError("a request must never call ElevenLabs")
+
+    monkeypatch.setattr(eleven_labs, "_synthesize", refuse)
+
+
+def _question(db_session, text="Which is the cat?", **overrides):
     subject, topic, lesson, _first = make_learning_content(db_session)
     return make_question(db_session, subject, topic, lesson, question_text=text, **overrides)
 
 
-def test_a_stored_file_is_served_without_generating(client, db_session, storage, synth):
-    _spoken_question(db_session, question_sound=True)
+# ── serving ──────────────────────────────────────────────────────────────────
+
+
+def test_a_stored_file_is_served(client, db_session, storage, no_api):
     storage.write_key("audio/" + eleven_labs.audio_filename("Which is the cat?"), b"ID3stored")
 
     response = client.get(audio_cache.audio_url("Which is the cat?"))
 
     assert response.status_code == 200
     assert response.data == b"ID3stored"
-    assert synth.calls == []
 
 
-def test_a_missing_file_for_a_listed_question_is_generated_stored_and_served(client, db_session, storage, synth):
-    _spoken_question(db_session, question_sound=True)
-    url = audio_cache.audio_url("Which is the cat?")
-
-    response = client.get(url)
-
-    assert response.status_code == 200
-    assert response.data == b"ID3Which is the cat?"
-    assert storage.under("audio/")[eleven_labs.audio_filename("Which is the cat?")] == b"ID3Which is the cat?"
-
-    client.get(url)
-
-    assert synth.calls == ["Which is the cat?"]
-
-
-def test_a_generated_file_is_cached_for_good_by_the_browser(client, db_session, storage, synth):
-    _spoken_question(db_session, question_sound=True)
+def test_a_served_file_is_cached_for_good_by_the_browser(client, db_session, storage, no_api):
+    storage.write_key("audio/" + eleven_labs.audio_filename("Which is the cat?"), b"ID3stored")
 
     response = client.get(audio_cache.audio_url("Which is the cat?"))
 
     assert "immutable" in response.headers["Cache-Control"]
 
 
-def test_text_that_is_not_on_the_list_is_refused_and_never_voiced(client, db_session, storage, synth):
-    _spoken_question(db_session, question_sound=True)
-
-    response = client.get(audio_cache.audio_url("Say something else entirely"))
-
-    assert response.status_code == 404
-    assert synth.calls == []
-
-
-def test_a_question_without_sound_enabled_is_not_voiced(client, db_session, storage, synth):
-    _spoken_question(db_session, question_sound=False)
+def test_a_missing_file_is_a_404_even_for_a_question_in_the_database(client, db_session, storage, no_api):
+    _question(db_session)
 
     response = client.get(audio_cache.audio_url("Which is the cat?"))
 
     assert response.status_code == 404
-    assert synth.calls == []
-
-
-def test_options_are_voiced_only_when_option_sound_is_on(client, db_session, storage, synth):
-    _spoken_question(db_session, "First?", options=["cat", "dog"], option_sound=True)
-    _spoken_question(db_session, "Second?", options=["fish", "bird"], option_sound=False)
-
-    assert client.get(audio_cache.audio_url("cat")).status_code == 200
-    assert client.get(audio_cache.audio_url("fish")).status_code == 404
-    assert synth.calls == ["cat"]
-
-
-def test_a_placement_question_with_sound_is_voiced(client, db_session, storage, synth):
-    make_map_question(db_session, make_subject(db_session), question_text="Select the word book.", question_sound=True)
-
-    response = client.get(audio_cache.audio_url("Select the word book."))
-
-    assert response.status_code == 200
-    assert synth.calls == ["Select the word book."]
 
 
 @pytest.mark.parametrize(
@@ -143,37 +80,118 @@ def test_a_placement_question_with_sound_is_voiced(client, db_session, storage, 
         "/audio/..%2Fsecret.mp3",
     ],
 )
-def test_a_name_that_is_not_an_audio_hash_is_refused(client, db_session, storage, synth, path):
+def test_a_name_that_is_not_an_audio_hash_is_refused(client, db_session, storage, no_api, path):
     assert client.get(path).status_code == 404
-    assert synth.calls == []
 
 
-def test_a_failed_generation_is_a_404_and_is_not_retried_straight_away(client, db_session, storage, synth):
-    _spoken_question(db_session, question_sound=True)
-    synth.fail = True
-    url = audio_cache.audio_url("Which is the cat?")
-
-    assert client.get(url).status_code == 404
-    assert client.get(url).status_code == 404
-
-    assert synth.calls == ["Which is the cat?"]
+# ── looking a clip up by its words ───────────────────────────────────────────
 
 
-def test_content_added_after_the_list_was_built_is_picked_up(client, db_session, storage, synth, monkeypatch):
-    monkeypatch.setattr(audio_cache, "REFRESH_SECONDS", 0)
-    assert client.get(audio_cache.audio_url("Which is the cat?")).status_code == 404
+def test_speak_points_a_text_at_its_audio_file(client, db_session, storage, no_api):
+    response = client.get("/audio/speak", query_string={"text": "Which is the cat?"})
 
-    _spoken_question(db_session, question_sound=True)
-
-    assert client.get(audio_cache.audio_url("Which is the cat?")).status_code == 200
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith(audio_cache.audio_url("Which is the cat?"))
 
 
-def test_the_list_is_not_rebuilt_on_every_unknown_request(client, db_session, storage, synth, monkeypatch):
-    builds = []
-    real = audio_cache.spoken_texts
-    monkeypatch.setattr(audio_cache, "spoken_texts", lambda: builds.append(1) or real())
+def test_speak_ends_in_the_stored_file(client, db_session, storage, no_api):
+    storage.write_key("audio/" + eleven_labs.audio_filename("cat"), b"ID3cat")
 
-    for n in range(5):
-        client.get(audio_cache.audio_url(f"unlisted {n}"))
+    response = client.get("/audio/speak", query_string={"text": "cat"}, follow_redirects=True)
 
-    assert len(builds) == 1
+    assert response.data == b"ID3cat"
+
+
+def test_speak_with_nothing_to_say_is_a_404(client, db_session, storage, no_api):
+    assert client.get("/audio/speak").status_code == 404
+    assert client.get("/audio/speak", query_string={"text": "  "}).status_code == 404
+
+
+def test_speak_for_words_that_were_never_generated_ends_in_a_404(client, db_session, storage, no_api):
+    response = client.get("/audio/speak", query_string={"text": "Say something else"}, follow_redirects=True)
+
+    assert response.status_code == 404
+
+
+# ── the words as spoken ──────────────────────────────────────────────────────
+
+
+def test_markup_and_blanks_are_spoken_as_words(app):
+    assert audio_cache.spoken_form("<p>The cat is ___ the <b>box</b>.</p>") == "The cat is blank the box."
+    assert audio_cache.spoken_form("I {input} a student.") == "I blank a student."
+    assert audio_cache.spoken_form("Fish &amp; chips") == "Fish & chips"
+    assert audio_cache.audio_url("<b>cat</b>") == audio_cache.audio_url("cat")
+
+
+def test_a_run_of_unclosed_brackets_is_read_in_linear_time(app):
+    import time
+
+    started = time.perf_counter()
+    audio_cache.spoken_form("<" * 50_000)
+
+    assert time.perf_counter() - started < 0.5
+
+
+def test_speak_refuses_text_longer_than_any_read_aloud(client, db_session, storage, no_api):
+    response = client.get("/audio/speak", query_string={"text": "a" * (audio_cache.MAX_SPOKEN_CHARS + 1)})
+
+    assert response.status_code == 404
+
+
+@pytest.mark.parametrize("text", ["", "   ", "<p></p>", None])
+def test_text_with_nothing_to_say_has_no_audio_url(app, text):
+    assert audio_cache.audio_url(text) is None
+
+
+# ── what the batch voices ────────────────────────────────────────────────────
+
+
+def test_every_question_and_option_is_spoken_whatever_its_sound_flags(db_session):
+    _question(db_session, "First?", options=["cat", "dog"], question_sound=True, option_sound=True)
+    _question(db_session, "Second?", options=["fish", "bird"], question_sound=False, option_sound=False)
+
+    assert {"First?", "cat", "dog", "Second?", "fish", "bird"} <= audio_cache.spoken_texts()
+
+
+def test_word_bank_words_and_match_up_pairs_are_spoken(db_session):
+    _question(db_session, "Tap a word", content_type="vocabulary_audio", options=None, word_bank=["sun", "moon"])
+    _question(
+        db_session, "", content_type="match", options=None,
+        match_pairs=[{"left": "cat", "right": "kitten"}, {"left": "dog", "right": "puppy"}],
+    )
+
+    assert {"sun", "moon", "cat", "kitten", "dog", "puppy"} <= audio_cache.spoken_texts()
+
+
+def test_placement_questions_and_their_options_are_spoken(db_session):
+    make_map_question(
+        db_session, make_subject(db_session), question_text="Which word is a colour?",
+        options=["green", "dog"], question_sound=False,
+    )
+
+    assert {"Which word is a colour?", "green", "dog"} <= audio_cache.spoken_texts()
+
+
+def test_the_landing_demo_questions_are_spoken(db_session):
+    from routes.base._public import LANDING_DEMO_QUESTIONS
+
+    demo_texts = {audio_cache.spoken_form(str(q["question_text"])) for q in LANDING_DEMO_QUESTIONS}
+
+    assert demo_texts <= audio_cache.spoken_texts()
+
+
+def test_a_spoken_game_line_is_spoken_in_every_language_that_has_it(db_session):
+    from helpers.i18n import _load_json, _resolve
+
+    for lang in ("en", "ar"):
+        assert _resolve(_load_json(lang) or {}, "learner.match_up.instruction") in audio_cache.spoken_texts()
+
+
+def test_texts_are_listed_in_their_spoken_form(db_session):
+    _question(db_session, "The cat is ___ the box.")
+
+    texts = audio_cache.spoken_texts()
+
+    assert "The cat is blank the box." in texts
+    assert "The cat is ___ the box." not in texts
+    assert "" not in texts

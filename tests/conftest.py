@@ -70,10 +70,10 @@ def reset_module_caches():
 
     yield
 
-    from helpers import audio_cache, i18n
+    from helpers import cache, i18n
     from helpers.ai import loop
 
-    audio_cache.reset()
+    cache.clear()
     i18n._translations_cache.clear()
     loop._classification_logged.cache_clear()
 

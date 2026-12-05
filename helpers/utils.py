@@ -6,6 +6,7 @@ from urllib.parse import urlsplit
 from flask import request
 lazy import markdown  # loaded on the first page that renders Markdown, not at app start
 
+from extensions import db
 from models import Learner, Volunteer
 
 __all__ = [
@@ -20,6 +21,7 @@ __all__ = [
     "render_markdown",
     "safe_local_path",
     "same_site_referrer_path",
+    "scalars_together",
     "tokenize_text",
     "utcnow_naive",
     "wants_fragment",
@@ -111,6 +113,18 @@ def day_bounds(day: date | datetime) -> tuple[datetime, datetime]:
     """
     start = datetime(day.year, day.month, day.day)
     return start, start + timedelta(days=1)
+
+def scalars_together(*selects):
+    """Several single-value SELECTs (counts, sums) run as one statement, each as a scalar
+    subquery: one database round trip instead of one per value.
+
+    Args:
+        *selects: Statements that each return one row with one column.
+
+    Returns:
+        tuple: Their values, in the order given (None where a SUM had no rows).
+    """
+    return tuple(db.session.execute(db.select(*(stmt.scalar_subquery() for stmt in selects))).one())
 
 def clamp_page(total: int, page_size: int, arg: str = "page") -> tuple[int, int]:
     """(page, page_count), both >= 1 — `?{arg}=` clamped so it never 500s."""

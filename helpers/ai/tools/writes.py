@@ -4,8 +4,9 @@ Each validates through `helpers/teacher_ops.py` at call time, so the model is
 told immediately when a request is impossible ("that volunteer is already
 full") instead of the teacher discovering it on apply.
 
-These are hand-written on purpose. A generic create/update over the mapper
-would gain every new scoped table for free, but it would bypass the invariants
+Each is still declared by hand, one per operation; the one-change tools just
+share `staged_tool` for the plumbing of staging a call. Curated on purpose: a
+generic create/update over the mapper would gain every new scoped table for free, but it would bypass the invariants
 that live in code rather than in the schema — an absence must carry zero hours,
 a capacity may not drop below the count already matched, a full volunteer may
 not take another learner, unmatching must re-derive `is_matched` on both sides.
@@ -13,6 +14,7 @@ A staged row that is *legal but wrong* still looks fine in review. Reads are
 safe to auto-derive because the worst case is a useless answer.
 """
 
+from collections.abc import Callable
 from typing import Any, TypedDict
 
 from helpers.ai import staging
@@ -47,98 +49,128 @@ class BatchStageResult(TypedDict):
     skipped: list[dict[str, Any]]
 
 
-class StagedProposal(AutoMatchProposal):
-    """One auto-match proposal, staged."""
-    staged_change_id: int
-
-
-class SkippedProposal(AutoMatchProposal):
-    """One auto-match proposal that failed to stage, with its reason."""
-    reason: str
-
-
 class AutoMatchStageResult(TypedDict):
-    """Result of staging every pair the automatic matcher proposed."""
-    staged: list[StagedProposal]
-    skipped: list[AutoMatchProposal | SkippedProposal]
+    """Result of staging the automatic matcher's plan as one change."""
+    staged_change_id: int | None
+    summary: str | None
+    moves: list[AutoMatchProposal]
+    # Moves left out for scoring under `min_score`.
+    skipped: list[AutoMatchProposal]
     unmatched: list[str]
 
 
-@ai_tool(
-    name="assign_worksheet",
-    description="Propose giving one worksheet to one learner." + _STAGED,
-    label="Proposing a worksheet for learner {learner_id}",
-    writes=True,
-    parameters={
-        "type": "object",
-        "properties": {
-            "learner_id": {"type": "integer"},
-            "worksheet_id": {"type": "integer"},
-        },
-        "required": ["learner_id", "worksheet_id"],
-    },
-)
-def assign_worksheet(ctx: ToolContext, learner_id: int, worksheet_id: int) -> StagedChangePayload:
-    """Stage giving one worksheet to one learner.
+def staged_tool(name: str, description: str, label: str, properties: dict[str, dict[str, Any]], required: list[str]) -> Callable[..., StagedChangePayload]:
+    """Register a write tool that stages exactly one `WriteOp` of the same name.
+
+    Arguments may come by keyword (the model) or by position in `properties`
+    order (tests and callers). Integer-typed arguments are coerced with
+    `int()`, and arguments left as None are left out of the change, so an
+    update keeps the row's current value. Everything else — types, ranges,
+    ownership — is the `WriteOp`'s `validate`, called by `staging.stage`.
 
     Args:
-        ctx (ToolContext): Tool call context.
-        learner_id (int): Learner to assign the worksheet to.
-        worksheet_id (int): Worksheet to assign.
+        name (str): Tool name, and the `WriteOp` it stages.
+        description (str): Shown to the model; `_STAGED` is appended.
+        label (str): Step chip shown to the teacher.
+        properties (dict[str, dict[str, Any]]): JSON Schema properties, in positional order.
+        required (list[str]): Properties the call must give.
 
     Returns:
-        StagedChangePayload: `{"staged_change_id", "summary"}`.
+        Callable[..., StagedChangePayload]: The registered tool function.
     """
-    change = staging.stage(ctx, "assign_worksheet", {
-        "learner_id": int(learner_id), "worksheet_id": int(worksheet_id),
-    })
-    return {"staged_change_id": change.id, "summary": change.summary}
+    order = list(properties)
+
+    def tool(ctx: ToolContext, *args: Any, **kwargs: Any) -> StagedChangePayload:
+        if len(args) > len(order):
+            raise TypeError(f"{name} takes at most {len(order)} arguments.")
+        given = dict(zip(order, args))
+        for key, value in kwargs.items():
+            if key not in properties or key in given:
+                raise TypeError(f"{name} got an unexpected or repeated argument {key!r}.")
+            given[key] = value
+        missing = [key for key in required if given.get(key) is None]
+        if missing:
+            raise TypeError(f"{name} is missing {', '.join(missing)}.")
+        staged_args = {
+            key: int(value) if properties[key].get("type") == "integer" else value
+            for key, value in given.items() if value is not None
+        }
+        change = staging.stage(ctx, name, staged_args)
+        return {"staged_change_id": change.id, "summary": change.summary}
+
+    tool.__name__ = tool.__qualname__ = name
+    ai_tool(
+        name=name, description=description + _STAGED, label=label, writes=True,
+        parameters={"type": "object", "properties": properties, "required": required},
+    )(tool)
+    return tool
 
 
-@ai_tool(
-    name="update_attendance",
-    description=(
-        "Propose a correction to one attendance record — a learner's own or a "
-        "volunteer's own, whichever id is given. Marking a session absent "
-        "always zeroes its hours; a session that took place must carry more "
-        "than zero. Omitted fields keep their current value." + _STAGED
-    ),
-    label="Proposing an attendance fix",
-    writes=True,
-    parameters={
-        "type": "object",
-        "properties": {
-            "attendance_id": {"type": "integer"},
-            "date": {"type": "string", "description": "'YYYY-MM-DD'."},
-            "is_present": {"type": "boolean"},
-            "duration": {"type": "number", "description": "Hours; ignored when absent."},
-            "notes": {"type": "string"},
-        },
-        "required": ["attendance_id"],
-    },
+# ── one change per call ──────────────────────────────────────────────────────
+
+assign_worksheet = staged_tool(
+    "assign_worksheet",
+    "Propose giving one worksheet to one learner.",
+    "Proposing a worksheet for learner {learner_id}",
+    {"learner_id": {"type": "integer"}, "worksheet_id": {"type": "integer"}},
+    required=["learner_id", "worksheet_id"],
 )
-def update_attendance(ctx: ToolContext, attendance_id: int, date: str | None = None, is_present: bool | None = None, duration: float | None = None, notes: str | None = None) -> StagedChangePayload:
-    """Stage a correction to one attendance record.
 
-    Args:
-        ctx (ToolContext): Tool call context.
-        attendance_id (int): Record to correct.
-        date (str | None): New session date ('YYYY-MM-DD'), or None to keep it.
-        is_present (bool | None): New present/absent value, or None to keep it.
-        duration (float | None): New duration in hours, or None to keep/derive it.
-        notes (str | None): New notes, or None to keep them.
+update_attendance = staged_tool(
+    "update_attendance",
+    "Propose a correction to one attendance record — a learner's own or a "
+    "volunteer's own, whichever id is given. Marking a session absent "
+    "always zeroes its hours; a session that took place must carry more "
+    "than zero. Always give the session date (the record's current date if "
+    "it isn't changing); other omitted fields keep their current value.",
+    "Proposing an attendance fix",
+    {
+        "attendance_id": {"type": "integer"},
+        "date": {"type": "string", "description": "'YYYY-MM-DD', the session's date."},
+        "is_present": {"type": "boolean"},
+        "duration": {"type": "number", "description": "Hours; ignored when absent."},
+        "notes": {"type": "string"},
+    },
+    required=["attendance_id", "date"],
+)
 
-    Returns:
-        StagedChangePayload: `{"staged_change_id", "summary"}`.
-    """
-    args = {"attendance_id": int(attendance_id)}
-    for key, value in (("date", date), ("is_present", is_present),
-                       ("duration", duration), ("notes", notes)):
-        if value is not None:
-            args[key] = value
-    change = staging.stage(ctx, "update_attendance", args)
-    return {"staged_change_id": change.id, "summary": change.summary}
+set_volunteer_capacity = staged_tool(
+    "set_volunteer_capacity",
+    "Propose how many learners one volunteer may hold at once (1-5). "
+    "Cannot go below the number they already have.",
+    "Proposing a limit for volunteer {volunteer_id}",
+    {"volunteer_id": {"type": "integer"}, "capacity": {"type": "integer"}},
+    required=["volunteer_id", "capacity"],
+)
 
+set_default_capacity = staged_tool(
+    "set_default_capacity",
+    "Propose the learner limit that newly registering volunteers start on "
+    "(1-5). Never rewrites a volunteer already on the roster.",
+    "Proposing a new default limit",
+    {"capacity": {"type": "integer"}},
+    required=["capacity"],
+)
+
+match_pair = staged_tool(
+    "match_pair",
+    "Propose matching one learner with one volunteer. The learner's current "
+    "volunteer, if any, is released.",
+    "Proposing a match for learner {learner_id}",
+    {"learner_id": {"type": "integer"}, "volunteer_id": {"type": "integer"}},
+    required=["learner_id", "volunteer_id"],
+)
+
+unmatch_pair = staged_tool(
+    "unmatch_pair",
+    "Propose dissolving one learner's current match.",
+    "Proposing an unmatch for learner {learner_id}",
+    {"learner_id": {"type": "integer"}},
+    required=["learner_id"],
+)
+
+
+# ── many changes per call ────────────────────────────────────────────────────
 
 @ai_tool(
     name="log_attendance_batch",
@@ -214,133 +246,13 @@ def log_attendance_batch(ctx: ToolContext, date: str, pairs: list[dict[str, Any]
 
 
 @ai_tool(
-    name="set_volunteer_capacity",
-    description=(
-        "Propose how many learners one volunteer may hold at once (1-5). "
-        "Cannot go below the number they already have." + _STAGED
-    ),
-    label="Proposing a limit for volunteer {volunteer_id}",
-    writes=True,
-    parameters={
-        "type": "object",
-        "properties": {
-            "volunteer_id": {"type": "integer"},
-            "capacity": {"type": "integer"},
-        },
-        "required": ["volunteer_id", "capacity"],
-    },
-)
-def set_volunteer_capacity(ctx: ToolContext, volunteer_id: int, capacity: int) -> StagedChangePayload:
-    """Stage a learner-capacity change for one volunteer.
-
-    Args:
-        ctx (ToolContext): Tool call context.
-        volunteer_id (int): Volunteer to change.
-        capacity (int): New capacity (1-5).
-
-    Returns:
-        StagedChangePayload: `{"staged_change_id", "summary"}`.
-    """
-    change = staging.stage(ctx, "set_volunteer_capacity", {
-        "volunteer_id": int(volunteer_id), "capacity": int(capacity),
-    })
-    return {"staged_change_id": change.id, "summary": change.summary}
-
-
-@ai_tool(
-    name="set_default_capacity",
-    description=(
-        "Propose the learner limit that newly registering volunteers start on "
-        "(1-5). Never rewrites a volunteer already on the roster." + _STAGED
-    ),
-    label="Proposing a new default limit",
-    writes=True,
-    parameters={
-        "type": "object",
-        "properties": {"capacity": {"type": "integer"}},
-        "required": ["capacity"],
-    },
-)
-def set_default_capacity(ctx: ToolContext, capacity: int) -> StagedChangePayload:
-    """Stage the default learner limit for newly registering volunteers.
-
-    Args:
-        ctx (ToolContext): Tool call context.
-        capacity (int): New default capacity (1-5).
-
-    Returns:
-        StagedChangePayload: `{"staged_change_id", "summary"}`.
-    """
-    change = staging.stage(ctx, "set_default_capacity", {"capacity": int(capacity)})
-    return {"staged_change_id": change.id, "summary": change.summary}
-
-
-@ai_tool(
-    name="match_pair",
-    description=(
-        "Propose matching one learner with one volunteer. The learner's current "
-        "volunteer, if any, is released." + _STAGED
-    ),
-    label="Proposing a match for learner {learner_id}",
-    writes=True,
-    parameters={
-        "type": "object",
-        "properties": {
-            "learner_id": {"type": "integer"},
-            "volunteer_id": {"type": "integer"},
-        },
-        "required": ["learner_id", "volunteer_id"],
-    },
-)
-def match_pair(ctx: ToolContext, learner_id: int, volunteer_id: int) -> StagedChangePayload:
-    """Stage matching one learner with one volunteer.
-
-    Args:
-        ctx (ToolContext): Tool call context.
-        learner_id (int): Learner to match.
-        volunteer_id (int): Volunteer to match them to.
-
-    Returns:
-        StagedChangePayload: `{"staged_change_id", "summary"}`.
-    """
-    change = staging.stage(ctx, "match_pair", {
-        "learner_id": int(learner_id), "volunteer_id": int(volunteer_id),
-    })
-    return {"staged_change_id": change.id, "summary": change.summary}
-
-
-@ai_tool(
-    name="unmatch_pair",
-    description="Propose dissolving one learner's current match." + _STAGED,
-    label="Proposing an unmatch for learner {learner_id}",
-    writes=True,
-    parameters={
-        "type": "object",
-        "properties": {"learner_id": {"type": "integer"}},
-        "required": ["learner_id"],
-    },
-)
-def unmatch_pair(ctx: ToolContext, learner_id: int) -> StagedChangePayload:
-    """Stage dissolving one learner's current match.
-
-    Args:
-        ctx (ToolContext): Tool call context.
-        learner_id (int): Learner to unmatch.
-
-    Returns:
-        StagedChangePayload: `{"staged_change_id", "summary"}`.
-    """
-    change = staging.stage(ctx, "unmatch_pair", {"learner_id": int(learner_id)})
-    return {"staged_change_id": change.id, "summary": change.summary}
-
-
-@ai_tool(
     name="stage_auto_match",
     description=(
-        "Run the automatic matcher and propose every pair it produces, one "
-        "reviewable change each, so the teacher can accept some and skip "
-        "others. Use preview_auto_match first if they only want to see the "
-        "scores." + _STAGED
+        "Run the automatic matcher — the same one as the Auto-Match button — "
+        "and propose its whole plan as ONE reviewable change: it places "
+        "unmatched learners and may move matched learners between volunteers, "
+        "so the moves only make sense applied together. Use preview_auto_match "
+        "first if the teacher only wants to see the plan." + _STAGED
     ),
     label="Proposing automatic matches",
     writes=True,
@@ -349,20 +261,21 @@ def unmatch_pair(ctx: ToolContext, learner_id: int) -> StagedChangePayload:
         "properties": {
             "min_score": {
                 "type": "integer",
-                "description": "Skip proposals scoring below this. Omit for all.",
+                "description": "Leave out moves onto a volunteer scoring below this. Omit for all.",
             }
         },
     },
 )
 def stage_auto_match(ctx: ToolContext, min_score: int | None = None) -> AutoMatchStageResult:
-    """Run the automatic matcher and stage every proposed pair.
+    """Run the Auto-Match button's planner and stage its moves as one change.
 
     Args:
         ctx (ToolContext): Tool call context.
-        min_score (int | None): Skip proposals scoring below this; omit for all.
+        min_score (int | None): Leave out moves onto a volunteer scoring below this; omit for all.
 
     Returns:
-        AutoMatchStageResult: `{"staged", "skipped", "unmatched"}`.
+        AutoMatchStageResult: `{"staged_change_id", "summary", "moves", "skipped", "unmatched"}`;
+            `staged_change_id` is None when there was nothing to stage.
     """
     preview = preview_auto_match(ctx)
     try:
@@ -370,27 +283,18 @@ def stage_auto_match(ctx: ToolContext, min_score: int | None = None) -> AutoMatc
     except (TypeError, ValueError):
         floor = None
 
-    staged: list[StagedProposal] = []
-    skipped: list[AutoMatchProposal | SkippedProposal] = []
+    moves: list[AutoMatchProposal] = []
+    skipped: list[AutoMatchProposal] = []
     for proposal in preview["proposals"]:
-        if floor is not None and proposal["score"] < floor:
-            skipped.append(proposal)
-            continue
-        try:
-            change = staging.stage(
-                ctx, "match_pair",
-                {"learner_id": proposal["learner_id"],
-                 "volunteer_id": proposal["volunteer_id"]},
-                summary_prefix=f"[score {proposal['score']}] ",
-            )
-        except (ValueError, LookupError, PermissionError) as exc:
-            # One volunteer filling up mid-run must not abort the whole batch.
-            skipped.append({**proposal, "reason": str(exc)})
-            continue
-        staged.append({"staged_change_id": change.id, **proposal})
+        below = floor is not None and proposal["score"] is not None and proposal["score"] < floor
+        (skipped if below else moves).append(proposal)
 
-    return {
-        "staged": staged,
-        "skipped": skipped,
-        "unmatched": preview.get("unmatched", []),
-    }
+    if not moves:
+        return {"staged_change_id": None, "summary": preview.get("note"), "moves": [],
+                "skipped": skipped, "unmatched": preview["unmatched"]}
+
+    change = staging.stage(ctx, "stage_auto_match", {"moves": [
+        {"learner_id": m["learner_id"], "volunteer_id": m["volunteer_id"]} for m in moves
+    ]})
+    return {"staged_change_id": change.id, "summary": change.summary, "moves": moves,
+            "skipped": skipped, "unmatched": preview["unmatched"]}

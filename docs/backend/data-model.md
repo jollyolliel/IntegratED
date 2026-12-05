@@ -24,6 +24,13 @@ and behaviour are on its own class docstring in `models.py` /
   *not assessed*, never default it to a level), `garden_state`,
   `equipped_items`, `survey_data`. They are not mutation-tracked: build a new
   value and assign it; editing in place is silently not saved.
+- **Reading a relationship in a loop is a query per row** — a round trip each
+  to Neon, invisible on dev's SQLite. A page over a roster or a page of
+  attendance loads people in bulk: `Teacher.learners_with_volunteers()` for a
+  teacher's pairs, `Attendance.load_people(records)` for records' `user` and
+  `partner` (both point at `User`, so a plain eager load still queries each
+  role's own table). `tests/web/test_roster_query_budget.py` holds each such
+  page to a query budget.
 - `Teacher.match_settings` stores the teacher's chosen importance **levels**,
   not multipliers — see [../features/matching.md](../features/matching.md).
   Match scores are never stored; they are recomputed wherever they are shown.

@@ -8,8 +8,8 @@ Layout:
   _upsert.py    `upsert`: insert or update every row, counting the question rows
   _prune.py     `plan_prune` / `apply_prune`: remove what the file dropped
 
-Audio is not generated on import: it is made on first request, or ahead of time with
-`helpers.audio_cache.generate_spoken_audio`.
+Audio is not generated on import: it is made in a batch by
+`helpers.audio_cache.generate_spoken_audio` (`flask release`, `flask import-questions --sound`).
 """
 
 from __future__ import annotations

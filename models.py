@@ -7,8 +7,10 @@ from typing import Any, ClassVar
 
 from flask import g, has_request_context
 from flask_login import UserMixin
-from sqlalchemy import event
+from sqlalchemy import event, inspect
 from sqlalchemy.orm import Mapped, relationship
+from sqlalchemy.orm.attributes import set_committed_value
+from sqlalchemy.orm.util import identity_key
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from extensions import db
@@ -380,6 +382,42 @@ class Teacher(User):
         "inherit_condition": (id == User.id),
     }
 
+    def learners_with_volunteers(self) -> list[Learner]:
+        """`managed_learners`, with every learner's `volunteer_match` loaded alongside.
+
+        Reading `learner.volunteer_match` off the plain relationship costs one
+        query per volunteer (plus their own `learner_matches`), a round trip each
+        in production. This loads the roster in one query and the volunteers it
+        needs in two more (fewer when the request already loaded them, as
+        `managed_volunteers` does), whatever the roster's size. The result stays
+        in `managed_learners`, so later reads in the request reuse it.
+
+        Returns:
+            list[Learner]: The teacher's learners, in the relationship's own order.
+        """
+        if "managed_learners" not in inspect(self).unloaded and all(
+            "volunteer_match" not in inspect(learner).unloaded for learner in self.managed_learners
+        ):
+            return list(self.managed_learners)  # already loaded this way earlier in the request
+
+        learners = list(db.session.scalars(db.select(Learner).where(Learner.teacher_id == self.id)).all())
+        volunteers: dict[int, Volunteer] = {}
+        missing = set()
+        for volunteer_id in {learner.volunteer_id for learner in learners if learner.volunteer_id}:
+            known = db.session.identity_map.get(identity_key(Volunteer, volunteer_id))
+            if isinstance(known, Volunteer) and "learner_matches" not in inspect(known).unloaded:
+                volunteers[volunteer_id] = known
+            else:
+                missing.add(volunteer_id)
+        if missing:
+            volunteers.update((volunteer.id, volunteer) for volunteer in db.session.scalars(
+                db.select(Volunteer).where(Volunteer.id.in_(missing))
+            ))  # learner_matches follows in one more query: it is eager on Volunteer
+        for learner in learners:
+            set_committed_value(learner, "volunteer_match", volunteers.get(learner.volunteer_id))
+        set_committed_value(self, "managed_learners", learners)
+        return learners
+
 
 # ======================
 # Users: Administrator
@@ -589,15 +627,46 @@ class Attendance(db.Model):
     )
 
     @staticmethod
-    def programme_hours(learner_ids: Collection[int] | None = None) -> float:
-        """Total learning hours across the programme, or across `learner_ids`.
-        Counts learner-owned rows only — a matched pair's own two rows for
-        the same hour would double-count a bare `SUM(duration)` over the table."""
-        stmt = (
+    def load_people(records: Collection[Attendance]) -> None:
+        """Fill `record.user` and `record.partner` on every record in two queries,
+        rather than one or two per row as each would cost on first read.
+
+        Both relationships point at `User`, so a plain eager load would fetch
+        only the `users` row and still query each person's own table on first
+        use. Loading each subclass by id gets the whole person; a volunteer's
+        `learner_matches` comes along with it (eager by default).
+        """
+        ids = {record.user_id for record in records} | {record.partner_id for record in records if record.partner_id}
+        if not ids:
+            return
+        people = {}
+        for model in (Learner, Volunteer):
+            people.update((person.id, person) for person in db.session.scalars(
+                db.select(model).where(model.id.in_(ids))
+            ))
+        for record in records:
+            # Anyone not found here (a teacher, say) is left to the relationship's own lazy load.
+            if record.user_id in people:
+                set_committed_value(record, "user", people[record.user_id])
+            if record.partner_id in people:
+                set_committed_value(record, "partner", people[record.partner_id])
+
+    @staticmethod
+    def programme_hours_select():
+        """The `SUM(duration)` statement behind `programme_hours`, to narrow with
+        `.where(Learner...)` or embed as a subquery. Counts learner-owned rows only
+        — a matched pair's own two rows for the same hour would double-count a
+        bare `SUM(duration)` over the table."""
+        return (
             db.select(db.func.sum(Attendance.duration))
             .join(Learner, Learner.id == Attendance.user_id)
             .where(Attendance.is_present)
         )
+
+    @staticmethod
+    def programme_hours(learner_ids: Collection[int] | None = None) -> float:
+        """Total learning hours across the programme, or across `learner_ids`."""
+        stmt = Attendance.programme_hours_select()
         if learner_ids is not None:
             if not learner_ids:
                 return 0.0

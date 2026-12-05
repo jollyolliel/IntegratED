@@ -1,0 +1,91 @@
+{#- Every read-aloud in the app: `window.ReadAloud`. The AI voice first (an ElevenLabs clip from
+    the audio cache, helpers/audio_cache.py), the browser's voice when that clip fails or is
+    missing. Loaded by <GamePage> (quiz and every game), the placement test and the landing demo.
+
+    ReadAloud.play(text, {url, auto, onError})
+        Says `text`. `url` is the clip the API gave (`question_sound_url`); without one the clip is
+        looked up by the words (`/audio/speak?text=…`). When the clip cannot play, `onError` runs and
+        the browser's voice says `text` instead, and `read_aloud_fallback` goes to PostHog. `auto`
+        marks a play nobody tapped for: the browser may block it, and then nothing is said.
+    ReadAloud.speak(text)        → the browser's voice only
+    ReadAloud.available(url)     → false only when there is no clip and no browser voice: hide the button
+    ReadAloud.stop()             → stops whatever is being said -#}
+<script>
+window.ReadAloud = window.ReadAloud || (function () {
+  const player = new Audio();
+  let turn = 0;
+
+  // The words as said: no markup, a blank said as "blank". DOMParser runs no script or handler.
+  function plain(text) {
+    const words = new DOMParser().parseFromString(String(text || ''), 'text/html').body.textContent || '';
+    return words.replace(/_{2,}|\{input\}/g, ' blank ').replace(/\s+/g, ' ').trim();
+  }
+
+  function hasVoice() {
+    return 'speechSynthesis' in window;
+  }
+
+  function speak(text) {
+    const words = plain(text);
+    if (!words || !hasVoice()) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(words);
+    u.lang = 'en-US';
+    u.rate = 0.85;
+    window.speechSynthesis.speak(u);
+  }
+
+  function stop() {
+    turn++;
+    player.onerror = null;
+    player.pause();
+    if (hasVoice()) window.speechSynthesis.cancel();
+  }
+
+  function urlFor(text) {
+    const words = String(text || '').trim();
+    return words ? '/audio/speak?text=' + encodeURIComponent(words) : null;
+  }
+
+  function play(text, opts) {
+    opts = opts || {};
+    stop();
+    const mine = turn;
+    const src = opts.url || urlFor(text);
+    if (!src) {
+      if (!opts.auto) speak(text);
+      return;
+    }
+    // The clip failed to load or play: once per play, and only while it is still the latest one.
+    let failed = false;
+    const fail = () => {
+      if (failed || mine !== turn) return;
+      failed = true;
+      // How often learners miss the AI voice: a clip the batch has not made yet, or ElevenLabs off.
+      if (window.analytics) window.analytics.trackEvent('read_aloud_fallback', { auto: !!opts.auto });
+      if (opts.onError) opts.onError();
+      if (!opts.auto) speak(text);
+    };
+    player.onerror = fail;
+    player.src = src;
+    player.play().catch((e) => {
+      if (mine !== turn) return;
+      // Blocked until a tap: not a missing clip, so the words stay hidden and a tap replays it.
+      if (e && e.name === 'NotAllowedError') {
+        if (!opts.auto) speak(text);
+        return;
+      }
+      fail();
+    });
+  }
+
+  return {
+    play: play,
+    speak: speak,
+    stop: stop,
+    available(url) {
+      return !!url || hasVoice();
+    },
+  };
+})();
+</script>

@@ -66,6 +66,15 @@ Every 200 GET gets `Cache-Control: no-store` unless its endpoint is in
 `PUBLIC_CACHEABLE_ENDPOINTS` in `main.py` (public pages, 60s plus
 `Vary: X-Fragment`). The assistant's streamed POST sets `no-store` itself.
 
+Behind that, public pages keep reads nobody needs to the second (programme
+numbers, the About page's team and copy) in `helpers/cache.py`, an in-process
+cache with an expiry per value. Each Cloud Run instance has its own copy and
+starts empty after scaling to zero, so the expiry is the most a page can lag
+behind a write: the admin routes that change cached content call
+`invalidate`, which refreshes only the instance that served them. Cache plain
+data only, never ORM rows, and never anything a signed-in user must see
+straight after changing it.
+
 ## Logging
 
 In production, the root handler writes JSON lines with a `severity` so Cloud
@@ -75,7 +84,7 @@ is invisible to `severity>=ERROR` alerts.
 ## App-level routes
 
 `/health` (database ping, the container health check), `/audio/<file>`
-(question audio: stored, or generated on first request if its text is on the
-spoken list — [../learning/content.md](../learning/content.md)), `/set-language` (POST, stores
+(pre-generated read-aloud audio, or a 404) and `/audio/speak?text=` (redirects
+to the file for those words) — [../learning/content.md](../learning/content.md), `/set-language` (POST, stores
 `ui_lang`). A language without a translations file is machine-translated
 from English on first use and cached per process.

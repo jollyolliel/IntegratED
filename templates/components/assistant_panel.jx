@@ -139,7 +139,7 @@
 
     // Tools that write are confirmed before applying, per the destructive-action
     // rule — never a native confirm().
-    const DESTRUCTIVE = ["unmatch_pair"];
+    const DESTRUCTIVE = ["unmatch_pair", "stage_auto_match"];
     let busy = false;
     let loaded = false;
     let historyLoaded = false;

@@ -87,10 +87,10 @@ secret version; running revisions keep the old one until the next deploy.
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | secret | donations |
 | `POSTHOG_API_KEY`, `POSTHOG_HOST`, `POSTHOG_PERSONAL_API_KEY` | secret / env / secret | analytics; the personal key is needed for feature-flag evaluation, without it flag checks warn and no-op |
 | `GEMINI_AISTUDIO_API_KEY`, `ASSISTANT_PROVIDER`, `ASSISTANT_MODEL`, `ASSISTANT_MODEL_FALLBACK` | secret / env | AI assistant |
-| `ELEVEN_API_KEY` | secret | text-to-speech, generated on a question's first play (the web service needs it) |
+| `ELEVEN_API_KEY` | secret | text-to-speech, generated in a batch by `flask release` (the `integrated-release` job needs it; the web service does not) |
 | `APP_ENV` | env, required | `development`, `production` or `preview` ([previews.md](previews.md)); no default, and anything else stops startup. The service and both Cloud Run jobs set `production`; nothing is auto-detected |
 | `CONTACT_EMAIL`, `GITHUB_REPO_URL` | env | legal-page contact line and footer link; each is left out when empty |
-| `TTS_ENABLED`, `ELEVEN_VOICE_ID`, `ELEVEN_MODEL_ID` | env | audio generation is off unless `TTS_ENABLED=true`; set it on the web service |
+| `TTS_ENABLED`, `ELEVEN_VOICE_ID`, `ELEVEN_MODEL_ID` | env | audio generation is off unless `TTS_ENABLED=true`; set it on the `integrated-release` job |
 | `RATELIMIT_STORAGE_URI` | env | default per-process memory |
 | `TEST_DATABASE_URL` | tests | set by the test harness |
 

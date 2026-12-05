@@ -212,6 +212,7 @@ def _record_steps(monkeypatch, calls):
     monkeypatch.setattr(commands, "import_content", fake_import)
     monkeypatch.setattr(commands, "sync_worksheet_manifest",
                         lambda storage, directory: calls.append("worksheets") or _empty_sync())
+    monkeypatch.setattr(commands, "_release_audio", lambda: calls.append("audio"))
 
 
 def test_release_validates_then_backs_up_before_migrating_and_importing(app, bucket, monkeypatch):
@@ -222,7 +223,35 @@ def test_release_validates_then_backs_up_before_migrating_and_importing(app, buc
     result = app.test_cli_runner().invoke(args=["release"])
 
     assert result.exit_code == 0, result.output
-    assert calls == [("backup", True), "upgrade", ("questions", True), "worksheets"]
+    assert calls == [("backup", True), "upgrade", ("questions", True), "worksheets", "audio"]
+
+
+def test_release_audio_is_skipped_when_tts_is_off(app, monkeypatch):
+    import commands
+
+    monkeypatch.setattr(commands, "generate_spoken_audio", lambda: pytest.fail("TTS is off"))
+    monkeypatch.setattr("settings.get_settings", lambda: SimpleNamespace(tts_enabled=False))
+
+    with app.app_context():
+        commands._release_audio()
+
+
+def test_release_audio_reports_what_it_made_and_never_fails_the_deploy(app, monkeypatch, capsys):
+    import commands
+
+    monkeypatch.setattr("settings.get_settings", lambda: SimpleNamespace(tts_enabled=True))
+    monkeypatch.setattr(commands, "generate_spoken_audio", lambda: (3, 5))
+    with app.app_context():
+        commands._release_audio()
+    assert "3 of 5" in capsys.readouterr().out
+
+    def broken():
+        raise RuntimeError("bucket unreachable")
+
+    monkeypatch.setattr(commands, "generate_spoken_audio", broken)
+    with app.app_context():
+        commands._release_audio()
+    assert "skipped" in capsys.readouterr().out.lower()
 
 
 def test_release_stops_before_changing_anything_when_the_backup_fails(app, bucket, monkeypatch):

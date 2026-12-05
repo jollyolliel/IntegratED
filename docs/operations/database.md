@@ -49,11 +49,12 @@ Each deploy brings the database in line with the image and the bucket's
 3. `flask db upgrade`.
 4. Import `content/questions.json` with pruning
    ([../learning/content.md](../learning/content.md)). The prune plan is
-   printed to the job log before it is applied. Audio is never generated
-   here (the web service makes it on first play), so the job needs no
-   ElevenLabs key.
+   printed to the job log before it is applied.
 5. Sync the worksheet library from `content/worksheets/manifest.json`
    ([../features/worksheets.md](../features/worksheets.md)).
+6. Generate missing read-aloud audio, only when the job has
+   `TTS_ENABLED=true` and `ELEVEN_API_KEY`. A failure here is logged and
+   never fails the deploy ([../learning/content.md](../learning/content.md)).
 
 Every step is idempotent: a second run with the same image prints "Nothing to
 remove", `0 added, 0 updated` and writes nothing. A failure after step 3

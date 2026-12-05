@@ -4,6 +4,7 @@
 {#import "@components/section_badge.jx" as SectionBadge #}
 {#import "@components/audio_button.jx" as AudioButton #}
 {#import "@components/mc_options.jx" as McOptions #}
+{#import "@components/read_aloud.jx" as ReadAloud #}
 {#import "@components/base/card.jx" as Card #}
 {#import "@components/base/button.jx" as Button #}
 {#def demo_questions #}
@@ -78,6 +79,7 @@
   </div>
 </section>
 <McOptions />
+<ReadAloud />
 <script>
   (function () {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -222,12 +224,7 @@
     });
 
     $("demoSpeak").addEventListener("click", function () {
-      if (!("speechSynthesis" in window)) return;
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(DEMO[qi].question_text.replace(/_{2,}/g, "blank"));
-      u.lang = "en-US";
-      u.rate = 0.85;
-      speechSynthesis.speak(u);
+      window.ReadAloud.play(DEMO[qi].question_text);
       track("landing_demo_audio_played", { question: qi + 1 });
     });
 

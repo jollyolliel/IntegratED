@@ -74,6 +74,22 @@ def _generate_audio() -> None:
     click.echo(f"Audio ready for {ready} of {total} spoken texts.")
 
 
+def _release_audio() -> None:
+    """Generate the audio new content needs, as the last step of a release. Off without
+    `TTS_ENABLED`, and never fails the deploy: a missing clip only means the browser's voice."""
+    from settings import get_settings
+
+    if not get_settings().tts_enabled:
+        click.echo("Audio: skipped (TTS_ENABLED is off).")
+        return
+    try:
+        ready, total = generate_spoken_audio()
+    except Exception as error:  # noqa: BLE001 - the content is already live; audio is optional
+        click.echo(f"Audio: skipped ({error}).")
+        return
+    click.echo(f"Audio: ready for {ready} of {total} spoken texts.")
+
+
 def _echo_import(result: ImportResult) -> None:
     click.echo(f"Questions: {result.added} added, {result.updated} updated.")
 
@@ -350,8 +366,8 @@ def release_command():
     """Bring the database in line with this image and the bucket's content.
 
     Order: stage and validate the content, take a forced backup, migrate,
-    import questions with pruning (audio is generated on first
-    request, never here), then sync the worksheet manifest. Nothing is written
+    import questions with pruning, sync the worksheet manifest, then generate
+    any missing audio (`_release_audio`). Nothing is written
     until the content has passed validation, and the backup is taken before the
     migration or the prune can change anything. Any failure exits non-zero.
     """
@@ -379,6 +395,7 @@ def release_command():
 
         _echo_import(import_content(db, content, prune=True, before_prune=_echo_prune_plan))
         _sync_worksheets(folder)
+    _release_audio()
 
 
 def register_commands(app: Flask) -> None:

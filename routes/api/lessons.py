@@ -56,7 +56,7 @@ def _question_payload(q: Question, pairs: list[tuple[str, str]]) -> _QuestionPay
         "question_subtext": q.question_subtext,
         "question_text": q.question_text,
         "question_sound": q.question_sound,
-        "question_sound_url": audio_url(q.question_text) if q.question_sound else None,
+        "question_sound_url": audio_url(q.question_text),
         "options": q.options,
         "context_text": q.context_text,
         "context_image": q.context_image,

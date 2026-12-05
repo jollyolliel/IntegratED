@@ -338,3 +338,29 @@ def test_a_teacher_with_no_school_has_no_matching_pool(domain, db_session):
 
     with pytest.raises(ValueError, match="not assigned to a school"):
         domain.preview_auto_match(_ctx(homeless))
+
+
+def _crowded_roster(db_session, world):
+    """Three learners stacked on one volunteer while another sits idle."""
+    school, teacher = world["school"], world["teacher"]
+    crowded = make_volunteer(db_session, school, teacher, name="Crowded", match_capacity=5)
+    idle = make_volunteer(db_session, school, teacher, name="Idle", match_capacity=2)
+    for name in ("Kim", "Lu", "Mo"):
+        make_learner(db_session, school, teacher, name=name, volunteer_id=crowded.id, is_matched=True)
+    db_session.commit()
+    return crowded, idle
+
+
+def test_preview_auto_match_proposes_the_same_moves_as_the_auto_match_button(domain, db_session, world):
+    """The assistant runs the button's planner, so it rebalances matched learners too."""
+    from helpers import teacher_ops
+
+    _, idle = _crowded_roster(db_session, world)
+
+    result = domain.preview_auto_match(_ctx(world["teacher"]))
+    plan = teacher_ops.plan_rebalance(world["teacher"])
+
+    assert plan is not None
+    assert {p["learner_id"]: p["volunteer_id"] for p in result["proposals"]} == plan["moves"]
+    moved = [p for p in result["proposals"] if p["from_volunteer_id"] is not None]
+    assert moved and moved[0]["volunteer_id"] == idle.id
