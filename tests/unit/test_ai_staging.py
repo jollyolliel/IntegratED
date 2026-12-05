@@ -119,7 +119,7 @@ def test_set_volunteer_capacity_stages_and_leaves_capacity_alone(writes, db_sess
 def test_update_attendance_stages_and_leaves_the_record_alone(writes, db_session, world):
     record = make_attendance(db_session, world["teacher"], world["learner"], duration=1.0)
 
-    writes.update_attendance(_ctx(world["teacher"]), record.id, duration=2.0)
+    writes.update_attendance(_ctx(world["teacher"]), record.id, record.date.date().isoformat(), duration=2.0)
 
     db_session.refresh(record)
     assert record.duration == 1.0
@@ -128,10 +128,10 @@ def test_update_attendance_stages_and_leaves_the_record_alone(writes, db_session
 def test_update_attendance_only_stages_the_arguments_given(writes, db_session, world):
     record = make_attendance(db_session, world["teacher"], world["learner"], duration=1.0)
 
-    result = writes.update_attendance(_ctx(world["teacher"]), record.id, notes="Late")
+    result = writes.update_attendance(_ctx(world["teacher"]), record.id, record.date.date().isoformat(), notes="Late")
     change = _change(result)
 
-    assert set(change.tool_args) == {"attendance_id", "notes"}
+    assert set(change.tool_args) == {"attendance_id", "date", "notes"}
 
 
 def test_a_write_tool_reports_an_impossible_request_immediately(writes, db_session, world):
@@ -267,7 +267,7 @@ def test_stage_auto_match_ignores_a_junk_score_floor(writes, db_session, world):
 
 def test_the_review_payload_marks_changed_and_editable_fields(staging, writes, db_session, world):
     record = make_attendance(db_session, world["teacher"], world["learner"], duration=1.0)
-    result = writes.update_attendance(_ctx(world["teacher"]), record.id, duration=2.5)
+    result = writes.update_attendance(_ctx(world["teacher"]), record.id, record.date.date().isoformat(), duration=2.5)
 
     payload = staging.change_payload(_change(result))
 
@@ -283,7 +283,7 @@ def test_the_review_payload_marks_changed_and_editable_fields(staging, writes, d
 def test_pending_changes_are_ordered_by_sequence(staging, writes, db_session, world):
     ctx = _ctx(world["teacher"])
     first = make_attendance(db_session, world["teacher"], world["learner"], duration=1.0)
-    writes.update_attendance(ctx, first.id, duration=2.0)
+    writes.update_attendance(ctx, first.id, first.date.date().isoformat(), duration=2.0)
     writes.set_volunteer_capacity(ctx, world["volunteer"].id, 3)
 
     pending = staging.pending_changes(world["teacher"])
@@ -331,7 +331,7 @@ def test_an_edit_that_breaks_an_invariant_is_refused_at_edit_time(staging, write
 
 def test_a_non_editable_column_cannot_be_edited(staging, writes, db_session, world):
     record = make_attendance(db_session, world["teacher"], world["learner"], duration=1.0)
-    result = writes.update_attendance(_ctx(world["teacher"]), record.id, duration=2.0)
+    result = writes.update_attendance(_ctx(world["teacher"]), record.id, record.date.date().isoformat(), duration=2.0)
 
     with pytest.raises(ValueError, match="cannot be edited"):
         staging.update_change(
@@ -344,7 +344,7 @@ def test_a_non_editable_column_cannot_be_edited(staging, writes, db_session, wor
 
 def test_applying_replays_the_tool_and_writes_the_row(staging, writes, db_session, world):
     record = make_attendance(db_session, world["teacher"], world["learner"], duration=1.0)
-    result = writes.update_attendance(_ctx(world["teacher"]), record.id, duration=2.5)
+    result = writes.update_attendance(_ctx(world["teacher"]), record.id, record.date.date().isoformat(), duration=2.5)
 
     applied = staging.apply_change(world["teacher"], result["staged_change_id"])
 
@@ -378,7 +378,7 @@ def test_applying_twice_is_refused(staging, writes, db_session, world):
 
 def test_a_change_becomes_stale_when_the_row_moved_underneath_it(staging, writes, db_session, world):
     record = make_attendance(db_session, world["teacher"], world["learner"], duration=1.0)
-    result = writes.update_attendance(_ctx(world["teacher"]), record.id, duration=2.5)
+    result = writes.update_attendance(_ctx(world["teacher"]), record.id, record.date.date().isoformat(), duration=2.5)
 
     record.duration = 4.0
     db_session.commit()
@@ -393,7 +393,7 @@ def test_a_change_becomes_stale_when_the_row_moved_underneath_it(staging, writes
 
 def test_a_change_is_stale_when_the_row_was_deleted(staging, writes, db_session, world):
     record = make_attendance(db_session, world["teacher"], world["learner"], duration=1.0)
-    result = writes.update_attendance(_ctx(world["teacher"]), record.id, duration=2.5)
+    result = writes.update_attendance(_ctx(world["teacher"]), record.id, record.date.date().isoformat(), duration=2.5)
     change = _change(result)
 
     db_session.delete(record)
@@ -404,7 +404,7 @@ def test_a_change_is_stale_when_the_row_was_deleted(staging, writes, db_session,
 
 def test_a_freshly_staged_change_is_not_stale(staging, writes, db_session, world):
     record = make_attendance(db_session, world["teacher"], world["learner"], duration=1.0)
-    result = writes.update_attendance(_ctx(world["teacher"]), record.id, duration=2.5)
+    result = writes.update_attendance(_ctx(world["teacher"]), record.id, record.date.date().isoformat(), duration=2.5)
 
     assert staging.staleness(_change(result)) == {}
 
@@ -437,7 +437,7 @@ def test_a_rejected_change_cannot_be_applied(staging, writes, db_session, world)
 def test_apply_all_reports_one_outcome_per_change(staging, writes, db_session, world):
     ctx = _ctx(world["teacher"])
     record = make_attendance(db_session, world["teacher"], world["learner"], duration=1.0)
-    writes.update_attendance(ctx, record.id, duration=2.0)
+    writes.update_attendance(ctx, record.id, record.date.date().isoformat(), duration=2.0)
     writes.set_volunteer_capacity(ctx, world["volunteer"].id, 3)
 
     results = staging.apply_all(world["teacher"])
@@ -450,7 +450,7 @@ def test_apply_all_reports_one_outcome_per_change(staging, writes, db_session, w
 def test_apply_all_keeps_going_after_one_change_goes_stale(staging, writes, db_session, world):
     ctx = _ctx(world["teacher"])
     record = make_attendance(db_session, world["teacher"], world["learner"], duration=1.0)
-    writes.update_attendance(ctx, record.id, duration=2.0)
+    writes.update_attendance(ctx, record.id, record.date.date().isoformat(), duration=2.0)
     writes.set_volunteer_capacity(ctx, world["volunteer"].id, 3)
 
     record.duration = 9.0
@@ -467,11 +467,54 @@ def test_pending_changes_from_two_turns_keep_turn_order(staging, writes, db_sess
     # seq restarts at 0 every turn, so sorting by it interleaved the turns.
     first_turn, second_turn = _ctx(world["teacher"]), _ctx(world["teacher"])
     record = make_attendance(db_session, world["teacher"], world["learner"], duration=1.0)
-    a = writes.update_attendance(first_turn, record.id, duration=2.0)["staged_change_id"]
+    a = writes.update_attendance(first_turn, record.id, record.date.date().isoformat(), duration=2.0)["staged_change_id"]
     b = writes.set_volunteer_capacity(first_turn, world["volunteer"].id, 3)["staged_change_id"]
-    c = writes.update_attendance(second_turn, record.id, duration=3.0)["staged_change_id"]
+    c = writes.update_attendance(second_turn, record.id, record.date.date().isoformat(), duration=3.0)["staged_change_id"]
     d = writes.set_volunteer_capacity(second_turn, world["volunteer"].id, 4)["staged_change_id"]
 
     pending = staging.pending_changes(world["teacher"])
 
     assert [change.id for change in pending] == [a, b, c, d]
+
+
+def test_every_write_op_is_reachable_from_a_write_tool(staging, writes):
+    """A WriteOp nobody can stage is dead; a write tool with no WriteOp fails on first use."""
+    from helpers.ai.tools import all_tools
+
+    tool_names = {name for name, tool in all_tools().items() if tool.writes}
+    # log_attendance_pair is staged by the log_attendance_batch tool, one pair per change.
+    assert set(staging.WRITE_OPS) - {"log_attendance_pair"} <= tool_names
+
+
+def test_a_staged_tool_coerces_integer_arguments_the_model_sent_as_text(writes, world, db_session):
+    from models import AssistantChange
+
+    result = writes.set_volunteer_capacity(_ctx(world["teacher"]), str(world["volunteer"].id), "4")
+
+    change = db_session.get(AssistantChange, result["staged_change_id"])
+    assert change.tool_args == {"volunteer_id": world["volunteer"].id, "capacity": 4}
+
+
+def test_a_staged_tool_refuses_an_argument_it_does_not_declare(writes, world):
+    with pytest.raises(TypeError):
+        writes.unmatch_pair(_ctx(world["teacher"]), world["learner"].id, surprise=True)
+
+
+def test_a_staged_tool_leaves_omitted_optional_arguments_out_of_the_change(writes, world, db_session):
+    from models import AssistantChange
+
+    record = make_attendance(db_session, world["teacher"], world["learner"], duration=1.0)
+    result = writes.update_attendance(_ctx(world["teacher"]), record.id, record.date.date().isoformat(), notes="Late")
+
+    change = db_session.get(AssistantChange, result["staged_change_id"])
+    assert change.tool_args == {
+        "attendance_id": record.id, "date": record.date.date().isoformat(), "notes": "Late",
+    }
+
+
+def test_an_attendance_correction_must_name_its_date(writes, world, db_session):
+    """The model states the session date on every correction, so a fix never lands on the wrong day by omission."""
+    record = make_attendance(db_session, world["teacher"], world["learner"], duration=1.0)
+
+    with pytest.raises(TypeError, match="date"):
+        writes.update_attendance(_ctx(world["teacher"]), record.id, duration=2.0)
