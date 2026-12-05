@@ -2,13 +2,17 @@
 panel's core people-and-org-stats routes."""
 
 from flask import flash, jsonify, redirect, request, url_for
-from flask_login import login_required
 from sqlalchemy import text
 
 from extensions import db
 from helpers import roster_ops
 from helpers.announcements import get_pending_announcement
-from helpers.auth_utils import clean_credential, has_whitespace, username_taken
+from helpers.auth_utils import (
+    clean_credential,
+    has_whitespace,
+    school_domain_problem,
+    username_taken,
+)
 from helpers.current_user import current_administrator as current_user
 from helpers.render import render_template
 from helpers.utils import clamp_page, wants_fragment, wants_json
@@ -26,7 +30,7 @@ from models import (
     User,
     Volunteer,
 )
-from routes.administrator import admin_required, administrator_bp
+from routes.administrator import administrator_bp
 
 # Staff-facing sheets (schools/users/donations) page at 25 — the raw DB table
 # browser (db_console.py) is a different, 50-row convention.
@@ -38,8 +42,6 @@ _PREVIEW_SIZE = 7
 # ===================== Dashboard =====================
 
 @administrator_bp.route("/dashboard")
-@login_required
-@admin_required
 def dashboard():
     """Org-wide totals plus the CMS content (articles/team/site copy) the
     dashboard template edits inline — this page doubles as the CMS editor,
@@ -83,8 +85,6 @@ def dashboard():
 # ===================== Schools =====================
 
 @administrator_bp.route("/schools")
-@login_required
-@admin_required
 def schools():
     """Paginated (25/page) school list with per-school headcounts and donation
     total, scoped to the page's own rows, never the whole table."""
@@ -121,8 +121,6 @@ def schools():
     return render_template("@pages/administrator/schools.jx", **ctx)
 
 @administrator_bp.route("/schools/new", methods=["GET", "POST"])
-@login_required
-@admin_required
 def create_school():
     """Create a school and, optionally, its first `SchoolAdmin` in one step —
     the admin account isn't required, but a school with no admin has no one
@@ -142,6 +140,15 @@ def create_school():
 
         if db.session.scalar(db.select(School).filter_by(name=name)):
             flash("A school with that name already exists.", "error")
+            return render_template("@pages/administrator/school_form.jx")
+
+        for domain in (volunteer_domain, teacher_domain):
+            problem = school_domain_problem(domain)
+            if problem:
+                flash(problem, "error")
+                return render_template("@pages/administrator/school_form.jx")
+        if volunteer_domain and volunteer_domain == teacher_domain:
+            flash("Teachers and volunteers need different domains.", "error")
             return render_template("@pages/administrator/school_form.jx")
 
         if has_whitespace(admin_username) or has_whitespace(admin_password):
@@ -177,8 +184,6 @@ def create_school():
     return render_template("@pages/administrator/school_form.jx")
 
 @administrator_bp.route("/schools/<int:school_id>")
-@login_required
-@admin_required
 def school_detail(school_id):
     """One school — previews (`_PREVIEW_SIZE` newest) of its people and
     donations, each linking out to its paged `/admin/users` or
@@ -239,8 +244,6 @@ def school_detail(school_id):
     )
 
 @administrator_bp.route("/schools/<int:school_id>/delete", methods=["POST"])
-@login_required
-@admin_required
 def delete_school(school_id):
     """Delete a school, unlinking its people (learners/volunteers/teachers
     survive as unaffiliated accounts) and its donations, and dissolving
@@ -277,8 +280,6 @@ def delete_school(school_id):
 # ===================== Users =====================
 
 @administrator_bp.route("/users")
-@login_required
-@admin_required
 def users():
     """Cross-school user list, filterable by role and/or school, paginated at
     25/page (`_PAGE_SIZE`). A type+school filter pushes `LIMIT`/`OFFSET` into
@@ -368,8 +369,6 @@ def users():
     return render_template("@pages/administrator/users.jx", **ctx)
 
 @administrator_bp.route("/users/<int:user_id>/delete", methods=["POST"])
-@login_required
-@admin_required
 def delete_user(user_id):
     """Delete any user, admins deleting themselves excepted (would sever the
     session mid-request). Learners, volunteers, teachers and administrators
@@ -424,8 +423,6 @@ def delete_user(user_id):
 # ===================== Donations =====================
 
 @administrator_bp.route("/donations")
-@login_required
-@admin_required
 def donations():
     """Paginated (25/page) donation list, optionally scoped to one
     `?school_id=` (the school-detail preview's link-out). Donations with no

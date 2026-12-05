@@ -1,4 +1,5 @@
 import logging
+import math
 from datetime import UTC, datetime
 
 from flask import flash, redirect, request, url_for
@@ -18,6 +19,10 @@ from routes.base import base_bp
 from settings import get_settings
 
 logger = logging.getLogger(__name__)
+
+#: Stripe's own floor and ceiling for one USD charge.
+MIN_DONATION = 0.50
+MAX_DONATION = 999_999.99
 
 #: Donation sizes with their own impact line (`donations.success_impact_<n>`); less is `_default`.
 IMPACT_TIERS = (500, 250, 100, 50, 25)
@@ -72,7 +77,8 @@ def donations_submit():
 
     try:
         amount = float(amount_raw)
-        if amount < 0.50:
+        # isfinite: "nan" and "inf" parse as floats and slip past a plain range check.
+        if not math.isfinite(amount) or not MIN_DONATION <= amount <= MAX_DONATION:
             raise ValueError
     except (ValueError, TypeError):
         flash("Please select a valid donation amount (minimum $0.50).", "error")
@@ -135,7 +141,7 @@ def donations_submit():
 
 
 def record_donation_from_session(stripe_session):
-    """Create a Donation row from a completed Stripe Checkout Session.
+    """Create a Donation row from a paid Stripe Checkout Session; an unpaid one is skipped.
 
     Idempotent on `stripe_session_id`. Called from both the Stripe webhook
     and the success-page fallback."""
@@ -145,7 +151,8 @@ def record_donation_from_session(stripe_session):
         stripe_session = stripe_session.to_dict()
 
     session_id = stripe_session.get("id")
-    if not session_id:
+    # A bank debit completes the checkout before the money arrives; it is recorded when it does.
+    if not session_id or stripe_session.get("payment_status") != "paid":
         return None
 
     if db.session.scalar(db.select(Donation).filter_by(stripe_session_id=session_id)):
@@ -222,7 +229,7 @@ def stripe_webhook():
     except (ValueError, stripe.error.SignatureVerificationError):
         return "", 400
 
-    if event["type"] == "checkout.session.completed":
+    if event["type"] in ("checkout.session.completed", "checkout.session.async_payment_succeeded"):
         record_donation_from_session(event["data"]["object"])
 
     return "", 200

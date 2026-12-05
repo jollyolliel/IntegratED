@@ -5,7 +5,7 @@ attribute autocomplete or catch typos against it. At runtime it's whichever
 `User` subclass is logged in (`Learner`/`Volunteer`/`Teacher`/`Administrator`/
 `SchoolAdmin`), or `AnonymousUserMixin` when not — but nearly every route that
 touches attributes beyond `is_authenticated` sits behind a gate (blueprint
-`before_request`, `@admin_required`, or an inline `user_type` check) that
+`before_request`, usually `require_role`, or an inline `user_type` check) that
 guarantees one specific subclass first. Code paths that must handle the
 anonymous case, or that run across more than one role (settings, login,
 `helpers/auth_utils.py`'s decorators, analytics capture), still call

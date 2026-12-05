@@ -3,6 +3,7 @@ import re
 from datetime import UTC, date, datetime, timedelta
 from urllib.parse import urlsplit
 
+import nh3
 from flask import request
 lazy import markdown  # loaded on the first page that renders Markdown, not at app start
 
@@ -166,7 +167,7 @@ def tokenize_text(text: str | None) -> list[str]:
     ]
 
 def render_markdown(text: str | None) -> str:
-    """Converts markdown text to HTML with support for GitHub-style tables and code blocks.
+    """Converts markdown text to safe HTML with support for GitHub-style tables and code blocks.
 
     Args:
         text (str | None): Markdown source.
@@ -176,7 +177,9 @@ def render_markdown(text: str | None) -> str:
     """
     if not text:
         return ""
-    return markdown.markdown(text, extensions=["fenced_code", "tables"])
+    # Markdown passes raw HTML straight through, and worksheets are uploaded by teachers, so the
+    # result is cleaned to plain formatting tags: no scripts, event handlers or javascript: links.
+    return nh3.clean(markdown.markdown(text, extensions=["fenced_code", "tables"]))
 
 def inject_now() -> dict[str, int]:
     """Context processor helper for current year.

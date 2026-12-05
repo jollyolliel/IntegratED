@@ -280,6 +280,18 @@ def test_creating_a_school_persists_it(client, db_session, authenticated_admin):
     assert db_session.scalars(select(School).filter_by(name="New School")).one().mission_statement == "Learn together"
 
 
+@pytest.mark.parametrize("domain", ["gmail.com", "taken.example.com", "not a domain"])
+def test_creating_a_school_refuses_a_public_taken_or_malformed_domain(client, db_session, authenticated_admin, domain):
+    make_school(db_session, name="Existing", teacher_domain="taken.example.com")
+
+    response = client.post("/admin/schools/new", data={"name": "New School", "volunteer_domain": domain})
+
+    assert_success(response)
+    from models import School
+
+    assert db_session.scalar(select(School).filter_by(name="New School")) is None
+
+
 def test_creating_a_school_can_create_its_admin(client, db_session, authenticated_admin):
     from models import SchoolAdmin
 

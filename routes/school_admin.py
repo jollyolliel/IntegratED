@@ -1,18 +1,21 @@
 from flask import (
     Blueprint,
-    abort,
     flash,
     jsonify,
     redirect,
     request,
     url_for,
 )
-from flask_login import login_required
 
 from extensions import db, limiter
 from helpers import roster_ops
 from helpers.announcements import get_pending_announcement
-from helpers.auth_utils import clean_credential, has_whitespace
+from helpers.auth_utils import (
+    clean_credential,
+    has_whitespace,
+    require_role,
+    school_domain_problem,
+)
 from helpers.current_user import current_school_admin as current_user
 from helpers.render import render_template
 from helpers.utils import clamp_page, wants_fragment, wants_json
@@ -20,7 +23,6 @@ from models import (
     Attendance,
     Donation,
     Learner,
-    School,
     Teacher,
     Volunteer,
     WorksheetAssignment,
@@ -37,11 +39,7 @@ _PAGE_SIZE = 25
 # out to /school-admin/attendance filtered to that person (docs/ui-design/page-behaviour.md).
 _PREVIEW_SIZE = 7
 
-@school_admin_bp.before_request
-@login_required
-def require_school_admin():
-    if current_user.user_type != "school_admin":
-        abort(403)
+require_role(school_admin_bp, "school_admin")
 
 @school_admin_bp.route("/")
 def dashboard():
@@ -315,20 +313,13 @@ def settings():
         vol_domain = request.form.get("volunteer_domain", "").strip().lower() or None
         tch_domain = request.form.get("teacher_domain", "").strip().lower() or None
 
-        if vol_domain and db.session.scalar(
-            db.select(School).where(
-                School.volunteer_domain == vol_domain, School.id != school.id
-            )
-        ):
-            flash("Volunteer domain already claimed by another school.", "error")
-            return render_template("@pages/school_admin/settings.jx", school=school)
-
-        if tch_domain and db.session.scalar(
-            db.select(School).where(
-                School.teacher_domain == tch_domain, School.id != school.id
-            )
-        ):
-            flash("Teacher domain already claimed by another school.", "error")
+        for domain in (vol_domain, tch_domain):
+            problem = school_domain_problem(domain, school.id)
+            if problem:
+                flash(problem, "error")
+                return render_template("@pages/school_admin/settings.jx", school=school)
+        if vol_domain and vol_domain == tch_domain:
+            flash("Teachers and volunteers need different domains.", "error")
             return render_template("@pages/school_admin/settings.jx", school=school)
 
         school.mission_statement = mission or None

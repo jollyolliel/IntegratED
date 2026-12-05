@@ -2,8 +2,7 @@ from __future__ import annotations
 
 import secrets
 import string
-from collections.abc import Callable
-from functools import wraps
+from collections.abc import Collection
 from typing import TYPE_CHECKING, Any
 
 from flask import abort, redirect, url_for
@@ -11,11 +10,23 @@ from flask import abort, redirect, url_for
 from helpers.current_user import current_user
 
 if TYPE_CHECKING:
+    from flask import Blueprint
+
     from models import School, User
 
 __all__ = [
-    "clean_credential", "dashboard_url", "find_by_email", "find_by_username", "get_or_create_invite_code",
-    "has_whitespace", "limit_to_type", "match_required", "password_matches", "regenerate_invite_code", "sign_in", "username_taken",
+    "clean_credential",
+    "dashboard_url",
+    "find_by_email",
+    "find_by_username",
+    "get_or_create_invite_code",
+    "has_whitespace",
+    "password_matches",
+    "regenerate_invite_code",
+    "require_role",
+    "school_domain_problem",
+    "sign_in",
+    "username_taken",
     "validate_invite_code",
 ]
 
@@ -177,51 +188,90 @@ def dashboard_url(user: User) -> str:
     return url_for(_DASHBOARDS.get(user.user_type, "base.home"))
 
 
-def match_required(redirect_to: str | None = None, **requirements: Any) -> Callable:
-    """Ensures the user matches specific session/model attributes (e.g., user_type='teacher')
-    before accessing a route.
+def require_role(
+    blueprint: Blueprint, user_type: str, *, exempt: Collection[str] = (), hide: bool = False
+) -> None:
+    """Gate every route on `blueprint` to signed-in users of `user_type`, once, in `before_request`.
+
+    A route added to the blueprint later is gated without anyone remembering a decorator.
 
     Args:
-        redirect_to (str | None): Endpoint to redirect to on a mismatch; aborts
-            403 instead when None.
-        **requirements: Attribute name -> required value pairs checked against
-            `current_user`.
-
-    Returns:
-        Callable: The route decorator.
+        blueprint (Blueprint): The blueprint to gate.
+        user_type (str): The one role allowed through.
+        exempt (Collection[str]): Endpoints left open to everyone.
+        hide (bool): Send another role to the login page instead of a 403, so the area doesn't
+            confirm it exists (the admin panel).
     """
-    def decorator(f: Callable) -> Callable:
-        """Wrap `f` with the attribute check."""
-        @wraps(f)
-        def decorated_function(*args: Any, **kwargs: Any) -> Any:
-            """Run the attribute check, then call `f` if it passes."""
-            if not current_user.is_authenticated:
+    from flask import request
+
+    from extensions import login_manager
+
+    @blueprint.before_request
+    def gate_role() -> Any:
+        if request.endpoint in exempt:
+            return None
+        if not current_user.is_authenticated:
+            return login_manager.unauthorized()
+        if current_user.user_type != user_type:
+            if hide:
                 return redirect(url_for("auth.login"))
+            abort(403)
+        return None
 
-            for attribute, expected_value in requirements.items():
-                user_value = getattr(current_user, attribute, None)
-                if user_value != expected_value:
-                    if redirect_to:
-                        return redirect(url_for(redirect_to))
-                    abort(403)
 
-            return f(*args, **kwargs)
-        return decorated_function
-    return decorator
+#: Personal mail providers: a school claiming one would make every holder of such an address a
+#: teacher or volunteer there, and gmail.com would bypass GMAIL_TEACHER_EMAILS.
+PUBLIC_MAIL_DOMAINS = frozenset({
+    "gmail.com", "googlemail.com", "outlook.com", "hotmail.com", "live.com", "msn.com",
+    "yahoo.com", "ymail.com", "icloud.com", "me.com", "mac.com", "aol.com", "proton.me",
+    "protonmail.com", "gmx.com", "gmx.net", "mail.com", "yandex.com",
+})
+_LETTERS = frozenset("abcdefghijklmnopqrstuvwxyz")
+_LABEL_CHARS = _LETTERS | frozenset("0123456789-")
 
-def limit_to_type(user_type: str) -> Any:
-    """Abstraction for Blueprint.before_request handlers.
+
+def _looks_like_domain(value: str) -> bool:
+    """Dot-separated labels of letters, digits and inner hyphens, ending in a letters-only TLD.
+
+    Checked label by label rather than with one regex, which CodeQL rightly flags as able to
+    backtrack for a long time on a crafted value.
+    """
+    labels = value.split(".")
+    if len(value) > 253 or len(labels) < 2 or not (2 <= len(labels[-1]) <= 63 and set(labels[-1]) <= _LETTERS):
+        return False
+    return all(
+        0 < len(label) <= 63 and set(label) <= _LABEL_CHARS and not label.startswith("-") and not label.endswith("-")
+        for label in labels
+    )
+
+
+def school_domain_problem(domain: str | None, school_id: int | None = None) -> str | None:
+    """Why `domain` can't be a school's teacher or volunteer sign-in domain, or None if it can.
+
+    Sign-in looks a domain up in both columns of every school, so it must be free in both,
+    not only in the column being set.
 
     Args:
-        user_type (str): The required `current_user.user_type`.
+        domain (str | None): The lowercased domain; None or "" (clearing it) is always fine.
+        school_id (int | None): The school setting it, whose own domains don't count as taken.
 
     Returns:
-        Any: A redirect/abort response if the check fails, else None (request proceeds).
+        str | None: A message for the person setting it, or None.
     """
-    if not current_user.is_authenticated:
-        return redirect(url_for("auth.login"))
-    if current_user.user_type != user_type:
-        abort(403)
+    from extensions import db
+    from models import School
+
+    if not domain:
+        return None
+    if not _looks_like_domain(domain):
+        return f"{domain} is not a domain, like school.example.org."
+    if domain in PUBLIC_MAIL_DOMAINS:
+        return f"{domain} is a personal email provider, not a school's own domain."
+    taken = db.select(School).where((School.volunteer_domain == domain) | (School.teacher_domain == domain))
+    if school_id is not None:
+        taken = taken.where(School.id != school_id)
+    if db.session.scalar(taken.limit(1)) is not None:
+        return f"{domain} is already used by another school."
     return None
 
 
