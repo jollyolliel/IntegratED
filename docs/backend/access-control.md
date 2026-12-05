@@ -117,6 +117,9 @@ state-changing route is a **POST**: new routes never change state on GET (a
 few existing ones — logout, the dashboard's roster claim and first invite code
 — are known debt, not a pattern). Redirect targets taken from the request
 (`next=`, the referrer) go through `safe_local_path` / `same_site_referrer_path`.
+No other site may frame a page (`X-Frame-Options` and `frame-ancestors`, set with the
+other security headers in `helpers/security_headers.py`), so a click can't be tricked onto
+one either.
 
 ## Rate limits
 

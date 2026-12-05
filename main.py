@@ -18,6 +18,7 @@ from helpers.i18n import i18n_context_processor
 from helpers.jx_catalog import build_catalog
 from helpers.paths import get_data_path
 from helpers.render import render_template
+from helpers.security_headers import add_security_headers, cookie_config
 from helpers.seed import SeedError, seed_development
 from helpers.utils import (
     inject_now,
@@ -95,6 +96,7 @@ def create_app(config_class=None):
     # from Google OAuth or a Stripe redirect (top-level GETs) stays signed in.
     app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
     app.config["REMEMBER_COOKIE_SAMESITE"] = "Lax"
+    app.config.update(cookie_config(settings))
 
     # Bucket: GCS in production; otherwise a folder with the same keys — `instance/bucket/` in
     # development unless LOCAL_BUCKET_DIR names another, inside the data folder in a preview.
@@ -221,6 +223,8 @@ def create_app(config_class=None):
         "base.home", "base.about", "base.schools",
         "base.articles_list", "base.article_detail",
     }
+
+    app.after_request(add_security_headers)
 
     @app.after_request
     def set_cache_headers(response):
