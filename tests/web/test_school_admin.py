@@ -535,6 +535,27 @@ def test_a_teacher_domain_claimed_by_another_school_is_refused(client, db_sessio
     assert campus["school"].teacher_domain != "staff.taken.com"
 
 
+def test_a_domain_another_school_uses_for_the_other_role_is_refused(client, db_session, campus):
+    """One domain, two schools would make sign-in pick a school at random."""
+    campus["rival"].volunteer_domain = "shared.example.com"
+    db_session.commit()
+
+    response = client.post("/school/settings", data={"teacher_domain": "shared.example.com"})
+
+    assert_success(response)
+    db_session.expire_all()
+    assert campus["school"].teacher_domain != "shared.example.com"
+
+
+@pytest.mark.parametrize("domain", ["gmail.com", "outlook.com", "yahoo.com", "not a domain", "@staff.example.com"])
+def test_a_public_or_malformed_domain_is_refused(client, db_session, campus, domain):
+    response = client.post("/school/settings", data={"teacher_domain": domain})
+
+    assert_success(response)
+    db_session.expire_all()
+    assert campus["school"].teacher_domain is None
+
+
 def test_a_school_may_keep_its_own_domain_on_resave(client, db_session, campus):
     """The uniqueness check must exclude the school doing the saving."""
 
