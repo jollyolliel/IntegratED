@@ -525,7 +525,7 @@ def test_checkout_only_sends_parameters_the_installed_stripe_accepts(client, db_
     assert set(stripe_checkout[0]) - accepted == set()
 
 
-@pytest.mark.parametrize("amount",["0.10", "0", "-5", "abc", ""])
+@pytest.mark.parametrize("amount",["0.10", "0", "-5", "abc", "", "nan", "inf", "-inf", "1e9"])
 def test_an_invalid_donation_amount_is_refused(client, db_session, stripe_checkout, amount):
     make_school(db_session, name="Riverside")
 
@@ -658,6 +658,7 @@ class _FakeRetrieved:
         return {
             "id": self.id,
             "amount_total": self.amount_total,
+            "payment_status": self.payment_status,
             "metadata": self.metadata,
             "customer_details": {"email": "kind@example.com"},
         }
@@ -739,6 +740,36 @@ def test_a_verified_completed_checkout_records_the_donation(app, client, db_sess
 
     assert response.status_code == 200
     assert db_session.scalar(select(func.count()).select_from(Donation).filter_by(stripe_session_id="cs_hook_1")) == 1
+
+
+def _webhook_event(monkeypatch, app, event_type, stripe_session):
+    use_environment(app, monkeypatch, "development", stripe_webhook_secret="whsec_test")
+    monkeypatch.setattr(
+        stripe.Webhook,
+        "construct_event",
+        staticmethod(lambda payload, sig, secret: {"type": event_type, "data": {"object": stripe_session}}),
+    )
+
+
+def test_a_completed_checkout_still_awaiting_payment_is_not_recorded(app, client, db_session, monkeypatch):
+    """A bank debit completes the checkout before the money arrives, and may still fail."""
+    from models import Donation
+
+    _webhook_event(monkeypatch, app, "checkout.session.completed",
+                   {**_completed_session("cs_slow"), "payment_status": "unpaid"})
+
+    assert client.post("/stripe/webhook", data=b"{}").status_code == 200
+    assert db_session.scalar(select(func.count()).select_from(Donation)) == 0
+
+
+def test_a_delayed_payment_is_recorded_when_it_succeeds(app, client, db_session, monkeypatch):
+    from models import Donation
+
+    make_school(db_session, name="Riverside")
+    _webhook_event(monkeypatch, app, "checkout.session.async_payment_succeeded", _completed_session("cs_slow"))
+
+    assert client.post("/stripe/webhook", data=b"{}").status_code == 200
+    assert db_session.scalar(select(func.count()).select_from(Donation).filter_by(stripe_session_id="cs_slow")) == 1
 
 
 def test_an_unrelated_webhook_event_is_acknowledged_and_ignored(app, client, db_session, monkeypatch):
