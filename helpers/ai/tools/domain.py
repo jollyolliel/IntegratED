@@ -151,12 +151,16 @@ class MatchScoreResult(TypedDict):
 
 
 class AutoMatchProposal(TypedDict):
-    """One pair the automatic matcher would create."""
+    """One change the automatic matcher would make to a learner's pairing."""
     learner_id: int
     learner: str
-    volunteer_id: int
+    # Who they're with now (None: unmatched) and who they'd end up with (None: nobody).
+    from_volunteer_id: int | None
+    from_volunteer: str | None
+    volunteer_id: int | None
     volunteer: str | None
-    score: int
+    # The new pair's score; None when the learner ends up with nobody.
+    score: int | None
 
 
 class PreviewAutoMatchResult(TypedDict):
@@ -639,15 +643,17 @@ def match_score(ctx: ToolContext, learner_id: int, volunteer_id: int) -> MatchSc
 @ai_tool(
     name="preview_auto_match",
     description=(
-        "Run the automatic matcher and return the pairs it WOULD create, each "
-        "with its compatibility score. Changes nothing. Use stage_auto_match to "
-        "put these in front of the teacher for approval."
+        "Run the automatic matcher — the same one as the Auto-Match button — "
+        "and return every change it WOULD make, each with its compatibility "
+        "score. It places unmatched learners and may also move a matched "
+        "learner to a better or less crowded volunteer. Changes nothing. Use "
+        "stage_auto_match to put the plan in front of the teacher for approval."
     ),
     label="Previewing automatic matches",
     parameters={"type": "object", "properties": {}},
 )
 def preview_auto_match(ctx: ToolContext) -> PreviewAutoMatchResult:
-    """Run the automatic matcher and return the pairs it would create. Changes nothing.
+    """Run the Auto-Match button's planner and return the changes it would make. Changes nothing.
 
     Args:
         ctx (ToolContext): Tool call context.
@@ -655,21 +661,33 @@ def preview_auto_match(ctx: ToolContext) -> PreviewAutoMatchResult:
     Returns:
         PreviewAutoMatchResult: `{"proposals", "unmatched"}` (and `"note"` when there's nothing to match).
     """
-    plan = teacher_ops.plan_fill_open_slots(ctx.teacher)
-    unmatched = [learner_name(l) for l in plan["unmatched"]]
-    if not plan["pairs"]:
+    plan = teacher_ops.plan_rebalance(ctx.teacher)
+    if plan is None:
         return {
-            "proposals": [], "unmatched": unmatched,
-            "note": "No unmatched learners, or no volunteer with a free slot.",
+            "proposals": [], "unmatched": [],
+            "note": "The roster has no learners or no volunteers to match them with yet.",
         }
 
-    proposals: list[AutoMatchProposal] = [
-        {
+    volunteers = {v.id: v for v in plan["volunteers"]}
+    learners = {l.id: l for l in plan["learners"]}
+    proposals: list[AutoMatchProposal] = []
+    for learner_id, volunteer_id in plan["moves"].items():
+        learner = learners[learner_id]
+        before = volunteers.get(plan["current"].get(learner_id, -1))
+        after = volunteers.get(volunteer_id) if volunteer_id is not None else None
+        proposals.append({
             "learner_id": learner.id, "learner": learner_name(learner),
-            "volunteer_id": volunteer.id, "volunteer": volunteer_name(volunteer),
-            "score": score,
-        }
-        for learner, volunteer, score in plan["pairs"]
-    ]
-    proposals.sort(key=lambda p: -p["score"])
+            "from_volunteer_id": before.id if before else None,
+            "from_volunteer": volunteer_name(before),
+            "volunteer_id": after.id if after else None,
+            "volunteer": volunteer_name(after),
+            "score": plan["scores"].of(learner.id, after.id) if after else None,
+        })
+    proposals.sort(key=lambda p: -(p["score"] or 0))
+
+    final = {**plan["current"], **plan["moves"]}
+    unmatched = [learner_name(l) for l in plan["learners"] if final.get(l.id) is None]
+    if not proposals:
+        return {"proposals": [], "unmatched": unmatched,
+                "note": "The roster is already matched the way Auto-Match would match it."}
     return {"proposals": proposals, "unmatched": unmatched}

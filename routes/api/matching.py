@@ -58,31 +58,6 @@ def _teacher_or_error() -> tuple[Teacher, None] | tuple[None, tuple[Response, in
     return current_user, None
 
 
-def _parse_moves(raw: object) -> dict[int, int | None] | None:
-    """Approved moves sent back from a preview, or None if malformed.
-
-    Args:
-        raw (object): The request's `moves` value — a list of
-            `{"learner_id": int, "volunteer_id": int | None}`.
-
-    Returns:
-        dict[int, int | None] | None: learner id -> volunteer id.
-    """
-    if not isinstance(raw, list):
-        return None
-    moves: dict[int, int | None] = {}
-    for item in raw:
-        if not isinstance(item, dict):
-            return None
-        learner_id, volunteer_id = item.get("learner_id"), item.get("volunteer_id")
-        if not isinstance(learner_id, int) or isinstance(learner_id, bool):
-            return None
-        if volunteer_id is not None and (not isinstance(volunteer_id, int) or isinstance(volunteer_id, bool)):
-            return None
-        moves[learner_id] = volunteer_id
-    return moves
-
-
 @api_bp.route("/matching/preview", methods=["POST"])
 @login_required
 def api_preview_matching():
@@ -185,7 +160,7 @@ def api_run_matching():
     )
 
     if from_preview:
-        moves = _parse_moves(raw_moves)
+        moves = teacher_ops.parse_moves(raw_moves)
         if moves is None:
             return jsonify({"error": "Invalid moves"}), 400
         # Own roster only. `teacher_ops.match_pair` / `unmatch_pair` refuse a

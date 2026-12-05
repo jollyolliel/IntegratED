@@ -24,8 +24,8 @@ Layout:
                   tracker's queries (learner_assignments, assignment_summary, pair_rows)
   _attendance.py  update_user_attendance, log_attendance_batch/pair
   _matching.py    volunteer capacity, match settings, match/unmatch_pair, assign_unassigned,
-                  and the two Auto-Match planners (plan_rebalance for the button,
-                  plan_fill_open_slots for the assistant) beside apply_moves
+                  and Auto-Match: plan_rebalance plans a run, apply_moves /
+                  apply_planned_moves land it (the button and the assistant both)
 """
 
 from helpers.teacher_ops._attendance import (  # noqa: F401
@@ -38,17 +38,18 @@ from helpers.teacher_ops._attendance import (  # noqa: F401
 )
 from helpers.teacher_ops._matching import (  # noqa: F401
     AppliedMoves,
-    FillPlan,
     MatchPlan,
     apply_moves,
+    apply_planned_moves,
     assign_unassigned,
     match_pair,
-    plan_fill_open_slots,
+    parse_moves,
     plan_rebalance,
     set_default_capacity,
     set_match_settings,
     set_volunteer_capacity,
     unmatch_pair,
+    validate_apply_planned_moves,
     validate_match_pair,
     validate_set_default_capacity,
     validate_set_match_settings,
