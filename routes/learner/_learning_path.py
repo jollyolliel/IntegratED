@@ -7,6 +7,7 @@ from helpers.learning import get_first_step
 from helpers.render import render_template
 from models import Lesson, Subject, Topic
 from routes.learner import learner_bp
+from routes.learner._games import lesson_badge, lesson_start
 
 
 @learner_bp.route("/learn/subjects")
@@ -80,6 +81,7 @@ def learner_topic_lessons(topic_id):
         lessons=lessons,
         is_lesson=True,
         completed_lesson_ids=completed_lesson_ids,
+        lesson_badge=lesson_badge,
     )
 
 
@@ -105,6 +107,7 @@ def learner_overview(lesson_id):
     return render_template(
         "@pages/learner/learning/overview.jx",
         lesson=lesson,
+        start=lesson_start(lesson),
         topic_lessons=all_lessons,
         completed_lesson_ids=completed_lesson_ids,
         completed_count=completed_count,

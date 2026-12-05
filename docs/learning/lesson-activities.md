@@ -92,25 +92,26 @@ back to the quiz somewhere:
    `serves`, its XP, and a `_Bonus` with its cap if the game awards extra XP.
    The type is also its result record's `session_type` (at most 20 characters;
    `quiz`, `answer_log` and `placement` are taken).
-2. A page route in `routes/learner/_games.py` — the learner gates, a redirect
-   to the quiz if `lesson.game_type` doesn't match, `already_completed`, a
-   `<type>_started` event.
+2. A `GAME_LAUNCH` entry in `routes/learner/_games.py` — its URL segment,
+   `<type>_started` event, title and start-button keys, badge icon and
+   start-button SVG, and any extra page context. That one entry registers the
+   page route (endpoint `learner_<type>`), the overview's start button and the
+   lesson list's badge.
 3. `templates/pages/learner/learning/<type>.jx` on `<GamePage styles="game-<slug>">`,
    calling `GameKit.init({lessonId, game})`, with its `.<prefix>-*` rules in
    `static/css/pages/game-<slug>.css`.
-4. The start button in `overview.jx`, and the badge in `topics.jx`'s
-   `game_meta` plus a `.game-badge-<type>` colour in `learning-nav.css`.
+4. A `.game-badge-<type>` colour in `learning-nav.css`.
 5. `learner.<type>.*` translation keys.
 6. The hand-kept lists of game types in the tests: the parametrize in
    `tests/unit/test_game_completion.py`, `GAMES` in `tests/web/test_api.py`,
-   and `GAME_PAGES`, `GAME_MARKERS` and the overview start-button parametrize
-   in `tests/web/test_learner.py`. `grep -rn "potion_workshop" tests/` finds
+   and `GAME_PAGES`, `GAME_MARKERS` and `GAME_BADGES` in
+   `tests/web/test_learner.py`. `grep -rn "potion_workshop" tests/` finds
    them all.
 7. The `session_type` comments in `models_learning.py`, and the game counts
    in `components/shell/game_page.jx` and this file.
 8. `game_type` in content ([content.md](content.md)); any constant the page
    script shares with Python is passed in by the page route, never copied
-   (as `garden_plots` carries `GARDEN_PLOTS` into `N_PLOTS`).
+   (as `GAME_LAUNCH`'s `context` carries `GARDEN_PLOTS` into `N_PLOTS`).
 
 ## Page-script toolkit
 
