@@ -166,12 +166,12 @@ def test_the_unknown_page_error_has_its_title_and_way_home(client, db_session):
 
 
 def test_a_server_error_renders_the_styled_error_page(client, db_session, monkeypatch):
-    from models import Attendance
+    from helpers import programme_stats
 
-    def explode():
+    def explode(school_id):
         raise RuntimeError("boom")
 
-    monkeypatch.setattr(Attendance, "programme_hours", staticmethod(explode))
+    monkeypatch.setattr(programme_stats, "_count_programme", explode)
 
     response = client.get("/about")
 

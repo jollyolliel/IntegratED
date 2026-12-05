@@ -132,3 +132,13 @@ def test_signing_in_again_ends_an_impersonation(client, db_session, authenticate
     with client.session_transaction() as session:
         assert session["_user_id"] == str(other.id)
         assert "impersonating_admin_id" not in session
+
+
+def test_an_error_log_line_never_carries_a_raw_line_break(client, db_session, caplog):
+    import logging
+
+    with caplog.at_level(logging.WARNING):
+        client.open("/nope%0D%0AFAKE%20LINE", method="GET\r\nFORGED")
+    messages = [r.getMessage() for r in caplog.records if r.getMessage().startswith("HTTP ")]
+    assert messages, "the error handler logged nothing"
+    assert all("\r" not in m and "\n" not in m for m in messages)

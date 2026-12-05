@@ -437,7 +437,7 @@ def build_teacher_pair_summaries(teacher: Teacher, recommendation_limit: int = 3
     # per distinct position rather than once per learner.
     recommendations: dict[tuple[str, str, int | None], list[Worksheet]] = {}
 
-    for learner in teacher.managed_learners:
+    for learner in teacher.learners_with_volunteers():
         # Check relationship instead of redundant flag if preferred, but is_matched is still useful
         if learner.is_matched and learner.volunteer_match:
             snapshot = get_pair_learning_snapshot(learner, context=snapshot_context)

@@ -4,6 +4,7 @@ panel's core people-and-org-stats routes."""
 from flask import flash, jsonify, redirect, request, url_for
 from flask_login import login_required
 from sqlalchemy import text
+from sqlalchemy.orm import selectin_polymorphic
 
 from extensions import db
 from helpers import roster_ops
@@ -11,7 +12,7 @@ from helpers.announcements import get_pending_announcement
 from helpers.auth_utils import clean_credential, has_whitespace, username_taken
 from helpers.current_user import current_administrator as current_user
 from helpers.render import render_template
-from helpers.utils import clamp_page, wants_fragment, wants_json
+from helpers.utils import clamp_page, scalars_together, wants_fragment, wants_json
 from models import (
     Administrator,
     Article,
@@ -44,12 +45,20 @@ def dashboard():
     """Org-wide totals plus the CMS content (articles/team/site copy) the
     dashboard template edits inline — this page doubles as the CMS editor,
     not just a stats view."""
-    total_schools = db.session.scalar(db.select(db.func.count()).select_from(School))
-    total_learners = db.session.scalar(db.select(db.func.count()).select_from(Learner))
-    total_volunteers = db.session.scalar(db.select(db.func.count()).select_from(Volunteer))
-    total_teachers = db.session.scalar(db.select(db.func.count()).select_from(Teacher))
-    total_donations_cents = db.session.scalar(db.select(db.func.sum(Donation.amount))) or 0
-    total_hours = Attendance.programme_hours()
+    (
+        total_schools, total_learners, total_volunteers, total_teachers,
+        total_donations_cents, total_hours, article_count,
+    ) = scalars_together(
+        db.select(db.func.count()).select_from(School),
+        db.select(db.func.count()).select_from(Learner),
+        db.select(db.func.count()).select_from(Volunteer),
+        db.select(db.func.count()).select_from(Teacher),
+        db.select(db.func.sum(Donation.amount)),
+        Attendance.programme_hours_select(),
+        db.select(db.func.count()).select_from(Article),
+    )
+    total_donations_cents = total_donations_cents or 0
+    total_hours = float(total_hours or 0)
     recent_donations = db.session.scalars(
         db.select(Donation).order_by(Donation.created_at.desc()).limit(5)
     ).all()
@@ -57,7 +66,6 @@ def dashboard():
     # The dashboard is a CMS editor for many things, not an articles archive —
     # this card previews the newest few and links out to the public list
     # (docs/ui-design/page-behaviour.md: a table on a page about something else previews).
-    article_count = db.session.scalar(db.select(db.func.count()).select_from(Article))
     articles = db.session.scalars(
         db.select(Article).order_by(Article.created_at.desc()).limit(_PREVIEW_SIZE)
     ).all()
@@ -316,18 +324,29 @@ def users():
         ).all()
     else:
         if school_id_filter:
-            l_ids = db.session.scalars(db.select(Learner.id).filter_by(school_id=school_id_filter)).all()
-            v_ids = db.session.scalars(db.select(Volunteer.id).filter_by(school_id=school_id_filter)).all()
-            t_ids = db.session.scalars(db.select(Teacher.id).filter_by(school_id=school_id_filter)).all()
-            sa_ids = db.session.scalars(db.select(SchoolAdmin.id).filter_by(school_id=school_id_filter)).all()
-            all_ids = sorted(list(l_ids) + list(v_ids) + list(t_ids) + list(sa_ids), reverse=True)
+            # One round trip: each role keeps school_id on its own table, so the
+            # four id lists are a UNION ALL rather than four queries.
+            school_ids = db.union_all(*(
+                db.select(model.id).where(model.school_id == school_id_filter)
+                for model in (Learner, Volunteer, Teacher, SchoolAdmin)
+            ))
+            all_ids = sorted(db.session.scalars(db.select(school_ids.subquery().c[0])).all(), reverse=True)
         else:
             all_ids = db.session.scalars(db.select(User.id).order_by(User.id.desc())).all()
         total = len(all_ids)
         page, page_count = clamp_page(total, _PAGE_SIZE)
         page_ids = all_ids[(page - 1) * _PAGE_SIZE : page * _PAGE_SIZE]
-        by_id = {u.id: u for u in db.session.scalars(db.select(User).where(User.id.in_(page_ids))).all()}
+        # Each row's own table loads with it, one query per role on the page,
+        # instead of a query per row when the loop below first reads `.email`.
+        by_id = {u.id: u for u in db.session.scalars(
+            db.select(User).where(User.id.in_(page_ids))
+            .options(selectin_polymorphic(User, [Learner, Volunteer, Teacher, Administrator, SchoolAdmin]))
+        ).all()}
         all_users = [by_id[i] for i in page_ids if i in by_id]
+
+    # Loaded before the loop so each `u.school` below is found in the session
+    # rather than fetched one school at a time.
+    schools = db.session.scalars(db.select(School)).all()
 
     # Base `User` rows that subclass `user_type` (learner/administrator/
     # school_admin) lazy-load their username/email/school from the subclass
@@ -350,7 +369,6 @@ def users():
         except (KeyError, AttributeError):
             u.display_school = None
 
-    schools = db.session.scalars(db.select(School)).all()
     # The filter values a page hop must not drop — see docs/ui-design/page-behaviour.md.
     page_args = {"type": user_type_filter, "school_id": school_id_filter or None}
     ctx = {

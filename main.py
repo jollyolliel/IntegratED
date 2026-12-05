@@ -285,7 +285,7 @@ def create_app(config_class=None):
         except Exception as rollback_error:  # noqa: BLE001 - rolling back a session already broken by a DB outage can fail its own unpredictable ways; this handler must never itself raise
             app.logger.debug("Rollback in handle_db_unavailable failed: %s", rollback_error)
         app.logger.warning("DB unavailable (cold start / waking) on %s %s: %s",
-                           request.method, one_line(request.path), one_line(e))
+                           one_line(request.method), one_line(request.path), one_line(e))
 
         # JSON for API / AJAX callers so they can retry; HTML page for browsers.
         if request.path.startswith('/api/') or request.is_json or request.headers.get('X-Requested-With') == 'XMLHttpRequest':
@@ -321,9 +321,9 @@ def create_app(config_class=None):
             status_code = 500
 
         if status_code >= 500:
-            app.logger.error("Unhandled Exception on %s %s: %s", request.method, one_line(request.path), one_line(e))
+            app.logger.error("Unhandled Exception on %s %s: %s", one_line(request.method), one_line(request.path), one_line(e))
         elif status_code >= 400:
-            app.logger.warning("HTTP %s on %s %s", status_code, request.method, one_line(request.path))
+            app.logger.warning("HTTP %s on %s %s", status_code, one_line(request.method), one_line(request.path))
 
         if isinstance(e, HTTPException) and status_code < 500:
             log_warning(
@@ -365,7 +365,7 @@ def create_app(config_class=None):
         try:
             return render_template("@pages/error.jx", error_code=status_code, error_message=error_message), status_code
         except Exception:
-            app.logger.exception("error page render failed on %s %s", request.method, one_line(request.path))
+            app.logger.exception("error page render failed on %s %s", one_line(request.method), one_line(request.path))
             return (
                 (f"<!doctype html><html><head><title>{status_code} Error</title></head>"
                 f"<body style=\"font-family:sans-serif;text-align:center;padding:4rem 1rem;\">"
