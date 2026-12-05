@@ -409,6 +409,16 @@ def test_importing_a_full_database_merges_tables(client, db_session, authenticat
     assert [s.name for s in db_session.scalars(select(School)).all()] == ["Fresh"]
 
 
+def test_a_full_replace_empties_tables_before_the_tables_they_point_at(app, db_session):
+    """Alphabetical order would delete `schools` before `teachers`, which points at it."""
+    from routes.administrator.db_console import _tables_children_first
+
+    order = _tables_children_first()
+
+    for child, parent in [("teachers", "schools"), ("learners", "users"), ("worksheet_assignments", "worksheets")]:
+        assert order.index(child) < order.index(parent)
+
+
 def test_an_import_with_no_file_is_reported(client, authenticated_admin):
     response = client.post("/admin/db/import", data={"mode": "replace_table"})
 
