@@ -359,6 +359,34 @@ def _upsert_attendance(teacher: Teacher, day_dt: datetime, user_id: int, partner
     return True, record
 
 
+def _fold_in_rest_of_day(entry: CollapsedVolunteerSide, day_dt: datetime, batch_learner_ids: set[int]) -> None:
+    """Merge in the learners this volunteer held that day who aren't in this save, so their one record covers the whole day.
+
+    The register saves every pair at once, but the assistant saves one pair at
+    a time; without this, the last pair saved would overwrite the volunteer's
+    day. Learners outside the save are read from their own records, so their
+    side mirrors the learner's numbers.
+
+    Args:
+        entry (CollapsedVolunteerSide): The volunteer's side from this save; updated in place.
+        day_dt (datetime): Session date.
+        batch_learner_ids (set[int]): Learners this save already covers.
+    """
+    day_start, day_end = day_bounds(day_dt.date())
+    others = db.session.scalars(
+        db.select(Attendance).where(
+            Attendance.date >= day_start, Attendance.date < day_end,
+            Attendance.partner_id == entry["volunteer"].id,
+            Attendance.user_id.not_in(batch_learner_ids),
+        )
+    ).all()
+    for row in others:
+        entry["is_present"] = entry["is_present"] or bool(row.is_present)
+        entry["duration"] = max(entry["duration"], row.duration or 0.0)
+        entry["notes"] = entry["notes"] or row.notes
+        entry["partner_id"] = None
+
+
 def _upsert_volunteer_day(teacher: Teacher, day_dt: datetime, volunteer_id: int, partner_id: int | None, is_present: bool, duration: float, notes: str | None) -> Attendance:
     """The volunteer's one record for the day, found by (date, user_id) alone — not `partner_id`, which would double it per learner held.
 
@@ -443,7 +471,9 @@ def log_attendance_batch(teacher: Teacher, date: DateInput, pairs: list[dict[str
             total_hours += pair["duration"]
         records.append(learner_record)
 
+    batch_learner_ids = {pair["learner"].id for pair in resolved["pairs"]}
     for entry in resolved["volunteers"]:
+        _fold_in_rest_of_day(entry, day_dt, batch_learner_ids)
         records.append(_upsert_volunteer_day(
             teacher, day_dt,
             volunteer_id=entry["volunteer"].id, partner_id=entry["partner_id"],
