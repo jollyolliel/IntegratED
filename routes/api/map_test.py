@@ -25,8 +25,11 @@ def api_map_question():
 
     try:
         session, started = placement.start(current_user)
-    except LookupError as exc:
-        return jsonify({"error": "Configuration error", "message": str(exc)}), 500
+    except LookupError:
+        return jsonify({
+            "error": "Configuration error",
+            "message": "No subjects with placement questions found in database.",
+        }), 500
     if started:
         capture_event(user_id, "map_started")
 
