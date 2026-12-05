@@ -72,10 +72,9 @@ def test_every_write_tool_has_a_registered_op(staging):
     from helpers.ai import tools
 
     write_tools = {name for name, tool in tools.all_tools().items() if tool.writes}
-    # Two tools fan out into other ops instead of owning one: stage_auto_match
-    # stages `match_pair` rows, log_attendance_batch stages one
-    # `log_attendance_pair` per pair so each is reviewable on its own.
-    fan_out = {"stage_auto_match", "log_attendance_batch"}
+    # log_attendance_batch fans out into one `log_attendance_pair` per pair,
+    # so each is reviewable on its own.
+    fan_out = {"log_attendance_batch"}
 
     assert write_tools - set(staging.WRITE_OPS) == fan_out
 
@@ -242,24 +241,17 @@ def test_applying_a_staged_attendance_pair_writes_the_record(staging, writes, db
     assert record.is_present is True
 
 
-def test_stage_auto_match_proposes_a_change_per_pairing(writes, db_session, world):
-    result = writes.stage_auto_match(_ctx(world["teacher"]))
-
-    assert len(result["staged"]) == 1
-    assert result["staged"][0]["learner_id"] == world["learner"].id
-
-
 def test_stage_auto_match_skips_proposals_below_a_score_floor(writes, db_session, world):
     result = writes.stage_auto_match(_ctx(world["teacher"]), min_score=10_000)
 
-    assert result["staged"] == []
+    assert result["staged_change_id"] is None
     assert len(result["skipped"]) == 1
 
 
 def test_stage_auto_match_ignores_a_junk_score_floor(writes, db_session, world):
     result = writes.stage_auto_match(_ctx(world["teacher"]), min_score="high")
 
-    assert len(result["staged"]) == 1
+    assert len(result["moves"]) == 1
 
 
 # ── review payload ───────────────────────────────────────────────────────────
@@ -475,6 +467,38 @@ def test_pending_changes_from_two_turns_keep_turn_order(staging, writes, db_sess
     pending = staging.pending_changes(world["teacher"])
 
     assert [change.id for change in pending] == [a, b, c, d]
+
+
+def test_stage_auto_match_stages_the_whole_plan_as_one_change(writes, staging, db_session, world):
+    from models import AssistantChange
+
+    result = writes.stage_auto_match(_ctx(world["teacher"]))
+
+    assert db_session.scalar(select(func.count()).select_from(AssistantChange)) == 1
+    assert result["moves"][0]["learner_id"] == world["learner"].id
+    assert world["learner"].volunteer_id is None  # staged, not applied
+
+
+def test_applying_a_staged_auto_match_lands_a_swap_between_two_full_volunteers(
+    writes, staging, db_session, world
+):
+    """One-pair-at-a-time staging can't land a swap; the whole plan applied together can."""
+    school, teacher = world["school"], world["teacher"]
+    first = make_volunteer(db_session, school, teacher, match_capacity=1)
+    second = make_volunteer(db_session, school, teacher, match_capacity=1)
+    a = make_learner(db_session, school, teacher, volunteer_id=first.id, is_matched=True)
+    b = make_learner(db_session, school, teacher, volunteer_id=second.id, is_matched=True)
+    first.is_matched = second.is_matched = True
+    db_session.commit()
+
+    change = staging.stage(_ctx(teacher), "stage_auto_match", {"moves": [
+        {"learner_id": a.id, "volunteer_id": second.id},
+        {"learner_id": b.id, "volunteer_id": first.id},
+    ]})
+    staging.apply_change(teacher, change.id)
+
+    db_session.expire_all()
+    assert (a.volunteer_id, b.volunteer_id) == (second.id, first.id)
 
 
 def test_every_write_op_is_reachable_from_a_write_tool(staging, writes):

@@ -49,20 +49,13 @@ class BatchStageResult(TypedDict):
     skipped: list[dict[str, Any]]
 
 
-class StagedProposal(AutoMatchProposal):
-    """One auto-match proposal, staged."""
-    staged_change_id: int
-
-
-class SkippedProposal(AutoMatchProposal):
-    """One auto-match proposal that failed to stage, with its reason."""
-    reason: str
-
-
 class AutoMatchStageResult(TypedDict):
-    """Result of staging every pair the automatic matcher proposed."""
-    staged: list[StagedProposal]
-    skipped: list[AutoMatchProposal | SkippedProposal]
+    """Result of staging the automatic matcher's plan as one change."""
+    staged_change_id: int | None
+    summary: str | None
+    moves: list[AutoMatchProposal]
+    # Moves left out for scoring under `min_score`.
+    skipped: list[AutoMatchProposal]
     unmatched: list[str]
 
 
@@ -255,10 +248,11 @@ def log_attendance_batch(ctx: ToolContext, date: str, pairs: list[dict[str, Any]
 @ai_tool(
     name="stage_auto_match",
     description=(
-        "Run the automatic matcher and propose every pair it produces, one "
-        "reviewable change each, so the teacher can accept some and skip "
-        "others. Use preview_auto_match first if they only want to see the "
-        "scores." + _STAGED
+        "Run the automatic matcher — the same one as the Auto-Match button — "
+        "and propose its whole plan as ONE reviewable change: it places "
+        "unmatched learners and may move matched learners between volunteers, "
+        "so the moves only make sense applied together. Use preview_auto_match "
+        "first if the teacher only wants to see the plan." + _STAGED
     ),
     label="Proposing automatic matches",
     writes=True,
@@ -267,20 +261,21 @@ def log_attendance_batch(ctx: ToolContext, date: str, pairs: list[dict[str, Any]
         "properties": {
             "min_score": {
                 "type": "integer",
-                "description": "Skip proposals scoring below this. Omit for all.",
+                "description": "Leave out moves onto a volunteer scoring below this. Omit for all.",
             }
         },
     },
 )
 def stage_auto_match(ctx: ToolContext, min_score: int | None = None) -> AutoMatchStageResult:
-    """Run the automatic matcher and stage every proposed pair.
+    """Run the Auto-Match button's planner and stage its moves as one change.
 
     Args:
         ctx (ToolContext): Tool call context.
-        min_score (int | None): Skip proposals scoring below this; omit for all.
+        min_score (int | None): Leave out moves onto a volunteer scoring below this; omit for all.
 
     Returns:
-        AutoMatchStageResult: `{"staged", "skipped", "unmatched"}`.
+        AutoMatchStageResult: `{"staged_change_id", "summary", "moves", "skipped", "unmatched"}`;
+            `staged_change_id` is None when there was nothing to stage.
     """
     preview = preview_auto_match(ctx)
     try:
@@ -288,27 +283,18 @@ def stage_auto_match(ctx: ToolContext, min_score: int | None = None) -> AutoMatc
     except (TypeError, ValueError):
         floor = None
 
-    staged: list[StagedProposal] = []
-    skipped: list[AutoMatchProposal | SkippedProposal] = []
+    moves: list[AutoMatchProposal] = []
+    skipped: list[AutoMatchProposal] = []
     for proposal in preview["proposals"]:
-        if floor is not None and proposal["score"] < floor:
-            skipped.append(proposal)
-            continue
-        try:
-            change = staging.stage(
-                ctx, "match_pair",
-                {"learner_id": proposal["learner_id"],
-                 "volunteer_id": proposal["volunteer_id"]},
-                summary_prefix=f"[score {proposal['score']}] ",
-            )
-        except (ValueError, LookupError, PermissionError) as exc:
-            # One volunteer filling up mid-run must not abort the whole batch.
-            skipped.append({**proposal, "reason": str(exc)})
-            continue
-        staged.append({"staged_change_id": change.id, **proposal})
+        below = floor is not None and proposal["score"] is not None and proposal["score"] < floor
+        (skipped if below else moves).append(proposal)
 
-    return {
-        "staged": staged,
-        "skipped": skipped,
-        "unmatched": preview.get("unmatched", []),
-    }
+    if not moves:
+        return {"staged_change_id": None, "summary": preview.get("note"), "moves": [],
+                "skipped": skipped, "unmatched": preview["unmatched"]}
+
+    change = staging.stage(ctx, "stage_auto_match", {"moves": [
+        {"learner_id": m["learner_id"], "volunteer_id": m["volunteer_id"]} for m in moves
+    ]})
+    return {"staged_change_id": change.id, "summary": change.summary, "moves": moves,
+            "skipped": skipped, "unmatched": preview["unmatched"]}

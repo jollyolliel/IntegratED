@@ -4,7 +4,7 @@ from typing import Any, Protocol
 
 from extensions import db
 from helpers.refusal import Refusal
-from models import Teacher
+from models import Learner, Teacher, Volunteer
 
 # Upper bound on learners per volunteer. Y2Y sessions are one-on-one time split
 # across the week — beyond this the volunteer can't give anyone real attention.
@@ -72,3 +72,29 @@ def _coerce_bool(value: Any) -> bool:
     if text in ("false", "0", "absent", "no"):
         return False
     raise Refusal("is_present must be true or false.")
+
+
+def learner_name(learner: Learner) -> str:
+    """Display name for a learner, with an id-based fallback.
+
+    Args:
+        learner (Learner): The learner.
+
+    Returns:
+        str: `name`, else `username`, else `"Learner <id>"`.
+    """
+    return learner.name or learner.username or f"Learner {learner.id}"
+
+
+def volunteer_name(volunteer: Volunteer | None) -> str | None:
+    """Display name for a volunteer, with an id-based fallback.
+
+    Args:
+        volunteer (Volunteer | None): The volunteer, or None.
+
+    Returns:
+        str | None: `name`, else email local-part, else `"Volunteer <id>"`; None if `volunteer` is None.
+    """
+    if volunteer is None:
+        return None
+    return volunteer.name or (volunteer.email.split("@")[0] if volunteer.email else f"Volunteer {volunteer.id}")
