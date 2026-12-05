@@ -23,8 +23,9 @@ never finds them.
 
 | Area | Gate |
 |---|---|
-| `/teacher`, `/volunteer`, `/learner`, `/school`, `/assistant` | the blueprint's `before_request` requires login and the right `user_type` (403 otherwise) — every route in it is covered |
-| `/admin` | **no blueprint hook**: every route carries `@login_required` and `@admin_required` itself |
+| `/teacher`, `/volunteer`, `/school`, `/assistant` | `require_role` (`helpers/auth_utils.py`) adds one `before_request` per blueprint: login and the right `user_type` (403 otherwise) — every route in it is covered |
+| `/learner` | its own `before_request` checks login and role, then the onboarding gate below |
+| `/admin` | `require_role` too, but another role is sent to the login page instead of a 403. `impersonate_stop` is exempt: it runs while signed in as the impersonated user |
 | `/api` | learner routes sit in the nested `learner_api` blueprint, whose `before_request` signs in, checks the learner role and the onboarding gate; the rest carry `@login_required` and check `current_user.user_type` in their body (teacher for matching) |
 | auth, public | open |
 
@@ -34,6 +35,8 @@ the survey, then to `/map-intro`, until both are done, onboarding's own pages
 (`ONBOARDING_ENDPOINTS`) excepted. The learner `/api` blueprint applies the same
 gate as JSON (`routes/api/__init__.py`), answering 403 `onboarding_incomplete`;
 the placement test's own calls (`PLACEMENT_ENDPOINTS`) need only the survey.
+Volunteers get the same treatment for their matching survey: every volunteer page
+redirects to it until `completed_survey` is set (`routes/volunteer.py`).
 
 `tests/web/test_authorization.py` checks every registered URL against a
 **hand-written** policy keyed by URL prefix and asserts anonymous users and

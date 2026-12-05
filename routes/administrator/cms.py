@@ -2,7 +2,6 @@ import uuid
 from types import SimpleNamespace
 
 from flask import flash, jsonify, redirect, request, url_for
-from flask_login import login_required
 
 from extensions import db
 from helpers.analytics import capture_event
@@ -11,12 +10,10 @@ from helpers.images import IMAGE_TYPES, MAX_IMAGE_BYTES, image_key, sniff_image
 from helpers.render import render_template
 from helpers.utils import wants_json
 from models import Article, SiteContent, TeamMember
-from routes.administrator import admin_required, administrator_bp
+from routes.administrator import administrator_bp
 
 
 @administrator_bp.route("/settings", methods=["POST"])
-@login_required
-@admin_required
 def update_settings():
     """Upsert every submitted form field as a `SiteContent` key/value pair —
     whatever keys the settings form sends become the whole set of accepted
@@ -32,8 +29,6 @@ def update_settings():
     return redirect(url_for("administrator.dashboard"))
 
 @administrator_bp.route("/team/new", methods=["GET", "POST"])
-@login_required
-@admin_required
 def create_team_member():
     """Add a public "About" page team member."""
     if request.method == "POST":
@@ -55,8 +50,6 @@ def create_team_member():
     return render_template("@pages/administrator/edit_team.jx", member=None)
 
 @administrator_bp.route("/team/edit/<int:id>", methods=["GET", "POST"])
-@login_required
-@admin_required
 def edit_team_member(id):
     """Edit a team member's public profile fields."""
     member = db.get_or_404(TeamMember, id)
@@ -72,8 +65,6 @@ def edit_team_member(id):
     return render_template("@pages/administrator/edit_team.jx", member=member)
 
 @administrator_bp.route("/team/delete/<int:id>", methods=["POST"])
-@login_required
-@admin_required
 def delete_team_member(id):
     """Remove a team member from the public "About" page."""
     member = db.get_or_404(TeamMember, id)
@@ -133,8 +124,6 @@ def _delete_replaced_image(filename: str | None) -> None:
 
 
 @administrator_bp.route("/articles/new", methods=["GET", "POST"])
-@login_required
-@admin_required
 def create_article():
     """Publish a blog article, authored as the current admin — Markdown
     content, rendered on the public side, with an optional hero image."""
@@ -160,8 +149,6 @@ def create_article():
     return render_template("@pages/administrator/edit_article.jx", article=None)
 
 @administrator_bp.route("/articles/edit/<int:id>", methods=["GET", "POST"])
-@login_required
-@admin_required
 def edit_article(id):
     """Edit an existing article's title, content and hero image — author is
     not reassigned, stays whoever created it."""
@@ -186,8 +173,6 @@ def edit_article(id):
     return render_template("@pages/administrator/edit_article.jx", article=article)
 
 @administrator_bp.route("/articles/delete/<int:id>", methods=["POST"])
-@login_required
-@admin_required
 def delete_article(id):
     """Permanently remove a published article and its hero image."""
     article = db.get_or_404(Article, id)

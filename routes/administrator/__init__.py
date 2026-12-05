@@ -7,34 +7,24 @@ Layout:
   cms.py              site settings, team-member CMS, article CMS
 """
 
-from functools import wraps
-
-from flask import Blueprint, redirect, url_for
+from flask import Blueprint
 
 from extensions import limiter
-from helpers.current_user import current_administrator as current_user
+from helpers.auth_utils import require_role
 
 administrator_bp = Blueprint("administrator", __name__)
 limiter.limit("120 per minute")(administrator_bp)
 
 
-def admin_required(f):
-    """Gate a view to `user_type == "administrator"`.
-
-    Silently redirects to login rather than 403ing — same non-admin-safe
-    pattern as an anonymous visit, so it doesn't reveal that a route exists
-    to someone who isn't logged in as an admin."""
-    @wraps(f)
-    def decorated_function(*args, **kwargs):
-        """Wrapped view — see `admin_required`'s docstring for the gate itself."""
-        if not current_user.is_authenticated or current_user.user_type != "administrator":
-            return redirect(url_for("auth.login"))
-        return f(*args, **kwargs)
-    return decorated_function
+# Every route here is administrators-only, checked once for the whole blueprint. Another role is
+# sent to the login page rather than refused, so the panel doesn't confirm it exists. The one
+# exemption, `impersonate_stop`, is reached while signed in as the impersonated user: it only
+# reads the session key that `impersonate` set.
+require_role(administrator_bp, "administrator", exempt={"administrator.impersonate_stop"}, hide=True)
 
 
 # Submodules register their routes onto `administrator_bp` at import time —
-# each does `from routes.administrator import administrator_bp, admin_required`,
+# each does `from routes.administrator import administrator_bp`,
 # which works because both names already exist in this partially-initialized
 # module's namespace by the time these imports run.
 from routes.administrator import (  # noqa: F401

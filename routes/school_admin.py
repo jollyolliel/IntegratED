@@ -1,18 +1,21 @@
 from flask import (
     Blueprint,
-    abort,
     flash,
     jsonify,
     redirect,
     request,
     url_for,
 )
-from flask_login import login_required
 
 from extensions import db, limiter
 from helpers import roster_ops
 from helpers.announcements import get_pending_announcement
-from helpers.auth_utils import clean_credential, has_whitespace, school_domain_problem
+from helpers.auth_utils import (
+    clean_credential,
+    has_whitespace,
+    require_role,
+    school_domain_problem,
+)
 from helpers.current_user import current_school_admin as current_user
 from helpers.render import render_template
 from helpers.utils import clamp_page, wants_fragment, wants_json
@@ -36,11 +39,7 @@ _PAGE_SIZE = 25
 # out to /school-admin/attendance filtered to that person (docs/ui-design/page-behaviour.md).
 _PREVIEW_SIZE = 7
 
-@school_admin_bp.before_request
-@login_required
-def require_school_admin():
-    if current_user.user_type != "school_admin":
-        abort(403)
+require_role(school_admin_bp, "school_admin")
 
 @school_admin_bp.route("/")
 def dashboard():
