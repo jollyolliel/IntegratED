@@ -12,6 +12,7 @@ from typing import Any, NotRequired, TypedDict
 import sqlalchemy as sa
 
 from extensions import db
+from helpers import teacher_ops
 from helpers.ai.tools import ToolContext, ai_tool
 from helpers.learning import (
     build_teacher_pair_summaries,
@@ -20,7 +21,7 @@ from helpers.learning import (
 )
 from helpers.matching import Scorer
 from helpers.refusal import Refusal
-from helpers.teacher_ops import _owned
+from helpers.teacher_ops import _owned, learner_name, volunteer_name
 from helpers.utils import day_bounds
 from models import (
     Attendance,
@@ -195,32 +196,6 @@ def _window(date_from: Any, date_to: Any) -> tuple[dt.datetime, dt.datetime]:
     if end <= start:
         raise Refusal("date_to must not be before date_from.")
     return start, end
-
-
-def learner_name(learner: Learner) -> str:
-    """Display name for a learner, with an id-based fallback.
-
-    Args:
-        learner (Learner): The learner.
-
-    Returns:
-        str: `name`, else `username`, else `"Learner <id>"`.
-    """
-    return learner.name or learner.username or f"Learner {learner.id}"
-
-
-def volunteer_name(volunteer: Volunteer | None) -> str | None:
-    """Display name for a volunteer, with an id-based fallback.
-
-    Args:
-        volunteer (Volunteer | None): The volunteer, or None.
-
-    Returns:
-        str | None: `name`, else email local-part, else `"Volunteer <id>"`; None if `volunteer` is None.
-    """
-    if volunteer is None:
-        return None
-    return volunteer.name or (volunteer.email.split("@")[0] if volunteer.email else f"Volunteer {volunteer.id}")
 
 
 def _owned_learner(teacher: Teacher, learner_id: int) -> Learner:
@@ -661,35 +636,6 @@ def match_score(ctx: ToolContext, learner_id: int, volunteer_id: int) -> MatchSc
     }
 
 
-def _auto_match_candidates(teacher: Teacher) -> tuple[list[Learner], list[Volunteer]]:
-    """Unmatched learners + volunteers with a free slot, teacher's own roster only.
-
-    The pool is the roster, not the school: `teacher_ops.match_pair` refuses a
-    row owned by a colleague, and a pair rejected there has already spent its
-    volunteer's slot inside the matcher, so a wider pool burns slots and leaves
-    own learners unmatched.
-
-    Args:
-        teacher (Teacher): Teacher whose roster to draw candidates from.
-
-    Returns:
-        tuple[list[Learner], list[Volunteer]]: Unmatched learners, volunteers with an open slot.
-    """
-    if not teacher.school_id:
-        raise Refusal("You are not assigned to a school, so matching has no pool to draw from.")
-
-    learners = list(db.session.scalars(
-        db.select(Learner).filter_by(teacher_id=teacher.id, is_matched=False)
-    ).all())
-    volunteers = [
-        v for v in db.session.scalars(
-            db.select(Volunteer).filter_by(teacher_id=teacher.id)
-        ).all()
-        if v.open_slots > 0
-    ]
-    return learners, volunteers
-
-
 @ai_tool(
     name="preview_auto_match",
     description=(
@@ -709,35 +655,21 @@ def preview_auto_match(ctx: ToolContext) -> PreviewAutoMatchResult:
     Returns:
         PreviewAutoMatchResult: `{"proposals", "unmatched"}` (and `"note"` when there's nothing to match).
     """
-    learners, volunteers = _auto_match_candidates(ctx.teacher)
-    if not learners or not volunteers:
+    plan = teacher_ops.plan_fill_open_slots(ctx.teacher)
+    unmatched = [learner_name(l) for l in plan["unmatched"]]
+    if not plan["pairs"]:
         return {
-            "proposals": [], "unmatched": [learner_name(l) for l in learners],
+            "proposals": [], "unmatched": unmatched,
             "note": "No unmatched learners, or no volunteer with a free slot.",
         }
 
-    # Same saved priorities the Auto-Match button runs on, so a preview the
-    # teacher approves lands the pairs they were shown.
-    pairs, scores = Scorer.for_teacher(ctx.teacher.match_settings).match_all(
-        learners,
-        volunteers,
-        capacities={v.id: v.open_slots for v in volunteers},
-        loads={v.id: len(v.learner_matches) for v in volunteers},
-    )
-
-    proposals: list[AutoMatchProposal] = []
-    unmatched: list[str] = []
-    remaining = {v.id: v.open_slots for v in volunteers}
-    for learner, volunteer in pairs:
-        if not volunteer or remaining.get(volunteer.id, 0) <= 0:
-            unmatched.append(learner_name(learner))
-            continue
-        remaining[volunteer.id] -= 1
-        proposals.append({
+    proposals: list[AutoMatchProposal] = [
+        {
             "learner_id": learner.id, "learner": learner_name(learner),
             "volunteer_id": volunteer.id, "volunteer": volunteer_name(volunteer),
-            "score": scores.of(learner.id, volunteer.id),
-        })
-
+            "score": score,
+        }
+        for learner, volunteer, score in plan["pairs"]
+    ]
     proposals.sort(key=lambda p: -p["score"])
     return {"proposals": proposals, "unmatched": unmatched}

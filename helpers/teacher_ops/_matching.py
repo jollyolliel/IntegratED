@@ -8,6 +8,8 @@ from helpers.matching import (
     SPREAD_PENALTIES,
     WEIGHT_MULTIPLIERS,
     MatchLevels,
+    ScoreMatrix,
+    Scorer,
 )
 from helpers.refusal import Refusal
 from helpers.teacher_ops._shared import MAX_VOLUNTEER_CAPACITY, _owned
@@ -232,6 +234,141 @@ def _pair(learner: Learner, volunteer: Volunteer) -> None:
     learner.volunteer_id = volunteer.id
     learner.is_matched = True
     volunteer.is_matched = True
+
+
+class MatchPlan(TypedDict):
+    """One matching run, computed but not applied."""
+
+    learners: list[Learner]
+    volunteers: list[Volunteer]
+    # learner id -> volunteer id they end up with, `None` meaning nobody. Only
+    # learners whose pairing the run changes.
+    moves: dict[int, int | None]
+    current: dict[int, int]
+    # Every pair's score, as the run that produced `moves` computed them.
+    scores: ScoreMatrix
+
+
+class FillPlan(TypedDict):
+    """The pairs a gap-filling run would create, computed but not applied."""
+
+    pairs: list[tuple[Learner, Volunteer, int]]
+    # Unmatched learners the run found no free slot for.
+    unmatched: list[Learner]
+
+
+def _own_roster(teacher: Teacher) -> tuple[list[Learner], list[Volunteer]]:
+    """Every learner and volunteer the teacher owns.
+
+    The pool for both planners is the teacher's own roster, not the school:
+    `match_pair` refuses a row owned by a colleague, and a rejected pair has
+    already spent its volunteer's slot inside the matcher, so a wider pool
+    burns slots and leaves own learners unmatched.
+
+    Args:
+        teacher (Teacher): The owning teacher.
+
+    Returns:
+        tuple[list[Learner], list[Volunteer]]: Their learners and volunteers.
+    """
+    learners = list(db.session.scalars(db.select(Learner).filter_by(teacher_id=teacher.id)).all())
+    volunteers = list(db.session.scalars(db.select(Volunteer).filter_by(teacher_id=teacher.id)).all())
+    return learners, volunteers
+
+
+def plan_fill_open_slots(teacher: Teacher) -> FillPlan:
+    """Pairs for unmatched learners only, into volunteers' open slots. Moves nobody; writes nothing.
+
+    This is the assistant's Auto-Match: it stages each pair as a `match_pair`,
+    which can only create a pairing, never move one. The Auto-Match button
+    uses `plan_rebalance`, which may also move existing pairings.
+
+    Args:
+        teacher (Teacher): The owning teacher; their saved match settings
+            weight the factors.
+
+    Returns:
+        FillPlan: Pairs to create (best score first) and learners left over.
+
+    Raises:
+        Refusal: The teacher has no school.
+    """
+    if not teacher.school_id:
+        raise Refusal("You are not assigned to a school, so matching has no pool to draw from.")
+
+    learners, volunteers = _own_roster(teacher)
+    learners = [l for l in learners if not l.is_matched]
+    volunteers = [v for v in volunteers if v.open_slots > 0]
+    if not learners or not volunteers:
+        return {"pairs": [], "unmatched": learners}
+
+    matches, scores = Scorer.for_teacher(teacher.match_settings).match_all(
+        learners,
+        volunteers,
+        capacities={v.id: v.open_slots for v in volunteers},
+        loads={v.id: len(v.learner_matches) for v in volunteers},
+    )
+
+    pairs: list[tuple[Learner, Volunteer, int]] = []
+    unmatched: list[Learner] = []
+    remaining = {v.id: v.open_slots for v in volunteers}
+    for learner, volunteer in matches:
+        if not volunteer or remaining.get(volunteer.id, 0) <= 0:
+            unmatched.append(learner)
+            continue
+        remaining[volunteer.id] -= 1
+        pairs.append((learner, volunteer, scores.of(learner.id, volunteer.id)))
+    pairs.sort(key=lambda pair: -pair[2])
+    return {"pairs": pairs, "unmatched": unmatched}
+
+
+def plan_rebalance(teacher: Teacher) -> MatchPlan | None:
+    """Runs the matcher over the teacher's whole own roster without touching it.
+
+    The pool is every learner and every volunteer the teacher owns, matched or
+    not, because the matcher spreads learners across volunteers and can only
+    do that if it may move a pairing as well as create one. A roster with no
+    unmatched learners left would otherwise be frozen in whatever shape the
+    first run — or the seeder — happened to leave it. Pairings the run would
+    have made anyway are left alone (`KEEP_BONUS` settles ties in the
+    incumbent's favour), so running it twice proposes nothing the second time.
+
+    Args:
+        teacher (Teacher): The owning teacher; their saved match settings pick
+            factor importance and spread strength.
+
+    Returns:
+        MatchPlan | None: The plan, or None when the roster has no learners or
+            no volunteers.
+    """
+    # The teacher's own roster, not the whole school — `teacher_ops.match_pair`
+    # refuses a row owned by a colleague, and a rejected pair has already spent
+    # its volunteer's slot inside the matcher, so a wider pool burns slots and
+    # leaves own learners unmatched.
+    learners, volunteers = _own_roster(teacher)
+    if not learners or not volunteers:
+        return None
+
+    # Full capacity, not open slots: everyone is being placed from scratch, so
+    # the learners a volunteer already holds are part of what's being decided
+    # rather than a head start on their tier.
+    capacities = {v.id: v.capacity for v in volunteers}
+    current = {l.id: l.volunteer_id for l in learners if l.volunteer_id}
+
+    matches, scores = Scorer.for_teacher(teacher.match_settings).match_all(
+        learners, volunteers, capacities=capacities, keep=current,
+    )
+    # `None` — "ends up with nobody" — is only reachable when the roster has
+    # more learners than slots.
+    moves = {
+        learner.id: (volunteer.id if volunteer else None)
+        for learner, volunteer in matches
+        if (volunteer.id if volunteer else None) != current.get(learner.id)
+    }
+    return {
+        "learners": learners, "volunteers": volunteers, "moves": moves,
+        "current": current, "scores": scores,
+    }
 
 
 class AppliedMoves(TypedDict):

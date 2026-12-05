@@ -18,11 +18,14 @@ Exceptions:
                         which hides the text of any other exception.
 
 Layout:
-  _shared.py      _owned ownership check, date/bool coercion, MAX_VOLUNTEER_CAPACITY
+  _shared.py      _owned ownership check, date/bool coercion, MAX_VOLUNTEER_CAPACITY,
+                  learner_name/volunteer_name display names
   _worksheets.py  assign_worksheet, set_assignment_completion, complete_assignments, and the
                   tracker's queries (learner_assignments, assignment_summary, pair_rows)
   _attendance.py  update_user_attendance, log_attendance_batch/pair
-  _matching.py    volunteer capacity, match settings, match/unmatch_pair, assign_unassigned
+  _matching.py    volunteer capacity, match settings, match/unmatch_pair, assign_unassigned,
+                  and the two Auto-Match planners (plan_rebalance for the button,
+                  plan_fill_open_slots for the assistant) beside apply_moves
 """
 
 from helpers.teacher_ops._attendance import (  # noqa: F401
@@ -35,9 +38,13 @@ from helpers.teacher_ops._attendance import (  # noqa: F401
 )
 from helpers.teacher_ops._matching import (  # noqa: F401
     AppliedMoves,
+    FillPlan,
+    MatchPlan,
     apply_moves,
     assign_unassigned,
     match_pair,
+    plan_fill_open_slots,
+    plan_rebalance,
     set_default_capacity,
     set_match_settings,
     set_volunteer_capacity,
@@ -53,6 +60,8 @@ from helpers.teacher_ops._shared import (  # noqa: F401
     _coerce_bool,
     _coerce_date,
     _owned,
+    learner_name,
+    volunteer_name,
 )
 from helpers.teacher_ops._worksheets import (  # noqa: F401
     RECENT_COMPLETED_DAYS,
