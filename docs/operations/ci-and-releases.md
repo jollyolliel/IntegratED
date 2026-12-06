@@ -13,6 +13,7 @@ The workflows in `.github/workflows/` and the labels that steer them.
 | `preview.yml` | `/preview` replies on PRs, PR open/close, pushes to `master`, nightly | a preview URL per PR on request plus a `main` baseline ([previews.md](previews.md)); skipped until the one-time setup is done |
 | `auto-tag.yml` | after `tests.yml` succeeds on `master` | tags `vX.Y.Z` and creates the GitHub Release |
 | `release.yml` | a hand-pushed `v*.*.*` tag | creates a Release |
+| `triage.yml` | PR opened, pushed to or relabelled; manually for every open PR | posts the `triage` status that merging needs (see [Triage](#triage)) |
 | `labels.yml` | its own change, or manually | creates the CI labels |
 | `claude.yml` | `@claude` comments | Claude in GitHub |
 
@@ -32,6 +33,41 @@ hijack them).
 | No deploy | `deploy:skip` | `#donttriggerdeploy` |
 
 Commit-message wording: the `.claude/skills/create-commit-message` skill.
+
+## Triage
+
+A PR can't merge until `triage.yml` posts a green `triage` status (a required
+check in the `master` ruleset). Green means exactly one `release:*` label; none
+or two is red. The rules are `scripts/triage_pr.py`, and it labels the obvious
+cases itself:
+
+- Dependabot → `release:patch` + `deploy:skip`;
+- nothing the image contains changes (docs, tests, `.github/`, `.claude/`,
+  `scripts/`, `seed/`, any `.md`; mirrors `.dockerignore`) → `release:skip` +
+  `deploy:skip`;
+- an edit under `.github/workflows/` → `ci:workflow-change` (see below).
+
+Anything else is picked by whoever opens the PR, agents included: the
+`release:*` label, `deploy:skip` when a redeploy is pointless, and a note on
+risk and merge order (the PR template has the headings). Changing a label
+re-runs the check. After `triage.yml` first lands, run it once by hand
+(Actions → Triage → Run workflow) to triage the PRs already open.
+
+## Which copy of a workflow runs
+
+| Trigger | Copy that runs | Here |
+|---|---|---|
+| `pull_request` | the PR's merge commit, so **the PR's edited copy** | `tests.yml`, `codeql.yml`, `migrations.yml`, `preview.yml`'s offer and teardown |
+| `pull_request_target`, `issue_comment`, `workflow_run`, `schedule` | `master`'s | `triage.yml`, `preview.yml`'s `/preview` deploy, `claude.yml`, `auto-tag.yml` |
+| `push` to `master` | the pushed (merged) commit | `deploy.yml`, `labels.yml` |
+
+A PR that edits `tests.yml` is tested by its own edit: that is how a workflow
+change gets tried before it merges, and also how one could quietly weaken a
+check. So `triage.yml` labels such PRs `ci:workflow-change` and says which
+files: read the workflow diff before trusting their green checks. Nothing that
+holds production credentials runs a PR's copy: `deploy.yml` runs only after the
+merge, and the prod deployer trusts only `deploy.yml` on `master`
+([previews.md](previews.md#the-rules-that-keep-it-safe)).
 
 ## Dependabot
 
@@ -74,3 +110,7 @@ Dependabot bumps the SHA and the comment together.
 Untrusted text (commit messages, PR labels and titles) is read through
 environment variables inside scripts, never interpolated as `${{ }}` into a
 shell line.
+
+`pull_request_target` runs `master`'s copy with a write token, even for a
+fork's PR, so a job on it never checks out or runs the PR's code: `triage.yml`
+checks out `master` and reads the PR's labels and file names as data.

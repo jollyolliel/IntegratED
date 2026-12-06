@@ -1,9 +1,9 @@
 name: Sync labels
 
-# Keeps the CI labels that auto-tag.yml and deploy.yml read present in the repo
-# so they can be attached to PRs from the GitHub UI: the release:* bump labels
-# and the deploy:skip label. Runs when this file changes on master (creates them
-# the first time it lands) and on manual dispatch.
+# Keeps the CI labels that auto-tag.yml, deploy.yml and triage.yml use present in the repo
+# so they can be attached to PRs from the GitHub UI: the release:* bump labels,
+# the deploy:skip label and triage.yml's ci:workflow-change flag. Runs when this
+# file changes on master (creates them the first time it lands) and on manual dispatch.
 on:
   push:
     branches: [master]
@@ -30,3 +30,4 @@ jobs:
           ensure "release:patch" "0e8a16" "Auto-tag: bump the 3rd version number - the last digit (fix/tweak)"
           ensure "release:skip" "c5def5" "Auto-tag: do not cut a release when this PR merges"
           ensure "deploy:skip" "5319e7" "Deploy: do not redeploy to Cloud Run when this PR merges"
+          ensure "ci:workflow-change" "d93f0b" "Triage: edits a workflow, so this PR's checks ran its own copy of it"

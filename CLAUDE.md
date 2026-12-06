@@ -51,6 +51,10 @@ usually needs one file, not the folder.
   uses → `uv run scripts/add_translation_key.py --remove section.key`. Add or
   remove keys only — never translate them or run `translate_missing.py`; other
   languages keep the English placeholder until a person translates them.
+- Opening a PR → triage it in the same response: one `release:*` label,
+  `deploy:skip` when a redeploy is pointless, and risk and merge order under
+  the template's *Triage* heading. The `triage` check blocks the merge until
+  the label is there (`docs/operations/ci-and-releases.md#triage`).
 - A change that makes a sentence in `docs/` or `.claude/rules/` false → fix
   that sentence in the same response. Adding new doc prose is a judgment call:
   `docs/README.md` says what belongs.
