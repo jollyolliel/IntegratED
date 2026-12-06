@@ -168,7 +168,7 @@ questions per level (see below), and real lessons in place of `"…"`.
 ### How many placement questions per level
 
 The test asks every learner 10 to 20 questions (`MIN_QUESTIONS`,
-`MAX_QUESTIONS` in `routes/api/map_test.py`). Between them, the courses
+`MAX_QUESTIONS` in `helpers/learning/_placement_test.py`). Between them, the courses
 cover a few placement levels, and the test probes around a learner's level
 until it has asked 10. So each level needs a deep pool. A simulation over
 20,000 learners shows what the test draws:

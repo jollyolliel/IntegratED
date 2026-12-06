@@ -40,7 +40,7 @@ correct answers in a row and steps down after a wrong one. At level 1 it needs
 is bracketed, or it hits the floor or ceiling, *and* it has had its share of
 `MIN_QUESTIONS`. Until then it keeps probing around its estimate, so answers
 can still move the level up or down. Every learner answers 10 to 20 questions
-(`MIN_QUESTIONS`, `MAX_QUESTIONS` in `routes/api/map_test.py`). The test is
+(`MIN_QUESTIONS`, `MAX_QUESTIONS` in `helpers/learning/_placement_test.py`). The test is
 shorter only when the questions run out: a dry level borrows from the level
 next to it, then the scale settles early. State lives server-side in a
 `LearningSession`, so a reload resumes. The learner never sees right or wrong.
