@@ -796,6 +796,58 @@ def test_a_game_page_redirects_when_the_lesson_is_a_plain_quiz(
     )
 
 
+GAME_BADGES = {
+    None: "fa-list-check", "rocket": "fa-rocket", "word_storm": "fa-bolt", "match_up": "fa-link",
+    "garden_grow": "fa-seedling", "potion_workshop": "fa-flask",
+}
+
+
+@pytest.mark.parametrize("game_type,url", [*GAME_PAGES, (None, "/learner/learn/questions/{lesson_id}")])
+def test_the_overview_starts_the_lessons_own_game(client, db_session, authenticated_learner, game_type, url):
+    _subject, _topic, lesson, _question = make_learning_content(db_session, game_type=game_type)
+
+    body = assert_success(client.get(f"/learner/learn/overview/{lesson.id}")).get_data(as_text=True)
+
+    target = url.format(lesson_id=lesson.id)
+    assert f"window.location.href = '{target}';" in body
+    start_key = f"learner.{game_type}.start_button" if game_type else "learner.overview.start_quiz"
+    from helpers.i18n import make_translator
+    assert make_translator("en")(start_key) in body
+
+
+@pytest.mark.parametrize("game_type", list(GAME_BADGES))
+def test_the_lesson_list_badges_each_lesson_with_its_game(client, db_session, authenticated_learner, game_type):
+    _subject, topic, _lesson, _question = make_learning_content(db_session, game_type=game_type)
+
+    body = assert_success(client.get(f"/learner/learn/topics/{topic.id}/lessons")).get_data(as_text=True)
+
+    badge = f"game-badge-{game_type or 'quiz'}"
+    assert badge in body
+    assert f'<i class="fas {GAME_BADGES[game_type]}" aria-hidden="true"></i>' in body
+
+
+@pytest.mark.parametrize("game_type,url", GAME_PAGES)
+def test_opening_a_game_records_its_started_event(client, db_session, authenticated_learner, game_type, url, monkeypatch):
+    import routes.learner._games as games_routes
+
+    events = []
+    monkeypatch.setattr(games_routes, "capture_event", lambda _uid, name, properties=None: events.append(name))
+    _subject, _topic, lesson, _question = make_learning_content(db_session, game_type=game_type)
+
+    assert_success(client.get(url.format(lesson_id=lesson.id)))
+
+    expected = {"rocket": "rocket_game_started"}.get(game_type, f"{game_type}_started")
+    assert events == [expected]
+
+
+def test_every_game_in_the_table_can_be_launched():
+    """A game added to GAMES without a launch entry would have no page and no start button."""
+    from helpers.learning import GAMES
+    from routes.learner._games import GAME_LAUNCH
+
+    assert set(GAME_LAUNCH) == {name for name in GAMES if name}
+
+
 @pytest.mark.parametrize("game_type,url", GAME_PAGES)
 def test_an_unknown_game_lesson_is_a_404(client, db_session, authenticated_learner, game_type, url):
     assert client.get(url.format(lesson_id=999999)).status_code == 404
