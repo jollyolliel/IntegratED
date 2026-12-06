@@ -1,14 +1,18 @@
 # PR previews
 
-Each open PR gets its own URL: a Cloud Run service `pr-<number>` running that
-branch on fake data. A `main` service runs `master` as the baseline to compare
+Each open PR can get its own URL: a Cloud Run service `pr-<number>` running
+that branch on fake data, deployed only when asked for. A `main` service runs `master` as the baseline to compare
 against. Why it is shaped this way: [ADR 0013](../adr/0013-pr-previews-isolated-project-synthetic-data.md).
 Code: `routes/preview/`, `helpers/preview/`, `.github/workflows/preview.yml`.
 
 ## Using one
 
-The workflow keeps one comment on the PR with the links. To link the pages a PR
-changes, put this in its description (personas are listed in
+When a PR opens, the bot comments offering a preview. Reply `/preview` (a new
+comment starting with it, from someone with write access) and it reacts 👀,
+builds the PR's latest commit, and replies with the links, or with a link to
+the failed run. Pushing more commits does not redeploy: reply `/preview` again.
+PRs opened before this existed have no offer comment, but `/preview` still
+works. To link the pages a PR changes, put this in its description (personas are listed in
 `helpers/preview/personas.py`):
 
 ````md
@@ -19,8 +23,8 @@ teacher         /teacher/people
 ````
 
 The links are read at deploy time, so a description edited afterwards applies
-from the next push. Data resets on every push and after the service has been
-idle. Forks and Dependabot get no preview. Stripe, Google sign-in, real TTS and
+from the next `/preview`. Data resets on every deploy and after the service has
+been idle. Forks and Dependabot get no preview. Stripe, Google sign-in, real TTS and
 real LLM answers do not work in one; check those on a local dev server.
 
 To time a backend change, load the same seed size (hub → *Reset the data*) on

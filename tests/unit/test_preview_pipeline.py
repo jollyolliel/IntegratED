@@ -32,15 +32,43 @@ def test_the_job_that_runs_pr_code_holds_no_credential():
     assert "--target preview" in _scripts("build")
 
 
-@pytest.mark.parametrize("job", ["build", "deploy", "teardown", "sweep"])
+@pytest.mark.parametrize("job", ["offer", "request", "build", "deploy", "failed", "teardown", "sweep"])
 def test_every_job_waits_for_the_one_time_setup(job):
     assert "vars.PREVIEW_PROJECT_ID != ''" in JOBS[job]["if"]
 
 
-@pytest.mark.parametrize("job", ["build", "deploy", "teardown"])
+@pytest.mark.parametrize("job", ["offer", "teardown"])
 def test_forks_and_dependabot_get_no_preview(job):
     assert "github.event.pull_request.head.repo.full_name == github.repository" in JOBS[job]["if"]
     assert "dependabot[bot]" in JOBS[job]["if"]
+
+
+def test_a_pushed_commit_alone_never_deploys_a_pr():
+    pull_request = yaml.safe_load(WORKFLOW)[True]["pull_request"]["types"]
+    assert "synchronize" not in pull_request
+    assert yaml.safe_load(WORKFLOW)[True]["issue_comment"]["types"] == ["created"]
+
+
+def test_only_a_preview_reply_from_someone_with_write_access_deploys():
+    condition = JOBS["request"]["if"]
+    assert "startsWith(github.event.comment.body, '/preview')" in condition
+    assert "github.event.issue.pull_request" in condition
+    assert "github.event.comment.author_association" in condition
+    script = _scripts("request")
+    # author_association alone can name a read-only collaborator.
+    assert "/collaborators/" in script and "/permission" in script
+    assert "head_repo" in script and "dependabot[bot]" in script
+
+
+@pytest.mark.parametrize("job", ["build", "deploy"])
+def test_nothing_is_built_without_a_checked_request(job):
+    assert "request" in JOBS[job]["needs"]
+    assert "needs.request.outputs.sha != ''" in JOBS[job]["if"]
+
+
+def test_the_job_holding_credentials_runs_only_the_default_branchs_code():
+    checkout = next(step for step in JOBS["deploy"]["steps"] if "actions/checkout" in step.get("uses", ""))
+    assert "ref" not in checkout.get("with", {})
 
 
 @pytest.mark.parametrize(

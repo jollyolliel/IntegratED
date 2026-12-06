@@ -88,6 +88,7 @@ def test_the_comment_links_each_page_through_the_sign_in_route():
     assert comment.startswith("<!-- integrated-preview -->")
     assert "https://pr-7.example.run.app/_preview/enter?as=teacher&next=%2Fteacher%2Fmatching%3Fa%3D1%26b%3D2" in comment
     assert "https://pr-7.example.run.app/_preview/" in comment
+    assert "`/preview`" in comment and "every push" not in comment
     assert "abc1234" in comment
 
 

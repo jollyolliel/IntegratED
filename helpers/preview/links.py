@@ -29,7 +29,7 @@ from helpers.preview.personas import PERSONAS_BY_SLUG
 
 __all__ = ["COMMENT_MARKER", "decode_links", "encode_links", "enter_path", "parse_block", "render_comment"]
 
-#: Identifies the one comment `preview.yml` edits on every push.
+#: Starts every preview comment `preview.yml` posts.
 COMMENT_MARKER = "<!-- integrated-preview -->"
 MAX_LINES = 20
 
@@ -93,7 +93,7 @@ def _quoted(line: str) -> str:
 
 
 def render_comment(url: str, links: list[Link], rejected: list[str], sha: str, pr: str) -> str:
-    """The sticky PR comment.
+    """The reply posted when someone asks for a preview with `/preview`.
 
     Args:
         url (str): The preview service's URL.
@@ -112,7 +112,8 @@ def render_comment(url: str, links: list[Link], rejected: list[str], sha: str, p
     )
     footer = (
         f"<sub>Personas: {', '.join(PERSONAS_BY_SLUG)}. "
-        "The data resets on every push and after the preview has been idle.</sub>"
+        "The data resets on every new preview and after the preview has been idle. "
+        "After more pushes, reply `/preview` again to update it.</sub>"
     )
     lines = [COMMENT_MARKER, f"### Preview for PR #{pr}", "", intro, ""]
     if links:
