@@ -1,0 +1,94 @@
+name: Triage
+
+# Every PR to master gets a `triage` commit status on its head commit: green once it
+# carries exactly one release:* label (what auto-tag.yml reads). Obvious cases are
+# labelled here (Dependabot; a PR that changes nothing the image contains). A PR that
+# edits a workflow is labelled ci:workflow-change. The rules: scripts/triage_pr.py.
+#
+# pull_request_target, so the copy of this file and of scripts/triage_pr.py that runs
+# is always master's: a PR cannot rewrite its own triage. That is safe only because
+# nothing from the PR is checked out or run; its labels and file names are read as data.
+# Keep it that way: never check out the PR's head here.
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, labeled, unlabeled, ready_for_review]
+    branches: [master]
+  # Triages every open PR: run it once after this workflow first lands.
+  workflow_dispatch:
+
+concurrency:
+  group: triage-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write # add and remove labels
+      statuses: write # the `triage` status on the PR's head commit
+    steps:
+      # The base branch (master), never the PR: only the rules script is needed.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/triage_pr.py
+          sparse-checkout-cone-mode: false
+
+      - name: Triage
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          failed=0
+
+          triage_pr() {
+            local number=$1 pr sha labels files result label state description
+            # Read now, not from the event: labels may have changed since it fired.
+            pr=$(gh api "repos/$REPO/pulls/$number")
+            sha=$(jq -r .head.sha <<< "$pr")
+            labels=$(jq -c '[.labels[].name]' <<< "$pr")
+            files=$(gh api "repos/$REPO/pulls/$number/files?per_page=100" --paginate --jq '.[].filename' | jq -Rsc 'split("\n") | map(select(length > 0))')
+            result=$(jq -nc --arg author "$(jq -r .user.login <<< "$pr")" --argjson labels "$labels" --argjson files "$files" \
+              '{author: $author, labels: $labels, files: $files}' | python3 scripts/triage_pr.py)
+
+            for label in $(jq -r '.add[]' <<< "$result"); do
+              gh api -X POST "repos/$REPO/issues/$number/labels" -f "labels[]=$label" > /dev/null
+            done
+            for label in $(jq -r '.remove[]' <<< "$result"); do
+              gh api -X DELETE "repos/$REPO/issues/$number/labels/$(jq -rn --arg l "$label" '$l | @uri')" > /dev/null
+            done
+
+            state=$(jq -r .state <<< "$result")
+            description=$(jq -r .description <<< "$result")
+            gh api "repos/$REPO/statuses/$sha" -f state="$state" -f context=triage \
+              -f description="$description" -f target_url="$RUN_URL" > /dev/null
+
+            {
+              echo "### PR #$number: $state"
+              echo "$description"
+              if [ -n "$(jq -r '.add[]' <<< "$result")" ]; then echo; echo "Labelled: $(jq -r '.add | join(", ")' <<< "$result")"; fi
+              if [ -n "$(jq -r '.workflows[]' <<< "$result")" ]; then
+                echo
+                echo "Edits $(jq -r '.workflows | join(", ")' <<< "$result"). This PR's own checks ran its edited copy of those workflows, not master's: review the workflow diff before trusting them."
+              fi
+              echo
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "PR #$number: $state - $description"
+            if [ "$state" != success ]; then failed=1; fi
+          }
+
+          if [ -n "$PR_NUMBER" ]; then
+            triage_pr "$PR_NUMBER"
+          else
+            for number in $(gh api "repos/$REPO/pulls?state=open&base=master&per_page=100" --paginate --jq '.[].number'); do
+              triage_pr "$number"
+            done
+          fi
+          # The status carries the verdict; failing the job too keeps the run's colour honest.
+          exit "$failed"
