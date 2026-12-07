@@ -6,7 +6,7 @@
 {#import "@components/shell/main.jx" as Main #}
 {#import "@components/topic_card.jx" as TopicCard #}
 {#import "@components/base/button.jx" as Button #}
-{#def is_lesson, subject=None, topics=None, topic_states=None, lessons=None, completed_lesson_ids=None #}
+{#def is_lesson, subject=None, topics=None, topic_states=None, lessons=None, completed_lesson_ids=None, lesson_badge=None #}
 {%- set head %}
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css" />
 {%- endset %}
@@ -49,19 +49,10 @@
           </div>
 
           <!-- Lesson list -->
-          {% set game_meta = {
-            'quiz':             {'icon': 'fa-list-check',  'key': 'learner.quiz.title'},
-            'rocket':           {'icon': 'fa-rocket',      'key': 'learner.rocket.title'},
-            'word_storm':       {'icon': 'fa-bolt',        'key': 'learner.word_storm.title'},
-            'match_up':         {'icon': 'fa-link',        'key': 'learner.match_up.title'},
-            'garden_grow':      {'icon': 'fa-seedling',    'key': 'learner.garden_grow.title'},
-            'potion_workshop':  {'icon': 'fa-flask',       'key': 'learner.potion_workshop.title'}
-          } %}
           <div class="space-y-4">
             {% for lesson in lessons %}
             {% set is_completed = lesson.id in completed_lesson_ids %}
-            {% set game_key = lesson.game_type if lesson.game_type in game_meta else 'quiz' %}
-            {% set game = game_meta[game_key] %}
+            {% set game = lesson_badge(lesson.game_type) %}
             <a
               class="topic-card {{ 'topic-card-redo' if is_completed else '' }}"
               href="{{ url_for('learner.learner_overview', lesson_id=lesson.id) }}"
@@ -73,7 +64,7 @@
                 {% else %}
                   <i class="fas fa-{{ lesson.icon or 'book' }}"></i>
                 {% endif %}
-                <span class="game-icon-badge game-badge-{{ game_key }}" role="img" title="{{ t(game.key) }}" aria-label="{{ t(game.key) }}">
+                <span class="game-icon-badge game-badge-{{ game.key }}" role="img" title="{{ t(game.title_key) }}" aria-label="{{ t(game.title_key) }}">
                   <i class="fas {{ game.icon }}" aria-hidden="true"></i>
                 </span>
               </div>
