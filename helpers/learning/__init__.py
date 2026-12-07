@@ -3,6 +3,7 @@ answer validation.
 
 Layout:
   _placement.py   the adaptive placement-test staircase, one per placement scale
+  _placement_test.py  the whole placement test around it: start, grade, next, finish, defer
                   (CONFIRM, FLOOR_MISSES, apply_map_answer)
   _answer_log.py  the per-lesson answer log: one row per learner and lesson, one
                   entry per try at a unit (a question, or a Match Up pair)
