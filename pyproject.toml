@@ -45,7 +45,7 @@ dev = [
     "pytest-xdist",
     "coverage",
     "ruff>=0.17.1",
-    "ty>=0.0.88",
+    "ty>=1.1.0",
     "ast-grep-cli>=0.51.0",
     "pyyaml>=6.0.3",
     # Reference only: tests/unit/test_assignment.py checks helpers/assignment.py
