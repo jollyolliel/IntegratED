@@ -10,11 +10,9 @@ constraints that follow from running on scale-to-zero infrastructure.
 stops startup; a preview is covered in [../operations/previews.md](../operations/previews.md)). Production → Postgres from `DATABASE_URL` and the GCS bucket named by
 `GCS_BUCKET_NAME` (both required, or startup stops), JSON logs. Development →
 SQLite at `instance/site.db`, the local bucket at `instance/bucket/` (or
-`LOCAL_BUCKET_DIR`), `db.create_all()` and dev seeding (`helpers/seed/`: an
-empty bucket is filled from `seed/files/`, the bucket's `content/` questions
-and worksheets are imported, and `seed/seed.toml` creates the
-schools, users, articles and site text when the database has no school and no
-user). No account is created by default in any environment. Tests point the
+`LOCAL_BUCKET_DIR`), `db.create_all()` and dev seeding
+([../development/README.md](../development/README.md#running-it)). No account
+is created by default in any environment. Tests point the
 app at in-memory SQLite through `TEST_DATABASE_URL`, which also skips seeding,
 and swap in a throwaway bucket.
 
@@ -83,8 +81,8 @@ is invisible to `severity>=ERROR` alerts.
 
 ## App-level routes
 
-`/health` (database ping, the container health check), `/audio/<file>`
-(pre-generated read-aloud audio, or a 404) and `/audio/speak?text=` (redirects
-to the file for those words) — [../learning/content.md](../learning/content.md), `/set-language` (POST, stores
-`ui_lang`). A language without a translations file is machine-translated
-from English on first use and cached per process.
+`create_app()` itself registers `/health` (a database ping, the container
+health check), the read-aloud `/audio/*` routes
+([../learning/content.md](../learning/content.md)) and `/set-language`. A
+language without a translations file is machine-translated from English on
+first use and cached per process.

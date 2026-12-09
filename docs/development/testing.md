@@ -70,7 +70,8 @@ run against a file database). `db_session` empties every table at the
 - Doubles: `use_fake_provider` (`tests/support/ai.py`) for the assistant,
   `FakeBucket` (`tests/support/storage.py`) for files.
 
-Only `db`, `auth` and `jx` support modules load as plugins; import the rest.
+Only the support modules in `pytest_plugins` (`tests/conftest.py`) load as
+plugins; import the rest.
 
 ## House style
 

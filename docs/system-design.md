@@ -211,7 +211,7 @@ Known properties of the current design, not oversights to rediscover:
 - **One process per container.** Rate limits and small caches (translations) are per-process memory.
 - **Deploys don't wait for tests**; a red build blocks the version tag only.
 - **Backups are a daily job** that writes at most weekly, deduplicated by content hash.
-- **Content is append-only by default**: the importer upserts by title and deletes only on `flask import-questions --prune --apply`.
+- **Every deploy prunes content to the bucket's `questions.json`** (after a forced backup): the importer upserts by natural key, so a rename is a delete.
 
 ## Where to read next
 

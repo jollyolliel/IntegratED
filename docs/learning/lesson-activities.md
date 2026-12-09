@@ -67,8 +67,7 @@ question with a living illustrated scene that each right answer changes.
 - **Potion Workshop** (choice): questions are chunked into recipes of two
   (three for the last on odd counts) that the learner brews in any order;
   answers are ingredient bottles poured into the cauldron in a cottage
-  workshop; a recipe with no mistakes is a golden potion on the mantel, and
-  one golden potion doubles the XP of the learner's next lesson.
+  workshop; a recipe with no mistakes is a golden potion on the mantel.
 - **Rocket** (journey): a star voyage — each right answer flies the rocket a
   hop along a route of moons; the last lands it on the home planet. A wrong
   answer makes it sputter and wait.
@@ -102,11 +101,8 @@ back to the quiz somewhere:
    `static/css/pages/game-<slug>.css`.
 4. A `.game-badge-<type>` colour in `learning-nav.css`.
 5. `learner.<type>.*` translation keys.
-6. The hand-kept lists of game types in the tests: the parametrize in
-   `tests/unit/test_game_completion.py`, `GAMES` in `tests/web/test_api.py`,
-   and `GAME_PAGES`, `GAME_MARKERS` and `GAME_BADGES` in
-   `tests/web/test_learner.py`. `grep -rn "potion_workshop" tests/` finds
-   them all.
+6. The hand-kept lists of game types in the tests —
+   `grep -rn "potion_workshop" tests/` finds them all.
 7. The `session_type` comments in `models_learning.py`, and the game counts
    in `components/shell/game_page.jx` and this file.
 8. `game_type` in content ([content.md](content.md)); any constant the page

@@ -11,8 +11,7 @@ When a PR opens, the bot comments offering a preview. Reply `/preview` (a new
 comment starting with it, from someone with write access) and it reacts 👀,
 builds the PR's latest commit, and replies with the links, or with a link to
 the failed run. Pushing more commits does not redeploy: reply `/preview` again.
-PRs opened before this existed have no offer comment, but `/preview` still
-works. To link the pages a PR changes, put this in its description (personas are listed in
+To link the pages a PR changes, put this in its description (personas are listed in
 `helpers/preview/personas.py`):
 
 ````md

@@ -54,12 +54,8 @@ hour twice.
   role's whole cascade and **commits once** (or rolls all of it back). A
   learner or volunteer loses their attendance, assignments, sessions and
   matches; a teacher's roster, attendance and assignments stay with
-  `teacher_id` NULL (volunteer hours are summed from them) and only their
-  assistant history goes; an administrator's articles pass to the `heir`, by
-  default the longest-serving other administrator, and the last administrator
-  can't be deleted (`LastAdministratorError`). The caller checks ownership
-  first. Teacher, school admin, administrator and the person's own settings
-  page all call it.
+  `teacher_id` NULL (volunteer hours are summed from them). The caller checks
+  ownership first.
 - A new table that points at a person needs a line in the matching `_clear_*`
   function there.
 - **SQLite doesn't enforce foreign keys; Postgres does.** Dev and tests run on
@@ -75,8 +71,9 @@ hour twice.
   (ADR 0003).
 - **Placement-test detail is thrown away** on completion; only the
   per-placement-scale levels and two flags remain (ADR 0002, ADR 0004).
-- **Content is deleted only by `flask import-questions --prune --apply`**
-  (`helpers/content/_prune.py`), which also strips removed ids from learners'
+- **Content is deleted only by a pruning import** — every deploy's
+  `flask release`, or `flask import-questions --prune --apply`
+  (`helpers/content/_prune.py`) — which also strips removed ids from learners'
   progress columns and drops sessions on removed lessons. A new table or JSON
   column that points at content needs a line in `plan_prune`
   ([../learning/content.md](../learning/content.md)).

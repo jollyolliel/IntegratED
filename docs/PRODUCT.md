@@ -56,7 +56,7 @@ None formal yet. The IntegratED name is the only fixed asset. ACS Athens and The
 ## Evidence on Hand
 
 - Photos in `static/img/` (`photo-session.jpg`, `photo-reading-together.jpg`, `photo-homework-help.jpg`, `photo-students-collaborating.jpg`, `photo-tablet-pair.jpg`) are **stock**, not programme photos. `acs-athens.jpg` shows the school.
-- Learner art: 67 illustrations in `static/svg/` in the project's own style.
+- Learner art: illustrations in `static/svg/` in the project's own style.
 - CMS seed content in `seed/seed.toml` under `[[team_members]]` and `[site_content]` (development only). No articles ship; admins publish them.
 - Absent: no real programme photos, testimonials, impact statistics, learner outcomes data or partner quotes. Do not fabricate any of them.
 

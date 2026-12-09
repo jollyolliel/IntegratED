@@ -43,9 +43,8 @@ setting) is a normal form with `class="js-ajax-form"`:
 - An `abort(4xx)` inside the route comes back as JSON (`error`, `message`)
   because the main error handler keys on the same header.
 
-**`showToast` inserts its message as HTML.** A `message` built from user data
-(a worksheet title, a school name) must be escaped before it leaves the
-server, or it is an injection point.
+`showToast` writes its message as text, never markup, so a `message` needs no
+escaping — an escaped one shows its entities.
 
 ## Confirming destructive actions
 
@@ -125,22 +124,13 @@ batch number never does.
 
 ## "What's new" popup
 
-Administrators write announcements at `/admin/announcements` (Dashboard →
-Announcements), in English, in a visual editor: the real popup
-(`<FeatureAnnouncement mode="editor">`, the same markup and CSS people see)
-with every piece of text edited in place, a layout picker, a toolbar for bold,
-italic, underline, lists and links in the message (stored as `body_html`,
-cleaned to those tags by `clean_body_html` on save and again on render), and
-an image picker that uploads beside the article images. They save each as a draft, publish it now, or
-schedule it for a date and time in Athens time. No deploy or bucket access is
-involved. The editor needs JavaScript. The form checks every field on save
-(`read_announcement_form` in `helpers/announcements.py`): `title`, `body`,
-optional `badge`, `layout` (`text_only` | `text_image_side` |
-`text_image_top`; the image layouts need an `image_url`), `cta_label` +
-`cta_url` (one green button, both or neither), `secondary_label`
-(dismiss-only), `roles` (at least one user type) and `school_ids` (none means
-every school; a user with no school, such as an administrator, only gets
-all-school announcements). Links must be a same-site path or `https://`.
+Administrators write announcements at `/admin/announcements` in a visual
+editor that renders the real popup (`<FeatureAnnouncement mode="editor">`) and
+needs JavaScript; `read_announcement_form` in `helpers/announcements.py`
+validates every field. The message's `body_html` is cleaned by
+`clean_body_html` on save and again on render. Targeting is by role and
+`school_ids` (none means every school), so a user with no school, such as an
+administrator, only gets all-school announcements.
 
 An announcement goes live when it gets a `live_seq`, its place in go-live
 order: at once for "publish now", or on the first dashboard load after its
@@ -149,5 +139,4 @@ role and school that they have not dismissed shows, on dashboards, and
 dismissing it also dismisses every older one (ADR 0003). Editing a live one
 keeps its place, so people who closed it don't see it again. A live one can
 only be retired, which hides it for good; drafts and scheduled ones can be
-deleted. PostHog gets `announcement_created`, `announcement_updated`,
-`announcement_published` and `announcement_retired`.
+deleted.

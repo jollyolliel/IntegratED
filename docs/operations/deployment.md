@@ -95,12 +95,9 @@ secret version; running revisions keep the old one until the next deploy.
 | `TEST_DATABASE_URL` | tests | set by the test harness |
 
 The deploy workflow takes its ids from GitHub repository variables, not from
-the file: `GCP_PROJECT_ID`, `GCP_REGION`, `CLOUD_RUN_SERVICE`, `ARTIFACT_REPO`,
-and `DEPLOY_SERVICE_ACCOUNT`. It only updates the image: the variables in the table
-are set on the Cloud Run service and on the `integrated-release` and
-`integrated-backup` jobs themselves, so a deploy never overwrites them. Apart from
-`ASSISTANT_*` and `RATELIMIT_STORAGE_URI`, every value in the table is read once
-at startup by `settings.py`; nothing else reads them from the environment.
+the file (`deploy.yml` names them). Apart from `ASSISTANT_*` and
+`RATELIMIT_STORAGE_URI`, every value in the table is read once at startup by
+`settings.py`; nothing else reads them from the environment.
 
 Locally all of these come from `.env` (OS variables win). Only the variables
 marked required stop startup when missing; an optional key left empty degrades

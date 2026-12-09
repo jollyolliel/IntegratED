@@ -28,8 +28,8 @@ Secret Manager access, no GCS bucket and no Neon credential, because none
 exists in that project to grant.
 
 Not the prod project. Cloud Run defaults to the Compute Engine default service
-account, and in prod that account holds `secretAccessor` on every prod secret
-(`deployment-ops.md`). Any code running as it can read `DATABASE_URL`,
+account, and in prod that account holds `secretAccessor` on every prod secret.
+Any code running as it can read `DATABASE_URL`,
 `SECRET_KEY` and the Stripe keys from the metadata server. A project boundary
 makes that impossible by construction rather than by remembering a
 `--service-account` flag.
