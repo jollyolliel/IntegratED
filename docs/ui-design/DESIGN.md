@@ -188,14 +188,14 @@ A clear sky-blue identity on cool near-white paper, with a small set of signal c
 
 ### Tertiary
 - **Reward Gold** (`gold`): XP, coins, equipped avatar items, the rocket game. Reserved for rewards only.
-- **Pending Amber** (`pending`, shadow `pending-dark`): pending, needs review, warning, and the "mark done" action.
-- **Alert Rose** (`alert`, shadow `alert-dark`): alert, error, "you lost", and the game-over retry button. Its pale card pair is also the confirm-modal surface.
+- **Pending Amber** (`amber-400`, shadow `amber-600`): pending, needs review, warning, and the "mark done" action.
+- **Alert Rose** (`rose-600`, shadow `rose-700`): alert, error, "you lost", and the game-over retry button. Its pale card pair is also the confirm-modal surface.
 - **Stop Red** (`danger`, shadow `danger-dark`): destructive actions only: delete, remove, ban. Always confirmed first.
 - **Live Blue** (`live`): the pulsing "happening now" dot on the active learning link. Nothing else.
 
 ### Neutral
 - **Heading Ink** (`ink-heading`): near-black indigo for body text on the page background and for headings. The only surviving use of indigo.
-- **Title Navy** (`ink-title`): the page `h1` in a page header.
+- **Title Navy** (`sky-950`): the page `h1` in a page header.
 - **Deep Navy** (`ink-navy`): text in the AI assistant panel and bold runs in legal prose.
 - **Body Gray** (`ink-body`), **Muted Gray** (`ink-muted`), **Faint Gray** (`ink-faint`): secondary text, labels and placeholder, in that order of weight.
 - **Rule Gray** (`line`): borders of tertiary buttons and dividers.

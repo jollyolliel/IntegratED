@@ -19,7 +19,7 @@ short file and a redesign reads the rest.
 | Building anything a **learner** sees (dashboard, learning path, games, placement test) | [designing-for-learners.md](designing-for-learners.md) as well |
 | Working on public pages — landing, about, schools, donations | [public-pages.md](public-pages.md) |
 | Looking for which `static/css/pages/*.css` partial a page uses and its traps | [page-stylesheets.md](page-stylesheets.md) |
-| Iterating on a page's UI in the browser (live variants) | [../../tools/live-extension/README.md](../../tools/live-extension/README.md), then [../../.claude/skills/live/SKILL.md](../../.claude/skills/live/SKILL.md) |
+| Iterating on a page's UI in the browser (live variants) | [../../.claude/skills/live/SKILL.md](../../.claude/skills/live/SKILL.md) |
 | Running a design tool (Impeccable) or wanting the whole visual system as one spec — tokens, components, do's and don'ts | [DESIGN.md](DESIGN.md) — a mirror of the tokens and clay rules in DESIGN.md format; if it disagrees with the code, the code wins and the file is regenerated with `/impeccable document` |
 
 Translations for any new text: [../development/translations.md](../development/translations.md).

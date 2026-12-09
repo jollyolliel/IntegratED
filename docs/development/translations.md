@@ -41,8 +41,8 @@ removing one with a generic name. `--unused` lists every key in `en.json` that
 nothing references.
 
 Adding or removing the key is the whole job. Agents never translate: leave the English
-placeholders in place and don't run `translate_missing.py` or
-`translation_audit.py` — translation is done separately by a person.
+placeholders in place and don't run `translate_missing.py` or the translating
+modes of `translation_audit.py` — translation is done separately by a person.
 
 ## In page scripts
 

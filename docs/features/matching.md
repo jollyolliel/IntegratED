@@ -31,12 +31,9 @@ would waste slots on pairs that then fail.
 
 ## Invariants
 
-- **App code holds a `Scorer`** (`Scorer.for_teacher(teacher)`), which binds
-  one teacher's resolved settings to scoring, the matrix and the solver. It
-  takes Learner and Volunteer rows directly and hands back the rows it was
-  given. The bare `match_all` needs a board the `Scorer` scored; calling the
-  primitives directly makes the preview disagree with what the teacher
-  configured.
+- **App code holds a `Scorer`** (`Scorer.for_teacher(teacher.match_settings)`),
+  never the module-level primitives; calling those directly makes the preview
+  disagree with what the teacher configured.
 - Teacher priorities are stored as **level indices** in
   `Teacher.match_settings` and resolved by `resolve_settings`, which rescales
   the multipliers to average 1.0. That keeps the fixed `MATCH_BANDS`

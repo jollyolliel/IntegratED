@@ -76,18 +76,15 @@ takes an id must also prove the row belongs to them:
 - Google sign-in picks the role from the email domain against each school's
   `volunteer_domain` / `teacher_domain`.
 - Usernames are unique only within each table, and login tries Learner,
-  Administrator, SchoolAdmin, Teacher, Volunteer in that order. **Any code
-  that creates or renames a username-based account checks `username_taken()`**
-  (`helpers/auth_utils.py`, all five tables), or the account can never sign in.
+  Administrator, SchoolAdmin in that order. **Any code that creates or renames
+  a username-based account checks `username_taken()`** (`helpers/auth_utils.py`,
+  all three tables), or the account can never sign in.
 - Password strength is enforced at registration and in settings; passwords
   set by staff for a learner skip it.
-- Whitespace around a username or password is never part of it: every place
-  one is set or entered passes it through `clean_credential()`, and a typed
-  password is checked with `password_matches()`, which also accepts the exact
-  text for a password saved before trimming (issue #176).
-- A new username or password may not contain any space (`has_whitespace()`,
-  checked by register, settings, and the staff and teacher reset forms). Login
-  stays lenient so a password saved with a space before this rule still signs in.
+- Every place a username or password is set or entered passes it through
+  `clean_credential()`; a typed password is checked with `password_matches()`,
+  never `check_password()` directly. Every place one is *set* also refuses
+  `has_whitespace()`; login never does.
 
 ## Sessions and impersonation
 
@@ -128,13 +125,9 @@ Default 300/min per address; blueprints set their own (most 120/min, `/api`
 ## Dev sign-in
 
 `/dev/login-as?type=<user_type>&next=/path` signs in as a ready-made user of
-that role (created on first use, onboarding complete). It only answers on a
-development server from localhost.
-
-`&survey=0|1` and `&map_test=0|1|deferred` set the learner's (survey: also
-volunteer's) onboarding state before sign-in, on an existing user too — use
-them to test first-run flows. `map_test=0|deferred` also clears placement
-levels.
+that role; `&survey=` and `&map_test=` set first-run state (parameters in
+`routes/base/_dev_login.py`). It only answers on a development server from
+localhost.
 
 `next` is the **full URL path, blueprint prefix included** — it is a plain
 redirect, not a route name. Role pages live under their role's prefix
@@ -143,18 +136,9 @@ roster is under `/teacher/…`. A bare `/map` 404s. Omit `next` to land on the
 role's dashboard, and find a page's real path with
 `grep -rn "route(" routes/<role>/`.
 
-To try the Google sign-in and registration rules themselves (domain matching,
-invite codes, the `gmail.com` teacher) as any address, use the Google button:
-on a development server from localhost, `/login/google` opens
-`/dev/google-sign-in` instead of Google. The email typed there goes through the
-same account logic as Google's `/authorize` callback, keeping the session's
-pending invite code, so it needs no Google credentials. The *New teacher* and
-*New volunteer* buttons there make a fresh account in one click: an email on
-the first school's teacher or volunteer domain (a `gmail.com` teacher if no
-school has one), plus a name; the volunteer preset stashes that school's invite
-code first. When Google credentials are set, a *Sign in with real Google* button
-(`/login/google?real=1`) runs the real OAuth round trip; `/authorize` 404s without
-credentials. Same guard as `/dev/login-as` (`is_local_dev_request`).
+The Google button on a local dev server opens `/dev/google-sign-in`, which
+signs in or registers as any typed email through the same account logic as
+`/authorize` — see `routes/auth/_oauth.py`.
 
 ## New route checklist
 

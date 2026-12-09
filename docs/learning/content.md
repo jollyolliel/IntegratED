@@ -27,9 +27,8 @@ serves. The learner's level picks the course whose band holds it, then the
 starting topic inside that course. Every course and topic stays open to every
 learner; the result is only a suggestion. The design is in ADR 0016.
 
-A course with no band is not on any scale. It works as before: nothing
-recommends it unless its own placement questions name it (the older shape,
-below).
+A course with no band is on no scale: nothing recommends it unless placement
+questions name the course itself as their scale (below).
 
 ## Shape
 
@@ -161,7 +160,7 @@ questions per level (see below), and real lessons in place of `"…"`.
   ignoring case and outer spaces. The learner never sees right or wrong.
 - A `subject_name` that is never a course's `name` becomes a hidden
   placement-only subject (`map_test_only`). If it *is* a course's name, that
-  course is its own scale, which is the older shape. It must then have no
+  course is its own scale. It must then have no
   banded courses on it, and its topics' `level`s line up with its placement
   levels.
 
@@ -208,7 +207,7 @@ second instruction line. **`text_group`** is import-only: it wraps several
 questions (never another `text_group`) under one shared `context_text` /
 `context_image`, which is copied onto each of them. Every question, option,
 word-bank word and Match Up item is read aloud (see "Audio"); the
-`question_sound` and `option_sound` flags no longer change that.
+`question_sound` and `option_sound` flags don't change that.
 
 ## Writing for the games
 
@@ -260,28 +259,13 @@ content_type 'fill_gap'`). `flask import-questions` exits 1. It refuses:
 
 ## Audio
 
-Every read-aloud plays pre-generated ElevenLabs audio (`helpers/audio_cache.py`).
-A file is named by its words: `/audio/<md5 of "text:voice">.mp3` (`audio_url`), in
-the bucket's `audio/` folder (`instance/bucket/audio/` in dev, GCS in
-production). A request serves the stored file or is a 404; it never calls
-ElevenLabs. On a 404 the page uses the browser's `speechSynthesis` (or, for a
-listening question, shows its written words).
-
-The files are made in one batch for every text the app can read aloud
-(`spoken_texts`): question text, options, word banks and Match Up items,
-placement questions and options, the landing demo, and the game lines in
-`SPOKEN_UI_KEYS` in every language. Text is voiced in its spoken form: markup
-dropped, a blank (`___`, `{input}`) said as "blank". The batch runs at the end
-of every `flask release` when that job has `TTS_ENABLED=true` and
-`ELEVEN_API_KEY`, or by hand with `flask import-questions --sound`. It skips
-files that exist, gives up after three failures in a row, and never fails a
-deploy. New or edited words use the browser's voice until it runs; so does a
-new `ELEVEN_VOICE_ID`, which changes every name.
-
-The API sends `question_sound_url` for each question; a page that only has
-the words (a tapped option, a tile, a game line) asks
-`/audio/speak?text=…`, which redirects to that file. The browser side is one
-helper, `window.ReadAloud` (`components/read_aloud.jx`).
+Every read-aloud plays pre-generated ElevenLabs audio, named by its words;
+a request never calls ElevenLabs, and a missing file falls back to the
+browser's voice (mechanism: `helpers/audio_cache.py`). The batch runs at the
+end of every `flask release` when that job has `TTS_ENABLED=true` and
+`ELEVEN_API_KEY`, or by hand with `flask import-questions --sound`, and never
+fails a deploy. New or edited words use the browser's voice until it runs; so
+does a new `ELEVEN_VOICE_ID`, which changes every file name.
 
 ## Retiring old content — `--prune`
 
@@ -312,5 +296,5 @@ deploying a file that renames or drops content, run
 file's content and read the list. Anything you meant to keep that appears
 there was renamed; fix the file rather than pruning.
 
-A new table that points at content (a subject, topic, lesson, question or
-placement question) needs a line in `plan_prune`.
+A new table that points at content needs a line in `plan_prune`
+([../backend/data-model.md](../backend/data-model.md#other-shapes-worth-knowing)).

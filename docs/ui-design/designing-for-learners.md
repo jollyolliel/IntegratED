@@ -67,7 +67,7 @@ learner screen in Arabic as well as English.
 - Learner art is plain static files in `static/svg/` and `static/img/`,
   served publicly via `url_for('static', …)`. Only uploads and worksheet PDFs
   are login-gated.
-- The learner's avatar is the Face System — a full-body character of stacked layers (ADR 0017);
-  the older layered Avatar System is retired.
+- The learner's avatar is the Face System — a full-body character of stacked
+  layers, the only avatar (ADR 0017).
 
 Game mechanics and how to add one: [../learning/lesson-activities.md](../learning/lesson-activities.md).

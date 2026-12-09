@@ -25,8 +25,7 @@ idle compute.
   the code before it: add a column before code uses it, drop one only in a
   later deploy, once no running code reads it. A column waiting for that drop
   is listed in `AWAITING_DROP` (`tests/support/migrations.py`) so the schema
-  checks accept it: `schools.invite_code_expires_at` (since `d4b8f2a6c1e3`),
-  to be dropped in a later deploy.
+  checks accept it.
 - Write them dialect-agnostic ([../backend/data-model.md](../backend/data-model.md));
   `migrations.yml` replays the chain on Postgres in CI, but it doesn't block
   a deploy.
@@ -93,5 +92,4 @@ into a scratch database first when testing a restore.
 ## Handy commands
 
 `grep -n "@click.command" commands.py` lists the app's CLI commands with their
-purpose (`flask diagnose-teacher`, `fix-teacher-assignments`,
-`sync-sequences`, `uv run scripts/flood.py` for load testing a dev database, `flask seed` to refill the dev bucket and database from `seed/`…).
+purpose; `uv run scripts/flood.py` fills a dev database for load testing.

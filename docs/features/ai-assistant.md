@@ -98,6 +98,5 @@ with `t()`.
 
 ## Tests
 
-`tests/web/test_assistant.py` (routes) and `tests/unit/test_ai*.py` (loop,
-scope, staging, registry, tools). `use_fake_provider` from
-`tests/support/ai.py` replays scripted model replies with no network.
+`use_fake_provider` (`tests/support/ai.py`) replays scripted model replies
+with no network.

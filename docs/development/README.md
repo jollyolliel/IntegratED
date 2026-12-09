@@ -32,11 +32,8 @@ translations, and the automatic checks that will stop you.
 - `/dev/login-as?type=<learner|volunteer|teacher|school_admin|administrator>&next=/path`
   signs you in as that role; `/dev/components` is the component gallery.
   `next` is the full path with the role prefix (`next=/learner/map`, not
-  `/map`) — see [access-control](../backend/access-control.md#dev-sign-in).
-  "Sign in with Google" opens `/dev/google-sign-in`, which signs in or
-  registers as any email you type, so `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`
-  can stay empty in `.env`; set them and the page also offers
-  *Sign in with real Google*.
+  `/map`); "Sign in with Google" needs no Google credentials — both in
+  [access-control](../backend/access-control.md#dev-sign-in).
 - `flask db upgrade` / `flask db migrate -m "…"` / `flask db current` for the
   schema; `grep -n "@click.command" commands.py` for the other CLI commands.
 

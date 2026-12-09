@@ -68,8 +68,8 @@ topic in it.
 **Placement scale**:
 One ladder of levels (1, 2, …) the placement test measures, such as
 "English". It is a subject that holds the placement questions. Usually it is
-placement-only, hidden from the learning path. Older content uses a course as
-its own scale.
+placement-only, hidden from the learning path; a course banded on no scale
+is its own scale.
 
 **Band**:
 The inclusive range of placement-scale levels one Course serves, for
@@ -103,7 +103,7 @@ storm harvests it for a grain instead.
 **Golden potion**:
 A Potion Workshop recipe brewed with zero wrong answers — earns bonus XP and
 a mark on the shelf. A lesson with at least one stores a golden potion boost:
-the learner's next lesson earns double XP.
+the next lesson that earns the learner XP earns double.
 
 **Recipe**:
 In Potion Workshop, one chunk of a lesson's questions brewed together as a
@@ -112,17 +112,11 @@ single potion.
 ### Gamification
 
 **Face System**:
-The current avatar builder — a full-body character stacked from SVG layers
-(species, shoes, bottom, top, hair, eyes, mouth, extra) plus an outfit colour,
-which a Learner equips to customize their on-screen character.
-Replaced the Avatar System below.
-
-**Avatar System** (retired):
-The earlier character-customization mechanism — image layers placed by
-hand-tuned per-item positioning onto a base character. No longer used for
-new work.
-_Avoid_: calling the current character system "the avatar system" — that
-name now means only the retired one.
+The avatar builder — a full-body character stacked from SVG layers plus an
+outfit colour, which a Learner equips to customize their on-screen character.
+The only avatar; the earlier layered Avatar System is deleted (ADR 0017).
+_Avoid_: "the Avatar System" for the Face System — that name means only the
+deleted one.
 
 ### AI assistant
 
