@@ -162,10 +162,10 @@
       el.append(text.slice(last));
     }
 
-    // Every question can be heard: its recording, else the browser's voice. A listening question
-    // swaps the small speaker row for one big speaker.
+    // Every question can be heard: the app's (ElevenLabs) voice when the server offers it, else
+    // the browser's. A listening question swaps the small speaker row for one big speaker.
     function showAudioControls(question, listening) {
-      const hasRecording = !!(question.question_sound && question.question_sound_url);
+      const hasRecording = !!question.question_sound_url;
       const canHear = hasRecording || "speechSynthesis" in window;
       document.getElementById("listen-card").classList.toggle("hidden", !listening);
       document.getElementById("audio-container").classList.toggle("hidden", listening || !canHear);
@@ -211,7 +211,7 @@
             if (currentQuestion === question) showQuestionWords(question, false);
           }
         : null;
-      if (question.question_sound && question.question_sound_url) {
+      if (question.question_sound_url) {
         audioEl.src = question.question_sound_url;
         audioEl.load();
         if (audioOnly) playQuestionAudio(true); // may be blocked until a tap; the big button replays

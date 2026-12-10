@@ -8,6 +8,7 @@
 {#import "@components/shell/worksheet_library.jx" as WorksheetLibrary #}
 {#import "@components/shell/nav_link.jx" as NavLink #}
 {#import "@components/shell/nav_button.jx" as NavButton #}
+{#import "@components/shell/demo_dock.jx" as DemoDock #}
 {#import "@components/base/icon.jx" as Icon #}
 {#import "@components/base/button.jx" as Button #}
 {#import "@components/base/card.jx" as Card #}
@@ -95,6 +96,14 @@
     </PageHeader>
   </Main>
   <AssistantPanel />
+</Page>
+{%- elif shell == "demo-dock" %}
+<Page title="DemoDock">
+  <Main>
+    <PageHeader badge="DemoDock" title="The public demo's dock" subtitle="Every page of the demo carries it, bottom start corner." />
+    <form class="max-w-sm space-y-3"><Input name="name" aria-label="Name" class="w-full" /></form>
+  </Main>
+  <DemoDock open dock={{ {"school": "Demo School 1A2B3C4D", "code": "A3BX7K", "role": "learner", "in_sandbox": true, "step": "survey", "can_pair": false} }} />
 </Page>
 {%- else %}
 
@@ -616,7 +625,7 @@
               Its content sits in a <code>&lt;Main&gt;</code>; the sign-in page shows <code>layout="centered"</code>.</p>
           </section>
 
-          {%- for name, shell_name, height in [("GamePage", "game", "h-[40rem]"), ("LegalPage", "legal", "h-[30rem]"), ("WorksheetLibrary", "library", "h-[44rem]")] %}
+          {%- for name, shell_name, height in [("GamePage", "game", "h-[40rem]"), ("LegalPage", "legal", "h-[30rem]"), ("WorksheetLibrary", "library", "h-[44rem]"), ("DemoDock", "demo-dock", "h-[40rem]")] %}
           <section id="{{ name }}" data-component="{{ name }}" class="scroll-mt-24 space-y-2">
             <h3 class="{{ heading }}">{{ name }}</h3>
             <p class="{{ label }}"><a class="underline" href="{{ url_for('base.component_gallery_shell', name=shell_name) }}">/dev/components/shell/{{ shell_name }}</a></p>

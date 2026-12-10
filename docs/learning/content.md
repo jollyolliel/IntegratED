@@ -268,7 +268,8 @@ seconds; every later one is a stored file.
 
 `/audio/` is public and generating costs money, so only text on the **spoken
 list** can be generated: question text with `question_sound`, options with
-`option_sound`, and placement question text with `question_sound`. Any other
+`option_sound`, and every placement question's text (the placement test's
+speaker button reads any question in the app's voice). Any other
 name is a 404 that never reaches ElevenLabs. The list is read from the
 database, so new content is picked up within seconds of an import. Failed
 generations are not retried for a minute, and the web service needs

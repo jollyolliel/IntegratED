@@ -1,0 +1,221 @@
+{#- The public demo's dock (routes/demo/): a small "Demo" pill at the bottom start corner of every
+    page that opens a panel of shortcuts — fill in the form on screen, skip the survey or the
+    placement test, pair with someone, switch role, leave. <Page> renders it only when the demo's
+    context processor sets `demo_mode`; `demo_dock` holds the sandbox, its invite code and who is
+    signed in. `dock` and `open` are for the component gallery: a sample in place of `demo_dock`,
+    and the panel shown open. Its forms post to fixed /demo/ paths rather than url_for, so the
+    gallery can render it where the demo's routes do not exist. -#}
+{#def dock=None, open=False #}
+{#import "@components/base/button.jx" as Button #}
+{#import "@components/base/icon.jx" as Icon #}
+{%- set dock = dock or demo_dock -%}
+{%- set mine = dock.in_sandbox -%}
+<div id="demo-dock" class="fixed bottom-3 start-3 z-50 flex flex-col items-start gap-2 print:hidden"
+     data-code="{{ dock.code or '' }}">
+  <div id="demo-dock-panel" {% if not open %}hidden{% endif %} role="dialog" aria-labelledby="demo-dock-title"
+       class="w-72 max-w-[calc(100vw-1.5rem)] max-h-[70vh] overflow-y-auto rounded-card border-2 border-primary-light bg-surface p-4 shadow-lg space-y-3 text-sm">
+    <div class="flex items-start justify-between gap-2">
+      <div>
+        <p id="demo-dock-title" class="display-font text-lg font-extrabold text-sky-950">{{ t('demo.dock_title') }}</p>
+        <p class="text-xs text-ink-muted">{{ t('demo.dock_fake') }}</p>
+      </div>
+      <button type="button" id="demo-dock-close" class="text-ink-muted hover:text-ink-heading" aria-label="{{ t('demo.close') }}">
+        <Icon name="x-mark" size="5" />
+      </button>
+    </div>
+    <p id="demo-dock-code" class="rounded-xl bg-primary-tint px-3 py-2 text-xs font-semibold text-ink-heading{% if not dock.code %} hidden{% endif %}">
+      {{ t('demo.invite_code') }} <code class="font-mono text-sm font-bold tracking-widest">{{ dock.code or '' }}</code>
+    </p>
+
+    <Button variant="accent" id="demo-autofill" icon="sparkles" class="w-full hidden">{{ t('demo.autofill') }}</Button>
+
+    {%- if mine and dock.role == "learner" and dock.step %}
+    <form action="/demo/skip" method="POST" class="grid gap-2">
+      {%- if dock.step == "survey" %}
+      <Button type="submit" name="to" value="map" variant="sky" icon="map" class="w-full">{{ t('demo.skip_to_map') }}</Button>
+      {%- endif %}
+      <Button type="submit" name="to" value="dashboard" variant="sky" icon="forward" class="w-full">{{ t('demo.skip_to_dashboard') }}</Button>
+    </form>
+    {%- elif mine and dock.role == "volunteer" and dock.step %}
+    <form action="/demo/skip" method="POST">
+      <Button type="submit" name="to" value="dashboard" variant="sky" icon="forward" class="w-full">{{ t('demo.skip_to_dashboard') }}</Button>
+    </form>
+    {%- endif %}
+
+    {%- if dock.can_pair %}
+    <form action="/demo/pair" method="POST">
+      <Button type="submit" variant="sky" icon="user-group" class="w-full">{{ t('demo.pair_me') }}</Button>
+    </form>
+    {%- endif %}
+
+    <div>
+      <p class="mb-1 text-xs font-bold uppercase tracking-wide text-ink-muted">{{ t('demo.switch_role') }}</p>
+      <form action="/demo/start" method="POST" class="grid grid-cols-3 gap-1.5">
+        <input type="hidden" name="mode" value="dashboard" />
+        {%- for role in ("learner", "volunteer", "teacher") %}
+        <Button type="submit" name="role" value={{ role }} variant="gray" flat class="justify-center">{{ t('demo.as_' ~ role) }}</Button>
+        {%- endfor %}
+      </form>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 border-t-2 border-primary-soft pt-3 text-xs font-semibold">
+      <a href="{{ demo_repo_url or 'https://github.com/jollyolliel/IntegratED' }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-primary underline">
+        <Icon name="code-bracket" size="4" />{{ t('demo.source_code') }}
+      </a>
+      {%- set contact = demo_contact_email or 'contact@integratedlearning.gr' %}
+      <a href="mailto:{{ contact }}" class="inline-flex items-center gap-1 text-primary underline">
+        <Icon name="envelope" size="4" />{{ contact }}
+      </a>
+    </div>
+
+    <div class="flex items-center justify-between gap-2 border-t-2 border-primary-soft pt-3">
+      <a href="/demo/" class="text-xs font-bold text-primary underline">{{ t('demo.all_options') }}</a>
+      <form action="/demo/exit" method="POST">
+        <button type="submit" class="text-xs font-bold text-ink-muted underline">{{ t('demo.exit') }}</button>
+      </form>
+    </div>
+  </div>
+
+  <button type="button" id="demo-dock-toggle" aria-expanded="false" aria-controls="demo-dock-panel"
+          class="inline-flex items-center gap-1.5 rounded-full bg-ink-heading px-3.5 py-2 text-xs font-bold text-white shadow-lg hover:bg-primary-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+    <Icon name="sparkles" size="4" />{{ t('demo.dock_label') }}
+  </button>
+</div>
+<script>
+  (() => {
+    const dock = document.getElementById("demo-dock");
+    const panel = document.getElementById("demo-dock-panel");
+    const toggle = document.getElementById("demo-dock-toggle");
+    const fill = document.getElementById("demo-autofill");
+    const KEY = "demo-dock-open";
+
+    function setOpen(open) {
+      panel.hidden = !open;
+      toggle.setAttribute("aria-expanded", String(open));
+      try { sessionStorage.setItem(KEY, open ? "1" : ""); } catch { /* private mode */ }
+    }
+    toggle.addEventListener("click", () => setOpen(panel.hidden));
+    document.getElementById("demo-dock-close").addEventListener("click", () => setOpen(false));
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) setOpen(false); });
+    try { if (sessionStorage.getItem(KEY)) setOpen(true); } catch { /* private mode */ }
+
+    // --- "Fill this in for me": fills what is on screen, never submits a form ----------------
+    const NAMES = ["Maya", "Ali", "Hana", "Karim", "Noor", "Sami", "Lina", "Tariq", "Rania", "Jonas"];
+    const pick = (list) => list[Math.floor(Math.random() * list.length)];
+    // Closed panels (the assistant's) keep their boxes off screen, so size alone is not enough.
+    const shown = (el) => !dock.contains(el) && !el.disabled && el.getClientRects().length > 0
+      && (el.checkVisibility?.({ visibilityProperty: true, opacityProperty: true }) ?? true)
+      && !el.closest("[aria-hidden='true'], [inert], #assist-panel");
+    const skipValue = (el) => /^(other|none)$/i.test(el.value);
+
+    function set(el, value) {
+      el.value = value;
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    function check(el) {
+      if (el.checked) return;
+      el.click();  // the page's own listeners (shown/hidden sections) run as for a real click
+    }
+    function groups(type) {
+      const byName = new Map();
+      document.querySelectorAll(`input[type="${type}"]`).forEach((el) => {
+        if (!shown(el) || !el.name) return;
+        if (!byName.has(el.name)) byName.set(el.name, []);
+        byName.get(el.name).push(el);
+      });
+      return [...byName.values()];
+    }
+    function fillables() {
+      // Free text (a message, a note) is the visitor's to write; only form fields get filled.
+      return [...document.querySelectorAll("input, select")].filter((el) =>
+        shown(el) && !["hidden", "submit", "button", "file", "search"].includes(el.type) && !el.readOnly);
+    }
+
+    function fillTexts() {
+      const name = `${pick(NAMES)} ${String.fromCharCode(65 + Math.floor(Math.random() * 26))}.`;
+      const password = `Demo${Math.random().toString(36).slice(2, 8)}A1`;
+      fillables().forEach((el) => {
+        if (el.value) return;
+        const key = `${el.name} ${el.id} ${el.autocomplete}`.toLowerCase();
+        if ((el.id === "invite_code" || el.name === "invite_code") && dock.dataset.code) set(el, dock.dataset.code);
+        else if (el.type === "password") set(el, password);
+        else if (key.includes("username")) set(el, `${name.split(" ")[0].toLowerCase()}${Math.floor(Math.random() * 900 + 100)}`);
+        else if (el.type === "number") set(el, el.name === "age" ? String(14 + Math.floor(Math.random() * 4)) : (el.min || "1"));
+        else if (el.tagName === "SELECT") { const option = [...el.options].find((o) => o.value); if (option) set(el, option.value); }
+        else if (el.type === "text" && key.includes("name")) set(el, name);
+      });
+    }
+    function fillChoices() {
+      groups("radio").forEach((radios) => {
+        if (radios.some((r) => r.checked)) return;
+        check(pick(radios.filter((r) => !skipValue(r))) || radios[0]);
+      });
+      groups("checkbox").forEach((boxes) => {
+        if (boxes.some((b) => b.checked)) return;
+        const real = boxes.filter((b) => !skipValue(b)).sort(() => Math.random() - 0.5);
+        real.slice(0, Math.min(2, real.length)).forEach(check);
+      });
+    }
+    // A browser that came straight to a sign-up form has no sandbox, so no code to fill in yet:
+    // ask for its own sandbox first (POST /demo/sandbox makes one) and show its code.
+    async function ensureCode() {
+      if (dock.dataset.code) return dock.dataset.code;
+      try {
+        const res = await fetch("/demo/sandbox", { method: "POST", headers: { Accept: "application/json" } });
+        const data = await res.json();
+        if (!res.ok || !data.code) {
+          if (data.error) window.showToast?.(data.error, "error");
+          return "";
+        }
+        dock.dataset.code = data.code;
+        const shownCode = document.getElementById("demo-dock-code");
+        shownCode.querySelector("code").textContent = data.code;
+        shownCode.classList.remove("hidden");
+        return data.code;
+      } catch {
+        return "";
+      }
+    }
+
+    // The sign-up wizard's first two screens are one field and one choice: fill and move on.
+    async function advanceWizard() {
+      const code = document.getElementById("invite_code");
+      if (code && shown(code) && typeof window.verifyCode === "function") {
+        if (!code.value) {
+          const value = await ensureCode();
+          if (value) set(code, value);
+        }
+        window.verifyCode();
+        return true;
+      }
+      const role = document.getElementById("step-role");
+      if (role && shown(role) && typeof window.handleRole === "function") {
+        const wanted = new URLSearchParams(location.search).get("role") || "learner";
+        const radio = role.querySelector(`input[name="user_type"][value="${wanted}"]`);
+        if (radio) radio.checked = true;
+        window.handleRole();
+        return true;
+      }
+      return false;
+    }
+
+    function hasSomethingToFill() {
+      return fillables().length > 0;
+    }
+    // A class, not the attribute: the button's own display rule would beat [hidden].
+    function refreshFillButton() { fill.classList.toggle("hidden", !hasSomethingToFill()); }
+
+    fill.addEventListener("click", async () => {
+      if (await advanceWizard()) { setTimeout(refreshFillButton, 400); return; }
+      if (document.querySelector("#invite_code, input[name='invite_code']")) await ensureCode();
+      fillTexts();
+      fillChoices();
+      // Choices can reveal more questions (a language's level): fill those on a second pass.
+      setTimeout(() => { fillTexts(); fillChoices(); refreshFillButton(); }, 60);
+      window.showToast?.({{ t('demo.autofill_done')|tojson }}, "success");
+    });
+    toggle.addEventListener("click", refreshFillButton);
+    refreshFillButton();
+  })();
+</script>

@@ -87,5 +87,10 @@ FROM app AS preview
 COPY --chown=appuser:appuser --from=previewdata . seed/files/
 CMD ["/bin/sh", "/app/entrypoint-preview.sh"]
 
+# The public demo (ADR 0018): the preview image, booting into demo mode's own seed.
+# Build with: --target demo --build-context previewdata=seed/files
+FROM preview AS demo
+CMD ["/bin/sh", "/app/entrypoint-demo.sh"]
+
 # Last, so a build without --target (deploy.yml) is the production image.
 FROM app AS production

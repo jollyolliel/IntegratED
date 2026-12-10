@@ -9,7 +9,7 @@ from sqlalchemy.orm.attributes import flag_modified
 from extensions import db
 from helpers import learning
 from helpers.analytics import capture_event
-from helpers.audio_cache import audio_url
+from helpers.audio_cache import playable_audio_url
 from helpers.current_user import current_learner as current_user
 from helpers.learning import get_recommended_start
 from models import LearningSession, MapQuestion, Subject
@@ -148,17 +148,20 @@ def api_map_question():
     if not chosen:
         return _complete_map_test(current_user, map_session, "converged")
 
-    # A listening question's words are hidden on the page, which keeps them to show if the audio
-    # cannot play. It is only one when there is sound to listen to.
+    # Every question can be heard in the app's voice (the speaker button), when that audio can be
+    # played. A listening question's words are hidden on the page, which keeps them to show if the
+    # audio fails. It is only one when it has sound and playable audio: otherwise the page would
+    # draw the big speaker, fail to load it, and shrink to the words.
+    sound_url = playable_audio_url(chosen.question_text) if chosen.question_text else None
     return jsonify({
         "id": chosen.id,
         "content_type": chosen.content_type,
-        "audio_only": bool(chosen.audio_only and chosen.question_sound),
+        "audio_only": bool(chosen.audio_only and chosen.question_sound and sound_url),
         "question_prompt": chosen.question_prompt,
         "question_text": chosen.question_text,
         "options": chosen.options if chosen.content_type == "multiple_choice" else [],
         "question_sound": chosen.question_sound,
-        "question_sound_url": audio_url(chosen.question_text) if chosen.question_sound else None,
+        "question_sound_url": sound_url,
         "count": map_session.count,
     })
 

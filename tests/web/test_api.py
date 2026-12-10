@@ -484,9 +484,11 @@ def test_the_placement_test_serves_a_first_question(client, db_session, authenti
     assert payload.get("question_text") or payload.get("completed")
 
 
-def test_an_audio_only_placement_question_points_at_its_audio(client, db_session, authenticated_learner):
+def test_an_audio_only_placement_question_points_at_its_audio(client, db_session, authenticated_learner, app, monkeypatch):
     from helpers import audio_cache
+    from tests.support.app import use_environment
 
+    use_environment(app, monkeypatch, "development", tts_enabled=True)
     subject = make_subject(db_session)
     make_map_question(
         db_session, subject, level=1, question_prompt="Listen and choose",
@@ -503,6 +505,22 @@ def test_an_audio_only_placement_question_points_at_its_audio(client, db_session
     assert payload["question_text"] == "Select the word book"
 
 
+def test_a_placement_question_whose_audio_cannot_be_made_is_shown_in_words(client, db_session, authenticated_learner):
+    """With voicing off and nothing recorded, the page would show a big speaker, fail to load it and
+    fall back to the words: the learner sees the speaker shrink. So the words come straight away."""
+    subject = make_subject(db_session)
+    make_map_question(
+        db_session, subject, level=1, question_prompt="Listen and choose",
+        question_text="Select the word cat", options=["cat", "cot"], answer="cat",
+        question_sound=True, audio_only=True,
+    )
+
+    payload = assert_success(client.post("/api/map/question", json={})).get_json()
+
+    assert payload["question_sound_url"] is None
+    assert payload["audio_only"] is False
+
+
 def test_a_placement_question_is_only_audio_only_if_it_has_sound(client, db_session, authenticated_learner):
     subject = make_subject(db_session)
     make_map_question(db_session, subject, level=1, question_sound=False, audio_only=True)
@@ -513,13 +531,22 @@ def test_a_placement_question_is_only_audio_only_if_it_has_sound(client, db_sess
     assert payload["question_sound_url"] is None
 
 
-def test_a_placement_question_without_sound_has_no_audio_url(client, db_session, authenticated_learner):
+def test_a_placement_question_without_sound_is_still_read_in_the_app_voice(
+    client, db_session, authenticated_learner, app, monkeypatch,
+):
+    """The speaker button reads any placement question aloud; the voice should be the app's own
+    (ElevenLabs), not the browser's, whenever that audio can be made."""
+    from helpers import audio_cache
+    from tests.support.app import use_environment
+
+    use_environment(app, monkeypatch, "development", tts_enabled=True)
     subject = make_subject(db_session)
-    make_map_question(db_session, subject, level=1, question_sound=False)
+    make_map_question(db_session, subject, level=1, question_text="Pick the red one", question_sound=False)
 
     payload = assert_success(client.post("/api/map/question", json={})).get_json()
 
-    assert payload["question_sound_url"] is None
+    assert payload["question_sound_url"] == audio_cache.audio_url("Pick the red one")
+    assert payload["audio_only"] is False
 
 
 def test_an_unconfigured_placement_test_answers_with_a_configuration_error(

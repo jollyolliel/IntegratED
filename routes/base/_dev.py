@@ -18,7 +18,7 @@ from routes.base import base_bp
 from settings import get_settings
 
 GALLERY = "@pages/dev/components.jx"
-SHELLS = ("game", "legal", "library", "announcement", "assistant")
+SHELLS = ("game", "legal", "library", "announcement", "assistant", "demo-dock")
 
 
 def _dev_only() -> None:

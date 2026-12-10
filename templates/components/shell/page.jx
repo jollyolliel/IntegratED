@@ -7,10 +7,12 @@
     - `nav` / `footer`: False drops the header / footer.
     - `body_class` replaces the default body layout.
     - `announcement`: the dashboard route's `pending_announcement`, for the header. Route values
-      reach only the page, so it has to be passed down. -#}
+      reach only the page, so it has to be passed down.
+    In the public demo (`demo_mode`, set by routes/demo/) every page also gets <DemoDock>. -#}
 {#import "@components/shell/theme.jx" as Theme #}
 {#import "@components/shell/header.jx" as Header #}
 {#import "@components/shell/footer.jx" as Footer #}
+{#import "@components/shell/demo_dock.jx" as DemoDock #}
 {#def title, styles="", head="", nav=True, footer=True, body_class=None, announcement=None #}
 <!doctype html>
 <html lang="{{ ui_lang }}" dir="{{ ui_dir }}">
@@ -37,6 +39,9 @@
   {{ content }}
   {%- if footer %}
   <Footer />
+  {%- endif %}
+  {%- if demo_mode %}
+  <DemoDock />
   {%- endif %}
 </body>
 </html>

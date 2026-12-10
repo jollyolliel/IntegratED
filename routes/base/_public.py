@@ -4,6 +4,7 @@ from flask import abort, redirect, request, send_from_directory, url_for
 
 from extensions import db
 from helpers.analytics import capture_event
+from helpers.demo.sandbox import is_other_visitors_school, public_school_filters
 from helpers.images import IMAGE_FILENAME_RE, image_key, image_mimetype
 from helpers.programme_stats import programme_stats
 from helpers.render import render_template
@@ -115,10 +116,11 @@ def schools():
     capture_event(None, "page_viewed", properties={"page": "schools", "searched": bool(q)})
 
     query, donations_col, users_col = _school_stats_query()
-    name_filter = []
+    # The demo's per-visitor sandboxes are private playgrounds, not schools to list.
+    name_filter = public_school_filters()
     if q:
         escaped = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-        name_filter = [School.name.ilike(f"%{escaped}%", escape="\\")]
+        name_filter.append(School.name.ilike(f"%{escaped}%", escape="\\"))
 
     total = db.session.scalar(db.select(db.func.count()).select_from(School).where(*name_filter))
     page, page_count = clamp_page(total, _SCHOOLS_PAGE_SIZE)
@@ -129,7 +131,7 @@ def schools():
     top_rows = []
     if not q and page == 1:
         top_rows = db.session.execute(
-            query.order_by(donations_col.desc(), users_col.desc(), School.name).limit(3)
+            query.where(*name_filter).order_by(donations_col.desc(), users_col.desc(), School.name).limit(3)
         ).all()
     ctx = {
         "school_stats": _stat_rows(rows),
@@ -149,6 +151,8 @@ def school_detail(id):
     """One school's public page: photo, logo, mission and its own impact,
     counted from its learners, volunteers, attendance and donations."""
     school = db.get_or_404(School, id)
+    if is_other_visitors_school(school):
+        abort(404)
     capture_event(None, "page_viewed", properties={"page": "school_detail", "school_id": school.id})
 
     return render_template("@pages/school_detail.jx", school=school, impact=programme_stats(school.id))

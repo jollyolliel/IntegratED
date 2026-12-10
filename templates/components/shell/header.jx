@@ -496,19 +496,20 @@ t('lang.sw'))] %} {% endif %}
           wrapper.appendChild(moreMenu);
           navGroup.appendChild(wrapper);
 
-          // Intrinsic single-line width of each link's label — measured once via an
-          // off-screen nowrap clone. Flexbox stretches all siblings to equal height,
-          // so comparing rendered heights can't reveal which label wrapped; comparing
-          // rendered width to this intrinsic width can.
-          const naturalWidths = items.map((a) => {
+          // Intrinsic single-line width of each link's label, via an off-screen nowrap clone.
+          // Flexbox stretches all siblings to equal height, so comparing rendered heights
+          // can't reveal which label wrapped; comparing rendered width to this one can.
+          // Measured on every recalc, not once: a web font that loads later widens the labels.
+          const naturalWidth = (a) => {
             const clone = a.cloneNode(true);
+            clone.classList.remove("hidden");
             clone.style.cssText =
               "position:absolute; visibility:hidden; white-space:nowrap; width:auto; height:auto; left:-9999px; top:0;";
             document.body.appendChild(clone);
             const w = clone.getBoundingClientRect().width;
             document.body.removeChild(clone);
             return w;
-          });
+          };
 
           moreBtn.addEventListener("click", (e) => {
             e.stopPropagation();
@@ -531,6 +532,7 @@ t('lang.sw'))] %} {% endif %}
             // A link has wrapped onto a 2nd line when it renders narrower than its
             // intrinsic single-line width — that's what blows the navbar out
             // vertically (link ~85px tall vs navbar's fixed 65px).
+            const naturalWidths = items.map(naturalWidth);
             const wraps = () =>
               items.some(
                 (a, i) =>
@@ -566,11 +568,27 @@ t('lang.sw'))] %} {% endif %}
             }
           };
 
+          // The nav narrows without the window resizing too (the assistant panel takes a
+          // side of the page), so watch the nav itself, and re-measure once the fonts are in.
           let resizeTimer;
-          window.addEventListener("resize", () => {
+          const scheduleRecalc = () => {
             clearTimeout(resizeTimer);
-            resizeTimer = setTimeout(recalcNavOverflow, 120);
-          });
+            resizeTimer = setTimeout(recalcNavOverflow, 60);
+          };
+          const navBar = navGroup.closest("nav");
+          if (navBar && "ResizeObserver" in window) {
+            let lastWidth = 0;
+            new ResizeObserver(([entry]) => {
+              const width = Math.round(entry.contentRect.width);
+              if (width !== lastWidth) {
+                lastWidth = width;
+                scheduleRecalc();
+              }
+            }).observe(navBar);
+          } else {
+            window.addEventListener("resize", scheduleRecalc);
+          }
+          document.fonts?.ready.then(recalcNavOverflow);
           window.addEventListener("load", recalcNavOverflow);
           recalcNavOverflow();
         }

@@ -25,7 +25,8 @@ def _builders() -> dict[str, type[LLMProvider]]:
 
 def get_provider(name: str | None = None) -> LLMProvider:
     """Instantiate the configured (or requested) LLM provider. A PR preview always gets the
-    scripted one: it holds no key, and no setting may point it at a real model.
+    scripted one: it holds no key, and no setting may point it at a real model. The public demo
+    gets the scripted one too unless it was given a model key of its own.
 
     Args:
         name (str | None): Provider name to force; defaults to
@@ -34,7 +35,8 @@ def get_provider(name: str | None = None) -> LLMProvider:
     Returns:
         LLMProvider: A new instance of the resolved provider.
     """
-    if get_settings().is_preview:
+    settings = get_settings()
+    if settings.is_preview or (settings.is_demo and not settings.gemini_api_key):
         from helpers.ai.scripted import ScriptedProvider
 
         return ScriptedProvider()

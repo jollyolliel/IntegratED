@@ -5,7 +5,7 @@
 {#import "@components/base/field.jx" as Field #}
 {#import "@components/base/icon.jx" as Icon #}
 {#import "@components/base/card.jx" as Card #}
-{#def stats, schools, selected, impact_lines #}
+{#def stats, schools, selected, impact_lines, stripe_test_mode=False #}
 <Page title={{ t('donations.page_title') }} styles="donations">
   <main class="flex-1">
 
@@ -68,7 +68,7 @@
             </div>
             <div class="amount-grid">
               {%- for amt in [10, 25, 50, 100, 250, 500] %}
-              <button type="button" class="amount-btn" data-amount="{{ amt }}" aria-pressed="false">${{ amt }}</button>
+              <button type="button" class="pick-tile amount-btn" data-amount="{{ amt }}" aria-pressed="false">${{ amt }}</button>
               {%- endfor %}
             </div>
             <div class="amount-custom">
@@ -110,6 +110,9 @@
               {{ t('donations.donate_now') }}
             </button>
             <p class="give-note">{{ t('donations.payment_confirm_note') }}</p>
+            {%- if stripe_test_mode %}
+            <p class="give-note font-semibold">{{ t('demo.stripe_test_hint') }}</p>
+            {%- endif %}
           </div>
 
         </form>

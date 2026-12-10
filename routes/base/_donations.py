@@ -10,6 +10,7 @@ lazy import stripe
 
 from extensions import db
 from helpers.analytics import capture_event
+from helpers.demo.sandbox import public_school_filters
 from helpers.i18n import get_current_lang, make_translator
 from helpers.programme_stats import programme_stats
 from helpers.render import render_template
@@ -48,11 +49,15 @@ def donations():
     """Public donation form page — no Stripe interaction yet (donations_submit does that).
     `?school=<id>` (a school page's donate button) preselects that school; otherwise the first."""
     capture_event(None, "page_viewed", properties={"page": "donations"})
-    schools = db.session.scalars(db.select(School).order_by(School.name)).all()
+    # The demo's per-visitor sandboxes are private playgrounds, not schools to give to.
+    schools = db.session.scalars(db.select(School).where(*public_school_filters()).order_by(School.name)).all()
     requested_id = request.args.get("school", type=int)
     selected = next((s for s in schools if s.id == requested_id), schools[0] if schools else None)
+    settings = get_settings()
     return render_template(
-        "@pages/donations.jx", stats=programme_stats(), schools=schools, selected=selected, impact_lines=_impact_lines()
+        "@pages/donations.jx", stats=programme_stats(), schools=schools, selected=selected, impact_lines=_impact_lines(),
+        # The demo's Stripe key is always a test one (settings.py): say how to pay with no real card.
+        stripe_test_mode=settings.is_demo and bool(settings.stripe_secret_key),
     )
 
 
@@ -85,6 +90,10 @@ def donations_submit():
     if get_settings().is_preview:
         # English only, like the rest of the preview's own text: reviewers are its only readers.
         flash("Checkout is unavailable in a preview. Nothing was sent to Stripe.", "error")
+        return redirect(url_for("base.donations"))
+    if get_settings().is_demo and not get_settings().stripe_secret_key:
+        # With its own key (always a test one, settings.py) the demo opens Stripe's test checkout.
+        flash(make_translator(get_current_lang())("demo.checkout_unavailable"), "info")
         return redirect(url_for("base.donations"))
 
     capture_event(None, "donation_checkout_started", properties={

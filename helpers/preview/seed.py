@@ -4,7 +4,8 @@
 A script rather than a committed database, so it runs after the PR's own migrations and always
 matches the PR's schema: a PR that changes the schema updates this in the same diff. The random
 choices are fixed, so the same size gives the same people on every preview, including `main`'s,
-which is what makes timings comparable. Nothing here runs outside `APP_ENV=preview`.
+which is what makes timings comparable. Nothing here runs outside `APP_ENV=preview`, except
+the building blocks the public demo's sandboxes reuse (`helpers/demo/sandbox.py`).
 """
 
 from __future__ import annotations
@@ -20,7 +21,16 @@ from extensions import db
 from helpers.preview.personas import PERSONAS, PERSONAS_BY_SLUG
 from settings import get_settings
 
-__all__ = ["SIZES", "find_persona", "seed_preview"]
+__all__ = [
+    "SIZES",
+    "empty_database_and_bucket",
+    "find_persona",
+    "give_the_pair_a_history",
+    "load_content",
+    "place_part_way",
+    "sample_survey",
+    "seed_preview",
+]
 
 #: The only sizes there are, so reseeding stays bounded in time and memory. `large` is sized for
 #: timing the matcher.
@@ -58,7 +68,7 @@ def find_persona(slug: str):
     return find_by_email(persona.login) if "@" in persona.login else find_by_username(persona.login)
 
 
-def _empty_database_and_bucket() -> None:
+def empty_database_and_bucket() -> None:
     """Delete every row and file, keeping the schema the migrations built."""
     from helpers.storage import LocalBucket, get_bucket
 
@@ -68,12 +78,12 @@ def _empty_database_and_bucket() -> None:
     db.session.commit()
 
     bucket = get_bucket()
-    assert isinstance(bucket, LocalBucket)  # APP_ENV=preview configures no other kind
+    assert isinstance(bucket, LocalBucket)  # a preview or the demo configures no other kind
     shutil.rmtree(bucket.root, ignore_errors=True)
     os.makedirs(bucket.root, exist_ok=True)
 
 
-def _load_content() -> None:
+def load_content() -> None:
     """The sample curriculum, worksheets and announcements. A failure stops the boot: a preview
     that silently lacks its questions would look like the PR broke them."""
     from helpers.announcements import sync_announcements
@@ -92,7 +102,8 @@ def _load_content() -> None:
         sync_announcements(os.path.join(folder, "announcements.json"))
 
 
-def _survey(rng: random.Random) -> dict[str, object]:
+def sample_survey(rng: random.Random) -> dict[str, object]:
+    """A plausible matching survey's answers."""
     return {
         "age": str(rng.randint(13, 18)),
         "languages": [
@@ -107,7 +118,7 @@ def _survey(rng: random.Random) -> dict[str, object]:
     }
 
 
-def _place_part_way(learner) -> None:
+def place_part_way(learner) -> None:
     """Give a learner the first topic of the first course, one lesson into the second, and XP."""
     from models import Subject
 
@@ -172,8 +183,8 @@ def _create_personas():
         learners[slug] = learner
     db.session.flush()
 
-    _place_part_way(learners["learner-midpath"])
-    _place_part_way(learners["learner-matched"])
+    place_part_way(learners["learner-midpath"])
+    place_part_way(learners["learner-matched"])
     learners["learner-matched"].volunteer_match = volunteer
     learners["learner-matched"].is_matched = True
     volunteer.is_matched = True
@@ -181,7 +192,8 @@ def _create_personas():
     return school, teacher, volunteer, learners
 
 
-def _give_the_pair_a_history(teacher, volunteer, learner) -> None:
+def give_the_pair_a_history(teacher, volunteer, learner) -> None:
+    """Two worksheets (one done) and three weeks of attendance for a matched pair, uncommitted."""
     from helpers.utils import utcnow_naive
     from models import Attendance, Worksheet, WorksheetAssignment
 
@@ -222,8 +234,8 @@ def seed_preview(size: str = "small") -> list[str]:
         raise ValueError(f"size must be one of: {', '.join(SIZES)}")
 
     with _lock:
-        _empty_database_and_bucket()
-        _load_content()
+        empty_database_and_bucket()
+        load_content()
         school, teacher, volunteer, learners = _create_personas()
         counts = SIZES[size]
         # Half the volunteers stay free, and learners outnumber the slots taken, so there is
@@ -237,8 +249,8 @@ def seed_preview(size: str = "small") -> list[str]:
         rng = random.Random(RANDOM_SEED)
         for model in (Learner, Volunteer):
             for person in db.session.scalars(db.select(model).order_by(model.id)):
-                person.survey_data = _survey(rng)
-        _give_the_pair_a_history(teacher, volunteer, learners["learner-matched"])
+                person.survey_data = sample_survey(rng)
+        give_the_pair_a_history(teacher, volunteer, learners["learner-matched"])
         db.session.commit()
     # The last line is the flooded learners' password; the personas are the way in.
     return [f"Seeded the {size} preview data in {school.name}.", *summary[:-1]]

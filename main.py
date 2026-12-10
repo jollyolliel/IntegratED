@@ -72,9 +72,9 @@ def create_app(config_class=None):
             # raises is caught below to serve the "starting up" page.
             "connect_args": {"connect_timeout": 3},
         }
-    elif settings.is_preview:
-        # Built from the settings' own folder, never from a URL, so a preview cannot be pointed
-        # at a database server.
+    elif settings.is_sandboxed:
+        # Built from the settings' own folder, never from a URL, so a preview or the demo cannot
+        # be pointed at a database server.
         os.makedirs(settings.preview_data_dir, exist_ok=True)
         database_file = os.path.join(settings.preview_data_dir, "site.db")
         app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{database_file}"
@@ -90,6 +90,9 @@ def create_app(config_class=None):
 
     app.config["SECRET_KEY"] = settings.secret_key
     app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024  # 16 MB upload limit
+    if settings.is_demo:
+        # Public, and its database and bucket live in the container's memory: no request needs more.
+        app.config["MAX_CONTENT_LENGTH"] = 256 * 1024
     # With the Origin check in `refuse_cross_site_writes`, the app's CSRF guard:
     # a cross-site POST never carries the session. Lax, not Strict, so arriving
     # from Google OAuth or a Stripe redirect (top-level GETs) stays signed in.
@@ -107,7 +110,7 @@ def create_app(config_class=None):
     if settings.is_production:
         from helpers.storage import GCSBucket
         app.config["BUCKET"] = GCSBucket(settings.gcs_bucket_name)
-    elif settings.is_preview:
+    elif settings.is_sandboxed:
         from helpers.storage import LocalBucket
         app.config["BUCKET"] = LocalBucket(os.path.join(settings.preview_data_dir, "bucket"))
     else:
@@ -170,6 +173,10 @@ def create_app(config_class=None):
         # Imported only here: the passwordless sign-ins do not exist in any other environment.
         from routes.preview import init_preview
         init_preview(app)
+    if settings.is_demo:
+        # Imported only here, like the preview's: the passwordless demo starts exist nowhere else.
+        from routes.demo import init_demo
+        init_demo(app)
 
     # Template Filters & Context Processors
     app.template_filter("markdown")(render_markdown)

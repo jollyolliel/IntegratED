@@ -1,6 +1,6 @@
-"""The PR preview's stand-in model: no key, no network, the same replies every time (ADR 0007's
-provider seam). It calls one real read tool, so a preview still exercises the agent loop, the
-tool and its queries, then says what came back."""
+"""The stand-in model of PR previews and the public demo: no key, no network, the same replies
+every time (ADR 0007's provider seam). It calls one real read tool, so it still exercises the
+agent loop, the tool and its queries, then says what came back."""
 
 from __future__ import annotations
 
@@ -35,7 +35,7 @@ class ScriptedProvider(LLMProvider):
         ran = f"ran `{last['name']}`" if last.get("role") == "tool" else "had no tool to run"
         return ProviderReply(
             text=(
-                f"This is the preview's **scripted** assistant, not an AI. I {ran} on the fake data. "
+                f"This is a **scripted** stand-in assistant, not an AI. I {ran} on the fake data. "
                 "Ask about matching to run the match preview; anything else runs the pair summaries."
             )
         )

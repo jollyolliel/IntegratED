@@ -9,6 +9,12 @@ is in (`settings.is_production` / `is_development`, both read off `env`), never 
 refuses to start beside one, so it can never reach production data, and a production service
 mistakenly given `APP_ENV=preview` crashes instead of opening its one-click sign-ins.
 
+`demo` is the public test site (ADR 0018): `master`'s code on fake data, open to anyone, where each
+visitor plays every role in a sandbox of their own. It is sandboxed like a preview (SQLite and a
+bucket in the data folder, no database, bucket, Google or analytics credential) and only runs as
+the `demo` Cloud Run service. Unlike a preview it may hold the keys in `ALLOWED_IN_DEMO`: then its
+assistant is the real model and its read-aloud the real voice, and Donate opens Stripe in test mode.
+
 Everything is read from the environment once, at startup, and nothing else reads `os.environ`
 for these names. None of it lives in the database, because a constant should not cost a query
 on every request.
@@ -25,6 +31,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 __all__ = [
+    "ALLOWED_IN_DEMO",
     "DEFAULT_ELEVEN_MODEL_ID",
     "DEFAULT_ELEVEN_VOICE_ID",
     "DEFAULT_POSTHOG_HOST",
@@ -54,8 +61,15 @@ REFUSED_IN_PREVIEW = (
     "GEMINI_AISTUDIO_API_KEY",
     "ELEVEN_API_KEY",
 )
+#: The keys the public demo may hold, each its own and spent only on made-up data: the assistant's
+#: model, the read-aloud voice, and Stripe in test mode (a live Stripe key still stops it).
+ALLOWED_IN_DEMO = ("GEMINI_AISTUDIO_API_KEY", "ELEVEN_API_KEY", "STRIPE_SECRET_KEY")
+#: The prefixes of a Stripe key that can never move real money.
+_STRIPE_TEST_PREFIXES = ("sk_test_", "rk_test_")
 #: The only Cloud Run services a preview may be: one per PR, and `master`'s baseline.
 _PREVIEW_SERVICE = re.compile(r"main|pr-[0-9]+")
+#: The only Cloud Run service the public demo may be.
+_DEMO_SERVICE = "demo"
 
 
 class Environment(StrEnum):
@@ -64,6 +78,7 @@ class Environment(StrEnum):
     DEVELOPMENT = "development"
     PRODUCTION = "production"
     PREVIEW = "preview"
+    DEMO = "demo"
 
 
 class SettingsError(RuntimeError):
@@ -74,13 +89,21 @@ def _read(environ: Mapping[str, str], name: str, default: str = "") -> str:
     return environ.get(name, default).strip()
 
 
-def _refuse_real_infrastructure(environ: Mapping[str, str]) -> None:
-    """Raise if a preview is wired to anything real; the message names variables, never values."""
-    present = [name for name in REFUSED_IN_PREVIEW if _read(environ, name)]
+def _refuse_real_infrastructure(environ: Mapping[str, str], env: Environment) -> None:
+    """Raise if a preview or the demo is wired to anything real, or runs as a service that is not
+    one; the message names variables, never values."""
+    allowed = ALLOWED_IN_DEMO if env is Environment.DEMO else ()
+    present = [name for name in REFUSED_IN_PREVIEW if _read(environ, name) and name not in allowed]
     if present:
-        raise SettingsError(f"APP_ENV=preview takes no credentials, but these are set: {', '.join(present)}.")
+        raise SettingsError(f"APP_ENV={env.value} takes no credentials, but these are set: {', '.join(present)}.")
+    stripe_key = _read(environ, "STRIPE_SECRET_KEY")
+    if stripe_key and not stripe_key.startswith(_STRIPE_TEST_PREFIXES):
+        raise SettingsError(f"APP_ENV={env.value} only takes a Stripe test key; STRIPE_SECRET_KEY is not one.")
     service = environ.get("K_SERVICE", "")
-    if service and not _PREVIEW_SERVICE.fullmatch(service):
+    if env is Environment.DEMO:
+        if service and service != _DEMO_SERVICE:
+            raise SettingsError("APP_ENV=demo only runs as the `demo` service; K_SERVICE is not that.")
+    elif service and not _PREVIEW_SERVICE.fullmatch(service):
         raise SettingsError("APP_ENV=preview only runs as a `pr-<number>` or `main` service; K_SERVICE is neither.")
 
 
@@ -135,6 +158,16 @@ class Settings:
         return self.env is Environment.PREVIEW
 
     @property
+    def is_demo(self) -> bool:
+        """True when `APP_ENV=demo`, the public test site."""
+        return self.env is Environment.DEMO
+
+    @property
+    def is_sandboxed(self) -> bool:
+        """True for a preview or the demo: fake data on SQLite and a local bucket, no credential."""
+        return self.env in (Environment.PREVIEW, Environment.DEMO)
+
+    @property
     def analytics_enabled(self) -> bool:
         """Whether PostHog events and logs are sent: production with a PostHog key."""
         return self.is_production and bool(self.posthog_api_key)
@@ -163,14 +196,14 @@ class Settings:
                 "Set it in .env for development; production services set APP_ENV=production."
             ) from None
         production = env is Environment.PRODUCTION
-        preview = env is Environment.PREVIEW
-        if preview:
-            _refuse_real_infrastructure(environ)
+        sandboxed = env in (Environment.PREVIEW, Environment.DEMO)
+        if sandboxed:
+            _refuse_real_infrastructure(environ, env)
         return cls(
             env=env,
-            # A preview makes its own per boot: sessions die with the container, as its data does.
+            # A preview or the demo makes its own per boot: sessions die with the container, as its data does.
             secret_key=(
-                secrets.token_hex(32) if preview
+                secrets.token_hex(32) if sandboxed
                 else _require(environ, "SECRET_KEY", "it signs every session cookie")
             ),
             # Development signs in through /dev/google-sign-in instead (routes/auth/_oauth.py).
@@ -201,7 +234,11 @@ class Settings:
             eleven_api_key=_read(environ, "ELEVEN_API_KEY"),
             eleven_voice_id=_read(environ, "ELEVEN_VOICE_ID") or DEFAULT_ELEVEN_VOICE_ID,
             eleven_model_id=_read(environ, "ELEVEN_MODEL_ID") or DEFAULT_ELEVEN_MODEL_ID,
-            tts_enabled=not preview and _read(environ, "TTS_ENABLED").lower() in _TRUE,
+            # A preview never voices anything; the demo only with its own ElevenLabs key.
+            tts_enabled=(
+                _read(environ, "TTS_ENABLED").lower() in _TRUE
+                and (not sandboxed or (env is Environment.DEMO and bool(_read(environ, "ELEVEN_API_KEY"))))
+            ),
             contact_email=_read(environ, "CONTACT_EMAIL"),
             github_repo_url=_read(environ, "GITHUB_REPO_URL"),
             preview_pr=_read(environ, "PREVIEW_PR"),

@@ -18,7 +18,10 @@
       tag_max_length=40 #}
 {%- set head %}
   <style>
-    .clay-modal { background: white; border-radius: 24px; border: 2px solid var(--color-sky-200); box-shadow: 6px 6px 0 var(--color-sky-100); width: 100%; max-width: 460px; }
+    /* Taller than a laptop screen once every field shows: the form scrolls inside the dialog,
+       which keeps its title and close button in view. */
+    .clay-modal { background: white; border-radius: 24px; border: 2px solid var(--color-sky-200); box-shadow: 6px 6px 0 var(--color-sky-100); width: 100%; max-width: 460px; display: flex; flex-direction: column; max-height: calc(100dvh - 2rem); overflow: hidden; }
+    .clay-modal > form { overflow-y: auto; overscroll-behavior: contain; }
   </style>
 {%- endset %}
 {#- The id lets the library's script update the total after a search. #}

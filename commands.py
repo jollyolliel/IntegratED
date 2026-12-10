@@ -321,6 +321,20 @@ def sync_announcements_command():
     click.echo(f"Inserted {len(inserted)} announcement(s): {', '.join(inserted) or 'none'}")
 
 
+@click.command("seed-demo")
+@with_appcontext
+def seed_demo_command():
+    """Wipe the public demo and load its shared sample content (APP_ENV=demo only)."""
+    from helpers.demo.sandbox import seed_demo
+
+    try:
+        lines = seed_demo()
+    except RuntimeError as error:
+        raise click.ClickException(str(error)) from error
+    for line in lines:
+        click.echo(line)
+
+
 def _echo_worksheet_sync(result: ManifestSync) -> None:
     if not result.found:
         click.echo("Worksheets: no content/worksheets/manifest.json, nothing to sync.")
@@ -406,5 +420,6 @@ def register_commands(app: Flask) -> None:
     app.cli.add_command(sync_announcements_command)
     app.cli.add_command(seed_command)
     app.cli.add_command(seed_preview_command)
+    app.cli.add_command(seed_demo_command)
     app.cli.add_command(release_command)
     app.cli.add_command(sync_worksheets_command)

@@ -2,7 +2,7 @@
 
 A stored file is served as it is. A missing one is generated, stored, then served, but only if
 its text is on the list of spoken text: quiz questions with `question_sound`, their options with
-`option_sound`, and placement questions with `question_sound`. Anything else is a 404 that never
+`option_sound`, and every placement question. Anything else is a 404 that never
 reaches ElevenLabs, so nobody can have arbitrary text voiced.
 """
 
@@ -131,6 +131,15 @@ def test_a_placement_question_with_sound_is_voiced(client, db_session, storage, 
 
     assert response.status_code == 200
     assert synth.calls == ["Select the word book."]
+
+
+def test_a_placement_question_without_sound_is_voiced_for_its_speaker_button(client, db_session, storage, synth):
+    make_map_question(db_session, make_subject(db_session), question_text="Pick the red one.", question_sound=False)
+
+    response = client.get(audio_cache.audio_url("Pick the red one."))
+
+    assert response.status_code == 200
+    assert synth.calls == ["Pick the red one."]
 
 
 @pytest.mark.parametrize(

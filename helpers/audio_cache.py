@@ -5,8 +5,8 @@ and `serve` answers that request: a file already in storage is sent as it is; a 
 generated, stored, then sent. So nothing has to be pre-generated, linked or uploaded.
 
 Generation costs money, and `/audio/` is public, so only text on the list can be voiced: quiz
-questions with `question_sound`, their options with `option_sound`, and placement questions with
-`question_sound` (`spoken_texts`). A hash that matches nothing on the list is a 404 that never
+questions with `question_sound`, their options with `option_sound`, and every placement question,
+whose speaker button reads it aloud (`spoken_texts`). A hash that matches nothing on the list is a 404 that never
 reaches ElevenLabs.
 """
 
@@ -42,19 +42,37 @@ def audio_url(text: str) -> str:
     return f"/audio/{eleven_labs.audio_filename(text)}"
 
 
+def playable_audio_url(text: str) -> str | None:
+    """`audio_url(text)` when a request for it would get audio: it is stored already, or voicing
+    is on to make it. Else None, so a page shows the words rather than a speaker that fails.
+
+    Args:
+        text (str): The text to be heard.
+
+    Returns:
+        str | None: The URL, or None when nothing could be played.
+    """
+    from settings import get_settings
+
+    filename = eleven_labs.audio_filename(text)
+    if get_settings().tts_enabled or _stored(filename):
+        return f"/audio/{filename}"
+    return None
+
+
 def spoken_texts() -> set[str]:
     """Every text the app may have voiced.
 
     Returns:
-        set[str]: Quiz question text, quiz options where `option_sound` is on, and placement
-        question text, each only where its sound flag is on.
+        set[str]: Quiz question text and options where their sound flags are on, and every
+        placement question's text (the placement test's speaker reads any question aloud).
     """
     from models import MapQuestion, Question
 
     texts: set[str] = set(db.session.scalars(db.select(Question.question_text).where(Question.question_sound.is_(True))))
     for options in db.session.scalars(db.select(Question.options).where(Question.option_sound.is_(True))):
         texts.update(option for option in options or [] if isinstance(option, str))
-    texts.update(db.session.scalars(db.select(MapQuestion.question_text).where(MapQuestion.question_sound.is_(True))))
+    texts.update(text for text in db.session.scalars(db.select(MapQuestion.question_text)) if text)
     return {text for text in texts if text.strip()}
 
 

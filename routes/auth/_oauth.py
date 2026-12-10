@@ -58,6 +58,8 @@ def login_google():
     Google" button) skips the stand-in when Google credentials are configured."""
     if get_settings().is_preview:  # no Google client there: the persona sign-ins stand in
         return redirect(url_for("preview.hub"))
+    if get_settings().is_demo:  # nor here: the demo's own stand-in makes a fresh sandbox account
+        return redirect(url_for("demo.google"))
     if is_local_dev_request():
         if not request.args.get("real"):
             return redirect(url_for("auth.dev_google_sign_in"))

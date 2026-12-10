@@ -383,8 +383,9 @@ COMPONENTS: dict[str, Spec] = {
 BASES: dict[str, Spec] = {name: spec for name, spec in COMPONENTS.items() if spec.layer == "base"}
 
 #: Global classes any template may write: the display typeface for a non-heading (headings get it
-#: from base.css) and the clay scrollbar for a scroll container.
-FREE_CLASSES = frozenset({"display-font", "clay-scroll"})
+#: from base.css), the clay scrollbar for a scroll container, and the selectable option tile
+#: (answers drawn by mc_options.jx's script, donation amounts).
+FREE_CLASSES = frozenset({"display-font", "clay-scroll", "pick-tile"})
 
 __all__ = [
     "BASES", "COMPONENTS", "FREE_CLASSES", "ICON_FLIP_RTL", "ICON_SIZES", "Prop", "Spec",

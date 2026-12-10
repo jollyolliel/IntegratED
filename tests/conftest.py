@@ -21,6 +21,7 @@ pytest_plugins = [
     "tests.support.auth",
     "tests.support.jx",
     "tests.support.preview",
+    "tests.support.demo",
 ]
 
 

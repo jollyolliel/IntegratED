@@ -1,4 +1,4 @@
-/* Buttons — btn-clay (+ colour, btn-flat, btn-large), btn-google, btn-lang,
+/* Buttons — btn-clay (+ colour, btn-flat, btn-large), pick-tile, btn-google, btn-lang,
    audio-play-btn (see docs/ui-design/building-ui.md) */
 
 /* A button is composed, never restyled:  btn-clay  + one colour  [+ btn-flat | btn-large]
@@ -92,6 +92,39 @@
 @media (prefers-reduced-motion: reduce) {
   .btn-clay { transition: background 150ms, border-color 150ms, color 150ms; }
   .btn-clay:hover, .btn-clay:active { transform: none; }
+}
+
+/* pick-tile — the one selectable option tile: multiple-choice answers (mc_options.jx),
+   donation amounts. Shape + clay motion live here; a state (selected, correct, chosen amount)
+   only re-points the --pick-* colour vars. Lift and press are whole pixels, and the hover and
+   press shadows are derived from them, so the shadow's far edge stays exactly where it was at
+   rest while the face moves: no half-pixel rounding can make it drift. */
+/* .pick-tile: Selectable option tile — an answer or an amount to choose */
+.pick-tile {
+  --pick-edge: var(--color-sky-200); --pick-edge-hi: var(--color-sky-300);
+  --pick-fill: white; --pick-fill-hi: var(--color-sky-50); --pick-fill-press: var(--color-sky-100);
+  --pick-offset: var(--clay-offset); --pick-lift: 2px; --pick-press: 2px;
+  background: var(--pick-fill);
+  border: var(--clay-border-width-thin) solid var(--pick-edge);
+  box-shadow: var(--pick-offset) var(--pick-offset) 0 var(--pick-edge);
+  cursor: pointer;
+  transition: transform 150ms ease-out, box-shadow 150ms ease-out, border-color 150ms, background 150ms, color 150ms;
+}
+.pick-tile:hover:not(:disabled) {
+  transform: translate(calc(-1 * var(--pick-lift)), calc(-1 * var(--pick-lift)));
+  box-shadow: calc(var(--pick-offset) + var(--pick-lift)) calc(var(--pick-offset) + var(--pick-lift)) 0 var(--pick-edge-hi);
+  border-color: var(--pick-edge-hi); background: var(--pick-fill-hi);
+}
+.pick-tile:active:not(:disabled) {
+  transform: translate(var(--pick-press), var(--pick-press));
+  box-shadow: calc(var(--pick-offset) - var(--pick-press)) calc(var(--pick-offset) - var(--pick-press)) 0 var(--pick-edge-hi);
+  border-color: var(--pick-edge-hi); background: var(--pick-fill-press);
+}
+.pick-tile:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 3px; }
+/* pointer-events:none stops :hover/:active firing, so a locked tile can't lift or press. */
+.pick-tile:disabled { cursor: default; transform: none; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  .pick-tile { transition: box-shadow 150ms, border-color 150ms, background 150ms, color 150ms; transform: none !important; }
 }
 
 /* .btn-google: Google OAuth sign-in / sign-up */
