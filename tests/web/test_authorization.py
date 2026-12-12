@@ -65,6 +65,8 @@ PUBLIC_PREFIXES = (
     "/audio/",
     "/set-language",
     "/favicon.ico",
+    "/robots.txt",
+    "/sitemap.xml",
     "/schools",
     "/donations",
     "/donation-success",
