@@ -13,7 +13,7 @@
         <h1 class="display-font text-2xl font-extrabold text-sky-950 mb-1">Google sign-in (dev)</h1>
         <p class="text-sm text-ink-heading/65">
           Stands in for Google on this dev server. Signs in or registers as the email you type,
-          with the same domain, invite-code and gmail.com rules as the real sign-in.
+          with the same domain, invite-code and TEACHER_EMAILS rules as the real sign-in.
         </p>
       </div>
 

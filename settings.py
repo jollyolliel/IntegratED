@@ -23,6 +23,7 @@ import tempfile
 from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import StrEnum
+from types import MappingProxyType
 
 __all__ = [
     "DEFAULT_ELEVEN_MODEL_ID",
@@ -115,6 +116,8 @@ class Settings:
     tts_enabled: bool
     contact_email: str
     github_repo_url: str
+    teacher_emails: frozenset[str]
+    teacher_aliases: Mapping[str, str]
     preview_pr: str
     preview_links: str
     preview_data_dir: str
@@ -166,6 +169,9 @@ class Settings:
         preview = env is Environment.PREVIEW
         if preview:
             _refuse_real_infrastructure(environ)
+        # Google sign-ins that become teachers whatever their domain (routes/auth/_oauth.py):
+        # `a@x` gets its own teacher account, `a@x=shared@y` signs into shared@y's.
+        teacher_entries = [e.strip().lower() for e in _read(environ, "TEACHER_EMAILS").split(",") if e.strip()]
         return cls(
             env=env,
             # A preview makes its own per boot: sessions die with the container, as its data does.
@@ -204,6 +210,10 @@ class Settings:
             tts_enabled=not preview and _read(environ, "TTS_ENABLED").lower() in _TRUE,
             contact_email=_read(environ, "CONTACT_EMAIL"),
             github_repo_url=_read(environ, "GITHUB_REPO_URL"),
+            teacher_emails=frozenset(e for e in teacher_entries if "=" not in e),
+            teacher_aliases=MappingProxyType({
+                alias.strip(): account.strip() for alias, account in (e.split("=", 1) for e in teacher_entries if "=" in e)
+            }),
             preview_pr=_read(environ, "PREVIEW_PR"),
             preview_links=_read(environ, "PREVIEW_LINKS"),
             preview_data_dir=(

@@ -61,15 +61,6 @@ remove", `0 added, 0 updated` and writes nothing. A failure after step 3
 leaves what came before it committed; rerunning the job is safe. The job's task
 timeout must cover a forced `pg_dump` (capped at 5 minutes) plus the import.
 
-## Prod-only trigger: gmail teachers join ACS Athens
-
-Prod (not dev, not tests, not any migration) has a `BEFORE INSERT` trigger
-`teachers_gmail_to_acs` → function `assign_gmail_teacher_to_acs()`. It sets
-`school_id = 1` (ACS Athens) on any new teacher whose email ends
-`@gmail.com` and arrives with no school, overriding the app's
-unaffiliated-gmail-teacher path. Remove with
-`DROP TRIGGER teachers_gmail_to_acs ON teachers;`.
-
 ## Backups
 
 `flask backup-db` (`helpers/backup.py`) runs daily at 03:00 Athens time as

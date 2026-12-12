@@ -90,6 +90,7 @@ secret version; running revisions keep the old one until the next deploy.
 | `ELEVEN_API_KEY` | secret | text-to-speech, generated in a batch by `flask release` (the `integrated-release` job needs it; the web service does not) |
 | `APP_ENV` | env, required | `development`, `production` or `preview` ([previews.md](previews.md)); no default, and anything else stops startup. The service and both Cloud Run jobs set `production`; nothing is auto-detected |
 | `CONTACT_EMAIL`, `GITHUB_REPO_URL` | env | legal-page contact line and footer link; each is left out when empty |
+| `TEACHER_EMAILS` | env | comma-separated Google addresses that sign up as teachers whatever their domain (e.g. students who run the programme); case-insensitive. An entry `a@x=shared@y` instead signs `a@x` into the existing teacher account `shared@y`, so several people share one class's roster. A plain entry whose domain no school owns (e.g. `gmail.com`) gets a teacher with no school, who can't match anyone, so give gmail addresses the `=` form. In `gcloud --update-env-vars` write `"^;^TEACHER_EMAILS=a@x,b@y"` so the commas survive |
 | `TTS_ENABLED`, `ELEVEN_VOICE_ID`, `ELEVEN_MODEL_ID` | env | audio generation is off unless `TTS_ENABLED=true`; set it on the `integrated-release` job |
 | `RATELIMIT_STORAGE_URI` | env | default per-process memory |
 | `TEST_DATABASE_URL` | tests | set by the test harness |
