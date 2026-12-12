@@ -64,7 +64,8 @@ becomes a toast-able JSON error with no extra code.
 
 Every 200 GET gets `Cache-Control: no-store` unless its endpoint is in
 `PUBLIC_CACHEABLE_ENDPOINTS` in `main.py` (public pages, 60s plus
-`Vary: X-Fragment`). The assistant's streamed POST sets `no-store` itself.
+`Vary: X-Fragment`). `/robots.txt` and `/sitemap.xml` set their own
+hour-long public cache. The assistant's streamed POST sets `no-store` itself.
 
 Behind that, public pages keep reads nobody needs to the second (programme
 numbers, the About page's team and copy) in `helpers/cache.py`, an in-process

@@ -2,6 +2,7 @@
 
 Layout:
   _public.py     home, schools, about, articles, legal pages, favicon
+  _seo.py        robots.txt and sitemap.xml
   _donations.py  donation form, Stripe checkout + webhook, record_donation_from_session
   _settings.py   account settings (profile/password/delete)
   _dev.py        component gallery and brand preview (404 in production)
@@ -17,7 +18,7 @@ limiter.limit("120 per minute")(base_bp)
 
 # Imported at the bottom so each submodule's `@base_bp.route(...)` decorators
 # run and register against the already-created `base_bp`.
-from routes.base import _dev, _dev_login, _donations, _public, _settings  # noqa: F401
+from routes.base import _dev, _dev_login, _donations, _public, _seo, _settings  # noqa: F401
 
 # Kept importable at the package root for backward compatibility — tests do
 # `from routes.base import record_donation_from_session`.
