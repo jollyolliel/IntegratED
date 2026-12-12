@@ -558,7 +558,8 @@ def test_a_failed_google_sign_in_keeps_an_impersonating_admin_able_to_return(cli
 
 
 def test_a_successful_google_sign_in_ends_impersonation(client, db_session, google_token):
-    google_token(email="someone@gmail.com")
+    make_school(db_session, teacher_domain="staff.example.com")
+    google_token(email="someone@staff.example.com")
     with client.session_transaction() as session:
         session["impersonating_admin_id"] = 7
 
@@ -574,16 +575,15 @@ def test_a_token_without_an_email_is_refused(client, db_session, google_token):
     assert_redirects_to(client.get("/authorize"), "/login")
 
 
-def test_a_gmail_address_becomes_an_unaffiliated_teacher(client, db_session, google_token):
-    """The deliberate special case: a teacher with no school yet."""
+def test_a_gmail_address_not_in_teacher_emails_is_refused(client, db_session, google_token):
+    """No school owns gmail.com, so only TEACHER_EMAILS lets a personal address in."""
 
     google_token(email="someone@gmail.com")
 
     response = client.get("/authorize")
 
-    assert_redirects_to(response, "/teacher/")
-    created = db_session.scalars(select(Teacher).filter_by(email="someone@gmail.com")).one()
-    assert created.school_id is None
+    assert_redirects_to(response, "/login")
+    assert db_session.scalar(select(func.count()).select_from(Teacher)) == 0
 
 
 def test_an_unrecognised_domain_is_refused(client, db_session, google_token):
@@ -659,6 +659,105 @@ def test_an_invite_for_a_different_school_is_refused(client, db_session, google_
     response = client.get("/authorize")
 
     assert "role=volunteer" in response.headers["Location"]
+    assert db_session.scalar(select(func.count()).select_from(Volunteer)) == 0
+
+
+def test_a_listed_teacher_email_on_a_volunteer_domain_becomes_a_teacher(client, app, monkeypatch, db_session, google_token):
+    """TEACHER_EMAILS lets a named student address in as a teacher, with no invite code."""
+    school = make_school(db_session, volunteer_domain="students.example.com")
+    use_environment(app, monkeypatch, "development", teacher_emails=frozenset({"lead.student@students.example.com"}))
+    google_token(email="Lead.Student@students.example.com")
+
+    response = client.get("/authorize")
+
+    assert_redirects_to(response, "/teacher/")
+    assert db_session.scalars(select(Teacher).filter_by(email="Lead.Student@students.example.com")).one().school_id == school.id
+    assert db_session.scalar(select(func.count()).select_from(Volunteer)) == 0
+
+
+def test_a_listed_teacher_email_with_no_matching_school_is_an_unaffiliated_teacher(client, app, monkeypatch, db_session, google_token):
+    use_environment(app, monkeypatch, "development", teacher_emails=frozenset({"helper@nowhere.example"}))
+    google_token(email="helper@nowhere.example")
+
+    response = client.get("/authorize")
+
+    assert_redirects_to(response, "/teacher/")
+    assert db_session.scalars(select(Teacher).filter_by(email="helper@nowhere.example")).one().school_id is None
+
+
+def test_an_unlisted_address_on_the_same_domain_still_needs_an_invite(client, app, monkeypatch, db_session, google_token):
+    make_school(db_session, volunteer_domain="students.example.com")
+    use_environment(app, monkeypatch, "development", teacher_emails=frozenset({"lead.student@students.example.com"}))
+    google_token(email="someone.else@students.example.com")
+
+    response = client.get("/authorize")
+
+    assert "role=volunteer" in response.headers["Location"]
+    assert db_session.scalar(select(func.count()).select_from(Teacher)) == 0
+
+
+def test_an_existing_volunteer_on_the_list_still_signs_in_as_a_volunteer(client, app, monkeypatch, db_session, google_token):
+    """The list only shapes account creation; changing an existing account's role is a database edit."""
+    school = make_school(db_session, volunteer_domain="students.example.com")
+    teacher = make_teacher(db_session, school)
+    make_volunteer(db_session, school, teacher, email="lead.student@students.example.com")
+    use_environment(app, monkeypatch, "development", teacher_emails=frozenset({"lead.student@students.example.com"}))
+    google_token(email="lead.student@students.example.com")
+
+    assert_redirects_to(client.get("/authorize"), "/volunteer/")
+
+
+def test_an_aliased_teacher_email_signs_into_the_shared_teacher_account(client, app, monkeypatch, db_session, google_token):
+    """Two students who run one class share its pairs: each signs in as the class's teacher account."""
+    school = make_school(db_session, volunteer_domain="students.example.com")
+    shared = make_teacher(db_session, school, email="class.account@gmail.com")
+    use_environment(app, monkeypatch, "development", teacher_aliases={"lead.student@students.example.com": "class.account@gmail.com"})
+    google_token(email="Lead.Student@students.example.com")
+
+    response = client.get("/authorize")
+
+    assert_redirects_to(response, "/teacher/")
+    with client.session_transaction() as session:
+        assert session["_user_id"] == str(shared.id)
+    assert db_session.scalar(select(func.count()).select_from(Teacher)) == 1
+    assert db_session.scalar(select(func.count()).select_from(Volunteer)) == 0
+
+
+def test_an_alias_wins_over_the_students_own_volunteer_account(client, app, monkeypatch, db_session, google_token):
+    school = make_school(db_session, volunteer_domain="students.example.com")
+    shared = make_teacher(db_session, school, email="class.account@gmail.com")
+    make_volunteer(db_session, school, shared, email="lead.student@students.example.com")
+    use_environment(app, monkeypatch, "development", teacher_aliases={"lead.student@students.example.com": "class.account@gmail.com"})
+    google_token(email="lead.student@students.example.com")
+
+    assert_redirects_to(client.get("/authorize"), "/teacher/")
+    with client.session_transaction() as session:
+        assert session["_user_id"] == str(shared.id)
+
+
+def test_an_alias_sign_in_drops_any_pending_invite_code(client, app, monkeypatch, db_session, google_token):
+    school = make_school(db_session, volunteer_domain="students.example.com")
+    make_teacher(db_session, school, email="class.account@gmail.com")
+    with client.session_transaction() as session:
+        session["pending_invite_code"] = get_or_create_invite_code(school)
+    use_environment(app, monkeypatch, "development", teacher_aliases={"lead.student@students.example.com": "class.account@gmail.com"})
+    google_token(email="lead.student@students.example.com")
+
+    client.get("/authorize")
+
+    with client.session_transaction() as session:
+        assert "pending_invite_code" not in session
+
+
+def test_an_alias_to_a_missing_teacher_account_is_refused(client, app, monkeypatch, db_session, google_token):
+    make_school(db_session, volunteer_domain="students.example.com")
+    use_environment(app, monkeypatch, "development", teacher_aliases={"lead.student@students.example.com": "nobody@gmail.com"})
+    google_token(email="lead.student@students.example.com")
+
+    assert_redirects_to(client.get("/authorize"), "/login")
+    with client.session_transaction() as session:
+        assert "_user_id" not in session
+    assert db_session.scalar(select(func.count()).select_from(Teacher)) == 0
     assert db_session.scalar(select(func.count()).select_from(Volunteer)) == 0
 
 

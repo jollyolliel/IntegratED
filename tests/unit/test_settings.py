@@ -112,6 +112,25 @@ def test_tts_enabled_parsing(raw, expected):
     assert _dev(TTS_ENABLED=raw).tts_enabled is expected
 
 
+def test_teacher_emails_default_to_none():
+    assert _dev().teacher_emails == frozenset()
+
+
+def test_teacher_emails_are_a_trimmed_lowercased_comma_list():
+    settings = _dev(TEACHER_EMAILS=" A@Stu.Example , b@stu.example,, ")
+    assert settings.teacher_emails == frozenset({"a@stu.example", "b@stu.example"})
+
+
+def test_a_teacher_email_with_an_equals_sign_signs_into_another_account():
+    settings = _dev(TEACHER_EMAILS="a@stu.example = Shared@Gmail.com, b@stu.example=shared@gmail.com, c@stu.example")
+    assert settings.teacher_emails == frozenset({"c@stu.example"})
+    assert settings.teacher_aliases == {"a@stu.example": "shared@gmail.com", "b@stu.example": "shared@gmail.com"}
+
+
+def test_teacher_aliases_default_to_none():
+    assert _dev().teacher_aliases == {}
+
+
 def test_analytics_run_only_in_production_with_a_posthog_key():
     assert Settings.from_env({**PRODUCTION, "POSTHOG_API_KEY": "phc"}).analytics_enabled is True
     assert Settings.from_env(PRODUCTION).analytics_enabled is False

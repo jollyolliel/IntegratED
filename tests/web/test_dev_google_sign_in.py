@@ -121,21 +121,31 @@ def test_an_existing_teacher_signs_in_by_email(client, db_session):
     assert _session_user_id(client) == str(teacher.id)
 
 
-def test_an_unknown_gmail_address_becomes_an_unaffiliated_teacher(client, db_session):
-    response = client.post(PAGE, data={"email": "someone@gmail.com", "name": "Sam Dev"})
+def test_a_new_teacher_domain_address_registers_a_teacher(client, db_session):
+    school = make_school(db_session, teacher_domain="staff.example.com")
+
+    response = client.post(PAGE, data={"email": "someone@staff.example.com", "name": "Sam Dev"})
 
     assert_redirects_to(response, "/teacher/")
-    created = db_session.scalars(select(Teacher).filter_by(email="someone@gmail.com")).one()
-    assert created.school_id is None
+    created = db_session.scalars(select(Teacher).filter_by(email="someone@staff.example.com")).one()
+    assert created.school_id == school.id
     assert created.name == "Sam Dev"
-    assert created.google_sub == "dev-someone@gmail.com"
+    assert created.google_sub == "dev-someone@staff.example.com"
     assert _session_user_id(client) == str(created.id)
 
 
-def test_a_blank_name_falls_back_to_the_email(client, db_session):
-    client.post(PAGE, data={"email": "someone@gmail.com", "name": "  "})
+def test_an_unlisted_gmail_address_is_refused(client, db_session):
+    response = client.post(PAGE, data={"email": "someone@gmail.com", "name": "Sam Dev"})
 
-    assert db_session.scalars(select(Teacher).filter_by(email="someone@gmail.com")).one().name == "someone"
+    assert_redirects_to(response, "/login")
+    assert db_session.scalar(select(func.count()).select_from(Teacher)) == 0
+
+
+def test_a_blank_name_falls_back_to_the_email(client, db_session):
+    make_school(db_session, teacher_domain="staff.example.com")
+    client.post(PAGE, data={"email": "someone@staff.example.com", "name": "  "})
+
+    assert db_session.scalars(select(Teacher).filter_by(email="someone@staff.example.com")).one().name == "someone"
 
 
 def test_an_unauthorised_domain_is_refused_as_with_google(client, db_session):
@@ -191,15 +201,14 @@ def test_the_teacher_preset_registers_a_new_teacher_at_a_school_by_its_domain(cl
     assert _session_user_id(client) == str(created.id)
 
 
-def test_the_teacher_preset_falls_back_to_an_unaffiliated_gmail_teacher(client, db_session):
+def test_the_teacher_preset_explains_when_no_school_takes_teachers(client, db_session):
     make_school(db_session)
 
     response = client.post(PAGE, data={"preset": "teacher"})
 
-    assert_redirects_to(response, "/teacher/")
-    created = db_session.scalars(select(Teacher)).one()
-    assert created.email.endswith("@gmail.com")
-    assert created.school_id is None
+    assert_redirects_to(response, PAGE)
+    assert db_session.scalar(select(func.count()).select_from(Teacher)) == 0
+    assert _session_user_id(client) is None
 
 
 def test_the_volunteer_preset_registers_a_new_volunteer_in_a_school_with_its_invite(client, db_session):
@@ -261,9 +270,10 @@ def test_each_preset_click_makes_a_different_account(client, db_session):
 
 
 def test_an_unknown_preset_is_ignored_and_the_typed_email_is_used(client, db_session):
-    client.post(PAGE, data={"preset": "nonsense", "email": "someone@gmail.com"})
+    make_school(db_session, teacher_domain="staff.example.com")
+    client.post(PAGE, data={"preset": "nonsense", "email": "someone@staff.example.com"})
 
-    assert db_session.scalars(select(Teacher)).one().email == "someone@gmail.com"
+    assert db_session.scalars(select(Teacher)).one().email == "someone@staff.example.com"
 
 
 @pytest.mark.parametrize("preset", ["teacher", "volunteer"])

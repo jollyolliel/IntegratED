@@ -2,7 +2,7 @@
 
 `/authorize` is Google's callback. On a local development server the Google button opens
 `/dev/google-sign-in` instead: a form that takes the email Google would have returned and feeds it
-to the same account logic, so domain matching, invite codes and the gmail.com case can be tried as
+to the same account logic, so domain matching, invite codes and `TEACHER_EMAILS` can be tried as
 any address without Google credentials (with credentials it also links to real Google via
 `/login/google?real=1`). That page 404s outside development and to any
 non-loopback client (`is_local_dev_request`), like /dev/login-as. No PostHog events of its own and
@@ -15,6 +15,7 @@ from typing import Any
 
 from flask import abort, current_app, flash, redirect, request, session, url_for
 from flask.typing import ResponseReturnValue
+from sqlalchemy import func
 
 from extensions import db
 from helpers.analytics import capture_event, capture_exception
@@ -126,14 +127,11 @@ def _new_dev_account(preset: str) -> tuple[str, str]:
     `/start-volunteer-register` stashes for the real flow."""
     column = getattr(School, _DEV_PRESETS[preset])
     school = db.session.scalar(db.select(School).where(column.is_not(None), column != "").order_by(School.id))
-    if school is None and preset == "teacher":
-        domain = "gmail.com"  # an unaffiliated teacher, as for any personal address
-    elif school is None:
+    if school is None:
         return "", ""
-    else:
-        domain = getattr(school, _DEV_PRESETS[preset])
-        if preset == "volunteer":
-            session["pending_invite_code"] = get_or_create_invite_code(school)
+    domain = getattr(school, _DEV_PRESETS[preset])
+    if preset == "volunteer":
+        session["pending_invite_code"] = get_or_create_invite_code(school)
     tag = secrets.token_hex(3)
     return f"dev-{preset}-{tag}@{domain}", f"Dev {preset.title()} {tag}"
 
@@ -150,9 +148,9 @@ def _sign_in_with_google_account(user_info: Mapping[str, str]) -> ResponseReturn
     or create one, with role decided by email domain — never by anything the
     client asserts.
 
-    - `gmail.com` is a hard-coded escape hatch: creates an unaffiliated
-      Teacher (no school_id), since a personal Gmail address can't be
-      matched to any school's domain.
+    - An address in the `TEACHER_EMAILS` setting becomes a Teacher in the
+      school its domain matches (unaffiliated if none, e.g. gmail.com), with
+      no invite code, even on a `volunteer_domain`.
     - Otherwise the domain must match a School's `volunteer_domain` or
       `teacher_domain`. A `volunteer_domain` match additionally requires a
       valid invite code in `session["pending_invite_code"]` (stashed by
@@ -161,6 +159,8 @@ def _sign_in_with_google_account(user_info: Mapping[str, str]) -> ResponseReturn
       `teacher_id`/`match_capacity` from the invite's owning teacher. A
       `teacher_domain` match needs no invite code; teachers self-register by
       domain alone.
+    - An address mapped to another one in `TEACHER_EMAILS` (`a@x=shared@y`)
+      signs in as that existing Teacher, ahead of any account of its own.
     - An existing Volunteer/Teacher row (matched by email) always logs in
       as-is regardless of any pending invite code — the code only matters
       for account *creation*, never for login.
@@ -173,20 +173,31 @@ def _sign_in_with_google_account(user_info: Mapping[str, str]) -> ResponseReturn
     user_name = user_info.get("name", "Unknown User")
     user_picture = user_info.get("picture", "")
 
+    shared_account = get_settings().teacher_aliases.get(user_email.lower())
+    if shared_account:
+        return _sign_in_to_shared_teacher_account(user_email, shared_account)
+
     user = db.session.scalar(db.select(Volunteer).filter_by(email=user_email)) or \
            db.session.scalar(db.select(Teacher).filter_by(email=user_email))
 
     if not user:
         domain = user_email.split("@")[-1]
 
-        # Gmail special case: unaffiliated teacher
-        if domain == "gmail.com":
+        # DB-driven domain lookup
+        school = db.session.scalar(
+            db.select(School).where(
+                (School.volunteer_domain == domain) | (School.teacher_domain == domain)
+            )
+        )
+
+        # An address named in TEACHER_EMAILS: a teacher, in the school its domain belongs to if any.
+        if user_email.lower() in get_settings().teacher_emails:
             user = Teacher(
                 google_sub=user_info.get("sub", ""),
                 name=user_name,
                 email=user_email,
                 user_picture=user_picture,
-                school_id=None
+                school_id=school.id if school else None
             )
             db.session.add(user)
             db.session.commit()
@@ -197,18 +208,11 @@ def _sign_in_with_google_account(user_info: Mapping[str, str]) -> ResponseReturn
                 properties={
                     "method": "google",
                     "role": "teacher",
-                    "school": None,
+                    "school": school.name if school else None,
                     "$set": {"email": user_email, "name": user_name, "user_type": "teacher"}
                 },
             )
             return redirect(url_for("teacher.teacher_dashboard"))
-
-        # DB-driven domain lookup
-        school = db.session.scalar(
-            db.select(School).where(
-                (School.volunteer_domain == domain) | (School.teacher_domain == domain)
-            )
-        )
 
         if not school:
             capture_event(
@@ -305,3 +309,27 @@ def _sign_in_with_google_account(user_info: Mapping[str, str]) -> ResponseReturn
             },
         )
         return redirect(dashboard_url(user))
+
+
+def _sign_in_to_shared_teacher_account(user_email: str, account_email: str) -> ResponseReturnValue:
+    """Sign `user_email` in as the teacher whose email is `account_email`, as `TEACHER_EMAILS` maps it,
+    so several people can run one class's roster and pairs. Never creates the shared account."""
+    teacher = db.session.scalar(db.select(Teacher).where(func.lower(Teacher.email) == account_email))
+    if teacher is None:
+        current_app.logger.error("TEACHER_EMAILS maps %s to %s, which is no teacher account", user_email, account_email)
+        capture_event(
+            None,
+            "auth_login_failed",
+            properties={"method": "google", "reason": "shared_teacher_account_missing"},
+        )
+        flash(f"{user_email} is set up to use a teacher account that doesn't exist yet. Ask your admin.", "error")
+        return redirect(url_for("auth.login"))
+    session.pop("pending_invite_code", None)  # never left for a later sign-in in this browser
+    sign_in(teacher)
+    current_app.logger.info("%s signed in as shared teacher account %s (TEACHER_EMAILS)", user_email, account_email)
+    capture_event(
+        str(teacher.id),
+        "auth_login_succeeded",
+        properties={"method": "google", "role": "teacher", "shared_account": True},
+    )
+    return redirect(dashboard_url(teacher))

@@ -74,7 +74,11 @@ takes an id must also prove the row belongs to them:
 - A volunteer registers with a code through Google; they are attached to a
   teacher at that school.
 - Google sign-in picks the role from the email domain against each school's
-  `volunteer_domain` / `teacher_domain`.
+  `volunteer_domain` / `teacher_domain`, except that an address listed in the
+  `TEACHER_EMAILS` env var signs up as a teacher in its domain's school with
+  no invite code, and one listed as `a@x=shared@y` signs in as the existing
+  teacher `shared@y`. Any other address, `gmail.com` included, is refused.
+  The role is fixed at sign-up: an existing account keeps its role.
 - Usernames are unique only within each table, and login tries Learner,
   Administrator, SchoolAdmin, Teacher, Volunteer in that order. **Any code
   that creates or renames a username-based account checks `username_taken()`**
@@ -144,14 +148,14 @@ role's dashboard, and find a page's real path with
 `grep -rn "route(" routes/<role>/`.
 
 To try the Google sign-in and registration rules themselves (domain matching,
-invite codes, the `gmail.com` teacher) as any address, use the Google button:
+invite codes, `TEACHER_EMAILS`) as any address, use the Google button:
 on a development server from localhost, `/login/google` opens
 `/dev/google-sign-in` instead of Google. The email typed there goes through the
 same account logic as Google's `/authorize` callback, keeping the session's
 pending invite code, so it needs no Google credentials. The *New teacher* and
 *New volunteer* buttons there make a fresh account in one click: an email on
-the first school's teacher or volunteer domain (a `gmail.com` teacher if no
-school has one), plus a name; the volunteer preset stashes that school's invite
+the first school's teacher or volunteer domain (refused if no school has
+one), plus a name; the volunteer preset stashes that school's invite
 code first. When Google credentials are set, a *Sign in with real Google* button
 (`/login/google?real=1`) runs the real OAuth round trip; `/authorize` 404s without
 credentials. Same guard as `/dev/login-as` (`is_local_dev_request`).
