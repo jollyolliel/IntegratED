@@ -1,5 +1,17 @@
-{#- Dashed placeholder for a list with no rows. Content, when given, replaces the message. -#}
-{#def message="" #}
+{#- Dashed placeholder for a list with no rows. `message` alone is the compact form. A zero state
+    that should welcome a first-time user adds `icon` (a heroicon name, in an <IconBox> of `tone`)
+    and `title` (what's missing, e.g. "No learners yet"), with `message` saying what belongs here.
+    Content, when given, follows the message: put the next-step action there, or the whole body
+    for a custom layout. -#}
+{#import "@components/icon_box.jx" as IconBox #}
+{#def message="", icon=None, title="", tone=None #}
 <div {{ attrs.render(class="empty-state") }}>
-  {%- if content %}{{ content }}{% else %}<p class="text-ink-faint text-sm">{{ message }}</p>{% endif -%}
+  {%- if icon %}
+  <IconBox icon={{ icon }} tone={{ tone }} size="lg" class="mx-auto mb-3" />
+  {%- endif %}
+  {%- if title %}
+  <h3 class="display-font text-lg font-bold text-sky-900">{{ title }}</h3>
+  {%- endif %}
+  {%- if message %}<p class="text-ink-faint text-sm{{ ' mt-1' if title }}">{{ message }}</p>{% endif %}
+  {%- if content %}{{ content }}{% endif -%}
 </div>

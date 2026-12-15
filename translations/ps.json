@@ -27,7 +27,9 @@
     "privacy": "محرمیت",
     "about": "زموږ په اړه",
     "donate": "مرسته وکړئ",
-    "news": "خبرې"
+    "news": "خبرې",
+    "contact": "Contact",
+    "nav_label": "Footer"
   },
   "lang": {
     "selector_label": "ژبه",
@@ -274,7 +276,8 @@
     "first_time_teacher": "Teachers: nothing to set up. Just sign in with Google.",
     "or": "or",
     "show_password": "Show password",
-    "password_spaces_hint": "No spaces allowed."
+    "password_spaces_hint": "No spaces allowed.",
+    "forgot_password_hint": "Forgot your password? Your teacher can reset it for you."
   },
   "about": {
     "heading": "د IntegratED په اړه",
@@ -987,7 +990,11 @@
       "preview_col_learner": "زده کوونکی",
       "preview_col_volunteer": "رضاکار",
       "preview_col_match": "جوړه",
-      "preview_blocked": "لومړی هغه کرښې سمې کړئ چې په سور نښه شوي دي."
+      "preview_blocked": "لومړی هغه کرښې سمې کړئ چې په سور نښه شوي دي.",
+      "no_learners_desc": "Learners join with your school's invite code. Once they sign up they appear here, ready to match.",
+      "no_volunteers_desc": "Volunteers join with the same invite code. Once they sign up they appear here.",
+      "share_invite_code": "Share your invite code",
+      "clear_search": "Clear search"
     },
     "attendance": {
       "title": "حاضري واخلئ - IntegratED",
@@ -1772,7 +1779,9 @@
     "404_title": "پاڼه ونه موندل شوه",
     "500_title": "د سرور ستونزه",
     "generic_title": "یوه ستونزه پیښه شوه",
-    "persistent_help": "که دا ستونزه دوام وکړي، مهرباني وکړئ موږ ته خبر راکړئ."
+    "persistent_help": "که دا ستونزه دوام وکړي، مهرباني وکړئ موږ ته خبر راکړئ.",
+    "404_desc": "The link may be out of date or have a typo, or the page may have moved.",
+    "try_these": "Or try one of these pages:"
   },
   "settings": {
     "page_title": "د حساب تنظیمات",
@@ -1803,7 +1812,8 @@
     "delete_hint": "د تایید لپاره DELETE ټول لوی توري ولیکئ.",
     "redo_survey_link": "سروې بیا ترسره کړئ",
     "section_personalization": "شخصي کول",
-    "section_personalization_description": "هغه سروې ځوابونه تازه کړئ چې ستاسو تجربه او جوړښتونه پرې شخصي کیږي."
+    "section_personalization_description": "هغه سروې ځوابونه تازه کړئ چې ستاسو تجربه او جوړښتونه پرې شخصي کیږي.",
+    "saving": "Saving…"
   },
   "terms": {
     "page_title": "د کارونې شرایط"

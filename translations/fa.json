@@ -27,7 +27,9 @@
     "privacy": "حریم خصوصی",
     "about": "درباره",
     "donate": "اهدا",
-    "news": "اخبار"
+    "news": "اخبار",
+    "contact": "Contact",
+    "nav_label": "Footer"
   },
   "lang": {
     "selector_label": "زبان",
@@ -274,7 +276,8 @@
     "first_time_teacher": "Teachers: nothing to set up. Just sign in with Google.",
     "or": "or",
     "show_password": "Show password",
-    "password_spaces_hint": "No spaces allowed."
+    "password_spaces_hint": "No spaces allowed.",
+    "forgot_password_hint": "Forgot your password? Your teacher can reset it for you."
   },
   "about": {
     "heading": "درباره IntegrateED",
@@ -987,7 +990,11 @@
       "preview_col_learner": "یادگیرنده",
       "preview_col_volunteer": "داوطلب",
       "preview_col_match": "تطابق",
-      "preview_blocked": "ابتدا ردیف‌های قرمز را درست کنید."
+      "preview_blocked": "ابتدا ردیف‌های قرمز را درست کنید.",
+      "no_learners_desc": "Learners join with your school's invite code. Once they sign up they appear here, ready to match.",
+      "no_volunteers_desc": "Volunteers join with the same invite code. Once they sign up they appear here.",
+      "share_invite_code": "Share your invite code",
+      "clear_search": "Clear search"
     },
     "attendance": {
       "title": "Take Attendance - IntegratedED",
@@ -1772,7 +1779,9 @@
     "404_title": "صفحه یافت نشد",
     "500_title": "خطای سرور",
     "generic_title": "چیزی اشتباه شد",
-    "persistent_help": "اگر این اتفاق ادامه دارد، لطفا به ما اطلاع دهید."
+    "persistent_help": "اگر این اتفاق ادامه دارد، لطفا به ما اطلاع دهید.",
+    "404_desc": "The link may be out of date or have a typo, or the page may have moved.",
+    "try_these": "Or try one of these pages:"
   },
   "settings": {
     "page_title": "تنظیمات حساب",
@@ -1803,7 +1812,8 @@
     "delete_hint": "برای تایید کلمه DELETE را با حروف بزرگ تایپ کنید.",
     "redo_survey_link": "بررسی مجدد",
     "section_personalization": "شخصی سازی",
-    "section_personalization_description": "پاسخ‌های نظرسنجی را که برای شخصی‌سازی تجربه و موارد منطبق استفاده می‌شود، به‌روزرسانی کنید."
+    "section_personalization_description": "پاسخ‌های نظرسنجی را که برای شخصی‌سازی تجربه و موارد منطبق استفاده می‌شود، به‌روزرسانی کنید.",
+    "saving": "Saving…"
   },
   "terms": {
     "page_title": "شرایط استفاده"

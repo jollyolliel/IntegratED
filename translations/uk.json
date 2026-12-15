@@ -27,7 +27,9 @@
     "privacy": "Конфіденційність",
     "about": "Про нас",
     "donate": "Пожертвувати",
-    "news": "Новини"
+    "news": "Новини",
+    "contact": "Contact",
+    "nav_label": "Footer"
   },
   "lang": {
     "selector_label": "Мова",
@@ -274,7 +276,8 @@
     "first_time_teacher": "Teachers: nothing to set up. Just sign in with Google.",
     "or": "or",
     "show_password": "Show password",
-    "password_spaces_hint": "No spaces allowed."
+    "password_spaces_hint": "No spaces allowed.",
+    "forgot_password_hint": "Forgot your password? Your teacher can reset it for you."
   },
   "about": {
     "heading": "Про IntegratED",
@@ -987,7 +990,11 @@
       "preview_col_learner": "Учень",
       "preview_col_volunteer": "Волонтер",
       "preview_col_match": "Пара",
-      "preview_blocked": "Спочатку виправте рядки, позначені червоним."
+      "preview_blocked": "Спочатку виправте рядки, позначені червоним.",
+      "no_learners_desc": "Learners join with your school's invite code. Once they sign up they appear here, ready to match.",
+      "no_volunteers_desc": "Volunteers join with the same invite code. Once they sign up they appear here.",
+      "share_invite_code": "Share your invite code",
+      "clear_search": "Clear search"
     },
     "attendance": {
       "title": "Відвідуваність - IntegratED",
@@ -1772,7 +1779,9 @@
     "404_title": "Сторінку не знайдено",
     "500_title": "Помилка сервера",
     "generic_title": "Щось пішло не так",
-    "persistent_help": "Якщо це повторюється, будь ласка, повідомте нам."
+    "persistent_help": "Якщо це повторюється, будь ласка, повідомте нам.",
+    "404_desc": "The link may be out of date or have a typo, or the page may have moved.",
+    "try_these": "Or try one of these pages:"
   },
   "settings": {
     "page_title": "Налаштування облікового запису",
@@ -1803,7 +1812,8 @@
     "delete_hint": "Введіть слово DELETE великими літерами, щоб підтвердити.",
     "redo_survey_link": "Пройти опитування знову",
     "section_personalization": "Персоналізація",
-    "section_personalization_description": "Оновіть відповіді опитування, які використовуються для персоналізації вашого досвіду та пар."
+    "section_personalization_description": "Оновіть відповіді опитування, які використовуються для персоналізації вашого досвіду та пар.",
+    "saving": "Saving…"
   },
   "terms": {
     "page_title": "Умови використання"

@@ -27,7 +27,9 @@
     "privacy": "Gopon kotha",
     "about": "Amare baire",
     "donate": "Daan koró",
-    "news": "News"
+    "news": "News",
+    "contact": "Contact",
+    "nav_label": "Footer"
   },
   "lang": {
     "selector_label": "Boli",
@@ -274,7 +276,8 @@
     "first_time_teacher": "Teachers: nothing to set up. Just sign in with Google.",
     "or": "or",
     "show_password": "Show password",
-    "password_spaces_hint": "No spaces allowed."
+    "password_spaces_hint": "No spaces allowed.",
+    "forgot_password_hint": "Forgot your password? Your teacher can reset it for you."
   },
   "about": {
     "heading": "IntegratED shomporke",
@@ -987,7 +990,11 @@
       "preview_col_learner": "Sikánewala",
       "preview_col_volunteer": "Volunteer",
       "preview_col_match": "Juwa",
-      "preview_blocked": "Age laal chinhito row-gulo thik koró."
+      "preview_blocked": "Age laal chinhito row-gulo thik koró.",
+      "no_learners_desc": "Learners join with your school's invite code. Once they sign up they appear here, ready to match.",
+      "no_volunteers_desc": "Volunteers join with the same invite code. Once they sign up they appear here.",
+      "share_invite_code": "Share your invite code",
+      "clear_search": "Clear search"
     },
     "attendance": {
       "title": "Haajir - IntegratED",
@@ -1772,7 +1779,9 @@
     "404_title": "Pista no paai",
     "500_title": "Server bhul",
     "generic_title": "Kichu bhul oiché",
-    "persistent_help": "Jodi iita bar bar oiy, amare janaiyo."
+    "persistent_help": "Jodi iita bar bar oiy, amare janaiyo.",
+    "404_desc": "The link may be out of date or have a typo, or the page may have moved.",
+    "try_these": "Or try one of these pages:"
   },
   "settings": {
     "page_title": "Account Setting",
@@ -1803,7 +1812,8 @@
     "delete_hint": "Nishchit korte boro hater DELETE shobdo likho.",
     "redo_survey_link": "Survey abar koró",
     "section_personalization": "Byaktigoto koró",
-    "section_personalization_description": "Tomar experience aar matches byaktigoto koráar jonno survey-er uttor update koró."
+    "section_personalization_description": "Tomar experience aar matches byaktigoto koráar jonno survey-er uttor update koró.",
+    "saving": "Saving…"
   },
   "terms": {
     "page_title": "Terms of Use"

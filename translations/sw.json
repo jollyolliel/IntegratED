@@ -27,7 +27,9 @@
     "privacy": "Faragha",
     "about": "Kuhusu",
     "donate": "Changia",
-    "news": "Habari"
+    "news": "Habari",
+    "contact": "Contact",
+    "nav_label": "Footer"
   },
   "lang": {
     "selector_label": "Lugha",
@@ -274,7 +276,8 @@
     "first_time_teacher": "Teachers: nothing to set up. Just sign in with Google.",
     "or": "or",
     "show_password": "Show password",
-    "password_spaces_hint": "No spaces allowed."
+    "password_spaces_hint": "No spaces allowed.",
+    "forgot_password_hint": "Forgot your password? Your teacher can reset it for you."
   },
   "about": {
     "heading": "Kuhusu IntegratED",
@@ -987,7 +990,11 @@
       "preview_col_learner": "Mwanafunzi",
       "preview_col_volunteer": "Mtu wa kujitolea",
       "preview_col_match": "Jozi",
-      "preview_blocked": "Rekebisha mistari yenye alama nyekundu kwanza."
+      "preview_blocked": "Rekebisha mistari yenye alama nyekundu kwanza.",
+      "no_learners_desc": "Learners join with your school's invite code. Once they sign up they appear here, ready to match.",
+      "no_volunteers_desc": "Volunteers join with the same invite code. Once they sign up they appear here.",
+      "share_invite_code": "Share your invite code",
+      "clear_search": "Clear search"
     },
     "attendance": {
       "title": "Chukua Mahudhurio - IntegratED",
@@ -1772,7 +1779,9 @@
     "404_title": "Ukurasa Haupatikani",
     "500_title": "Hitilafu ya Seva",
     "generic_title": "Kuna Tatizo",
-    "persistent_help": "Tatizo likiendelea, tafadhali tujulishe."
+    "persistent_help": "Tatizo likiendelea, tafadhali tujulishe.",
+    "404_desc": "The link may be out of date or have a typo, or the page may have moved.",
+    "try_these": "Or try one of these pages:"
   },
   "settings": {
     "page_title": "Mipangilio ya Akaunti",
@@ -1803,7 +1812,8 @@
     "delete_hint": "Andika neno DELETE kwa herufi kubwa kuthibitisha.",
     "redo_survey_link": "Jaza Dodoso Upya",
     "section_personalization": "Ubinafsishaji",
-    "section_personalization_description": "Sasisha majibu ya dodoso yanayotumika kubinafsisha uzoefu wako na mapendekezo."
+    "section_personalization_description": "Sasisha majibu ya dodoso yanayotumika kubinafsisha uzoefu wako na mapendekezo.",
+    "saving": "Saving…"
   },
   "terms": {
     "page_title": "Masharti ya Matumizi"

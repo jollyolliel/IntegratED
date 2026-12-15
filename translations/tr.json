@@ -27,7 +27,9 @@
     "privacy": "Gizlilik",
     "about": "Hakkında",
     "donate": "Bağış yap",
-    "news": "Haberler"
+    "news": "Haberler",
+    "contact": "Contact",
+    "nav_label": "Footer"
   },
   "lang": {
     "selector_label": "Dil",
@@ -274,7 +276,8 @@
     "first_time_teacher": "Teachers: nothing to set up. Just sign in with Google.",
     "or": "or",
     "show_password": "Show password",
-    "password_spaces_hint": "No spaces allowed."
+    "password_spaces_hint": "No spaces allowed.",
+    "forgot_password_hint": "Forgot your password? Your teacher can reset it for you."
   },
   "about": {
     "heading": "IntegratED Hakkında",
@@ -988,7 +991,11 @@
       "preview_col_learner": "Öğrenci",
       "preview_col_volunteer": "Gönüllü",
       "preview_col_match": "Eşleşme",
-      "preview_blocked": "Önce kırmızıyla işaretli satırları düzeltin."
+      "preview_blocked": "Önce kırmızıyla işaretli satırları düzeltin.",
+      "no_learners_desc": "Learners join with your school's invite code. Once they sign up they appear here, ready to match.",
+      "no_volunteers_desc": "Volunteers join with the same invite code. Once they sign up they appear here.",
+      "share_invite_code": "Share your invite code",
+      "clear_search": "Clear search"
     },
     "attendance": {
       "title": "Yoklama Al - IntegratED",
@@ -1773,7 +1780,9 @@
     "404_title": "Sayfa Bulunamadı",
     "500_title": "Sunucu Hatası",
     "generic_title": "Bir Sorun Oluştu",
-    "persistent_help": "Bu durum devam ederse lütfen bize bildirin."
+    "persistent_help": "Bu durum devam ederse lütfen bize bildirin.",
+    "404_desc": "The link may be out of date or have a typo, or the page may have moved.",
+    "try_these": "Or try one of these pages:"
   },
   "settings": {
     "page_title": "Hesap Ayarları",
@@ -1804,7 +1813,8 @@
     "delete_hint": "Onaylamak için DELETE kelimesini büyük harflerle yazın.",
     "redo_survey_link": "Anketi Yeniden Yap",
     "section_personalization": "Kişiselleştirme",
-    "section_personalization_description": "Deneyiminizi ve eşleşmelerinizi kişiselleştirmek için kullanılan anket yanıtlarını güncelleyin."
+    "section_personalization_description": "Deneyiminizi ve eşleşmelerinizi kişiselleştirmek için kullanılan anket yanıtlarını güncelleyin.",
+    "saving": "Saving…"
   },
   "terms": {
     "page_title": "Kullanım Koşulları"

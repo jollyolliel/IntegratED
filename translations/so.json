@@ -27,7 +27,9 @@
     "privacy": "Asturnaanta",
     "about": "Ku saabsan",
     "donate": "Deeq bixi",
-    "news": "Warar"
+    "news": "Warar",
+    "contact": "Contact",
+    "nav_label": "Footer"
   },
   "lang": {
     "selector_label": "Luuqadda",
@@ -274,7 +276,8 @@
     "first_time_teacher": "Teachers: nothing to set up. Just sign in with Google.",
     "or": "or",
     "show_password": "Show password",
-    "password_spaces_hint": "No spaces allowed."
+    "password_spaces_hint": "No spaces allowed.",
+    "forgot_password_hint": "Forgot your password? Your teacher can reset it for you."
   },
   "about": {
     "heading": "Ku saabsan IntegratED",
@@ -987,7 +990,11 @@
       "preview_col_learner": "Ardayga",
       "preview_col_volunteer": "Tabaruc-qaadaha",
       "preview_col_match": "Lammaanaha",
-      "preview_blocked": "Marka hore saf-yada calaamadda casaan ah hagaaji."
+      "preview_blocked": "Marka hore saf-yada calaamadda casaan ah hagaaji.",
+      "no_learners_desc": "Learners join with your school's invite code. Once they sign up they appear here, ready to match.",
+      "no_volunteers_desc": "Volunteers join with the same invite code. Once they sign up they appear here.",
+      "share_invite_code": "Share your invite code",
+      "clear_search": "Clear search"
     },
     "attendance": {
       "title": "Qaado Joogitaanka - IntegratED",
@@ -1772,7 +1779,9 @@
     "404_title": "Bogga Lama Helin",
     "500_title": "Khalad Server",
     "generic_title": "Wax Khalad Ah Ayaa Dhacay",
-    "persistent_help": "Haddii tani sii socoto, fadlan naga soo sheeg."
+    "persistent_help": "Haddii tani sii socoto, fadlan naga soo sheeg.",
+    "404_desc": "The link may be out of date or have a typo, or the page may have moved.",
+    "try_these": "Or try one of these pages:"
   },
   "settings": {
     "page_title": "Dejinta Akoonka",
@@ -1803,7 +1812,8 @@
     "delete_hint": "Ku qor ereyga DELETE xarfaha waaweyn si aad u xaqiijiso.",
     "redo_survey_link": "Dib u samee Sahanka",
     "section_personalization": "U gaar-sameynta",
-    "section_personalization_description": "Cusboonaysii jawaabaha sahanka loo isticmaalo si loo habeeyo waayo-aragnimadaada iyo waafajinta."
+    "section_personalization_description": "Cusboonaysii jawaabaha sahanka loo isticmaalo si loo habeeyo waayo-aragnimadaada iyo waafajinta.",
+    "saving": "Saving…"
   },
   "terms": {
     "page_title": "Shuruudaha Isticmaalka"

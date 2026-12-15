@@ -129,9 +129,14 @@
               </div>
               {%- endfor %}
               {%- if not learners %}
-              <EmptyState message={{ t('teacher.people.no_learners') }} />
+              <EmptyState icon="user-group" title={{ t('teacher.people.no_learners') }} message={{ t('teacher.people.no_learners_desc') }}>
+                <Button variant="sky" class="mt-4" icon="key" href={{ url_for('teacher.teacher_dashboard') ~ '#invite-code' }}>{{ t('teacher.people.share_invite_code') }}</Button>
+              </EmptyState>
               {%- endif %}
-              <p class="people-no-match" data-empty-learners hidden>{{ t('teacher.people.search_no_match') }}</p>
+              <p class="people-no-match" data-empty-learners hidden>
+                {{ t('teacher.people.search_no_match') }}
+                <button type="button" class="people-clear-search" data-clear-search>{{ t('teacher.people.clear_search') }}</button>
+              </p>
             </div>
           </section>
 
@@ -187,9 +192,14 @@
               </div>
               {%- endfor %}
               {%- if not volunteers %}
-              <EmptyState message={{ t('teacher.people.no_volunteers') }} />
+              <EmptyState icon="heart" tone="green" title={{ t('teacher.people.no_volunteers') }} message={{ t('teacher.people.no_volunteers_desc') }}>
+                <Button variant="sky" class="mt-4" icon="key" href={{ url_for('teacher.teacher_dashboard') ~ '#invite-code' }}>{{ t('teacher.people.share_invite_code') }}</Button>
+              </EmptyState>
               {%- endif %}
-              <p class="people-no-match" data-empty-volunteers hidden>{{ t('teacher.people.search_no_match') }}</p>
+              <p class="people-no-match" data-empty-volunteers hidden>
+                {{ t('teacher.people.search_no_match') }}
+                <button type="button" class="people-clear-search" data-clear-search>{{ t('teacher.people.clear_search') }}</button>
+              </p>
             </div>
           </section>
         </div>
@@ -532,6 +542,14 @@
 
       drawPairLines();
     }
+
+    // A search that empties a column offers its own way out: clear the term and show everyone.
+    document.addEventListener("click", (event) => {
+      if (!event.target.closest("[data-clear-search]") || !searchInput) return;
+      searchInput.value = "";
+      applyPeopleSearch();
+      searchInput.focus();
+    });
 
     function bindSearchCombo() {
       if (!searchInput || !searchList) return;
