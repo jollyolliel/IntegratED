@@ -22,6 +22,8 @@ dependencies = [
     "posthog",
     "opentelemetry-api",
     "opentelemetry-sdk",
+    # The stdlib-logging -> OTel bridge (`LoggingHandler`); the SDK stopped shipping it in 1.46.
+    "opentelemetry-instrumentation-logging",
     # Only the HTTP exporter: the `opentelemetry-exporter-otlp` meta-package
     # also installs the gRPC one, and with it grpcio, which nothing here uses.
     "opentelemetry-exporter-otlp-proto-http",
@@ -44,8 +46,8 @@ dev = [
     "pytest-cov",
     "pytest-xdist",
     "coverage",
-    "ruff>=0.17.1",
-    "ty>=1.1.0",
+    "ruff>=0.17.7",
+    "ty>=1.4.0",
     "ast-grep-cli>=0.51.0",
     "pyyaml>=6.0.3",
     # Reference only: tests/unit/test_assignment.py checks helpers/assignment.py

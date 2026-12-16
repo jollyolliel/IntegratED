@@ -6,10 +6,11 @@ import threading
 from typing import Any
 
 # Opentelemetry imports are now assumed to be present as per pyproject.toml
-from opentelemetry import _logs as logs
-from opentelemetry.exporter.otlp.proto.http._log_exporter import OTLPLogExporter
-from opentelemetry.sdk._logs import LoggerProvider, LoggingHandler
-from opentelemetry.sdk._logs.export import BatchLogRecordProcessor
+from opentelemetry import logs
+from opentelemetry.exporter.otlp.proto.http.log_exporter import OTLPLogExporter
+from opentelemetry.instrumentation.logging.handler import LoggingHandler
+from opentelemetry.sdk.logs import LoggerProvider
+from opentelemetry.sdk.logs.export import BatchLogRecordProcessor
 
 from helpers.analytics import analytics_enabled, posthog_client
 from helpers.analytics._capture import capture_exception
