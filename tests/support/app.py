@@ -54,22 +54,25 @@ def _install_external_fakes() -> None:
 
     module_names = [
         "opentelemetry",
-        "opentelemetry._logs",
+        "opentelemetry.logs",
         "opentelemetry.sdk",
-        "opentelemetry.sdk._logs",
-        "opentelemetry.sdk._logs.export",
+        "opentelemetry.sdk.logs",
+        "opentelemetry.sdk.logs.export",
         "opentelemetry.exporter",
         "opentelemetry.exporter.otlp",
         "opentelemetry.exporter.otlp.proto",
         "opentelemetry.exporter.otlp.proto.http",
-        "opentelemetry.exporter.otlp.proto.http._log_exporter",
+        "opentelemetry.exporter.otlp.proto.http.log_exporter",
+        "opentelemetry.instrumentation",
+        "opentelemetry.instrumentation.logging",
+        "opentelemetry.instrumentation.logging.handler",
     ]
     for name in module_names:
         sys.modules.setdefault(name, types.ModuleType(name))
 
-    logs = sys.modules["opentelemetry._logs"]
+    logs = sys.modules["opentelemetry.logs"]
     logs.set_logger_provider = lambda provider: None  # ty: ignore[missing-attribute]
-    sdk_logs = sys.modules["opentelemetry.sdk._logs"]
+    sdk_logs = sys.modules["opentelemetry.sdk.logs"]
     sdk_logs.LoggerProvider = type(  # ty: ignore[missing-attribute]
         "FakeLoggerProvider",
         (),
@@ -78,12 +81,13 @@ def _install_external_fakes() -> None:
             "shutdown": lambda self: None,
         },
     )
-    sdk_logs.LoggingHandler = _NoopLoggingHandler  # ty: ignore[missing-attribute]
-    sdk_export = sys.modules["opentelemetry.sdk._logs.export"]
+    handler = sys.modules["opentelemetry.instrumentation.logging.handler"]
+    handler.LoggingHandler = _NoopLoggingHandler  # ty: ignore[missing-attribute]
+    sdk_export = sys.modules["opentelemetry.sdk.logs.export"]
     sdk_export.BatchLogRecordProcessor = type(  # ty: ignore[missing-attribute]
         "FakeBatchLogRecordProcessor", (), {"__init__": lambda self, exporter: None}
     )
-    exporter = sys.modules["opentelemetry.exporter.otlp.proto.http._log_exporter"]
+    exporter = sys.modules["opentelemetry.exporter.otlp.proto.http.log_exporter"]
     exporter.OTLPLogExporter = type(  # ty: ignore[missing-attribute]
         "FakeOTLPLogExporter", (), {"__init__": lambda self, endpoint=None: None}
     )
