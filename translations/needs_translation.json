@@ -16907,6 +16907,186 @@
         "tr",
         "uk"
       ]
+    },
+    "footer.contact": {
+      "en": "Contact",
+      "added": "2026-12-15",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "footer.nav_label": {
+      "en": "Footer",
+      "added": "2026-12-15",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "error.404_desc": {
+      "en": "The link may be out of date or have a typo, or the page may have moved.",
+      "added": "2026-12-15",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "error.try_these": {
+      "en": "Or try one of these pages:",
+      "added": "2026-12-15",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "auth.forgot_password_hint": {
+      "en": "Forgot your password? Your teacher can reset it for you.",
+      "added": "2026-12-15",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "settings.saving": {
+      "en": "Saving…",
+      "added": "2026-12-15",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "teacher.people.no_learners_desc": {
+      "en": "Learners join with your school's invite code. Once they sign up they appear here, ready to match.",
+      "added": "2026-12-15",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "teacher.people.no_volunteers_desc": {
+      "en": "Volunteers join with the same invite code. Once they sign up they appear here.",
+      "added": "2026-12-15",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "teacher.people.share_invite_code": {
+      "en": "Share your invite code",
+      "added": "2026-12-15",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "teacher.people.clear_search": {
+      "en": "Clear search",
+      "added": "2026-12-15",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
     }
   }
 }

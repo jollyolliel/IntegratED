@@ -27,7 +27,9 @@
     "privacy": "Privacy",
     "about": "About",
     "donate": "Donate",
-    "news": "News"
+    "news": "News",
+    "contact": "Contact",
+    "nav_label": "Footer"
   },
   "lang": {
     "selector_label": "Language",
@@ -274,7 +276,8 @@
     "first_time_teacher": "Teachers: nothing to set up. Just sign in with Google.",
     "or": "or",
     "show_password": "Show password",
-    "password_spaces_hint": "No spaces allowed."
+    "password_spaces_hint": "No spaces allowed.",
+    "forgot_password_hint": "Forgot your password? Your teacher can reset it for you."
   },
   "about": {
     "heading": "About IntegratED",
@@ -980,7 +983,11 @@
       "spread_demo_best": "A strong pair takes a second learner while another volunteer waits.",
       "priorities_relative_note": "Importance is relative — raising everything is the same as raising nothing.",
       "priorities_badge": "Auto-Match",
-      "spread_demo_mixed": "A close call: a strong enough pair stacks, an ordinary one spreads."
+      "spread_demo_mixed": "A close call: a strong enough pair stacks, an ordinary one spreads.",
+      "no_learners_desc": "Learners join with your school's invite code. Once they sign up they appear here, ready to match.",
+      "no_volunteers_desc": "Volunteers join with the same invite code. Once they sign up they appear here.",
+      "share_invite_code": "Share your invite code",
+      "clear_search": "Clear search"
     },
     "attendance": {
       "title": "Take Attendance - IntegratED",
@@ -1696,7 +1703,8 @@
     "delete_hint": "Type the word DELETE in all caps to confirm.",
     "redo_survey_link": "Redo Survey",
     "section_personalization": "Personalization",
-    "section_personalization_description": "Update the survey answers used to personalize your experience and matches."
+    "section_personalization_description": "Update the survey answers used to personalize your experience and matches.",
+    "saving": "Saving…"
   },
   "terms": {
     "page_title": "Terms of Use"
@@ -1713,7 +1721,9 @@
     "404_title": "Page Not Found",
     "500_title": "Server Error",
     "generic_title": "Something Went Wrong",
-    "persistent_help": "If this keeps happening, please let us know."
+    "persistent_help": "If this keeps happening, please let us know.",
+    "404_desc": "The link may be out of date or have a typo, or the page may have moved.",
+    "try_these": "Or try one of these pages:"
   },
   "gamification": {
     "achievement_unlocked": "Achievement Unlocked"

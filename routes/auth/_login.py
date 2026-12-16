@@ -25,6 +25,8 @@ def login():
     across tables; stricter 10/min limit (vs. the blueprint's 20/min) is a brute-force
     guard on the password check itself. Whitespace around either credential is
     ignored (`clean_credential`, issue #176).
+    A failed attempt keeps the username in the session for the next page load
+    only, so the learner retypes just the password.
     """
     if request.method == "POST":
         username = clean_credential(request.form.get("username"))
@@ -37,6 +39,7 @@ def login():
                 "Wrong username or password. Teachers and volunteers: use Sign in with Google.",
                 "error",
             )
+            session["login_username"] = username
             capture_event(
                 None,
                 "auth_login_failed",
@@ -44,6 +47,7 @@ def login():
             )
             return redirect(url_for("auth.login"))
 
+        session.pop("login_username", None)
         sign_in(db_user)
         capture_event(
             str(db_user.id),
@@ -57,7 +61,7 @@ def login():
 
         return redirect(dashboard_url(db_user))
 
-    return render_template("@pages/login.jx")
+    return render_template("@pages/login.jx", kept_username=session.pop("login_username", ""))
 
 
 @auth_bp.route("/logout")

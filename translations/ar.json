@@ -27,7 +27,9 @@
     "privacy": "الخصوصية",
     "about": "حول",
     "donate": "تبرع",
-    "news": "الأخبار"
+    "news": "الأخبار",
+    "contact": "Contact",
+    "nav_label": "Footer"
   },
   "lang": {
     "selector_label": "اللغة",
@@ -274,7 +276,8 @@
     "first_time_teacher": "Teachers: nothing to set up. Just sign in with Google.",
     "or": "or",
     "show_password": "Show password",
-    "password_spaces_hint": "No spaces allowed."
+    "password_spaces_hint": "No spaces allowed.",
+    "forgot_password_hint": "Forgot your password? Your teacher can reset it for you."
   },
   "about": {
     "heading": "حول المتكاملة",
@@ -986,7 +989,11 @@
       "preview_col_learner": "المتعلّم",
       "preview_col_volunteer": "المتطوع",
       "preview_col_match": "التوافق",
-      "preview_blocked": "أصلح الصفوف المعلّمة بالأحمر أولًا."
+      "preview_blocked": "أصلح الصفوف المعلّمة بالأحمر أولًا.",
+      "no_learners_desc": "Learners join with your school's invite code. Once they sign up they appear here, ready to match.",
+      "no_volunteers_desc": "Volunteers join with the same invite code. Once they sign up they appear here.",
+      "share_invite_code": "Share your invite code",
+      "clear_search": "Clear search"
     },
     "attendance": {
       "title": "خذ الحضور - متكامل",
@@ -1771,7 +1778,9 @@
     "404_title": "لم يتم العثور على الصفحة",
     "500_title": "خطأ في الخادم",
     "generic_title": "حدث خطأ ما",
-    "persistent_help": "إذا استمر هذا الأمر، فيرجى إخبارنا بذلك."
+    "persistent_help": "إذا استمر هذا الأمر، فيرجى إخبارنا بذلك.",
+    "404_desc": "The link may be out of date or have a typo, or the page may have moved.",
+    "try_these": "Or try one of these pages:"
   },
   "settings": {
     "page_title": "إعدادات الحساب",
@@ -1802,7 +1811,8 @@
     "delete_hint": "اكتب كلمة DELETE بالأحرف الكبيرة للتأكيد.",
     "redo_survey_link": "إعادة الاستبيان",
     "section_personalization": "التخصيص",
-    "section_personalization_description": "قم بتحديث إجابات الاستطلاع المستخدمة لتخصيص تجربتك ومطابقاتك."
+    "section_personalization_description": "قم بتحديث إجابات الاستطلاع المستخدمة لتخصيص تجربتك ومطابقاتك.",
+    "saving": "Saving…"
   },
   "terms": {
     "page_title": "شروط الاستخدام"

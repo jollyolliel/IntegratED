@@ -124,7 +124,9 @@ mirror, and screen readers announce them unpredictably.
 - **Generous, consistent spacing** — the same gaps between sibling cards,
   section badges above major headings, `<PageHeader>` at the top.
 - **Empty, loading and error states are designed**, not left blank:
-  `<EmptyState>` with a friendly line, a disabled button with the reason
+  `<EmptyState>` with a friendly line (a zero state a first-time user meets
+  adds an `icon`, a `title` and the next-step action; a no-results state
+  offers a way to clear the search), a disabled button with the reason
   nearby, a skeleton or spinner only where a fetch is genuinely slow.
 - **Illustration over decoration**: the real art in `static/svg/` and
   `static/img/` (public, not login-gated) carries personality better than

@@ -205,10 +205,27 @@ def test_empty_state_shows_its_message(render_jx):
     assert box.all_text == "Nothing yet"
 
 
-def test_empty_state_content_replaces_the_message(render_jx):
-    html = render_jx(_imports("EmptyState") + '<EmptyState message="unused"><p>Custom</p></EmptyState>')
+def test_empty_state_content_follows_the_message(render_jx):
+    html = render_jx(_imports("EmptyState") + '<EmptyState message="Nothing yet"><a href="/new">Add one</a></EmptyState>')
+    box = parse(html).find("div", "empty-state")
+
+    assert box.all_text == "Nothing yet Add one"
+    assert box.find("a").attrs["href"] == "/new"
+
+
+def test_empty_state_content_alone_is_the_whole_body(render_jx):
+    html = render_jx(_imports("EmptyState") + '<EmptyState><p>Custom</p></EmptyState>')
 
     assert parse(html).find("div").all_text == "Custom"
+
+
+def test_an_empty_state_with_an_icon_and_title_names_what_is_missing(render_jx):
+    html = render_jx(_imports("EmptyState") + '<EmptyState icon="user-group" title="No learners yet" message="They join with a code." />')
+    box = parse(html).find("div", "empty-state")
+
+    assert box.find_all("svg")
+    assert box.find("h3").all_text == "No learners yet"
+    assert box.find("p").all_text == "They join with a code."
 
 
 # ── Badge ────────────────────────────────────────────────────────────

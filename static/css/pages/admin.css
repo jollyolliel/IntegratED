@@ -71,6 +71,8 @@
    the filter silently does nothing. Same trap as .att-hidden on table rows. */
 .people-item[hidden], .people-no-match[hidden] { display: none; }
 .people-no-match { font-size: 0.85rem; font-style: italic; color: var(--color-ink-faint); padding: 8px 2px; }
+.people-clear-search { margin-inline-start: 6px; font-style: normal; font-weight: 700; color: var(--color-primary); text-decoration: underline; text-underline-offset: 2px; }
+.people-clear-search:hover { color: var(--color-primary-dark); }
 
 /* pages/teacher/people.jx — the roster is two columns and the pairing is the line
    drawn between them, so there is no third list repeating both sides. The SVG

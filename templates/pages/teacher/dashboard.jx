@@ -30,7 +30,7 @@
       <StatTile tone="rose" icon="exclamation-triangle" label={{ t('teacher.dashboard.unmatched_learners') }} value={{ unmatched_learners | length }} />
     </div>
 
-    <div class="mb-8">
+    <div id="invite-code" class="mb-8 scroll-mt-24">
       <SectionBadge>{{ t('teacher.invite_code_card_title') }}</SectionBadge>
       {%- if invite_code %}
       <Card tone="green" class="p-6 mt-3 flex flex-col md:flex-row items-start md:items-center gap-4 justify-between">

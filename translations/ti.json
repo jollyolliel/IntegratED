@@ -27,7 +27,9 @@
     "privacy": "ኩናት",
     "about": "ብዛዕባ",
     "donate": "ሃብ",
-    "news": "ዜና"
+    "news": "ዜና",
+    "contact": "Contact",
+    "nav_label": "Footer"
   },
   "lang": {
     "selector_label": "ቋንቋ",
@@ -274,7 +276,8 @@
     "first_time_teacher": "Teachers: nothing to set up. Just sign in with Google.",
     "or": "or",
     "show_password": "Show password",
-    "password_spaces_hint": "No spaces allowed."
+    "password_spaces_hint": "No spaces allowed.",
+    "forgot_password_hint": "Forgot your password? Your teacher can reset it for you."
   },
   "about": {
     "heading": "ብዛዕባ IntegratED",
@@ -987,7 +990,11 @@
       "preview_col_learner": "ተማሃሪ",
       "preview_col_volunteer": "ሓጋዚ",
       "preview_col_match": "ጥምረት",
-      "preview_blocked": "ቀዳማይ ብቀይሒ ዝተምልክተ ዋልታታት ኣስተኻኽል።"
+      "preview_blocked": "ቀዳማይ ብቀይሒ ዝተምልክተ ዋልታታት ኣስተኻኽል።",
+      "no_learners_desc": "Learners join with your school's invite code. Once they sign up they appear here, ready to match.",
+      "no_volunteers_desc": "Volunteers join with the same invite code. Once they sign up they appear here.",
+      "share_invite_code": "Share your invite code",
+      "clear_search": "Clear search"
     },
     "attendance": {
       "title": "ምስትብዳር ተመዝግብ - IntegratED",
@@ -1772,7 +1779,9 @@
     "404_title": "ገጽ የለን",
     "500_title": "ጌጋ ሰርቨር",
     "generic_title": "ሓደ ጌጋ ኣጋጢሙ",
-    "persistent_help": "እዚ ደጋጊሙ እንተ ዘሎ፡ ንዓና ሓበሩና።"
+    "persistent_help": "እዚ ደጋጊሙ እንተ ዘሎ፡ ንዓና ሓበሩና።",
+    "404_desc": "The link may be out of date or have a typo, or the page may have moved.",
+    "try_these": "Or try one of these pages:"
   },
   "settings": {
     "page_title": "ቅንብራት ሕሳብ",
@@ -1803,7 +1812,8 @@
     "delete_hint": "ንምርግጋጽ DELETE ዝብል ቃል ብዓቢይ ፊደላት ጸሓፍ።",
     "redo_survey_link": "መጽናዕቲ ደጊምካ ግበር",
     "section_personalization": "ብፍላይ ምምሕያሽ",
-    "section_personalization_description": "ተመክሮኻን ምትእስሳርካን ንምምሕያሽ ዝጥቀመሉ ናይ መጽናዕቲ መልስታት ሓድስ።"
+    "section_personalization_description": "ተመክሮኻን ምትእስሳርካን ንምምሕያሽ ዝጥቀመሉ ናይ መጽናዕቲ መልስታት ሓድስ።",
+    "saving": "Saving…"
   },
   "terms": {
     "page_title": "ውዕል ኣጠቓቕማ"

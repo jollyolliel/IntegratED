@@ -354,7 +354,10 @@
           <section id="EmptyState" data-component="EmptyState" class="scroll-mt-24 space-y-4">
             <h3 class="{{ heading }}">EmptyState</h3>
             <EmptyState message="No worksheets yet." />
-            <EmptyState><p class="font-semibold text-ink-muted">Custom content</p><p class="text-sm text-ink-faint">replaces the message.</p></EmptyState>
+            <EmptyState><p class="font-semibold text-ink-muted">Custom content</p><p class="text-sm text-ink-faint">stands alone when there is no message.</p></EmptyState>
+            <EmptyState icon="user-group" title="No learners yet" message="icon + title + message, then an action as content.">
+              <Button variant="sky" class="mt-4" icon="key" href="#EmptyState">Share your invite code</Button>
+            </EmptyState>
           </section>
 
           <section id="PageHeader" data-component="PageHeader" class="scroll-mt-24 space-y-4">

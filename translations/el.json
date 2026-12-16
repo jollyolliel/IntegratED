@@ -27,7 +27,9 @@
     "privacy": "Απόρρητο",
     "about": "Σχετικά με",
     "donate": "Δωρεά",
-    "news": "Νέα"
+    "news": "Νέα",
+    "contact": "Contact",
+    "nav_label": "Footer"
   },
   "lang": {
     "selector_label": "Γλώσσα",
@@ -274,7 +276,8 @@
     "first_time_teacher": "Teachers: nothing to set up. Just sign in with Google.",
     "or": "or",
     "show_password": "Show password",
-    "password_spaces_hint": "No spaces allowed."
+    "password_spaces_hint": "No spaces allowed.",
+    "forgot_password_hint": "Forgot your password? Your teacher can reset it for you."
   },
   "about": {
     "heading": "Σχετικά με το Integrated",
@@ -990,7 +993,11 @@
       "preview_col_learner": "Μαθητής",
       "preview_col_volunteer": "Εθελοντής",
       "preview_col_match": "Αντιστοίχιση",
-      "preview_blocked": "Διορθώστε πρώτα τις γραμμές με κόκκινο χρώμα."
+      "preview_blocked": "Διορθώστε πρώτα τις γραμμές με κόκκινο χρώμα.",
+      "no_learners_desc": "Learners join with your school's invite code. Once they sign up they appear here, ready to match.",
+      "no_volunteers_desc": "Volunteers join with the same invite code. Once they sign up they appear here.",
+      "share_invite_code": "Share your invite code",
+      "clear_search": "Clear search"
     },
     "attendance": {
       "title": "Πάρτε Παρακολούθηση - Ενσωματωμένο",
@@ -1791,7 +1798,8 @@
     "delete_hint": "Πληκτρολογήστε τη λέξη ΔΙΑΓΡΑΦΗ με όλα τα κεφαλαία για επιβεβαίωση.",
     "redo_survey_link": "Επανάληψη έρευνας",
     "section_personalization": "Εξατομίκευση",
-    "section_personalization_description": "Ενημερώστε τις απαντήσεις της έρευνας που χρησιμοποιούνται για την εξατομίκευση της εμπειρίας και των αντιστοιχιών σας."
+    "section_personalization_description": "Ενημερώστε τις απαντήσεις της έρευνας που χρησιμοποιούνται για την εξατομίκευση της εμπειρίας και των αντιστοιχιών σας.",
+    "saving": "Saving…"
   },
   "terms": {
     "page_title": "Όροι Χρήσης"
@@ -1808,7 +1816,9 @@
     "404_title": "Η σελίδα δεν βρέθηκε",
     "500_title": "Σφάλμα διακομιστή",
     "generic_title": "Κάτι πήγε στραβά",
-    "persistent_help": "Εάν αυτό συνεχίσει να συμβαίνει, ενημερώστε μας."
+    "persistent_help": "Εάν αυτό συνεχίσει να συμβαίνει, ενημερώστε μας.",
+    "404_desc": "The link may be out of date or have a typo, or the page may have moved.",
+    "try_these": "Or try one of these pages:"
   },
   "gamification": {
     "achievement_unlocked": "Το επίτευγμα ξεκλείδωτο"

@@ -1,6 +1,7 @@
 {#- The styled error page the app's error handler renders for a browser (main.py), and the dev
     `/error` route renders bare: an icon for the code, the code, its title and message, then the
-    way back or home. -#}
+    way back or home. A 404 also says why the page may be missing and offers a few public pages to
+    go to instead; the help line links the contact email when the deploy sets one. -#}
 {#import "@components/shell/page.jx" as Page #}
 {#import "@components/base/icon.jx" as Icon #}
 {#import "@components/shell/main.jx" as Main #}
@@ -28,6 +29,9 @@
 
         <p class="text-ink-muted text-base leading-relaxed mb-8">
           {{ error_message if error_message else t('error.generic') }}
+          {%- if error_code == 404 or not error_code %}
+          {{ t('error.404_desc') }}
+          {%- endif %}
         </p>
 
         <div class="flex flex-col sm:flex-row gap-3 justify-center">
@@ -40,10 +44,25 @@
             {{ t('error.go_home') }}
           </a>
         </div>
+
+        {%- if error_code == 404 or not error_code %}
+        <nav aria-labelledby="error-suggestions" class="mt-8 pt-6 border-t-2 border-rose-100">
+          <p id="error-suggestions" class="text-sm font-semibold text-ink-muted mb-3">{{ t('error.try_these') }}</p>
+          <ul class="flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm font-semibold">
+            <li><a href="{{ url_for('base.about') }}" class="text-primary hover:underline">{{ t('nav.about') }}</a></li>
+            <li><a href="{{ url_for('base.schools') }}" class="text-primary hover:underline">{{ t('nav.schools') }}</a></li>
+            <li><a href="{{ url_for('base.articles_list') }}" class="text-primary hover:underline">{{ t('nav.news') }}</a></li>
+            <li><a href="{{ url_for('base.donations') }}" class="text-primary hover:underline">{{ t('nav.donations') }}</a></li>
+          </ul>
+        </nav>
+        {%- endif %}
       </div>
 
       <p class="mt-6 text-xs text-ink-faint">
         {{ t('error.persistent_help') }}
+        {%- if contact_email %}
+        <a href="mailto:{{ contact_email }}" class="font-semibold text-primary hover:underline">{{ contact_email }}</a>
+        {%- endif %}
       </p>
     </div>
   </Main>
