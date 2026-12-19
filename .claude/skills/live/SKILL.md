@@ -1,6 +1,7 @@
 ---
 name: live
-description: Live variant mode for this app's pages. Use when a message starts with "/live"
+description: >-
+  Live variant mode for this app's pages. Use when a message starts with "/live"
   (pasted from the IntegratED Live Chrome extension: new, insert, refine, apply, accept, discard,
   text, note) or when the user asks for N variants or alternatives of an element on a page.
 argument-hint: "[new|insert|refine|apply|accept|discard|text|note] …  or  [n] [direction] variants of [element] on [path]"
