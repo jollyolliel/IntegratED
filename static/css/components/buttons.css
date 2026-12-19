@@ -19,7 +19,7 @@
   background: var(--btn-bg); color: var(--btn-fg);
   border: var(--clay-border-width) solid var(--btn-border); border-radius: var(--radius-btn);
   box-shadow: var(--btn-offset) var(--btn-offset) 0 var(--btn-shadow, transparent);
-  transition: transform 150ms ease-out, box-shadow 150ms ease-out, background 150ms, border-color 150ms, color 150ms;
+  transition: transform 150ms ease-out, box-shadow 150ms ease-out, background 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out;
   text-decoration: none; cursor: pointer;
   /* An <a> and a <button> with the same classes measure the same. */
   text-align: center; appearance: none;
@@ -101,7 +101,7 @@
   background: white; color: var(--color-ink-heading);
   border: 2px solid var(--color-sky-200); border-radius: 16px;
   box-shadow: 3px 3px 0 var(--color-sky-200);
-  transition: transform 150ms ease-out, box-shadow 150ms ease-out, border-color 150ms;
+  transition: transform 150ms ease-out, box-shadow 150ms ease-out, border-color 150ms ease-out;
   text-decoration: none; cursor: pointer;
 }
 .btn-google:hover  { border-color: var(--color-primary); box-shadow: 4.5px 4.5px 0 var(--color-primary); transform: translate(-1.5px,-1.5px); }
@@ -116,7 +116,7 @@
   background: white; color: var(--color-ink-muted);
   border: 2.5px solid var(--color-line); border-radius: 12px;
   box-shadow: 2px 2px 0 var(--color-line);
-  transition: transform 150ms ease-out, box-shadow 150ms ease-out, border-color 150ms, background 150ms, color 150ms;
+  transition: transform 150ms ease-out, box-shadow 150ms ease-out, border-color 150ms ease-out, background 150ms ease-out, color 150ms ease-out;
   cursor: pointer;
 }
 .btn-lang:hover {
@@ -143,7 +143,7 @@
   display: flex; align-items: center; justify-content: center;
   cursor: pointer; flex-shrink: 0;
   box-shadow: calc(var(--ap-unit) * 2) calc(var(--ap-unit) * 2) 0 var(--color-primary-dark);
-  transition: transform 150ms, box-shadow 150ms;
+  transition: transform 150ms ease-out, box-shadow 150ms ease-out;
 }
 .audio-play-btn:hover  {
   transform: translate(calc(var(--ap-unit) * -1), calc(var(--ap-unit) * -1));

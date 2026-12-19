@@ -50,7 +50,7 @@
     color: var(--color-ink-heading);
     border: 2.5px solid var(--mc-edge);
     border-radius: 14px;
-    box-shadow: 3px 3px 0 var(--mc-edge);
+    box-shadow: var(--clay-offset) var(--clay-offset) 0 var(--mc-edge);
     font-size: 0.95rem;
     font-weight: 600;
     cursor: pointer;
@@ -58,20 +58,21 @@
     transition:
       transform 150ms ease-out,
       box-shadow 150ms ease-out,
-      border-color 150ms,
-      background 150ms;
+      border-color 150ms ease-out,
+      background 150ms ease-out;
   }
-  /* Clay motion: lift 1.5px and deepen the shadow 3px -> 5px on hover, then
-     sink 1.5px and flatten it to 1px on press. Same offsets as .btn-lang. */
+  /* Clay motion, derived from the geometry tokens so the shadow edge stays put:
+     hover lifts by --clay-lift and the shadow grows by the same amount; press
+     sinks by --clay-press and the shadow shrinks by the same amount. */
   .mc-option:hover:not(:disabled) {
-    transform: translate(-1.5px, -1.5px);
-    box-shadow: 5px 5px 0 var(--mc-edge-hi);
+    transform: translate(calc(-1 * var(--clay-lift)), calc(-1 * var(--clay-lift)));
+    box-shadow: calc(var(--clay-offset) + var(--clay-lift)) calc(var(--clay-offset) + var(--clay-lift)) 0 var(--mc-edge-hi);
     border-color: var(--mc-edge-hi);
     background: var(--mc-fill-hi);
   }
   .mc-option:active:not(:disabled) {
-    transform: translate(1.5px, 1.5px);
-    box-shadow: 1px 1px 0 var(--mc-edge-hi);
+    transform: translate(var(--clay-press), var(--clay-press));
+    box-shadow: calc(var(--clay-offset) - var(--clay-press)) calc(var(--clay-offset) - var(--clay-press)) 0 var(--mc-edge-hi);
     border-color: var(--mc-edge-hi);
     background: var(--mc-fill-press);
   }
