@@ -58,6 +58,9 @@ usually needs one file, not the folder.
   `deploy:skip` when a redeploy is pointless, and risk and merge order under
   the template's *Triage* heading. The `triage` check blocks the merge until
   the label is there (`docs/operations/ci-and-releases.md#triage`).
+- Opening a PR or an issue → give it the correct labels before finishing.
+  Never leave one unlabelled or guess: PRs get the labels above, issues get
+  one of the triage labels listed under *Issue tracker*.
 - A change that makes a sentence in `docs/` or `.claude/rules/` false → fix
   that sentence in the same response. Adding new doc prose is a judgment call:
   `docs/README.md` says what belongs.
