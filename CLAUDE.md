@@ -61,6 +61,10 @@ usually needs one file, not the folder.
 - Opening a PR or an issue → give it the correct labels before finishing.
   Never leave one unlabelled or guess: PRs get the labels above, issues get
   one of the triage labels listed under *Issue tracker*.
+- PR with UI changes → also get a preview URL and open it. Put a `preview`
+  block in the PR description listing the changed pages, comment `/preview`,
+  then open the link it replies with and check the pages
+  (`docs/operations/previews.md`).
 - A change that makes a sentence in `docs/` or `.claude/rules/` false → fix
   that sentence in the same response. Adding new doc prose is a judgment call:
   `docs/README.md` says what belongs.
