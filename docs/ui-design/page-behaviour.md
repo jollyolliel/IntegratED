@@ -117,9 +117,12 @@ batch number never does.
 - Each role's links sit in `.nav-links-group` in `header.jx`, as `<NavLink
   variant="bar">` (desktop) plus `<NavLink variant="menu">` (mobile menu) —
   a new link needs both.
-- Links that would wrap fold into a "More" menu by measuring each label, so
-  long translations are handled. Change the group, never add breakpoint
-  hacks.
+- Links never wrap. When the bar overflows its box they fold, last first,
+  into a "More" menu; if one link plus "More" still doesn't fit, `<header>`
+  gets `data-nav-compact` and the mobile bar and menu replace the desktop
+  bar. A `ResizeObserver` on the nav drives it (the docked assistant panel
+  narrows the page without a window resize). Change the group, never add
+  breakpoint hacks.
 - The mobile menu, like the assistant panel, opens by toggling `.open`; the
   `hidden` attribute would skip its animation.
 

@@ -64,6 +64,7 @@
 .nav-link-active,
 .nav-link-inactive {
   position: relative;
+  white-space: nowrap;
 }
 .nav-link-active::after,
 .nav-link-inactive::after {
@@ -208,3 +209,9 @@
 #lang-menu-mobile button:active {
   background-color: var(--color-sky-100);
 }
+
+/* Compact nav: header.jx sets [data-nav-compact] on <header> when even one link plus
+   "More" overflows the bar, and swaps the desktop bar for the mobile bar and menu. */
+header[data-nav-compact] .nav-desktop { display: none !important; }
+header[data-nav-compact] .nav-mobile-bar { display: flex !important; }
+header[data-nav-compact] .nav-mobile-menu { display: block !important; }

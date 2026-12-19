@@ -369,6 +369,7 @@ COMPONENTS: dict[str, Spec] = {
         file="templates/components/shell/header.jx",
         classes=frozenset({
             "logo-group", "logo-icon", "nav-logo-font", "mobile-menu", "nav-more-btn", "nav-more-menu",
+            "nav-desktop", "nav-mobile-bar", "nav-mobile-menu",
             # The confirm modal (window.confirmDelete).
             "confirm-modal-overlay", "confirm-modal-icon", "confirm-modal-message",
             "confirm-modal-checkbox-row", "confirm-modal-actions",
