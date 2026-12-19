@@ -10,6 +10,8 @@
       never adds time *before* the request. The page then navigates, or reveals its result and
       calls `JourneyLoader.hide()`.
     - A failed request hides the loader and rejects, so the page shows its usual error.
+    While it works, a ring spins round the scene's disc and three dots bounce under the line; the
+    payoff turns the ring green and sends it out once.
     `step` is the stop being finished. Styles: `static/css/components/journey.css`. -#}
 {#import "@components/journey_scene.jx" as JourneyScene #}
 {#import "@components/base/icon.jx" as Icon #}
@@ -18,12 +20,14 @@
 {%- set next = t('journey.next', step=t('auth.steps.' ~ keys[step])) if step < total else t('journey.finished') -%}
 <div {{ attrs.render(class="journey-loader") }} hidden data-journey-loader data-scene="{{ scene }}" data-done="{{ done }}" data-next="{{ next }}">
   <div class="journey-panel">
-    <div class="journey-stage">
-      <JourneyScene name={{ scene }} class="journey-art" />
+    <div class="journey-ring" aria-hidden="true">
+      <div class="journey-stage">
+        <JourneyScene name={{ scene }} class="journey-art" />
+      </div>
     </div>
     <div class="journey-status" role="status" aria-live="polite">
       <p class="journey-title display-font" dir="auto">{{ working }}</p>
-      <p class="journey-sub" dir="auto"></p>
+      <p class="journey-sub" dir="auto"><span class="journey-dots" aria-hidden="true"><span></span><span></span><span></span></span></p>
     </div>
     <ol class="journey-track" aria-hidden="true">
       {%- for key in keys %}

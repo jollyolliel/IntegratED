@@ -209,6 +209,19 @@ def test_journey_loader_is_a_hidden_overlay_announcing_its_working_line(render_j
     assert "window.JourneyLoader" in html
 
 
+def test_journey_loader_rings_its_stage_and_shows_working_dots_screen_readers_skip(render_jx):
+    overlay = parse(
+        render_jx(_imports("JourneyLoader") + '<JourneyLoader scene="quiz" step={{ 3 }} working="Looking" />')
+    ).find("div", "journey-loader")
+
+    ring = overlay.find(None, "journey-ring")
+    assert ring.attrs["aria-hidden"] == "true"
+    assert ring.find(None, "journey-stage").find("svg", "journey-scene-quiz")
+    dots = overlay.find(None, "journey-status").find(None, "journey-dots")
+    assert dots.attrs["aria-hidden"] == "true"
+    assert len(dots.find_all("span")) == 3
+
+
 def test_journey_loader_tracks_the_step_it_is_finishing_as_current(render_jx):
     track = parse(render_jx(_imports("JourneyLoader") + '<JourneyLoader scene="quiz" step={{ 2 }} working="Saving" />')).find(
         "ol", "journey-track"

@@ -281,8 +281,8 @@ COMPONENTS: dict[str, Spec] = {
     "JourneyLoader": Spec(
         file="templates/components/journey_loader.jx",
         classes=frozenset({
-            "journey-loader", "is-working", "is-done", "is-leaving", "journey-panel", "journey-stage", "journey-art", "journey-status", "journey-title",
-            "journey-sub", "journey-track", "journey-stop", "journey-done", "journey-just", "journey-current", "journey-upcoming",
+            "journey-loader", "is-working", "is-done", "is-leaving", "journey-panel", "journey-ring", "journey-stage", "journey-art", "journey-status", "journey-title",
+            "journey-sub", "journey-dots", "journey-track", "journey-stop", "journey-done", "journey-just", "journey-current", "journey-upcoming",
             "journey-link", "journey-link-fill", "journey-dot", "journey-num", "journey-tick", "journey-name",
         }),
     ),
