@@ -36,8 +36,8 @@
 .journey-ring::after { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; }
 .journey-ring::before {
   background: conic-gradient(from 0deg, transparent 0 55%, var(--color-primary) 100%);
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
-  mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), var(--color-primary) calc(100% - 5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 6px), var(--color-primary) calc(100% - 5px));
   opacity: 0;
 }
 .journey-ring::after { border: 3px solid var(--color-green-500); opacity: 0; }
