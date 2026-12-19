@@ -7,9 +7,14 @@
       least 1.8s have passed, then its payoff with the `done` line (`opts.done` overrides it, as a
       string or a function of the result), the finished stop ticks and the next one lights up.
     - 1.2s later `run` resolves with the result, so the whole hand-over takes at least 3s and
-      never adds time *before* the request. The page then navigates, or reveals its result and
-      calls `JourneyLoader.hide()`.
+      never adds time *before* the request. The page then navigates, or calls
+      `JourneyLoader.hide(reveal)` with a function that shows its result: the loader's text fades
+      before the result fades in, and the scene glides into the result's own `<JourneyScene>` when
+      that one carries `data-journey-target` (a View Transition; elsewhere, or with reduced motion,
+      a plain fade).
     - A failed request hides the loader and rejects, so the page shows its usual error.
+    While it works, a ring spins round the scene's disc and three dots bounce under the line; the
+    payoff turns the ring green and sends it out once.
     `step` is the stop being finished. Styles: `static/css/components/journey.css`. -#}
 {#import "@components/journey_scene.jx" as JourneyScene #}
 {#import "@components/base/icon.jx" as Icon #}
@@ -18,12 +23,14 @@
 {%- set next = t('journey.next', step=t('auth.steps.' ~ keys[step])) if step < total else t('journey.finished') -%}
 <div {{ attrs.render(class="journey-loader") }} hidden data-journey-loader data-scene="{{ scene }}" data-done="{{ done }}" data-next="{{ next }}">
   <div class="journey-panel">
-    <div class="journey-stage">
-      <JourneyScene name={{ scene }} class="journey-art" />
+    <div class="journey-ring" aria-hidden="true">
+      <div class="journey-stage">
+        <JourneyScene name={{ scene }} class="journey-art" />
+      </div>
     </div>
     <div class="journey-status" role="status" aria-live="polite">
       <p class="journey-title display-font" dir="auto">{{ working }}</p>
-      <p class="journey-sub" dir="auto"></p>
+      <p class="journey-sub" dir="auto"><span class="journey-dots" aria-hidden="true"><span></span><span></span><span></span></span></p>
     </div>
     <ol class="journey-track" aria-hidden="true">
       {%- for key in keys %}
@@ -50,6 +57,7 @@
     var WORK_MS = 1800;
     var DONE_MS = 1200;
     var LEAVE_MS = 250;
+    var CLEAR_MS = 160;
     var inerted = [];
     var pristine = null;
 
@@ -76,7 +84,7 @@
       if (!loader) return;
       if (pristine !== null) loader.innerHTML = pristine;
       loader.hidden = true;
-      loader.classList.remove("is-working", "is-done", "is-leaving");
+      loader.classList.remove("is-working", "is-done", "is-leaving", "is-clearing", "is-handing-over");
     }
 
     function finish(loader, doneText) {
@@ -123,9 +131,36 @@
       return result;
     }
 
-    async function hide() {
+    // `reveal` (optional) shows the page's result. Run inside a View Transition, the loader's scene
+    // and the result's `data-journey-target` scene share a name, so the browser glides one into the
+    // other while the rest cross-fades (styles in journey.css, scoped by `html.journey-vt`).
+    async function hide(reveal) {
       var loader = find();
-      if (!loader || loader.hidden) return;
+      if (!loader || loader.hidden) {
+        if (reveal) reveal();
+        return;
+      }
+      var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reveal && document.startViewTransition && !calm) {
+        var root = document.documentElement;
+        loader.classList.add("is-handing-over");
+        root.classList.add("journey-vt");
+        var transition = document.startViewTransition(function () {
+          reveal();
+          reset(loader);
+        });
+        try {
+          await transition.finished;
+        } catch (err) {
+          // A skipped transition has still run the swap; nothing to undo.
+        }
+        root.classList.remove("journey-vt");
+        return;
+      }
+      // Clear the loader's own content first, so its text never shows through the result's.
+      loader.classList.add("is-clearing");
+      await wait(CLEAR_MS);
+      if (reveal) reveal();
       loader.classList.add("is-leaving");
       await wait(LEAVE_MS);
       reset(loader);

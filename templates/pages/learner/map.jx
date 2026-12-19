@@ -1,6 +1,7 @@
 {#- The placement (MAP) test: one question at a time from /api/map/question (multiple choice or
     an open answer, with optional audio). The last answer hands over through the sign-up journey's
-    loader ("looking at your answers" → the pin drops) to the completion card, which leads with the
+    loader ("looking at your answers" → the pin drops), whose scene then glides into the completion
+    card's; the card leads with the
     recommended course and its first topic when the result has one. -#}
 {#import "@components/shell/page.jx" as Page #}
 {#import "@components/audio_button.jx" as AudioButton #}
@@ -62,16 +63,17 @@
 
       <div id="completion-state" class="hidden text-center py-16 space-y-8 max-w-md mx-auto w-full">
         <Card class="text-center">
-          <JourneyScene name="quiz" class="w-28 h-28 mx-auto mb-4" />
-          <h2 class="display-font text-3xl font-extrabold text-sky-950 mb-3">{{ t('learner.map.complete_title') }}</h2>
-          <p class="text-sky-400 leading-relaxed mb-6">
+          {#- The loader's scene glides into this one (data-journey-target); the rest rises in after it. -#}
+          <JourneyScene name="quiz" data-journey-target class="w-28 h-28 mx-auto mb-4" />
+          <h2 class="map-rise display-font text-3xl font-extrabold text-sky-950 mb-3" style="--rise: 0">{{ t('learner.map.complete_title') }}</h2>
+          <p class="map-rise text-sky-400 leading-relaxed mb-6" style="--rise: 1">
             {{ t('learner.map.complete_subtitle') }}
           </p>
 
           {#- Recommended starting topic (filled in from the result): the same shape as
               #nextLessonCard in components/completion_overlay.jx — label, one clickable topic
               card, an OR divider, then the secondary dashboard link. -#}
-          <div id="recommendation-section" class="hidden space-y-3 text-start mb-6">
+          <div id="recommendation-section" class="map-rise hidden space-y-3 text-start mb-6" style="--rise: 2">
             <p class="text-xs font-bold uppercase tracking-widest text-accent-dark">{{ t('learner.map.recommend_label') }}</p>
 
             <Card tone="green" href="#" id="recommendation-start-btn" class="!p-3 flex items-center gap-3">
@@ -93,7 +95,7 @@
 
           {#- The primary action when there is no recommendation; the script drops it to the sky
               variant once the card above appears. -#}
-          <Button href={{ url_for('learner.learner_dashboard') }} id="dashboard-link" class="w-full">
+          <Button href={{ url_for('learner.learner_dashboard') }} id="dashboard-link" class="map-rise w-full" style="--rise: 3">
             {{- t('learner.map.go_to_dashboard') -}}
           </Button>
         </Card>
@@ -249,10 +251,9 @@
           if (data.completed) {
             // The result is already saved; the hand-over gives it a moment to land. "Found your
             // place" only when there is a place to show.
-            window.JourneyLoader.run(data, { done: data.recommended_start ? null : MAP_T.allDone }).then(() => {
-              showCompletionState(data);
-              window.JourneyLoader.hide();
-            });
+            window.JourneyLoader.run(data, { done: data.recommended_start ? null : MAP_T.allDone }).then(() =>
+              window.JourneyLoader.hide(() => showCompletionState(data)),
+            );
           } else {
             currentQuestion = data;
             selectedAnswer = null;
