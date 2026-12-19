@@ -38,3 +38,38 @@ def test_mc_option_press_sink_and_shadow_shrink_use_the_same_token():
     active = _rule(".mc-option:active:not(:disabled)")
     assert "translate(var(--clay-press), var(--clay-press))" in active
     assert "calc(var(--clay-offset) - var(--clay-press))" in active
+
+
+# Every property a clickable animates must share one curve (and the move and shadow one
+# duration), otherwise the border colour settles on a different beat from the shadow.
+CLICKABLES = [
+    ("templates/components/mc_options.jx", ".mc-option"),
+    ("static/css/components/buttons.css", ".btn-clay"),
+    ("static/css/components/buttons.css", ".btn-google"),
+    ("static/css/components/buttons.css", ".btn-lang"),
+    ("static/css/components/buttons.css", ".audio-play-btn"),
+    ("static/css/components/cards.css", ".quick-action-card, .quick-action-card-green"),
+    ("static/css/pages/donations.css", ".amount-btn"),
+    ("static/css/pages/donations.css", ".donation-submit-btn"),
+]
+
+
+@pytest.mark.parametrize(("path", "selector"), CLICKABLES)
+def test_clickable_transitions_share_one_curve(path, selector):
+    text = Path(path).read_text()
+    text = text.split("<style>", 1)[
+        -1
+    ]  # a .jx header comment also quotes `.mc-option { … }`
+    start = (
+        text.index(selector + " {")
+        if (selector + " {") in text
+        else text.index(selector)
+    )
+    body = text[text.index("{", start) : text.index("}", start)]
+    match = re.search(r"transition:([^;]*);", body)
+    assert match, selector
+    parts = [p.strip() for p in match.group(1).split(",") if p.strip()]
+    curves = {p.split()[-1] for p in parts}
+    durations = {p.split()[-2] for p in parts}
+    assert curves == {"ease-out"}, (selector, parts)
+    assert len(durations) == 1, (selector, parts)

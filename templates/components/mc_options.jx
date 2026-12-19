@@ -58,8 +58,8 @@
     transition:
       transform 150ms ease-out,
       box-shadow 150ms ease-out,
-      border-color 150ms,
-      background 150ms;
+      border-color 150ms ease-out,
+      background 150ms ease-out;
   }
   /* Clay motion, derived from the geometry tokens so the shadow edge stays put:
      hover lifts by --clay-lift and the shadow grows by the same amount; press
