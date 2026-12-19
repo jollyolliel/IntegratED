@@ -203,6 +203,12 @@
 }
 .map-textarea:focus { border-color: var(--color-primary); box-shadow: 0 0 0 3px rgb(var(--color-primary-rgb) / 0.12); }
 /* map.jx loading spinner */
+/* .map-rise: A line of the placement test's result card, rising in one after another (`--rise` is
+   its place) as the card appears — after the loader's scene has glided into the card. */
+.map-rise { animation: map-rise 360ms cubic-bezier(.3, 1.2, .5, 1) both; animation-delay: calc(var(--rise, 0) * 70ms + 320ms); }
+@keyframes map-rise { from { opacity: 0; transform: translateY(10px); } }
+@media (prefers-reduced-motion: reduce) { .map-rise { animation: none; } }
+
 .map-spinner { width: 32px; height: 32px; border-radius: 50%; border: 3px solid var(--color-sky-200); border-top-color: var(--color-primary); animation: map-spin 800ms linear infinite; }
 @keyframes map-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {

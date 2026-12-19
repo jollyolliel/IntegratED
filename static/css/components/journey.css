@@ -15,6 +15,9 @@
   transition: opacity 250ms ease-in;
 }
 .journey-loader.is-leaving { opacity: 0; }
+/* .is-clearing: The fallback hand-off's first beat — the content fades before the backdrop does */
+.journey-panel { transition: opacity 160ms ease-in; }
+.journey-loader.is-clearing .journey-panel { opacity: 0; }
 @keyframes journey-fade-in { from { opacity: 0; } to { opacity: 1; } }
 
 /* .journey-panel: The loader's centred column — stage, status line, track */
@@ -221,6 +224,22 @@
   70% { transform: translateY(0) scale(1.06, .88); }
   100% { opacity: 1; transform: none; }
 }
+
+/* ---- Handing over to the page's result (JourneyLoader.hide(reveal) in a View Transition) ---- */
+/* .is-handing-over: Names the loader's scene so it glides into the result's [data-journey-target] scene */
+.journey-loader.is-handing-over .journey-art,
+[data-journey-target] { view-transition-name: journey-scene; }
+html.journey-vt::view-transition-group(journey-scene) {
+  animation-duration: 560ms; animation-timing-function: cubic-bezier(.45, 0, .2, 1);
+}
+/* One drawing in flight, not two cross-fading: both poses are the same finished scene. */
+html.journey-vt::view-transition-old(journey-scene) { animation: none; opacity: 0; }
+html.journey-vt::view-transition-new(journey-scene) { animation: none; }
+/* The loader goes before the result arrives, so their text never overlaps. */
+html.journey-vt::view-transition-old(root) { animation: journey-vt-out 200ms ease-in both; }
+html.journey-vt::view-transition-new(root) { animation: journey-vt-in 320ms ease-out 140ms both; }
+@keyframes journey-vt-out { to { opacity: 0; } }
+@keyframes journey-vt-in { from { opacity: 0; } }
 
 /* Reduced motion: the same sequence and timing, without the movement — parts swap pose and fade. */
 @media (prefers-reduced-motion: reduce) {

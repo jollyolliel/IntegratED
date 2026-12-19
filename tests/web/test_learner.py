@@ -16,6 +16,7 @@ from tests.support.factories import (
     make_worksheet,
     make_worksheet_assignment,
 )
+from tests.support.html import parse
 
 pytestmark = pytest.mark.web
 
@@ -322,6 +323,20 @@ def test_the_placement_test_page_holds_its_question_and_completion_ui(client, db
         "All done!", "All steps done", "JourneyLoader.run(",
     ]:
         assert marker in body
+
+
+def test_the_placement_test_result_takes_over_the_loaders_scene(client, db_session, school):
+    teacher = make_teacher(db_session, school)
+    fresh = make_learner(db_session, school, teacher, completed_map_test=False)
+    login_as(client, fresh)
+
+    body = assert_success(client.get("/learner/map")).get_data(as_text=True)
+    completion = next(d for d in parse(body).find_all("div") if d.attrs.get("id") == "completion-state")
+
+    # The loader's scene glides into the result card's: the card marks its scene as the target and
+    # the page hands its reveal to the loader instead of swapping the card in underneath it.
+    assert "data-journey-target" in completion.find("svg", "journey-scene-quiz").attrs
+    assert "JourneyLoader.hide(() =>" in body
 
 
 def test_the_placement_test_answers_use_the_quiz_multiple_choice_buttons(client, db_session, school):
