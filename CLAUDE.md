@@ -32,9 +32,12 @@ usually needs one file, not the folder.
   Must leave one — flag it explicitly when done.
 - Stay on the asked goal. Spot something else needing a fix — mention it and
   ask before acting.
-- **Commit or push only when the user explicitly tells you to** — never on
-  your own initiative, and a skill's "commit" step is not that instruction.
-  Finish with the work uncommitted and a list of what to try.
+- **Committing depends on where you run.** In a cloud session (Claude Code on
+  the web), or whenever a hook tells you to commit, commit and push your work
+  to the session's branch before finishing. Locally, commit or push only when
+  the user explicitly tells you to — a skill's "commit" step is not that
+  instruction — and finish with the work uncommitted. Either way, end with a
+  list of what to try.
 - Write tests before the code, so they check intended behaviour rather than
   what got built.
 - Prefer the simpler route when it gets the same result.
