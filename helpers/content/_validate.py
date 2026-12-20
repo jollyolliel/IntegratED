@@ -14,7 +14,7 @@ from helpers.content._schema import (
     SKILLS_CHECK_ENTRY,
     keyed_entries,
 )
-from helpers.content._skills_items import check_skills_entry
+from helpers.content._skills_items import check_skills_entry, declared_scale
 from helpers.learning._games import GAMES
 from helpers.learning._skills import SKILLS, STRANDS
 from helpers.problems import ProblemsError
@@ -312,6 +312,8 @@ def validate_content(data: Any) -> list[str]:
                 problems.append(f"{SKILLS_CHECK_ENTRY}: appears twice in the file")
             skills_seen = True
             check_skills_entry(entry, problems)
+            if (declared := declared_scale(entry)) is not None:
+                levels_by_scale.setdefault(declared[0], set()).update(range(1, declared[1] + 1))
             continue
         if entry["name"] in courses:
             problems.append(f"{entry['name']}: appears twice in the file")

@@ -420,3 +420,20 @@ def test_an_unknown_skills_check_mode_stops_the_app():
 
     with pytest.raises(SettingsError, match="SKILLS_CHECK_MODE"):
         Settings.from_env({**os.environ, "APP_ENV": "development", "SKILLS_CHECK_MODE": "maybe"})
+
+
+def test_the_end_screen_names_where_each_strand_starts(client, db_session, app, opted_in, events):
+    from tests.support.factories import make_subject, make_topic
+
+    subject = make_subject(db_session)
+    make_topic(db_session, subject, title="Sounds start", skills=["en.code.letter_sounds"], strand="code")
+    db_session.commit()
+    login_as(client, opted_in)
+
+    done = play(client, lambda skill: False)[-1]
+
+    assert done["kind"] == "done"
+    assert [s["topic_title"] for s in done["starts"]] == ["Sounds start"]
+    assert done["starts"][0]["topic_url"].endswith(f"/learn/topics/{done['starts'][0]['topic_id']}/lessons")
+    completed = dict(events)["skills_check_completed"]
+    assert completed["start_topic_ids"] == [done["starts"][0]["topic_id"]]

@@ -61,6 +61,26 @@ coarse low-confidence profile computed on the spot from their `English` level
 the skills profile card on the teacher's learner page and the volunteer's
 partner page. ADR 0018.
 
+### Staying current: lesson evidence and the light re-check
+
+A profile is a photograph, so two things keep it current (schema v2).
+
+- **Lesson evidence.** A lesson question tagged with `skill` (and `target`)
+  feeds its first-try result into the stored profile when the lesson is
+  finished (`_lesson_evidence.py`, called from `complete_lesson`). Evidence must
+  come from different days: a letter is `likely` after one right answer and
+  `known` after right answers on two days, and drops after two later misses.
+  Learners with no stored profile are left alone.
+- **Light re-check** (`_skills_recheck.py`). Up to eight auto-graded items, two
+  each for up to four skills (the emerging ones, plus one secure), never helper
+  items, preferring items not yet seen. It is owed after 14 days away, six
+  weeks after the last check, or when a teacher or volunteer presses
+  Re-check. A learner owing one is sent to `/learner/map` (page title "Quick
+  check") before a topic's lessons; "later" waits until tomorrow. A skill moves
+  at most one level: up when every answer is right, down when two or more are
+  all wrong. The result stamps `administration.rechecked_at`, which the
+  staff card shows as the check date. A full re-check is not built.
+
 ### The two placement engines
 
 `placement_engine_for(learner)` (`helpers/learning/_placement_engine.py`) picks

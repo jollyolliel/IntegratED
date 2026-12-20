@@ -71,13 +71,17 @@ One ladder of levels (1, 2, …) the placement test measures, such as
 placement-only, hidden from the learning path. Older content uses a course as
 its own scale.
 
+**Projection** (of a skills profile):
+The one level on a placement scale that `project_level` reads off a skills profile, so course bands
+and old readers of `subject_levels` keep working. The profile is the real result; the level is a view.
+
 **Band**:
 The inclusive range of placement-scale levels one Course serves, for
 example levels 1–2. The bands on a scale cover every level, without gaps or
 overlaps.
 
 **Settle**:
-A placement scale's staircase stops probing. That needs its level bracketed
+(Legacy staircase; the skills check settles one skill instead.) A placement scale's staircase stops probing. That needs its level bracketed
 (one level passed, the next failed), or the floor or ceiling reached, *and*
 its minimum number of answers. Until then it keeps probing around its level.
 The test as a whole finishes once every scale has settled, or the

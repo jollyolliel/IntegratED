@@ -681,3 +681,47 @@ def test_question_tags_refresh_on_reimport(db_session, content_file):
     import_questions(db, content_file.path)
     db_session.expire_all()
     assert (_first_question(db_session).skill, _first_question(db_session).target) == (None, None)
+
+
+# ── a scale declared by the skills check (no placement questions) ────────────
+
+
+def _without_placement(levels=4):
+    data = _curriculum()[1:]
+    data.insert(0, {"name": "Skills Check", "items": [], "projects_to": {"scale": "English", "levels": levels}})
+    return data
+
+
+def test_skills_check_can_declare_the_scale_the_course_bands_sit_on():
+    from helpers.content import validate_content
+
+    problems = [p for p in validate_content(_without_placement()) if "items" not in p and "Skills Check" not in p]
+    assert problems == []
+
+
+def test_a_band_above_the_declared_levels_is_refused():
+    from helpers.content import validate_content
+
+    problems = validate_content(_without_placement(levels=3))
+    assert any("only goes up to level 3, not 4" in p for p in problems)
+
+
+def test_projects_to_must_name_a_scale_and_a_level_count():
+    from helpers.content import validate_content
+
+    data = _without_placement()
+    data[0]["projects_to"] = {"scale": "English", "levels": 0}
+    assert any("'projects_to' must be" in p for p in validate_content(data))
+
+
+def test_declared_scale_imports_as_a_hidden_scale_with_the_course_bands(db_session, content_file):
+    from helpers.content import import_questions
+    from models import Subject
+
+    content_file(_without_placement())
+    import_questions(db, content_file.path)
+
+    scale = db_session.scalar(select(Subject).filter_by(name="English"))
+    course = db_session.scalar(select(Subject).filter_by(name="English: Everyday"))
+    assert scale.map_test_only is True
+    assert (course.placement_scale_id, course.placement_min_level, course.placement_max_level) == (scale.id, 3, 4)

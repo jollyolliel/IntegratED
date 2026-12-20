@@ -139,7 +139,8 @@ development server from localhost.
 volunteer's) onboarding state before sign-in, on an existing user too — use
 them to test first-run flows. `map_test=0|deferred` also clears placement
 levels. `&skills_check=1` writes a complete sample skills profile on a learner,
-`&skills_check=part1` one with only Part 1 done (Numbers waiting) and
+`&skills_check=part1` one with only Part 1 done (Numbers waiting),
+`&skills_check=aged` a complete one checked 20 days ago (a re-check is due) and
 `&skills_check=0` clears it. `&engine=legacy|skills_check` sets which placement
 test the learner takes (it only matters while `SKILLS_CHECK_MODE` is not `off`).
 

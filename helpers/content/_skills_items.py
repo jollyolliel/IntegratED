@@ -15,7 +15,7 @@ from typing import Any
 from helpers.content._schema import SKILLS_CHECK_ENTRY
 from helpers.learning._skills import DOMAINS, SKILLS, SkillDef
 
-__all__ = ["POOL_MINIMUMS", "check_skills_entry", "pool_warnings"]
+__all__ = ["POOL_MINIMUMS", "check_skills_entry", "declared_scale", "pool_warnings"]
 
 _KEY = re.compile(r"^[a-z0-9][a-z0-9._-]{2,79}$")
 _CONTENT_TYPES = ("multiple_choice", "tutor_check", "word_build", "open_answer")
@@ -129,8 +129,24 @@ def _check_item(item: Any, number: int, problems: list[str]) -> str | None:
     return key
 
 
+def declared_scale(entry: dict[str, Any]) -> tuple[str, int] | None:
+    """The placement scale the "Skills Check" entry declares with `projects_to`: its name and level count.
+
+    The skills profile projects onto one level (`project_level`) for the course bands. Declaring the
+    scale here lets a content file drop the old placement questions and keep its course bands.
+    """
+    declared = entry.get("projects_to")
+    if isinstance(declared, dict) and isinstance(declared.get("scale"), str) and declared["scale"] \
+            and isinstance(declared.get("levels"), int) and not isinstance(declared["levels"], bool) \
+            and declared["levels"] >= 1:
+        return declared["scale"], declared["levels"]
+    return None
+
+
 def check_skills_entry(entry: dict[str, Any], problems: list[str]) -> None:
     """Add to `problems` every way the "Skills Check" entry breaks the contract."""
+    if "projects_to" in entry and declared_scale(entry) is None:
+        problems.append(f"{SKILLS_CHECK_ENTRY}: 'projects_to' must be {{\"scale\": name, \"levels\": whole number, 1 or more}}")
     items = entry.get("items")
     if not isinstance(items, list):
         problems.append(f"{SKILLS_CHECK_ENTRY}: needs an 'items' list")

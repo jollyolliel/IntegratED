@@ -184,6 +184,14 @@ lesson yet: practise with your helper" until content adds them.
 
 ### Placement questions (`"Map Test"`)
 
+These feed the legacy staircase only. A file that has dropped them keeps its
+course bands by declaring the scale on the `"Skills Check"` entry:
+`"projects_to": {"scale": "English", "levels": 10}`. The importer then makes
+`English` a hidden placement scale with that many levels, and the band checks
+run against it. Do not remove the Map Test entry while any learner is still on
+the legacy engine (retire it only after four weeks at `SKILLS_CHECK_MODE=on`
+and a prune dry run that lists only the intended removals).
+
 - `subject_name` (the scale), `level` (whole number from 1), `content_type`,
   `question_prompt`, `question_text`, `answer`, and `options` for multiple
   choice. Every question is read aloud (see "Audio"); `question_sound: true`

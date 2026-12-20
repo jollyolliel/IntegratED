@@ -22,6 +22,7 @@ from helpers.current_user import current_learner as current_user
 from helpers.learning import _skills_check as engine
 from helpers.learning import _skills_check_test as check
 from helpers.learning import _skills_recheck as recheck
+from helpers.learning import get_recommended_starts
 from helpers.learning._placement_engine import engine_decision
 from helpers.learning._skills import SCRIPTS
 from models import LearningSession, SkillsCheckItem
@@ -114,6 +115,15 @@ def _label_key(step: str, value: str) -> str:
     return suffix.get(step, f"{_PREFIX}{step}_{value}" if step == "english" else f"{_PREFIX}{value}")
 
 
+def _starts() -> list[dict[str, Any]]:
+    """Where each strand starts for this learner, as links the end screen can show (up to three)."""
+    return [
+        {"topic_id": s["topic_id"], "topic_title": s["topic_title"], "strand": s["strand"],
+         "topic_url": url_for("learner.learner_topic_lessons", topic_id=s["topic_id"])}
+        for s in get_recommended_starts(current_user)[:3]
+    ]
+
+
 def _strengths(profile: Any) -> list[str]:
     return check.strengths(profile)
 
@@ -138,7 +148,7 @@ def _respond(session: LearningSession, adv: check.Advance, events: check.Events)
     strengths = _strengths(profile)
     if part == 1:
         return {"kind": "part_done", "part": 1, "can_continue": True, "strengths": strengths}, events
-    return {"kind": "done", "starts": [], "strengths": strengths}, events
+    return {"kind": "done", "starts": _starts(), "strengths": strengths}, events
 
 
 def _already_done() -> dict[str, Any] | None:
@@ -146,7 +156,7 @@ def _already_done() -> dict[str, Any] | None:
     profile = current_user.skill_profile
     if current_user.completed_map_test and not current_user.map_test_deferred and profile \
             and profile.get("administration", {}).get("source") == "skills_check":
-        return {"kind": "done", "starts": [], "strengths": _strengths(profile)}
+        return {"kind": "done", "starts": _starts(), "strengths": _strengths(profile)}
     return None
 
 

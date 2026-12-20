@@ -33,4 +33,7 @@ courses on it can't also be a course. One staircase over the whole range
 needs more placement questions per level than a short per-course test did;
 the content doc sets the numbers.
 
-Status: accepted. Partly superseded by ADR 0018 (measurement); bands unchanged.
+Status: bands accepted; the one staircase over the scale is superseded by ADR 0018 once
+`SKILLS_CHECK_MODE` is `on` for everyone and the staircase has been retired. Bands stay: the skills
+profile projects to one level on the scale (`project_level`), and a content file can declare the scale
+with `projects_to` on the "Skills Check" entry instead of carrying placement questions.

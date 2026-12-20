@@ -13,6 +13,7 @@ from typing import Any
 from flask_sqlalchemy import SQLAlchemy
 
 from helpers.content._schema import PLACEMENT_ENTRY, SKILLS_CHECK_ENTRY, question_key
+from helpers.content._skills_items import declared_scale
 from models import Lesson, MapQuestion, Question, SkillsCheckItem, Subject, Topic
 
 __all__ = ["QuestionCounts", "upsert"]
@@ -235,6 +236,15 @@ def upsert(db: SQLAlchemy, data: list[Any]) -> QuestionCounts:
     scale_names = {
         q["subject_name"] for entry in data if entry["name"] == PLACEMENT_ENTRY for q in entry.get("questions", [])
     }
+    for entry in data:
+        declared = declared_scale(entry) if entry["name"] == SKILLS_CHECK_ENTRY else None
+        if declared is not None:
+            scale_names.add(declared[0])
+            if declared[0] not in subjects_by_name:
+                scale = Subject(name=declared[0], icon="question", description=f"{declared[0]} subject", map_test_only=True)
+                db.session.add(scale)
+                db.session.flush()
+                subjects_by_name[declared[0]] = scale
     for name in scale_names | course_names:
         subjects_by_name[name].map_test_only = name not in course_names
     for sub_data in data:

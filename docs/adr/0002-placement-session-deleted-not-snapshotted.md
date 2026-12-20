@@ -16,4 +16,7 @@ learner get wrong on the placement test," that data no longer exists once the
 test is done, and adding it back means introducing a real snapshot at
 completion time rather than recovering one that was silently kept.
 
+The skills check follows the same rule: its `LearningSession` (and the light re-check's) is deleted
+when it ends. The outcome is the skills profile; the item-level path to it is not kept.
+
 Status: accepted.

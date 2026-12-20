@@ -10,8 +10,9 @@ check (Claude in Chrome) can switch role with one navigation instead of copying 
   &survey=0|1                       set completed_survey (learner, volunteer)
   &map_test=0|1|deferred            not taken / completed / "do it later" (learner); 0 and
                                     deferred also clear subject_levels
-  &skills_check=0|part1|1           clear the skills profile / write one with Part 1 done only (Numbers
-                                    waiting) / write a complete sample one (learner)
+  &skills_check=0|part1|1|aged      clear the skills profile / write one with Part 1 done only (Numbers
+                                    waiting) / write a complete sample one / one checked 20 days ago, so
+                                    a re-check is due (learner)
   &engine=legacy|skills_check       which placement test the learner takes (needs SKILLS_CHECK_MODE
                                     other than off to have an effect)
 Applied to an existing user too, so `?type=learner&map_test=0` resets the oldest learner.
@@ -22,6 +23,7 @@ network does not hand out logins. No PostHog events and no translation keys: it 
 from __future__ import annotations
 
 import secrets
+from datetime import timedelta
 from typing import Any, cast
 
 from flask import abort, jsonify, redirect, request
@@ -149,10 +151,10 @@ def _flag(name: str, allowed: tuple[str, ...]) -> str | None:
 
 
 def _sample(kind: str) -> dict[str, Any] | None:
-    """The sample skills profile for `&skills_check=`: none, Part 1 only, or complete."""
+    """The sample skills profile for `&skills_check=`: none, Part 1 only, complete, or complete and 20 days old."""
     if kind == "0":
         return None
-    profile = sample_profile(utcnow_naive())
+    profile = sample_profile(utcnow_naive() - timedelta(days=20 if kind == "aged" else 0))
     if kind == "part1":
         for skill_id in PART2_QUEUE:
             profile["skills"][skill_id] = {"status": "not_assessed", "basis": "none", "confidence": None,
@@ -166,7 +168,7 @@ def _apply_state(user: User) -> None:
     `survey` applies to learners and volunteers, `map_test` to learners."""
     survey = _flag("survey", ("0", "1"))
     map_test = _flag("map_test", ("0", "1", "deferred"))
-    skills_check = _flag("skills_check", ("0", "part1", "1"))
+    skills_check = _flag("skills_check", ("0", "part1", "1", "aged"))
     engine = _flag("engine", ("legacy", "skills_check"))
     if engine is not None and isinstance(user, Learner):
         user.placement_engine = engine

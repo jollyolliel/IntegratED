@@ -19,6 +19,7 @@ from typing import Any, cast
 
 from extensions import db
 from helpers.learning import _skills_check as engine
+from helpers.learning._skill_path import get_recommended_starts
 from helpers.learning._skill_profile import (
     Profile,
     SkillEntry,
@@ -395,7 +396,8 @@ def finish_part(learner: Learner, session: LearningSession, part: int, now: date
         statuses = {k: v["status"] for k, v in merged["skills"].items()}
         events.append(("skills_check_completed", {
             "item_count": merged["administration"].get("item_count", 0), "duration_s": duration,
-            "statuses": statuses, "legacy_level": level, "start_topic_ids": []}))
+            "statuses": statuses, "legacy_level": level,
+            "start_topic_ids": [s["topic_id"] for s in get_recommended_starts(learner)[:3]]}))
         db.session.delete(session)
     else:
         state[flag] = True
