@@ -16,7 +16,7 @@ _seen_mtimes: dict[str, int] | None = None
 
 _TRANSLATIONS_DIR = os.path.join(os.path.dirname(__file__), "..", "translations")
 
-__all__ = ["get_current_lang", "get_ui_direction", "i18n_context_processor", "make_translator"]
+__all__ = ["get_current_lang", "get_ui_direction", "i18n_context_processor", "make_translator", "strings_under"]
 
 
 #: A bare `{name}` placeholder. Nothing else in a translation is read as one: translations are files
@@ -203,3 +203,28 @@ def i18n_context_processor() -> dict[str, Any]:
         "ui_rtl": lang in RTL_LANGS,
         "native_langs": list(NATIVE_LANGS),
     }
+
+
+def strings_under(*prefixes: str) -> dict[str, str]:
+    """Every translation under each dot-notation prefix, in the current UI language, by full key.
+
+    For a page whose script renders what the server names by key (`{"helper_text_key": …}`): the page
+    embeds this once instead of one `t()` per string. A key missing from the language falls back to
+    English, as `t()` does.
+    """
+    translate = make_translator(get_current_lang())
+    found: dict[str, str] = {}
+
+    def walk(node: object, path: str) -> None:
+        if isinstance(node, dict):
+            for name, child in node.items():
+                walk(child, f"{path}.{name}")
+        elif isinstance(node, str):
+            found[path] = translate(path)
+
+    for prefix in prefixes:
+        node: object = _load_json("en") or {}
+        for part in prefix.split("."):
+            node = node.get(part) if isinstance(node, dict) else None
+        walk(node, prefix)
+    return found

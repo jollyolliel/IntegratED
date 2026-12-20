@@ -143,6 +143,9 @@ def _walk_to_first_item(client):
         yield payload
         if payload["kind"] == "item":
             return
+        if payload["kind"] == "demo":
+            body = {"action": "demo_done"}
+            continue
         body = {"action": "intake", "intake_step": payload["step"], "intake_value": answers[payload["step"]]}
 
 

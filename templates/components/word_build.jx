@@ -1,0 +1,91 @@
+{#- Spelling by tapping letter tiles: tap a tile and it fills the next empty slot; tap a filled slot
+    and its letter goes back. Taps, not drag: HTML5 drag has no touch fallback. Letters are always
+    left to right, whatever the page's direction.
+
+  JS API
+  ──────
+  WordBuild.render(root, {tiles, slots, onChange, slotLabel})
+    tiles — the letters on offer (already shuffled); slots — the length of the word
+    onChange(letters, complete) runs after every tap
+  WordBuild.value(root) → the letters placed so far, in order
+  WordBuild.reset(root)
+
+  Called as <WordBuild />; the root is `.sk-wordbuild`. -#}
+{#def #}
+<style>
+  .sk-wordbuild { display: flex; flex-direction: column; gap: 1.25rem; align-items: center; width: 100%; }
+  .wb-slots, .wb-tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; direction: ltr; unicode-bidi: isolate; }
+  .wb-slot, .wb-tile {
+    width: 3.5rem; height: 3.5rem; font-size: 1.75rem; font-weight: 800; border-radius: 12px; border: 2.5px solid var(--color-sky-200);
+  }
+  .wb-slot { background: var(--color-sky-50); border-style: dashed; color: var(--color-ink-heading); }
+  .wb-slot[data-filled="true"] { border-style: solid; background: white; }
+  .wb-tile { background: white; box-shadow: 3px 3px 0 var(--color-sky-200); }
+  .wb-tile:disabled { visibility: hidden; }
+</style>
+<div class="sk-wordbuild">
+  <div class="wb-slots" dir="ltr"></div>
+  <div class="wb-tiles" dir="ltr"></div>
+</div>
+<script>
+window.WordBuild = window.WordBuild || (function () {
+  function state(root) { return root._wb; }
+
+  function paint(root) {
+    const s = state(root);
+    const slots = root.querySelectorAll('.wb-slot');
+    slots.forEach((slot, index) => {
+      const used = s.placed[index];
+      slot.textContent = used ? used.letter : '';
+      slot.dataset.filled = String(!!used);
+    });
+    root.querySelectorAll('.wb-tile').forEach((tile, index) => {
+      tile.disabled = s.placed.some((used) => used && used.index === index);
+    });
+    const letters = s.placed.filter(Boolean).map((used) => used.letter);
+    if (s.onChange) s.onChange(letters, letters.length === s.placed.length);
+  }
+
+  function render(root, config) {
+    const slotsBox = root.querySelector('.wb-slots');
+    const tilesBox = root.querySelector('.wb-tiles');
+    slotsBox.replaceChildren();
+    tilesBox.replaceChildren();
+    root._wb = { placed: new Array(config.slots).fill(null), onChange: config.onChange };
+    for (let i = 0; i < config.slots; i++) {
+      const slot = document.createElement('button');
+      slot.type = 'button';
+      slot.className = 'wb-slot';
+      slot.setAttribute('aria-label', String(config.slotLabel || '').replace('{n}', i + 1).replace('{total}', config.slots));
+      slot.addEventListener('click', () => { root._wb.placed[i] = null; paint(root); });
+      slotsBox.appendChild(slot);
+    }
+    config.tiles.forEach((letter, index) => {
+      const tile = document.createElement('button');
+      tile.type = 'button';
+      tile.className = 'wb-tile';
+      tile.textContent = letter;
+      tile.addEventListener('click', () => {
+        const free = root._wb.placed.indexOf(null);
+        if (free === -1) return;
+        root._wb.placed[free] = { letter: letter, index: index };
+        paint(root);
+      });
+      tilesBox.appendChild(tile);
+    });
+    paint(root);
+  }
+
+  function value(root) {
+    return state(root) ? state(root).placed.filter(Boolean).map((used) => used.letter) : [];
+  }
+
+  function reset(root) {
+    if (!state(root)) return;
+    state(root).placed.fill(null);
+    paint(root);
+  }
+
+  return { render: render, value: value, reset: reset };
+})();
+</script>

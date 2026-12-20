@@ -89,9 +89,17 @@ Finishing Part 1 writes the partial profile (Part 2 skills `part_not_taken`),
 projects `subject_levels["English"]` with `project_level`, and opens the gate;
 the session stays so Part 2 can follow. Finishing Part 2 merges into the
 profile and deletes the session (ADR 0002). "Later" defers as in ADR 0004 and
-keeps both the session and an earlier placement. Not built yet: the learner
-page (`/learner/map` still serves the classic page for everyone), the 12 and 8
-minute time budgets, and the optional spoken-letters grid.
+keeps both the session and an earlier placement. `/learner/map` serves `pages/learner/skills_check.jx` when
+`placement_engine_for` says so: sound check, intake, demo, practice, then the
+scored items. Part 1 and Part 2 each have an active-time budget (12 and 8
+minutes, `TIME_BUDGETS`; a gap over `IDLE_CAP_SECONDS` counts as one minute, so
+a break is free), after which what is left settles `not_reached`. Between the
+parts the learner sees a part-done screen and can stop ("Later" goes to the
+dashboard, where a Numbers check card waits; the gate is already open). A pause
+keeps the session. Each practice item is preceded once per look by a demo
+(`kind: "demo"`), and every learner-facing line is speech or a picture. If a
+clip fails the helper sees the prompt text in a strip; a solo learner skips the
+item. Not built yet: the optional spoken-letters grid.
 
 ## Where to start, where they are
 

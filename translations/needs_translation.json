@@ -18941,6 +18941,1140 @@
         "tr",
         "uk"
       ]
+    },
+    "learner.skills_check.title": {
+      "en": "Your map",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.sound_check": {
+      "en": "Can you hear me? Tap the ear.",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.no_sound_helper": {
+      "en": "No sound? Turn the volume up, or let the helper read aloud.",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.helper_reads": {
+      "en": "Helper reads aloud",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.need_helper": {
+      "en": "Ask your helper to do this with you.",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.dont_know": {
+      "en": "I don't know",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.next": {
+      "en": "Next",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.replay": {
+      "en": "Listen again",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.pause": {
+      "en": "Take a break",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.paused_title": {
+      "en": "Good work. Rest for a bit.",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.resume": {
+      "en": "Keep going",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.part1_name": {
+      "en": "Words and letters",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.part2_name": {
+      "en": "Numbers",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.part_done_title": {
+      "en": "Great, part done!",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.continue_part2": {
+      "en": "Do numbers now",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.later": {
+      "en": "Later",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.done_title": {
+      "en": "Here is your map!",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.start_here": {
+      "en": "Start here",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.strength_words": {
+      "en": "You know lots of English words!",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.strength_letters": {
+      "en": "You know many letters!",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.strength_reading": {
+      "en": "You can read!",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.strength_numbers": {
+      "en": "You know your numbers!",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.practice_good": {
+      "en": "Yes, that's it!",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.practice_try": {
+      "en": "Let's look again.",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.helper_turn": {
+      "en": "Helper's turn",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.mark_yes": {
+      "en": "Said it",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.mark_no": {
+      "en": "Not yet",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.mark_unsure": {
+      "en": "Not sure",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.no_helper_now": {
+      "en": "No helper now",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.read_this": {
+      "en": "Read this aloud:",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.slow_down": {
+      "en": "Slow down. Listen first.",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.option_label": {
+      "en": "Picture {n} of {total}",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.helper_got_it": {
+      "en": "Got it",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.progress_label": {
+      "en": "{done} of {total}",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.loading": {
+      "en": "Getting ready…",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.error": {
+      "en": "Something went wrong. Tap to try again.",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.go_to_dashboard": {
+      "en": "Go to my dashboard",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.demo_label": {
+      "en": "Watch",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.spell_slot": {
+      "en": "Letter {n} of {total}",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.stimulus_alt": {
+      "en": "The helper's prompt",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.intake.helper_present": {
+      "en": "Are you sitting with your learner now?",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.intake.scripts": {
+      "en": "Which of these can your learner read?",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.intake.scripts_none": {
+      "en": "None of these",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.intake.name_writing": {
+      "en": "Ask them to write their name on paper, in any language. How did it go?",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.intake.schooling": {
+      "en": "How many years of school?",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.intake.english": {
+      "en": "Chat for a minute in English. How much do they speak?",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.intake.english_none": {
+      "en": "None",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.intake.english_words": {
+      "en": "A few words",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.intake.english_sentences": {
+      "en": "Simple sentences",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.intake.english_conversation": {
+      "en": "Conversation",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.intake.keyboard": {
+      "en": "Have they typed on a phone keyboard before?",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.intake.yes": {
+      "en": "Yes",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.intake.a_bit": {
+      "en": "A bit",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.intake.no": {
+      "en": "No",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.map_intro.helper_title": {
+      "en": "Helper, before you start",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.map_intro.helper_rule_answer": {
+      "en": "Don't say or mouth the answer.",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.map_intro.helper_rule_once": {
+      "en": "One try per question. Mark it straight away.",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.map_intro.helper_rule_unsure": {
+      "en": "'Not sure' is fine.",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.map_intro.helper_rule_dont_know": {
+      "en": "Tell them 'I don't know' is OK to tap.",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.dashboard.numbers_check_title": {
+      "en": "Numbers check",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.dashboard.numbers_check_desc": {
+      "en": "5 minutes with your helper.",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.intake.scripts_solo": {
+      "en": "Which of these can you read?",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.skills_check.intake.schooling_solo": {
+      "en": "How many years did you go to school?",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
     }
   }
 }

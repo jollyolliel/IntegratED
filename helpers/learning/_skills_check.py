@@ -54,6 +54,11 @@ __all__ = [
 ENGINE_VERSION = "1"
 #: Scored items a part may ask before the rest of its queue settles `not_reached`.
 BUDGETS = {1: 45, 2: 30}
+#: Active seconds a part may take (12 and 8 minutes): what is left settles `not_reached` like the item cap.
+#: Nothing on screen counts time; this only stops a check that drags (docs/learning/learner-journey.md).
+TIME_BUDGETS = {1: 12 * 60, 2: 8 * 60}
+#: A gap between two calls counts for at most this long: a break, a phone call, a closed tab is not work.
+IDLE_CAP_SECONDS = 60
 #: A check left this long restarts its in-progress skill; finished skills are kept.
 STALE_AFTER = timedelta(days=21)
 
@@ -113,7 +118,7 @@ def new_check_state(now: datetime) -> dict[str, Any]:
     return {
         "v": 1, "mode": "tutor", "phase": "intake", "intake_step": "helper_present", "intake": {},
         "part": 1, "queue": [], "current": None, "pending_item_id": None, "results": {}, "items": {},
-        "domains": {}, "practiced": [], "budget": {"part_items": 0, "items": 0},
+        "domains": {}, "practiced": [], "budget": {"part_items": 0, "items": 0, "part_seconds": 0},
         "seen_item_ids": [], "audio_failed_ids": [], "start_extended": False,
         "started_at": now.isoformat(timespec="seconds"), "active_at": now.isoformat(timespec="seconds"),
     }
@@ -188,6 +193,7 @@ def begin_part(state: dict[str, Any], part: int) -> None:
     state["current"] = None
     state["pending_item_id"] = None
     state["budget"]["part_items"] = 0
+    state["budget"]["part_seconds"] = 0
     if part == 2:
         state["queue"] = list(PART2_QUEUE)
         return
@@ -376,7 +382,7 @@ def apply_answer(
     """
     cur = state["current"]
     state["pending_item_id"] = None
-    state["active_at"] = now.isoformat(timespec="seconds")
+    _tick(state, now)
     state["seen_item_ids"].append(item["id"])
     if cur is None or cur["skill"] != item["skill"]:
         return []
@@ -439,14 +445,32 @@ def audio_failed_skip(state: dict[str, Any], item_id: int) -> None:
         state["pending_item_id"] = None
 
 
+def _tick(state: dict[str, Any], now: datetime) -> None:
+    """Add the time since the last call (at most `IDLE_CAP_SECONDS`) to the part's clock, and move `active_at`."""
+    try:
+        elapsed = (now - datetime.fromisoformat(state["active_at"])).total_seconds()
+    except (KeyError, ValueError):
+        elapsed = 0
+    budget = state["budget"]
+    budget["part_seconds"] = budget.get("part_seconds", 0) + int(min(max(elapsed, 0), IDLE_CAP_SECONDS))
+    state["active_at"] = now.isoformat(timespec="seconds")
+
+
+def _time_is_up(state: Mapping[str, Any]) -> bool:
+    return state["budget"].get("part_seconds", 0) >= TIME_BUDGETS[state["part"]]
+
+
 def refresh_if_stale(state: dict[str, Any], now: datetime) -> bool:
     """After 21 quiet days the in-progress skill starts over (finished skills stay); True if it did."""
     try:
         active = datetime.fromisoformat(state["active_at"])
     except (KeyError, ValueError):
         return False
+    if now - active <= STALE_AFTER:
+        _tick(state, now)
+        return False
     state["active_at"] = now.isoformat(timespec="seconds")
-    if now - active <= STALE_AFTER or state["current"] is None:
+    if state["current"] is None:
         return False
     state["queue"].insert(0, state["current"]["skill"])
     state["items"].pop(state["current"]["skill"], None)
@@ -570,7 +594,7 @@ def next_step(state: dict[str, Any], pool: Pool, now: datetime, rng: random.Rand
             return {"kind": "done"}
         part = state["part"]
         if state["current"] is None:
-            if state["budget"]["part_items"] >= BUDGETS[part] or not state["queue"]:
+            if state["budget"]["part_items"] >= BUDGETS[part] or _time_is_up(state) or not state["queue"]:
                 _exhaust_budget(state, now_iso)
                 state["phase"] = "part1_done" if part == 1 else "done"
                 continue
@@ -590,7 +614,7 @@ def next_step(state: dict[str, Any], pool: Pool, now: datetime, rng: random.Rand
             if pending is not None:
                 return {"kind": "item", "item": pending, "practice": bool(pending.get("practice")), "skill": cur["skill"]}
             state["pending_item_id"] = None  # the item was pruned: serve another
-        if state["budget"]["part_items"] >= BUDGETS[part]:
+        if state["budget"]["part_items"] >= BUDGETS[part] or _time_is_up(state):
             _exhaust_budget(state, now_iso)
             continue
         if cur["practice_left"]:

@@ -11,8 +11,10 @@ from helpers.learning._skill_profile import validate_profile
 from helpers.learning._skills import LETTERS, SIGHT_WORDS, SKILLS
 from helpers.learning._skills_check import (
     BUDGETS,
+    IDLE_CAP_SECONDS,
     PART1_QUEUE,
     PART2_QUEUE,
+    TIME_BUDGETS,
     apply_answer,
     begin_part,
     new_check_state,
@@ -387,6 +389,55 @@ def test_budget_cut_mid_skill_settles_on_evidence():
     entry = result(state, "en.oral.vocab_core")
     assert entry["asked"] == 2
     assert entry["reason"] == "pool_empty"
+
+
+def test_the_time_budgets_are_twelve_and_eight_minutes():
+    assert TIME_BUDGETS == {1: 12 * 60, 2: 8 * 60}
+
+
+def test_part_one_ends_when_its_time_is_spent_even_with_items_left():
+    state = started(english="conversation", scripts=["Latn"])
+    state["budget"]["part_seconds"] = TIME_BUDGETS[1]
+
+    drive(state, build_pool(), lambda item: True)
+
+    assert state["phase"] == "part1_done"
+    assert state["budget"]["part_items"] < BUDGETS[1]
+    assert any(e.get("reason") == "not_reached" for e in state["results"].values())
+
+
+def test_time_is_counted_between_answers_and_a_long_gap_counts_only_the_idle_cap():
+    state = started()
+    state["queue"] = ["en.oral.vocab_core"]
+    pool = build_pool()
+    next_step(state, lambda skill_id: pool[skill_id], NOW)  # the practice item
+    state["active_at"] = NOW.isoformat()
+    item = pool["en.oral.vocab_core"][0]
+
+    apply_answer(state, item, correct=True, now=NOW + timedelta(seconds=20))
+    assert state["budget"]["part_seconds"] == 20
+
+    apply_answer(state, pool["en.oral.vocab_core"][1], correct=True, now=NOW + timedelta(hours=3))
+    assert state["budget"]["part_seconds"] == 20 + IDLE_CAP_SECONDS
+
+
+def test_part_two_starts_its_clock_afresh():
+    state = started()
+    state["budget"]["part_seconds"] = 700
+    state["phase"] = "part1_done"
+
+    begin_part(state, 2)
+
+    assert state["budget"]["part_seconds"] == 0
+
+
+def test_a_check_saved_before_the_clock_existed_still_runs():
+    state = started()
+    del state["budget"]["part_seconds"]
+
+    pool = build_pool()
+
+    assert next_step(state, lambda skill_id: pool[skill_id], NOW)["kind"] == "item"
 
 
 # --- tutor --------------------------------------------------------------------------------------

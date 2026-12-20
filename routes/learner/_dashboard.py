@@ -15,9 +15,12 @@ from helpers.gamification import (
     level_progress,
     resolve_face,
 )
+from helpers.i18n import strings_under
+from helpers.learning import _skills_check_test as skills_check
 from helpers.learning import (
     learner_journey,
 )
+from helpers.learning._placement_engine import placement_engine_for
 from helpers.render import render_template
 from helpers.survey_languages import SURVEY_LANGUAGES
 from models import WorksheetAssignment
@@ -53,6 +56,8 @@ def learner_dashboard():
         level=level,
         next_unlock_count=len(items_unlocked_between(current_level, current_level + 1)),
         pending_announcement=get_pending_announcement(current_user),
+        numbers_check_pending=placement_engine_for(current_user) == "skills_check"
+        and skills_check.part_two_pending(current_user),
     )
 
 
@@ -114,14 +119,25 @@ def learner_map_intro():
     if not current_user.completed_survey:
         return redirect(url_for("learner.learner_survey"))
     capture_event(str(current_user.id), "page_viewed", properties={"page": "learner_map_intro"})
-    return render_template("@pages/learner/map-intro.jx")
+    return render_template(
+        "@pages/learner/map-intro.jx", skills_check=placement_engine_for(current_user) == "skills_check"
+    )
 
 
 @learner_bp.route("/map")
 def learner_map():
-    if current_user.completed_map_test and not current_user.map_test_deferred:
+    """The classic placement test or, for a learner on the skills check, its page (ADR 0018)."""
+    new_engine = placement_engine_for(current_user) == "skills_check"
+    # Behind the gate already, a learner with the Numbers check waiting may come back for it.
+    waiting = new_engine and skills_check.part_two_pending(current_user)
+    if current_user.completed_map_test and not current_user.map_test_deferred and not waiting:
         return redirect(url_for("learner.learner_dashboard"))
     if not current_user.completed_survey:
         return redirect(url_for("learner.learner_survey"))
+    if new_engine:
+        capture_event(str(current_user.id), "page_viewed", properties={"page": "learner_skills_check"})
+        return render_template(
+            "@pages/learner/skills_check.jx", strings=strings_under("learner.skills_check", "skills.intake")
+        )
     capture_event(str(current_user.id), "page_viewed", properties={"page": "learner_map"})
     return render_template("@pages/learner/map.jx")

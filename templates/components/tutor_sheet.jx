@@ -1,0 +1,52 @@
+{#- The helper's side of a "Helper's turn" item: a bottom sheet in a different tone from the learner's
+    card, so the person beside the learner knows it is for them. It holds the criterion (what counts
+    as a tick, naming the common wrong answer), three big buttons, and "No helper now". The first time
+    it opens it also shows the one-minute briefing. The page script fills `#tutor-criterion` and
+    unhides the sheet; the buttons carry `data-mark` (yes / no / unsure) and `data-no-helper`.
+    Called as <TutorSheet />. -#}
+{#import "@components/base/icon.jx" as Icon #}
+{#def #}
+<style>
+  .sk-sheet {
+    position: fixed; inset-inline: 0; bottom: 0; z-index: 30; max-width: 42rem; margin-inline: auto;
+    padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom)); background: var(--color-amber-50);
+    border: 3px solid var(--color-amber-200); border-bottom: 0; border-radius: 22px 22px 0 0;
+    box-shadow: 0 -6px 0 var(--color-amber-100);
+  }
+  .sk-sheet[hidden] { display: none; }
+  .sk-criterion { font-size: 1rem; line-height: 1.5; color: var(--color-ink-heading); margin: 0.5rem 0 0.75rem; }
+  .sk-marks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
+  .sk-mark-btn {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem;
+    min-height: 3.5rem; padding: 0.5rem; font-weight: 800; border-radius: 14px; border: 2.5px solid; background: white;
+  }
+  .sk-mark-btn[data-mark="yes"] { border-color: var(--color-green-500); color: var(--color-green-700); }
+  .sk-mark-btn[data-mark="no"] { border-color: var(--color-red-400); color: var(--color-red-700); }
+  .sk-mark-btn[data-mark="unsure"] { border-color: var(--color-slate-400); color: var(--color-slate-600); }
+  .sk-mark-btn:disabled { opacity: 0.5; }
+  .sk-briefing { margin-bottom: 0.75rem; padding: 0.75rem; background: white; border-radius: 14px; border: 2px dashed var(--color-amber-200); }
+  .sk-briefing[hidden] { display: none; }
+  .sk-briefing li { margin-block: 0.25rem; }
+  .sk-nohelper { margin-top: 0.75rem; min-height: 2.75rem; width: 100%; font-weight: 700; color: var(--color-amber-800); text-decoration: underline; }
+</style>
+<section id="tutor-sheet" class="sk-sheet" hidden aria-labelledby="tutor-sheet-title">
+  <header class="flex items-center gap-2 text-amber-800">
+    <Icon name="hand-raised" size="6" />
+    <h2 id="tutor-sheet-title" class="display-font text-lg font-extrabold">{{ t('learner.skills_check.helper_turn') }}</h2>
+  </header>
+  <div class="sk-briefing" id="tutor-briefing" hidden>
+    <ul class="list-disc ps-5 text-sm text-ink-body">
+      <li>{{ t('learner.map_intro.helper_rule_answer') }}</li>
+      <li>{{ t('learner.map_intro.helper_rule_once') }}</li>
+      <li>{{ t('learner.map_intro.helper_rule_unsure') }}</li>
+    </ul>
+    <button type="button" class="sk-nohelper" data-briefing-ok>{{ t('learner.skills_check.helper_got_it') }}</button>
+  </div>
+  <p class="sk-criterion" id="tutor-criterion"></p>
+  <div class="sk-marks">
+    <button type="button" class="sk-mark-btn" data-mark="yes"><Icon name="check" size="6" /><span>{{ t('learner.skills_check.mark_yes') }}</span></button>
+    <button type="button" class="sk-mark-btn" data-mark="no"><Icon name="x-mark" size="6" /><span>{{ t('learner.skills_check.mark_no') }}</span></button>
+    <button type="button" class="sk-mark-btn" data-mark="unsure"><Icon name="question-mark-circle" size="6" /><span>{{ t('learner.skills_check.mark_unsure') }}</span></button>
+  </div>
+  <button type="button" class="sk-nohelper" data-no-helper>{{ t('learner.skills_check.no_helper_now') }}</button>
+</section>

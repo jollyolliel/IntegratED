@@ -66,6 +66,8 @@ def play(client, knows, *, intake=None, part_two=True, limit=300):
         if payload["kind"] == "practice_feedback":
             payload = payload["next"]
         match payload["kind"]:
+            case "demo":
+                body = {"action": "demo_done"}
             case "intake":
                 body = {"action": "intake", "intake_step": payload["step"], "intake_value": answers[payload["step"]]}
             case "item":

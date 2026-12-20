@@ -1,0 +1,103 @@
+{#- The answer tiles of a skills-check item: a 2×2 grid (side by side for a 2-option skill) of photos,
+    letters, words or numbers. Place once per page, before the script that calls it. Nothing here
+    needs reading: a tile is told apart by a hidden shape and colour, never by A to D (a letter test
+    must not give the letters a second cue), and a screen reader hears "Picture 2 of 4", never alt
+    text, which would announce the answer.
+
+  JS API
+  ──────
+  SkillOptions.render(container, options, {onSelect, label})
+    options — [{value, glyph?, image_url?}] as the API sends them; label — the "Picture {n} of {total}"
+    aria-label, in the page's language (the template carries it)
+  SkillOptions.lock(container, locked)   — tiles cannot be tapped until the prompt has played
+  SkillOptions.selected(container)       — the chosen value, or null
+  SkillOptions.mark(container, value)    — pulse one tile (a practice item shows the right answer)
+  SkillOptions.clear(container)
+
+  Glyphs (letters, words, numbers, prices, times) are always `dir="ltr"` and isolated from the
+  mirrored page, so b and d, or 2405 and 5042, never swap in an RTL language. -#}
+{#def #}
+<style>
+  .sk-grid { display: grid; grid-template-columns: repeat(2, minmax(150px, 1fr)); gap: 0.75rem; width: 100%; }
+  .sk-option {
+    position: relative; display: flex; align-items: center; justify-content: center;
+    min-height: 150px; padding: 0.75rem; background: white; color: var(--color-ink-heading);
+    border: 2.5px solid var(--color-sky-200); border-radius: 14px;
+    box-shadow: 3px 3px 0 var(--color-sky-200); transition: transform 0.12s, box-shadow 0.12s, border-color 0.12s;
+  }
+  .sk-option:not(:disabled):active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--color-sky-200); }
+  .sk-option:disabled { opacity: 0.55; box-shadow: none; }
+  .sk-option[aria-pressed="true"] { border-color: var(--color-primary); box-shadow: 3px 3px 0 var(--color-primary); background: var(--color-sky-50); }
+  .sk-option.sk-pulse { animation: sk-pulse 0.9s ease-in-out 2; border-color: var(--color-green-500); }
+  .sk-glyph { font-size: 2.75rem; font-weight: 800; line-height: 1.1; unicode-bidi: isolate; direction: ltr; text-align: center; overflow-wrap: anywhere; }
+  .sk-glyph.sk-long { font-size: 1.75rem; }
+  .sk-image { width: 100%; height: 100%; max-height: 9rem; object-fit: contain; border-radius: 8px; }
+  .sk-mark { position: absolute; top: 8px; inset-inline-start: 8px; width: 14px; height: 14px; background: var(--sk-mark-color, var(--color-slate-500)); }
+  .sk-mark-circle { border-radius: 50%; --sk-mark-color: var(--color-sky-500); }
+  .sk-mark-square { border-radius: 2px; --sk-mark-color: var(--color-amber-500); }
+  .sk-mark-triangle { background: transparent; border-inline: 8px solid transparent; border-bottom: 14px solid var(--color-green-500); width: 0; height: 0; }
+  .sk-mark-diamond { transform: rotate(45deg) scale(0.85); --sk-mark-color: var(--color-purple-500); }
+  @keyframes sk-pulse { 50% { transform: scale(1.05); } }
+  @media (prefers-reduced-motion: reduce) { .sk-option.sk-pulse { animation: none; } }
+</style>
+<template id="skill-option-template" data-label="{{ t('learner.skills_check.option_label') }}">
+  <button type="button" class="sk-option" aria-pressed="false">
+    <span class="sk-mark" aria-hidden="true"></span>
+    <span class="sk-glyph" dir="ltr" hidden></span>
+    <img class="sk-image" alt="" hidden />
+  </button>
+</template>
+<script>
+window.SkillOptions = window.SkillOptions || (function () {
+  const SHAPES = ['circle', 'square', 'triangle', 'diamond'];
+
+  function render(container, options, config) {
+    config = config || {};
+    const template = document.getElementById('skill-option-template');
+    container.replaceChildren();
+    container.classList.add('sk-grid');
+    container.dataset.count = String(options.length);
+    options.forEach((option, index) => {
+      const tile = template.content.firstElementChild.cloneNode(true);
+      tile.dataset.value = option.value;
+      tile.querySelector('.sk-mark').classList.add('sk-mark-' + SHAPES[index % SHAPES.length]);
+      tile.setAttribute('aria-label', String(config.label || template.dataset.label || '').replace('{n}', index + 1).replace('{total}', options.length));
+      if (option.image_url) {
+        const img = tile.querySelector('.sk-image');
+        img.src = option.image_url;
+        img.hidden = false;
+      } else {
+        const glyph = tile.querySelector('.sk-glyph');
+        glyph.textContent = option.glyph || '';
+        if ((option.glyph || '').length > 6) glyph.classList.add('sk-long');
+        glyph.hidden = false;
+      }
+      tile.addEventListener('click', () => {
+        if (tile.disabled) return;
+        container.querySelectorAll('.sk-option').forEach((other) => other.setAttribute('aria-pressed', String(other === tile)));
+        if (config.onSelect) config.onSelect(option.value);
+      });
+      container.appendChild(tile);
+    });
+  }
+
+  function lock(container, locked) {
+    container.querySelectorAll('.sk-option').forEach((tile) => { tile.disabled = !!locked; });
+  }
+
+  function selected(container) {
+    const tile = container.querySelector('.sk-option[aria-pressed="true"]');
+    return tile ? tile.dataset.value : null;
+  }
+
+  function mark(container, value) {
+    container.querySelectorAll('.sk-option').forEach((tile) => tile.classList.toggle('sk-pulse', tile.dataset.value === value));
+  }
+
+  function clear(container) {
+    container.replaceChildren();
+  }
+
+  return { render: render, lock: lock, selected: selected, mark: mark, clear: clear };
+})();
+</script>

@@ -50,6 +50,16 @@ it is `aria-hidden`, so a screen reader hears it once.
 (`<McOptions>`, `<Card clickable>`), with letters A–F as a second cue beside
 colour. One question on screen. The primary action is the one green button.
 
+**Nothing to read, in the skills check.** Where a learner is being assessed
+the screen must work for someone who reads no language: the instruction is
+speech plus a demonstration (a hand picks the answer once per look), never
+text, and options carry a shape marker, not A–D. Glyph options (letters,
+numbers) are always `dir="ltr"`, even in an Arabic UI, so a letter or digit
+never mirrors. Anything only a helper needs lives in the *helper's turn*
+pattern: a bottom sheet or amber strip (`TutorSheet`, `#sc-helper-strip`) that
+says "Helper's turn", uses text, and never holds an answer the learner could
+read off before choosing.
+
 **Suggest, never block.** The placement test recommends a course and a starting
 topic; the path highlights them but leaves every course and topic open. Replaying a finished lesson is
 always allowed (it just earns no XP the second time).

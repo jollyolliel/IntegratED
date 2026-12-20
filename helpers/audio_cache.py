@@ -51,6 +51,21 @@ SPOKEN_UI_KEYS = (
     "learner.match_up.instruction",
     "learner.potion_workshop.book_title_first",
     "learner.potion_workshop.book_title_next",
+    # The skills check's spoken interface: a learner who cannot read hears every line.
+    "learner.skills_check.sound_check",
+    "learner.skills_check.dont_know",
+    "learner.skills_check.practice_good",
+    "learner.skills_check.practice_try",
+    "learner.skills_check.part_done_title",
+    "learner.skills_check.done_title",
+    "learner.skills_check.strength_words",
+    "learner.skills_check.strength_letters",
+    "learner.skills_check.strength_reading",
+    "learner.skills_check.strength_numbers",
+    "learner.skills_check.slow_down",
+    # Asked aloud when a learner is alone and answers the intake themselves.
+    "learner.skills_check.intake.scripts_solo",
+    "learner.skills_check.intake.schooling_solo",
 )
 
 def spoken_form(text: str | None) -> str:

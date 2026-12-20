@@ -2,14 +2,16 @@
     the audio cache, helpers/audio_cache.py), the browser's voice when that clip fails or is
     missing. Loaded by <GamePage> (quiz and every game), the placement test and the landing demo.
 
-    ReadAloud.play(text, {url, auto, onError})
+    ReadAloud.play(text, {url, auto, onError, onEnd})
         Says `text`. `url` is the clip the API gave (`question_sound_url`, `prompt_audio_url`: a GET
         that the browser caches). Without one the clip is looked up by the words: `POST /api/audio`
         when signed in (the words stay out of the URL; the bytes are kept, so each text is fetched
         once per page), `GET /audio/speak?text=…` when not (the landing demo). When the clip cannot
         play, `onError` runs and the browser's voice says `text` instead, and `read_aloud_fallback`
         goes to PostHog. `auto` marks a play nobody tapped for: the browser may block it, and then
-        nothing is said.
+        nothing is said. `onEnd` runs when a clip has played to its end (the skills check unlocks
+        its options then). With a `url` and no `text`, a failed clip says nothing: the words must
+        never reach a learner who is being tested on reading them.
     ReadAloud.speak(text)        → the browser's voice only
     ReadAloud.available(url)     → false only when there is no clip and no browser voice: hide the button
     ReadAloud.stop()             → stops whatever is being said -#}
@@ -48,6 +50,7 @@ window.ReadAloud = window.ReadAloud || (function () {
   function stop() {
     turn++;
     player.onerror = null;
+    player.onended = null;
     player.pause();
     if (hasVoice()) window.speechSynthesis.cancel();
   }
@@ -100,6 +103,7 @@ window.ReadAloud = window.ReadAloud || (function () {
     };
     const start = (src) => {
       player.onerror = fail;
+      player.onended = opts.onEnd ? () => { if (mine === turn) opts.onEnd(); } : null;
       player.src = src;
       player.play().catch((e) => {
         if (mine !== turn) return;

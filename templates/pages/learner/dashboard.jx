@@ -13,7 +13,7 @@
 {#import "@components/shell/main.jx" as Main #}
 {#def snapshot, topic_progress, recommended_start, assigned_worksheets, face_equipped, face_items, face_categories,
     face_layer_order, face_unlock_level, current_level, current_level_name, level_names, level, next_unlock_count,
-    pending_announcement=None #}
+    pending_announcement=None, numbers_check_pending=False #}
 <Page title={{ t('learner.dashboard.title') }} styles="dashboard" announcement={{ pending_announcement }}>
   <Main class="dash-root">
       {#- level_progress (helpers/gamification/_xp.py) owns the formula; past the last level the
@@ -95,6 +95,10 @@
           <div class="dash-kv"><IconBox icon="academic-cap" tone="sky" size="sm" /><span><b class="!text-sm">{{ placement }}</b><small>{{ t('learner.dashboard.placement_levels') }}</small></span></div>
           <div class="dash-kv"><IconBox icon="map" tone={{ 'green' if map_done else 'amber' }} size="sm" /><span><b class="!text-sm">{{ map_text }}</b><small>{{ t('learner.dashboard.map_status') }}</small></span></div>
         </Card>
+        {%- if numbers_check_pending %}
+        <QuickAction layout="row" tone="amber" class="mb-5" icon="map" href={{ url_for('learner.learner_map') }}
+          title={{ t('learner.dashboard.numbers_check_title') }} description={{ t('learner.dashboard.numbers_check_desc') }} />
+        {%- endif %}
         {%- if recommended_start %}
         <QuickAction layout="row" tone="green" class="mb-5" icon="bookmark"
           href={{ url_for('learner.learner_topic_lessons', topic_id=recommended_start.topic_id) }}

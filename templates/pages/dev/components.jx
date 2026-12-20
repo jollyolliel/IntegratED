@@ -44,6 +44,9 @@
 {#import "@components/worksheet_card.jx" as WorksheetCard #}
 {#import "@components/topic_card.jx" as TopicCard #}
 {#import "@components/mc_options.jx" as McOptions #}
+{#import "@components/skill_options.jx" as SkillOptions #}
+{#import "@components/tutor_sheet.jx" as TutorSheet #}
+{#import "@components/word_build.jx" as WordBuild #}
 {#import "@components/journey_scene.jx" as JourneyScene #}
 {#import "@components/journey_loader.jx" as JourneyLoader #}
 {#import "@components/assistant_panel.jx" as AssistantPanel #}
@@ -107,7 +110,7 @@
     ["IconBox", "StatTile", "QuickAction", "EmptyState", "PageHeader", "SectionTitle", "SectionBadge", "CountPill",
      "StatusPill", "FileTypeBadge", "MatchScoreChip", "SkillProfileCard", "GoogleButton", "LangButton", "AudioButton", "FormHeading",
      "LanguageRow", "StepIndicator", "JourneyScene", "JourneyLoader", "BackLink", "Pagination", "WorksheetCard", "TopicCard", "WorksheetViewer", "WorksheetProse",
-     "WorksheetMeta", "McOptions", "LevelUpModal", "GameKit", "ReadAloud", "FeatureAnnouncement", "AssistantPanel"]),
+     "WorksheetMeta", "McOptions", "SkillOptions", "TutorSheet", "WordBuild", "LevelUpModal", "GameKit", "ReadAloud", "FeatureAnnouncement", "AssistantPanel"]),
   ("shell", "Shell", "templates/components/shell/ — whole pages and the header / footer chrome.",
     ["NavLink", "NavButton", "Header", "GamePage", "LegalPage", "WorksheetLibrary"]),
 ] -%}
@@ -567,6 +570,25 @@
             </div>
             <McOptions />
             <script>MCOptions.render(document.getElementById("gallery-mc"), ["A cat", "A dog", "A bird"], function () {}, "A dog");</script>
+          </section>
+
+          <section id="SkillOptions" data-component="SkillOptions" class="scroll-mt-24 space-y-4 max-w-md">
+            <h3 class="{{ heading }}">SkillOptions</h3>
+            <div id="gallery-skill-options"></div>
+            <SkillOptions />
+            <script>SkillOptions.render(document.getElementById("gallery-skill-options"), [{value: "b", glyph: "b"}, {value: "d", glyph: "d"}, {value: "p", glyph: "p"}, {value: "q", glyph: "q"}], {onSelect: function () {}});</script>
+          </section>
+
+          <section id="TutorSheet" data-component="TutorSheet" class="scroll-mt-24 space-y-4">
+            <h3 class="{{ heading }}">TutorSheet <span class="{{ label }}">fixed to the bottom of a skills-check page; opened here</span></h3>
+            <Button variant="gray" flat onclick="var s = document.getElementById('tutor-sheet'); document.getElementById('tutor-criterion').textContent = 'Point to the letter. Ask: what sound? Tick for a short mmm, cross for the name em.'; s.hidden = !s.hidden;">toggle the sheet</Button>
+            <TutorSheet />
+          </section>
+
+          <section id="WordBuild" data-component="WordBuild" class="scroll-mt-24 space-y-4 max-w-md">
+            <h3 class="{{ heading }}">WordBuild</h3>
+            <WordBuild />
+            <script>WordBuild.render(document.querySelector("#WordBuild .sk-wordbuild"), {tiles: ["t", "c", "a", "x"], slots: 3, slotLabel: "{n}/{total}"});</script>
           </section>
 
           <section id="LevelUpModal" data-component="LevelUpModal" class="scroll-mt-24 space-y-2">

@@ -3,9 +3,11 @@
 One endpoint, `POST /api/skills-check/step`, takes an `action` and always answers with what to show
 next, so the page never has to track where it is: the answer to the item it was just shown, an intake
 answer, or nothing on the first call (which starts or resumes the check). Answers and tutor text are
-never in an item's payload: the answer key stays on the server, and the helper's text is released
+never in a scored item's payload: the answer key stays on the server, and the helper's text is released
 only once an item's audio has been reported as failed (a learner who can read must not find the
-answer in the page). One commit per call; analytics events are sent after it.
+answer in the page). The one exception is a `demo`: the first practice item of each look (photo or
+glyph tiles, by option count) is sent with its answer so the page can show a hand choosing it; it
+scores nothing. One commit per call; analytics events are sent after it.
 """
 
 import random
@@ -125,6 +127,9 @@ def _respond(session: LearningSession, adv: check.Advance, events: check.Events)
     if step["kind"] == "item" and adv.row is not None:
         payload = _item_payload(session, adv.row, step["practice"], state)
         payload["nudge"] = adv.nudge
+        if check.needs_demo(session, adv.row):
+            # The one place an answer leaves the server before it is given: a demonstration shows it.
+            payload.update(kind="demo", format=check.demo_format(adv.row), answer=adv.row.answer)
         return payload, events
     part = 1 if step["kind"] == "part_done" else 2
     profile, more = check.finish_part(current_user, session, part)
@@ -193,6 +198,8 @@ def skills_check_step():
             db.session.commit()
             _send(user_id, events)
             return jsonify({"kind": "practice_feedback", "correct": answered.correct, "answer": answered.answer, "next": nxt})
+    elif action == "demo_done":
+        check.demo_done(session)
     elif action == "continue":
         check.continue_to_part_two(session)
     elif action == "no_tutor":

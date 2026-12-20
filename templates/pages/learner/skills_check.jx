@@ -1,0 +1,555 @@
+{#- The skills check (ADR 0018): the diagnostic that replaces the placement test for a learner on the new
+    engine. A thin renderer: POST /api/skills-check/step decides everything and answers with what to
+    show (an intake question, a demo, an item, a feedback, a part end), and this page draws it.
+
+    The learner mostly cannot read, so nothing they must understand is text: instructions are the
+    voice plus a demonstration; the words on screen are for the helper sitting beside them. A scored
+    item never shows its words, and when a clip will not play the words go to the helper's strip, not
+    to the learner's area. Calm throughout: no timers, no lives, no sound for a wrong answer.
+    `strings` is every translation under `learner.skills_check` and `skills.intake`, by key. -#}
+{#import "@components/shell/page.jx" as Page #}
+{#import "@components/audio_button.jx" as AudioButton #}
+{#import "@components/base/button.jx" as Button #}
+{#import "@components/base/card.jx" as Card #}
+{#import "@components/base/icon.jx" as Icon #}
+{#import "@components/skill_options.jx" as SkillOptions #}
+{#import "@components/tutor_sheet.jx" as TutorSheet #}
+{#import "@components/word_build.jx" as WordBuild #}
+{#import "@components/read_aloud.jx" as ReadAloud #}
+{#def strings #}
+<Page title={{ t('learner.skills_check.title') }} styles="learning-nav">
+  <style>
+    .sc-wrap { padding-bottom: 14rem; }
+    .sc-steps { display: flex; gap: 0.35rem; flex-wrap: wrap; align-items: center; flex: 1; min-width: 0; }
+    .sc-step { width: 0.9rem; height: 0.9rem; border-radius: 999px; background: var(--color-sky-100); border: 2px solid var(--color-sky-200); }
+    .sc-step:nth-child(even) { transform: translateY(4px); }
+    .sc-step[data-done="true"] { background: var(--color-primary); border-color: var(--color-primary); }
+    .sc-tile {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem;
+      min-height: 5rem; padding: 0.75rem; font-weight: 800; font-size: 1.1rem; text-align: center;
+      background: white; border: 2.5px solid var(--color-sky-200); border-radius: 14px; box-shadow: 3px 3px 0 var(--color-sky-200);
+    }
+    .sc-tile[aria-pressed="true"] { border-color: var(--color-primary); background: var(--color-sky-50); box-shadow: 3px 3px 0 var(--color-primary); }
+    .sc-tile .sc-sample { font-size: 2rem; line-height: 1.2; unicode-bidi: isolate; direction: ltr; }
+    .sc-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+    .sc-helper { background: var(--color-amber-50); border: 2.5px solid var(--color-amber-200); border-radius: 14px; padding: 0.75rem 1rem; }
+    .sc-big-ear { width: 9rem; height: 9rem; border-radius: 28px; display: flex; align-items: center; justify-content: center; margin-inline: auto; }
+    .sc-stimulus { font-size: 5rem; font-weight: 800; line-height: 1.1; text-align: center; unicode-bidi: isolate; direction: ltr; }
+    .sc-stimulus img { max-height: 14rem; margin-inline: auto; border-radius: 14px; }
+    .sc-sticker { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; border-radius: 16px; background: var(--color-amber-50); border: 2.5px solid var(--color-amber-200); font-weight: 800; }
+    .sc-hand { position: fixed; z-index: 40; width: 3rem; height: 3rem; pointer-events: none; color: var(--color-primary-dark); transition: left 0.9s ease-in-out, top 0.9s ease-in-out; }
+    .sc-tick { position: fixed; inset-inline: 0; top: 40%; margin-inline: auto; width: 6rem; height: 6rem; z-index: 40; color: var(--color-green-600); pointer-events: none; }
+    #sc-dont-know.sk-pulse { animation: sk-pulse 0.9s ease-in-out 2; outline: 3px solid var(--color-primary); }
+    #skills-check [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) { .sc-hand { transition: none; } }
+  </style>
+
+  <main class="flex-1 flex flex-col w-full">
+    <div id="skills-check" class="sc-wrap container mx-auto px-4 py-6 flex-1 flex flex-col gap-5 max-w-2xl" data-flow="skills_check">
+
+      <header id="sc-top" class="flex items-center gap-3" hidden>
+        <ol id="sc-steps" class="sc-steps" role="img" aria-label=""></ol>
+        <button type="button" id="sc-pause" class="flex items-center gap-1 text-sm font-bold text-sky-600 min-h-[44px] px-2">
+          <Icon name="pause-circle" size="6" /><span>{{ t('learner.skills_check.pause') }}</span>
+        </button>
+      </header>
+
+      {#- The helper's strip: the person beside the learner reads this, never the learner. -#}
+      <div id="sc-helper-strip" class="sc-helper" role="status" hidden>
+        <p class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-amber-800"><Icon name="hand-raised" size="4" /><span id="sc-helper-label"></span></p>
+        <p id="sc-helper-text" class="mt-1 text-base text-ink-heading" dir="auto"></p>
+        <button type="button" id="sc-helper-action" class="mt-2 font-bold underline text-amber-800 min-h-[44px]" hidden></button>
+      </div>
+
+      <section id="sc-loading" class="py-16 flex flex-col items-center" role="status" aria-live="polite">
+        <div class="map-spinner" aria-hidden="true"></div>
+        <p class="mt-3 text-sky-400 font-semibold">{{ t('learner.skills_check.loading') }}</p>
+      </section>
+
+      <section id="sc-sound" class="py-10 text-center space-y-6" hidden>
+        <Button id="sc-ear" size="lg" icon="speaker-wave" class="sc-big-ear" aria-label={{ t('learner.skills_check.sound_check') }} />
+      </section>
+
+      <section id="sc-intake" class="space-y-4" hidden>
+        <div class="sc-helper"><p id="sc-intake-text" class="text-lg font-bold text-ink-heading" dir="auto"></p></div>
+        <div id="sc-intake-choices" class="sc-tiles"></div>
+        <div class="flex justify-end"><Button id="sc-intake-next" icon_end="arrow-right" size="lg" disabled hidden>{{ t('learner.skills_check.next') }}</Button></div>
+      </section>
+
+      <section id="sc-item" class="space-y-5" hidden>
+        <div class="flex items-center justify-center gap-4">
+          <AudioButton id="sc-replay" size="lg" label={{ t('learner.skills_check.replay') }} />
+        </div>
+        <div id="sc-stimulus" class="sc-stimulus" hidden></div>
+        <div id="sc-options"></div>
+        <div id="sc-wordbuild" hidden><WordBuild /></div>
+        <Button id="sc-dont-know" variant="gray" icon="question-mark-circle" class="w-full min-h-[56px]">{{ t('learner.skills_check.dont_know') }}</Button>
+        <div class="flex justify-end"><Button id="sc-next" icon_end="arrow-right" size="lg" disabled>{{ t('learner.skills_check.next') }}</Button></div>
+      </section>
+
+      <section id="sc-part-done" class="py-8 text-center space-y-6" hidden>
+        <h1 class="display-font text-3xl font-extrabold text-sky-950">{{ t('learner.skills_check.part_done_title') }}</h1>
+        <div class="space-y-3 sc-stickers"></div>
+        <div class="space-y-3">
+          <Button id="sc-continue" icon_end="arrow-right" size="lg" class="w-full">{{ t('learner.skills_check.continue_part2') }}</Button>
+          <Button id="sc-later" variant="gray" class="w-full">{{ t('learner.skills_check.later') }}</Button>
+        </div>
+      </section>
+
+      <section id="sc-done" class="py-8 text-center space-y-6" hidden>
+        <h1 class="display-font text-3xl font-extrabold text-sky-950">{{ t('learner.skills_check.done_title') }}</h1>
+        <div class="space-y-3 sc-stickers"></div>
+        <div id="sc-starts" class="space-y-3"></div>
+        <Button href={{ url_for('learner.learner_dashboard') }} icon_end="arrow-right" size="lg" class="w-full">{{ t('learner.skills_check.start_here') }}</Button>
+      </section>
+
+      <section id="sc-paused" class="py-16 text-center space-y-6" hidden>
+        <Icon name="pause-circle" size="10" class="mx-auto text-sky-400" />
+        <h1 class="display-font text-2xl font-extrabold text-sky-950">{{ t('learner.skills_check.paused_title') }}</h1>
+        <Button id="sc-resume" icon_end="arrow-right" size="lg">{{ t('learner.skills_check.resume') }}</Button>
+      </section>
+
+      <section id="sc-need-helper" class="py-16 text-center space-y-6" hidden>
+        <Icon name="hand-raised" size="10" class="mx-auto text-amber-500" />
+        <h1 class="display-font text-2xl font-extrabold text-sky-950">{{ t('learner.skills_check.need_helper') }}</h1>
+        <Button id="sc-defer" variant="gray">{{ t('learner.skills_check.later') }}</Button>
+      </section>
+
+      <section id="sc-error" class="py-16 text-center" hidden>
+        <Button id="sc-retry" variant="gray" icon="arrow-path" size="lg" class="mx-auto">{{ t('learner.skills_check.error') }}</Button>
+      </section>
+    </div>
+  </main>
+
+  <TutorSheet />
+  <SkillOptions />
+  <ReadAloud />
+  <span id="sc-hand" class="sc-hand" hidden><Icon name="cursor-arrow-rays" size="10" /></span>
+  <span id="sc-tick" class="sc-tick" hidden><Icon name="check-circle" size="10" /></span>
+
+  <script>
+    (function () {
+      const STEP_URL = {{ url_for('api.learner.skills_check_step') | tojson }};
+      const TUTOR_TEXT_URL = {{ url_for('api.learner.skills_check_tutor_text') | tojson }};
+      const DASHBOARD = {{ url_for('learner.learner_dashboard') | tojson }};
+      const S = {{ strings | tojson }};
+      const KEY = 'learner.skills_check.';
+      const str = (name) => S[KEY + name] || '';
+      const $ = (id) => document.getElementById(id);
+      const SECTIONS = ['sc-loading', 'sc-sound', 'sc-intake', 'sc-item', 'sc-part-done', 'sc-done', 'sc-paused', 'sc-need-helper', 'sc-error'];
+      const track = (name, props) => { if (window.analytics) window.analytics.trackEvent(name, props || {}); };
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // What this page knows beyond the last payload: who is at the device, whether sound works.
+      const page = {
+        payload: null, mode: sessionStorage.getItem('sc_mode') || 'tutor', soundOk: null, helperReads: false, busy: false,
+        unlockedAt: 0, plays: 0, audioFailed: false, selected: null, intake: [], timers: [], lastPause: null,
+      };
+
+      // ── talking to the server ────────────────────────────────────────────────
+      async function api(body) {
+        const options = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
+        const meta = { flow: 'skills_check', action: body.action };
+        const response = window.analytics && window.analytics.trackedFetch
+          ? await window.analytics.trackedFetch(STEP_URL, options, meta)
+          : await fetch(STEP_URL, options);
+        if (!response.ok) { const error = new Error('status ' + response.status); error.response = response; throw error; }
+        return response.json();
+      }
+
+      async function send(body) {
+        if (page.busy) return;
+        page.busy = true;
+        clearTimers();
+        try {
+          render(await api(body));
+        } catch (error) {
+          const status = error.response && error.response.status;
+          // 409: this learner is no longer on the skills check (switched off, or audio not ready): the
+          // map page now serves the classic test, once.
+          if (status === 409 && !sessionStorage.getItem('sc_reloaded')) {
+            sessionStorage.setItem('sc_reloaded', '1');
+            location.reload();
+            return;
+          }
+          show('sc-error');
+          page.retry = body;
+        } finally {
+          page.busy = false;
+        }
+      }
+
+      // ── screens ─────────────────────────────────────────────────────────────
+      function show(id) {
+        SECTIONS.forEach((section) => { $(section).hidden = section !== id; });
+        const working = id === 'sc-intake' || id === 'sc-item';
+        $('sc-top').hidden = !working;
+        if (!working) helperStrip(null);
+        window.scrollTo(0, 0);
+      }
+
+      function clearTimers() { page.timers.forEach(clearTimeout); page.timers = []; }
+      function later(fn, ms) { page.timers.push(setTimeout(fn, ms)); }
+
+      function helperStrip(label, text, action) {
+        const strip = $('sc-helper-strip');
+        strip.hidden = !label;
+        if (!label) return;
+        $('sc-helper-label').textContent = label;
+        $('sc-helper-text').textContent = text || '';
+        const button = $('sc-helper-action');
+        button.hidden = !action;
+        if (action) { button.textContent = action.label; button.onclick = action.run; }
+      }
+
+      function footsteps(done, total, label) {
+        const list = $('sc-steps');
+        list.replaceChildren();
+        for (let i = 0; i < total; i++) {
+          const step = document.createElement('li');
+          step.className = 'sc-step';
+          step.dataset.done = String(i < done);
+          list.appendChild(step);
+        }
+        list.setAttribute('aria-label', label);
+      }
+
+      const progressLabel = (done, total) => str('progress_label').replace('{done}', done).replace('{total}', total);
+
+      // The voice lines the interface says: each is in SPOKEN_UI_KEYS, so a clip exists for it.
+      function speakLine(name, onEnd) {
+        ReadAloud.play(str(name), { auto: true, onEnd: onEnd, onError: onEnd });
+      }
+
+      // The two intake questions a learner alone answers are asked aloud (`..._solo`, in SPOKEN_UI_KEYS).
+      function speakIntake(key) {
+        ReadAloud.play(S[key], { auto: true });
+      }
+
+      function stickers(box, strengths) {
+        box.replaceChildren();
+        strengths.forEach((name) => {
+          const row = document.createElement('div');
+          row.className = 'sc-sticker';
+          row.innerHTML = '<svg class="w-8 h-8 text-amber-500" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg><span></span>';
+          row.querySelector('span').textContent = str('strength_' + name);
+          box.appendChild(row);
+        });
+      }
+
+      function render(payload) {
+        page.payload = payload;
+        switch (payload.kind) {
+          case 'intake': return showIntake(payload);
+          case 'demo': return showItem(payload, true);
+          case 'item': return showItem(payload, false);
+          case 'practice_feedback': return showFeedback(payload);
+          case 'part_done': return showPartDone(payload);
+          case 'done': return showDone(payload);
+          case 'paused': return show('sc-paused');
+          case 'deferred': location.href = DASHBOARD; return;
+          default: show('sc-error');
+        }
+      }
+
+      // ── sound check ─────────────────────────────────────────────────────────
+      function showSoundCheck() {
+        show('sc-sound');
+        const heard = () => { page.soundOk = true; helperStrip(null); sessionStorage.setItem('sc_started', '1'); send({ action: 'start' }); };
+        $('sc-ear').onclick = () => { ReadAloud.stop(); heard(); };
+        const noSound = () => helperStrip(str('helper_turn'), str('no_sound_helper'), {
+          label: str('helper_reads'),
+          run: () => { page.soundOk = false; page.helperReads = true; sessionStorage.setItem('sc_started', '1'); helperStrip(null); send({ action: 'start' }); },
+        });
+        ReadAloud.play(str('sound_check'), { auto: true, onError: noSound });
+        // Said once and replayed once; nothing tapped after that: the helper is offered the other way.
+        later(() => ReadAloud.play(str('sound_check'), { auto: true, onError: noSound }), 9000);
+        later(noSound, 16000);
+      }
+
+      // ── intake: the helper's questions ──────────────────────────────────────
+      function tile(label, extra) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'sc-tile';
+        button.setAttribute('aria-pressed', 'false');
+        if (extra) { const sample = document.createElement('span'); sample.className = 'sc-sample'; sample.textContent = extra; sample.dir = 'ltr'; button.appendChild(sample); }
+        if (label) { const text = document.createElement('span'); text.textContent = label; button.appendChild(text); }
+        return button;
+      }
+
+      function showIntake(p) {
+        show('sc-intake');
+        footsteps(p.progress.done, p.progress.total, progressLabel(p.progress.done, p.progress.total));
+        const solo = page.mode === 'solo';
+        // Alone, the learner is asked the two questions they can answer themselves, aloud.
+        const textKey = solo && (p.step === 'scripts' || p.step === 'schooling') ? p.helper_text_key + '_solo' : p.helper_text_key;
+        $('sc-intake-text').textContent = S[textKey] || S[p.helper_text_key] || '';
+        if (solo && S[textKey]) speakIntake(textKey);
+        const box = $('sc-intake-choices');
+        const next = $('sc-intake-next');
+        box.replaceChildren();
+        next.hidden = !p.multi;
+        next.disabled = true;
+        const chosen = new Set();
+        const label = (choice) => choice.label || (choice.label_key ? S[choice.label_key] : '') || choice.value;
+        const submit = (value) => send({ action: 'intake', intake_step: p.step, intake_value: value });
+        const tiles = p.choices.map((choice) => {
+          const button = tile(choice.sample ? '' : label(choice), choice.sample);
+          button.dataset.value = choice.value;
+          button.onclick = () => {
+            if (!p.multi) {
+              if (p.step === 'helper_present') {
+                page.mode = choice.value === 'no' ? 'solo' : 'tutor';
+                sessionStorage.setItem('sc_mode', page.mode);
+              }
+              return submit(choice.value);
+            }
+            chosen.has(choice.value) ? chosen.delete(choice.value) : chosen.add(choice.value);
+            button.setAttribute('aria-pressed', String(chosen.has(choice.value)));
+            if (none) none.setAttribute('aria-pressed', 'false');
+            next.disabled = chosen.size === 0 && !(none && none.getAttribute('aria-pressed') === 'true');
+          };
+          return button;
+        });
+        let none = null;
+        if (p.none_label_key) {
+          none = tile(S[p.none_label_key]);
+          none.onclick = () => {
+            chosen.clear();
+            tiles.forEach((button) => button.setAttribute('aria-pressed', 'false'));
+            none.setAttribute('aria-pressed', 'true');
+            next.disabled = false;
+          };
+        }
+        tiles.forEach((button) => box.appendChild(button));
+        if (none) box.appendChild(none);
+        next.onclick = () => submit([...chosen]);
+        // No sound and nobody beside the learner: nothing here can be done alone.
+        if (p.step !== 'helper_present' && solo && !page.soundOk) show('sc-need-helper');
+      }
+
+      // ── items ───────────────────────────────────────────────────────────────
+      function unlockItem(p) {
+        if (page.unlockedAt) return;
+        page.unlockedAt = performance.now();
+        SkillOptions.lock($('sc-options'), false);
+        $('sc-dont-know').disabled = false;
+      }
+
+      function playPrompt(p, demo) {
+        page.plays += 1;
+        if (!p.prompt_audio_url || page.helperReads) {
+          if (!page.helperReads) unlockItem(p);
+          if (demo) later(() => runDemo(p), 800);
+          return;
+        }
+        if (demo) later(() => runDemo(p), 6000);  // a clip that never ends must not strand the demo
+        ReadAloud.play(null, {
+          url: p.prompt_audio_url, auto: page.plays === 1,
+          onEnd: () => { unlockItem(p); if (demo) later(() => runDemo(p), 400); },
+          onError: () => audioFailed(p),
+        });
+      }
+
+      async function audioFailed(p) {
+        if (page.audioFailed) return;
+        page.audioFailed = true;
+        track('skills_check_audio_failed', { item_id: p.item_id, kind: 'prompt', fallback: page.mode === 'solo' ? 'skipped' : 'tutor_read' });
+        unlockItem(p);
+        if (page.mode === 'solo') {
+          await api({ action: 'audio_failed', item_id: p.item_id }).catch(() => null);
+          return send({ action: 'audio_failed_skip', item_id: p.item_id });
+        }
+        try {
+          await api({ action: 'audio_failed', item_id: p.item_id });
+          const response = await fetch(TUTOR_TEXT_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ item_id: p.item_id }) });
+          const data = response.ok ? await response.json() : {};
+          helperStrip(str('read_this'), data.tutor_text || '');
+        } catch (error) { /* the helper can still tap Replay */ }
+      }
+
+      function showItem(p, demo) {
+        show('sc-item');
+        page.unlockedAt = 0; page.plays = 0; page.audioFailed = false; page.selected = null;
+        $('sc-tick').hidden = true;
+        footsteps(p.progress.skills_done, p.progress.skills_total, progressLabel(p.progress.skills_done, p.progress.skills_total));
+        const tutor = p.content_type === 'tutor_check';
+        const spelling = p.content_type === 'word_build';
+        const sheet = $('tutor-sheet');
+        sheet.hidden = !tutor;
+        $('sc-options').hidden = tutor || spelling;
+        $('sc-wordbuild').hidden = !spelling;
+        $('sc-dont-know').hidden = tutor || spelling;
+        $('sc-next').hidden = tutor;
+        $('sc-replay').hidden = !p.prompt_audio_url && !page.helperReads;
+        $('sc-replay').onclick = () => playPrompt(p, false);
+        $('sc-dont-know').disabled = true;
+        $('sc-dont-know').onclick = () => confirm(p, { dont_know: true });
+        const next = $('sc-next');
+        next.disabled = true;
+        helperStrip(p.nudge ? str('helper_turn') : null, p.nudge ? str('slow_down') : '');
+        if (p.nudge) speakLine('slow_down');
+        const stimulus = $('sc-stimulus');
+        stimulus.hidden = !p.stimulus;
+        stimulus.replaceChildren();
+        if (p.stimulus && p.stimulus.glyph) stimulus.textContent = p.stimulus.glyph;
+        if (p.stimulus && p.stimulus.image_url) { const img = document.createElement('img'); img.src = p.stimulus.image_url; img.alt = str('stimulus_alt'); stimulus.appendChild(img); }
+
+        if (tutor) return showTutorItem(p);
+        if (spelling) {
+          WordBuild.render($('sc-wordbuild').querySelector('.sk-wordbuild'), {
+            tiles: p.tiles, slots: p.slots, slotLabel: str('spell_slot'),
+            onChange: (letters, complete) => { page.selected = letters; next.disabled = !complete || demo; },
+          });
+          next.onclick = () => confirm(p, { tiles: page.selected });
+        } else {
+          SkillOptions.render($('sc-options'), p.options, {
+            onSelect: (value) => { page.selected = value; next.disabled = demo; },
+          });
+          SkillOptions.lock($('sc-options'), true);
+          next.onclick = () => confirm(p, { answer: page.selected });
+        }
+        if (demo) {
+          // A demonstration is watched, not played: the next arrow skips it.
+          SkillOptions.lock($('sc-options'), true);
+          next.disabled = false;
+          next.onclick = () => finishDemo(p);
+          $('sc-dont-know').disabled = true;
+        }
+        playPrompt(p, demo);
+        // Autoplay can be blocked and a clip can stall: the replay button and this timer never leave it locked.
+        later(() => { if (!demo) unlockItem(p); }, 7000);
+        if (page.helperReads) audioFailedForHelper(p);
+      }
+
+      // Helper-reads mode: every item's words go to the helper's strip without waiting for a failed clip.
+      async function audioFailedForHelper(p) {
+        try {
+          await api({ action: 'audio_failed', item_id: p.item_id });
+          const response = await fetch(TUTOR_TEXT_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ item_id: p.item_id }) });
+          const data = response.ok ? await response.json() : {};
+          helperStrip(str('read_this'), data.tutor_text || '');
+        } catch (error) { /* ignore */ }
+        unlockItem(p);
+      }
+
+      function confirm(p, fields) {
+        if (page.busy) return;
+        const elapsed = page.unlockedAt ? Math.round(performance.now() - page.unlockedAt) : null;
+        const photos = (p.options || []).some((option) => option.image_url);
+        // A helper's mark is meant to be quick ("mark it straight away"): only a tapped answer can be a rapid guess.
+        const rapid = p.content_type !== 'tutor_check' && elapsed !== null && elapsed < (photos ? 1200 : 700);
+        ReadAloud.stop();
+        send(Object.assign({
+          action: 'answer', item_id: p.item_id, response_ms: elapsed, rapid: rapid,
+          audio: { plays: page.plays, failed: page.audioFailed },
+        }, fields));
+      }
+
+      // ── the helper's turn ───────────────────────────────────────────────────
+      function showTutorItem(p) {
+        $('tutor-criterion').textContent = p.criterion || '';
+        const briefing = $('tutor-briefing');
+        briefing.hidden = !!sessionStorage.getItem('sc_briefed');
+        $('tutor-sheet').querySelector('[data-briefing-ok]').onclick = () => { sessionStorage.setItem('sc_briefed', '1'); briefing.hidden = true; };
+        $('tutor-sheet').querySelectorAll('[data-mark]').forEach((button) => {
+          button.disabled = false;
+          button.onclick = () => { $('tutor-sheet').hidden = true; confirm(p, { tutor_mark: button.dataset.mark }); };
+        });
+        $('tutor-sheet').querySelector('[data-no-helper]').onclick = () => { $('tutor-sheet').hidden = true; send({ action: 'no_tutor' }); };
+        $('sc-options').hidden = true;
+        // The prompt is spoken only when it is meant for the learner; a letter to sound out has none.
+        playPrompt(p, false);
+        unlockItem(p);
+      }
+
+      // ── demonstration ───────────────────────────────────────────────────────
+      let demoRan = false;
+      function runDemo(p) {
+        if (demoRan === p.item_id || page.payload !== p) return;
+        demoRan = p.item_id;
+        const target = $('sc-options').querySelector('[data-value="' + CSS.escape(p.answer) + '"]');
+        if (!target) return finishDemo(p);
+        const hand = $('sc-hand');
+        const box = target.getBoundingClientRect();
+        hand.hidden = false;
+        hand.style.left = (window.innerWidth / 2) + 'px';
+        hand.style.top = window.innerHeight + 'px';
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          hand.style.left = (box.left + box.width / 2 - 8) + 'px';
+          hand.style.top = (box.top + box.height / 2 - 8) + 'px';
+        }));
+        later(() => { target.setAttribute('aria-pressed', 'true'); }, reduced ? 100 : 1000);
+        // Once, in the first demo: the voice says what the small button is for.
+        const showDontKnow = !sessionStorage.getItem('sc_dk');
+        if (showDontKnow) {
+          sessionStorage.setItem('sc_dk', '1');
+          later(() => { $('sc-dont-know').classList.add('sk-pulse'); speakLine('dont_know'); }, reduced ? 300 : 1500);
+        }
+        later(() => { $('sc-dont-know').classList.remove('sk-pulse'); finishDemo(p); }, reduced ? 900 : (showDontKnow ? 4200 : 2300));
+      }
+
+      function finishDemo(p) {
+        $('sc-hand').hidden = true;
+        ReadAloud.stop();
+        send({ action: 'demo_done' });
+      }
+
+      // ── practice feedback ───────────────────────────────────────────────────
+      function showFeedback(payload) {
+        const options = $('sc-options');
+        $('sc-next').disabled = true;
+        SkillOptions.lock(options, true);
+        if (payload.correct) { $('sc-tick').hidden = false; speakLine('practice_good'); }
+        else { SkillOptions.mark(options, payload.answer); speakLine('practice_try'); }
+        later(() => { $('sc-tick').hidden = true; render(payload.next); }, 1800);
+      }
+
+      // ── part ends ───────────────────────────────────────────────────────────
+      function showPartDone(p) {
+        show('sc-part-done');
+        stickers($('sc-part-done').querySelector('.sc-stickers'), p.strengths || []);
+        speakLine('part_done_title');
+        $('sc-continue').onclick = () => send({ action: 'continue' });
+        $('sc-later').onclick = () => { location.href = DASHBOARD; };
+        $('sc-continue').hidden = !p.can_continue;
+      }
+
+      function showDone(p) {
+        show('sc-done');
+        sessionStorage.removeItem('sc_started');
+        sessionStorage.removeItem('sc_mode');
+        sessionStorage.removeItem('sc_dk');
+        stickers($('sc-done').querySelector('.sc-stickers'), p.strengths || []);
+        const starts = $('sc-starts');
+        starts.replaceChildren();
+        (p.starts || []).slice(0, 3).forEach((start) => {
+          const link = document.createElement('a');
+          link.className = 'sc-sticker';
+          link.href = start.topic_url;
+          link.textContent = start.topic_title;
+          starts.appendChild(link);
+        });
+        track('skills_strength_shown', { strands: p.strengths || [] });
+        speakLine('done_title');
+        (p.strengths || []).forEach((name, index) => later(() => speakLine('strength_' + name), 1800 * (index + 1)));
+      }
+
+      // ── controls ────────────────────────────────────────────────────────────
+      $('sc-pause').onclick = () => { ReadAloud.stop(); $('tutor-sheet').hidden = true; send({ action: 'pause' }); };
+      $('sc-resume').onclick = () => send({ action: 'start' });
+      $('sc-defer').onclick = () => send({ action: 'defer' });
+      $('sc-retry').onclick = () => { show('sc-loading'); send(page.retry || { action: 'start' }); };
+
+      // A reload in the middle of a check resumes it at once (the server re-serves the same item); only
+      // a first visit does the sound check.
+      if (sessionStorage.getItem('sc_started')) {
+        page.soundOk = true;
+        send({ action: 'start' });
+      } else {
+        showSoundCheck();
+      }
+    })();
+  </script>
+</Page>

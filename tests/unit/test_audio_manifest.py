@@ -192,7 +192,8 @@ _JS_CALL = re.compile(r"\b(?:ReadAloud\.(?:play|speak)|GameKit\.(?:speak|speakQu
 _PY_CALL = re.compile(r"\b(?:audio_url|linked_audio)\(")
 
 #: Every front-end call that speaks, by file and argument, and the manifest source that covers it:
-#: a source name (see `audio_cache.AUDIO_SOURCES`) or `ui:<key>` for a `SPOKEN_UI_KEYS` line.
+#: a source name (see `audio_cache.AUDIO_SOURCES`) or `ui:<key>` for a `SPOKEN_UI_KEYS` line, or a
+#: tuple of those when one call speaks several lines.
 #: Adding a call means adding a row here, which means checking its words are in `audio_manifest`.
 SPEAKING_CALLS = {
     ("templates/page_components/landing/lesson_demo.jx", "DEMO[qi].question_text"): "landing_demo",
@@ -213,6 +214,13 @@ SPEAKING_CALLS = {
     ("templates/pages/learner/learning/potion_workshop.jx", "current.steps[stepIdx]"): "lessons",
     ("templates/pages/learner/learning/potion_workshop.jx", "word"): "lessons",
     ("templates/pages/learner/learning/potion_workshop.jx", "step"): "lessons",
+    # The skills check page: item prompts are clips the API names (`prompt_audio_url`), its interface
+    # lines go through `speakLine` (checked below), and a learner alone hears the two `_solo` questions.
+    ("templates/pages/learner/skills_check.jx", "null"): "skills_check",
+    ("templates/pages/learner/skills_check.jx", "str('sound_check')"): "ui:learner.skills_check.sound_check",
+    ("templates/pages/learner/skills_check.jx", "str(name)"): "speak_line",
+    ("templates/pages/learner/skills_check.jx", "S[key]"): (
+        "ui:learner.skills_check.intake.scripts_solo", "ui:learner.skills_check.intake.schooling_solo"),
 }
 
 #: Python callers that turn words into a clip URL, and what they speak.
@@ -255,11 +263,22 @@ def test_every_front_end_call_that_speaks_is_registered_with_a_manifest_source()
 
 
 def test_every_registered_source_exists_in_the_manifest_vocabulary():
-    for source in set(SPEAKING_CALLS.values()):
-        if source.startswith("ui:"):
-            assert source[3:] in SPOKEN_UI_KEYS
-        else:
-            assert source == "forwarded" or source in audio_cache.AUDIO_SOURCES
+    for value in SPEAKING_CALLS.values():
+        for source in (value,) if isinstance(value, str) else value:
+            if source.startswith("ui:"):
+                assert source[3:] in SPOKEN_UI_KEYS
+            else:
+                assert source in {"forwarded", "speak_line", *audio_cache.AUDIO_SOURCES}
+
+
+def test_every_line_the_skills_check_page_speaks_is_a_spoken_interface_key():
+    page = (ROOT / "templates/pages/learner/skills_check.jx").read_text(encoding="utf-8")
+    names = set(re.findall(r"speakLine\('(\w+)'", page)) | {"strength_" + n for n in ("words", "letters", "reading", "numbers")}
+    names.discard("strength_")  # the prefix of `speakLine('strength_' + name)`
+
+    assert {"part_done_title", "done_title", "practice_good", "practice_try", "slow_down", "dont_know"} <= names
+    for name in names:
+        assert f"learner.skills_check.{name}" in SPOKEN_UI_KEYS, name
 
 
 def test_every_python_caller_that_builds_a_clip_url_is_registered():

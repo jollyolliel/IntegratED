@@ -5,6 +5,7 @@
 {#import "@components/base/icon.jx" as Icon #}
 {#import "@components/base/button.jx" as Button #}
 {#import "@components/shell/main.jx" as Main #}
+{#def skills_check=False #}
 {%- set points = [
   ("clock", "duration"),
   ("face-smile", "no_wrong"),
@@ -41,6 +42,19 @@
         {%- endfor %}
       </div>
 
+      {%- if skills_check %}
+      {#- The person beside the learner reads this once; the learner hears the voice and sees pictures. -#}
+      <div class="mb-8 rounded-2xl border-2 border-amber-200 bg-amber-50 p-4 text-start" id="helper-briefing">
+        <h2 class="flex items-center gap-2 text-sm font-extrabold text-amber-800 mb-2"><Icon name="hand-raised" size="5" />{{ t('learner.map_intro.helper_title') }}</h2>
+        <ul class="list-disc ps-5 space-y-1 text-sm text-ink-body">
+          <li>{{ t('learner.map_intro.helper_rule_answer') }}</li>
+          <li>{{ t('learner.map_intro.helper_rule_once') }}</li>
+          <li>{{ t('learner.map_intro.helper_rule_unsure') }}</li>
+          <li>{{ t('learner.map_intro.helper_rule_dont_know') }}</li>
+        </ul>
+      </div>
+      {%- endif %}
+
       <div class="space-y-3">
         <Button href={{ url_for('learner.learner_map') }} icon_end="arrow-right" class="w-full">
           {{- t('learner.map_intro.start') -}}
@@ -54,7 +68,15 @@
 
   <script>
     function skipMapTest() {
-      fetch("{{ url_for('api.learner.skip_map_test') }}", { method: "POST" })
+      {%- if skills_check %}
+      // The skills check keeps what was done so far, and says so to analytics (its own defer).
+      const request = fetch("{{ url_for('api.learner.skills_check_step') }}", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "defer" }),
+      });
+      {%- else %}
+      const request = fetch("{{ url_for('api.learner.skip_map_test') }}", { method: "POST" });
+      {%- endif %}
+      request
         .then(r => r.json())
         .then(() => { window.location.href = "{{ url_for('learner.learner_dashboard') }}"; })
         .catch(console.error);

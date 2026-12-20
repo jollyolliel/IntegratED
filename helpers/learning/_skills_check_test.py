@@ -43,9 +43,13 @@ __all__ = [
     "build_profile",
     "continue_to_part_two",
     "defer",
+    "demo_done",
+    "demo_format",
     "finish_part",
     "grade",
     "load_state",
+    "needs_demo",
+    "part_two_pending",
     "record_intake",
     "start",
     "tutor_text",
@@ -265,6 +269,38 @@ def tutor_text(session: LearningSession, item_id: Any) -> str | None:
         return None
     row = db.session.get(SkillsCheckItem, item_id)
     return row.tutor_text if row else None
+
+
+def part_two_pending(learner: Learner) -> bool:
+    """Whether `learner` has finished Part 1 and still has the Numbers check to do (the dashboard card)."""
+    session = db.session.scalar(db.select(LearningSession).filter_by(learner_id=learner.id, session_type=_SESSION_TYPE))
+    return bool(session and session.subject_state["skills_check"]["phase"] == "part1_done")
+
+
+def demo_format(row: SkillsCheckItem) -> str | None:
+    """The look of a multiple-choice item (`photo4`, `glyph2`...), which demos are shared across; None
+    for a type with no demo (the helper's turn, spelling, a typed answer)."""
+    if row.content_type != "multiple_choice":
+        return None
+    photos = any(isinstance(o, dict) and o.get("image") for o in row.options or [])
+    return f"{'photo' if photos else 'glyph'}{len(row.options or [])}"
+
+
+def needs_demo(session: LearningSession, row: SkillsCheckItem) -> bool:
+    """Whether `row`, a practice item about to be shown, opens with a demonstration: its format has
+    not been demonstrated in this check yet."""
+    fmt = demo_format(row)
+    return bool(row.practice and fmt and fmt not in session.subject_state["skills_check"].get("demos_seen", []))
+
+
+def demo_done(session: LearningSession) -> None:
+    """The demonstration of the pending practice item has played: its format is not shown again."""
+    state = load_state(session)
+    row = db.session.get(SkillsCheckItem, state["pending_item_id"]) if state["pending_item_id"] else None
+    fmt = demo_format(row) if row is not None and row.practice else None
+    if fmt and fmt not in state.setdefault("demos_seen", []):
+        state["demos_seen"].append(fmt)
+        _save(session, state)
 
 
 def skip_after_audio_failure(session: LearningSession, item_id: Any) -> None:
