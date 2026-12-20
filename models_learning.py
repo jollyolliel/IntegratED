@@ -201,12 +201,43 @@ class MapQuestion(db.Model):
 
 
 # ======================
+# Placement: SkillsCheckItem
+# ======================
+class SkillsCheckItem(db.Model):
+    """An item of the skills check (the diagnostic that replaces the staircase). Keyed by
+    `item_key`, the importer's natural key, so editing text never makes a copy. `options` holds
+    option objects (`value` plus an `image` bucket key with `alt`, or a `glyph`); `answer` and
+    `tutor_text` never leave the server with the item. See docs/learning/content.md."""
+
+    __tablename__ = "skills_check_items"
+
+    id: Mapped[int] = db.Column(db.Integer, primary_key=True)
+    item_key: Mapped[str] = db.Column(db.String(80), unique=True, nullable=False)
+    skill: Mapped[str] = db.Column(db.String(60), nullable=False, index=True)
+    difficulty: Mapped[int] = db.Column(db.SmallInteger, nullable=False)
+    # 'multiple_choice' | 'tutor_check' | 'word_build' | 'open_answer' (grammar skills only)
+    content_type: Mapped[str] = db.Column(db.String(30), nullable=False)
+    prompt: Mapped[str | None] = db.Column(db.Text, nullable=True)
+    prompt_audio: Mapped[str | None] = db.Column(db.String(300), nullable=True)
+    tutor_text: Mapped[str] = db.Column(db.Text, nullable=False)
+    options: Mapped[list[Any] | None] = db.Column(db.JSON, nullable=True)
+    answer: Mapped[str | None] = db.Column(db.String(120), nullable=True)
+    target: Mapped[str | None] = db.Column(db.String(40), nullable=True)
+    domain: Mapped[str | None] = db.Column(db.String(30), nullable=True)
+    practice: Mapped[bool] = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())
+    criterion: Mapped[str | None] = db.Column(db.Text, nullable=True)
+    stimulus: Mapped[dict[str, Any] | None] = db.Column(db.JSON, nullable=True)
+    tiles: Mapped[list[str] | None] = db.Column(db.JSON, nullable=True)
+
+
+# ======================
 # Learning: Session
 # ======================
 class LearningSession(db.Model):
     """
     Unified in-progress session for all learning activity:
       - session_type='placement'  : adaptive placement test (one per learner, deleted on finish)
+      - session_type='skills_check': the skills check in progress (one per learner, state in subject_state)
       - session_type='answer_log' : one lesson's in-progress answers, any lesson type
                                     (helpers/learning/_answer_log.py; deleted on completion)
       - session_type='quiz'|'rocket'|'word_storm'|'match_up'|'garden_grow'|'potion_workshop'

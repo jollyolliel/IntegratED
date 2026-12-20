@@ -12,8 +12,8 @@ from typing import Any
 
 from flask_sqlalchemy import SQLAlchemy
 
-from helpers.content._schema import PLACEMENT_ENTRY, question_key
-from models import Lesson, MapQuestion, Question, Subject, Topic
+from helpers.content._schema import PLACEMENT_ENTRY, SKILLS_CHECK_ENTRY, question_key
+from models import Lesson, MapQuestion, Question, SkillsCheckItem, Subject, Topic
 
 __all__ = ["QuestionCounts", "upsert"]
 
@@ -66,6 +66,28 @@ def _upsert_placement_questions(db: SQLAlchemy, entry: dict[str, Any], subjects_
             "answer": q_data["answer"],
             "question_sound": q_data.get("question_sound", False),
             "audio_only": bool(q_data.get("audio_only", False)),
+        }, counts)
+
+
+def _upsert_skills_items(db: SQLAlchemy, entry: dict[str, Any], counts: QuestionCounts) -> None:
+    for item in entry.get("items", []):
+        key_fields = {"item_key": item["item_key"]}
+        _upsert_question(db, db.session.scalar(db.select(SkillsCheckItem).filter_by(**key_fields)), SkillsCheckItem,
+                         key_fields, {
+            "skill": item["skill"],
+            "difficulty": item["difficulty"],
+            "content_type": item["content_type"],
+            "prompt": item.get("prompt"),
+            "prompt_audio": item.get("prompt_audio"),
+            "tutor_text": item["tutor_text"],
+            "options": item.get("options"),
+            "answer": item.get("answer"),
+            "target": item.get("target"),
+            "domain": item.get("domain"),
+            "practice": bool(item.get("practice", False)),
+            "criterion": item.get("criterion"),
+            "stimulus": item.get("stimulus"),
+            "tiles": item.get("tiles"),
         }, counts)
 
 
@@ -189,11 +211,13 @@ def upsert(db: SQLAlchemy, data: list[Any]) -> QuestionCounts:
     """
     counts = QuestionCounts()
     subjects_by_name = {s.name: s for s in db.session.scalars(db.select(Subject)).all()}
-    course_names = {entry["name"] for entry in data if entry["name"] != PLACEMENT_ENTRY}
+    course_names = {entry["name"] for entry in data if entry["name"] not in (PLACEMENT_ENTRY, SKILLS_CHECK_ENTRY)}
 
     for sub_data in data:
         if sub_data["name"] == PLACEMENT_ENTRY:
             _upsert_placement_questions(db, sub_data, subjects_by_name, course_names, counts)
+        elif sub_data["name"] == SKILLS_CHECK_ENTRY:
+            _upsert_skills_items(db, sub_data, counts)
         else:
             _upsert_course(db, sub_data, subjects_by_name, counts)
 
@@ -207,7 +231,7 @@ def upsert(db: SQLAlchemy, data: list[Any]) -> QuestionCounts:
     for name in scale_names | course_names:
         subjects_by_name[name].map_test_only = name not in course_names
     for sub_data in data:
-        if sub_data["name"] == PLACEMENT_ENTRY:
+        if sub_data["name"] in (PLACEMENT_ENTRY, SKILLS_CHECK_ENTRY):
             continue
         course = subjects_by_name[sub_data["name"]]
         band = sub_data.get("placement")

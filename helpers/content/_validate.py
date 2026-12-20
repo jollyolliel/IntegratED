@@ -11,8 +11,10 @@ from helpers.content._schema import (
     CONTENT_TYPES,
     PLACEMENT_CONTENT_TYPES,
     PLACEMENT_ENTRY,
+    SKILLS_CHECK_ENTRY,
     keyed_entries,
 )
+from helpers.content._skills_items import check_skills_entry
 from helpers.learning._games import GAMES
 from helpers.problems import ProblemsError
 
@@ -249,12 +251,19 @@ def validate_content(data: Any) -> list[str]:
     problems: list[str] = []
     courses: dict[str, dict[str, Any]] = {}
     levels_by_scale: dict[str, set[int]] = {}
+    skills_seen = False
     for index, entry in enumerate(data, 1):
         if not isinstance(entry, dict) or not isinstance(entry.get("name"), str) or not entry["name"]:
             problems.append(f"entry {index}: missing 'name'")
             continue
         if entry["name"] == PLACEMENT_ENTRY:
             _check_placement_entry(entry, levels_by_scale, problems)
+            continue
+        if entry["name"] == SKILLS_CHECK_ENTRY:
+            if skills_seen:
+                problems.append(f"{SKILLS_CHECK_ENTRY}: appears twice in the file")
+            skills_seen = True
+            check_skills_entry(entry, problems)
             continue
         if entry["name"] in courses:
             problems.append(f"{entry['name']}: appears twice in the file")

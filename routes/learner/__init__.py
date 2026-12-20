@@ -27,7 +27,12 @@ limiter.limit("120 per minute")(learner_bp)
 #: to the survey: its re-submit returns to the dashboard, which would loop.
 _STEP_PAGES = {"survey": "learner.learner_survey", "placement": "learner.learner_map_intro"}
 #: Onboarding's own pages, open while it is unfinished (each sends a learner who is too early on).
-ONBOARDING_ENDPOINTS = {"learner.learner_survey", "learner.learner_map_intro", "learner.learner_map"}
+ONBOARDING_ENDPOINTS = {
+    "learner.learner_survey",
+    "learner.learner_map_intro",
+    "learner.learner_map",
+    "learner.content_file",
+}
 
 
 @learner_bp.before_request
@@ -45,6 +50,7 @@ def gate_learners():
 # Imported at the bottom so each submodule's `@learner_bp.route(...)`
 # decorators run and register against the already-created `learner_bp`.
 from routes.learner import (  # noqa: F401
+    _content_files,
     _dashboard,
     _games,
     _learning_path,

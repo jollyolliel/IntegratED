@@ -78,6 +78,7 @@ hour twice.
   (ADR 0003).
 - **Placement-test detail is thrown away** on completion; only the
   per-placement-scale levels and two flags remain (ADR 0002, ADR 0004).
+- **Skills-check items** (`skills_check_items`) are content like questions: imported by `item_key`, pruned with the rest; a skills-check session's stored item ids are cleaned, not deleted, on prune.
 - **Content is deleted only by `flask import-questions --prune --apply`**
   (`helpers/content/_prune.py`), which also strips removed ids from learners'
   progress columns and drops sessions on removed lessons. A new table or JSON

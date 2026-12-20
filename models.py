@@ -930,6 +930,7 @@ from models_learning import (
     Lesson,
     MapQuestion,
     Question,
+    SkillsCheckItem,
     Subject,
     Topic,
 )
@@ -953,6 +954,7 @@ __all__ = [
     "School",
     "SchoolAdmin",
     "SiteContent",
+    "SkillsCheckItem",
     "Subject",
     "Teacher",
     "TeamMember",

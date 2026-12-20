@@ -6,6 +6,7 @@ Layout:
   _schema.py    content types, `load_content`, and the natural keys rows are matched by
   _validate.py  `validate_content` and `ContentError`
   _upsert.py    `upsert`: insert or update every row, counting the question rows
+  _skills_items.py  the "Skills Check" entry: item validation and pool-size warnings
   _prune.py     `plan_prune` / `apply_prune`: remove what the file dropped
 
 Audio is not generated on import: it is made in a batch by
@@ -15,7 +16,7 @@ Audio is not generated on import: it is made in a batch by
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from flask_sqlalchemy import SQLAlchemy
@@ -28,6 +29,7 @@ from helpers.content._schema import (
     PLACEMENT_ENTRY,
     load_content,
 )
+from helpers.content._skills_items import pool_warnings
 from helpers.content._upsert import upsert
 from helpers.content._validate import ContentError, validate_content
 
@@ -54,6 +56,8 @@ class ImportResult:
     added: int = 0
     updated: int = 0
     pruned: PrunePlan | None = None
+    #: Skills-check pools under their minimum. Warnings only: a thin pool never blocks an import.
+    warnings: list[str] = field(default_factory=list)
 
 
 def read_content(path: str) -> list[Any]:
@@ -89,7 +93,7 @@ def import_content(db: SQLAlchemy, data: list[Any], *, prune: bool = False,
     try:
         counts = upsert(db, data)
         db.session.flush()
-        result = ImportResult(added=counts.added, updated=counts.updated)
+        result = ImportResult(added=counts.added, updated=counts.updated, warnings=pool_warnings(data))
         if prune:
             result.pruned = plan_prune(db, data)
             if before_prune is not None:

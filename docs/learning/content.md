@@ -165,6 +165,28 @@ questions per level (see below), and real lessons in place of `"…"`.
   banded courses on it, and its topics' `level`s line up with its placement
   levels.
 
+### Skills check items (`"Skills Check"`)
+
+One top-level entry, `{"name": "Skills Check", "items": [...]}`, holds the item bank of the
+diagnostic skills check (ADR 0018). It is not a course and has no levels: each item belongs to a
+skill of the registry in `helpers/learning/_skills.py` and is stored in `skills_check_items`, keyed
+by its `item_key` (`^[a-z0-9][a-z0-9._-]{2,79}$`, unique, stable: renaming a key deletes the old
+item under `--prune`).
+
+| Field | Notes |
+|---|---|
+| `item_key`, `skill`, `difficulty` (1-3), `content_type` | `multiple_choice`, `tutor_check`, `word_build`, or `open_answer` (grammar skills only). |
+| `prompt` / `prompt_audio` | Text read aloud (voiced like any spoken text), or a recorded bucket key under `content/audio/`. Letter-sound items **must** use `prompt_audio`: TTS cannot say a bare sound. |
+| `tutor_text` | What the tutor says or does. Required on every item. |
+| `options`, `answer` | Exactly 4 options (2 for `print.concepts`, `num.quantity`), each with a unique `value` and exactly one of `image` (bucket key, needs `alt`) or `glyph`. `answer` is one of the values. |
+| `target`, `domain` | `target` (a letter, sight word...) is required for set skills; `domain` for oral skills. |
+| `practice` | Every skill needs a practice item (unscored); the rest are scored. |
+| `criterion`, `stimulus`, `tiles` | `tutor_check` needs a `criterion`; `word_build` tiles must spell the answer. |
+
+A skill with fewer scored items than `POOL_MINIMUMS` in `helpers/content/_skills_items.py` imports
+with a warning, never an error. Photos live under `content/images/skills/` and are served to
+learners at `/learner/content-file/<key>` (only that folder and `content/audio/`).
+
 ### How many placement questions per level
 
 The test asks every learner 10 to 20 questions (`MIN_QUESTIONS`,

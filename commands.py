@@ -92,6 +92,8 @@ def _release_audio() -> None:
 
 def _echo_import(result: ImportResult) -> None:
     click.echo(f"Questions: {result.added} added, {result.updated} updated.")
+    for warning in result.warnings:
+        click.echo(f"Warning: {warning}")
 
 
 @click.command("init-db")

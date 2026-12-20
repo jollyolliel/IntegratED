@@ -977,5 +977,2350 @@
         ]
       }
     ]
+  },
+  {
+    "name": "Skills Check",
+    "items": [
+      {
+        "item_key": "print.concepts.p0",
+        "skill": "print.concepts",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Where do we start reading?",
+        "tutor_text": "Ask: Where do we start reading?",
+        "options": [
+          {
+            "value": "left",
+            "glyph": "⬅️"
+          },
+          {
+            "value": "right",
+            "glyph": "➡️"
+          }
+        ],
+        "answer": "left",
+        "practice": true
+      },
+      {
+        "item_key": "print.concepts.s1",
+        "skill": "print.concepts",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Which way do we read a line?",
+        "tutor_text": "Ask: Which way do we read a line?",
+        "options": [
+          {
+            "value": "left to right",
+            "glyph": "➡️"
+          },
+          {
+            "value": "right to left",
+            "glyph": "⬅️"
+          }
+        ],
+        "answer": "left to right",
+        "practice": false
+      },
+      {
+        "item_key": "print.concepts.s2",
+        "skill": "print.concepts",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Which is a word?",
+        "tutor_text": "Ask: Which is a word?",
+        "options": [
+          {
+            "value": "cat",
+            "glyph": "cat"
+          },
+          {
+            "value": "c",
+            "glyph": "✖️"
+          }
+        ],
+        "answer": "cat",
+        "practice": false
+      },
+      {
+        "item_key": "print.concepts.s3",
+        "skill": "print.concepts",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Which is the top of the page?",
+        "tutor_text": "Ask: Which is the top of the page?",
+        "options": [
+          {
+            "value": "up",
+            "glyph": "⬆️"
+          },
+          {
+            "value": "down",
+            "glyph": "⬇️"
+          }
+        ],
+        "answer": "up",
+        "practice": false
+      },
+      {
+        "item_key": "print.concepts.s4",
+        "skill": "print.concepts",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Which is a letter?",
+        "tutor_text": "Ask: Which is a letter?",
+        "options": [
+          {
+            "value": "a",
+            "glyph": "a"
+          },
+          {
+            "value": "1",
+            "glyph": "1"
+          }
+        ],
+        "answer": "a",
+        "practice": false
+      },
+      {
+        "item_key": "print.concepts.s5",
+        "skill": "print.concepts",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Where do we go after the end of a line?",
+        "tutor_text": "Ask: Where do we go after the end of a line?",
+        "options": [
+          {
+            "value": "next line",
+            "glyph": "↩️"
+          },
+          {
+            "value": "same line",
+            "glyph": "↪️"
+          }
+        ],
+        "answer": "next line",
+        "practice": false
+      },
+      {
+        "item_key": "print.letter_shapes.p0",
+        "skill": "print.letter_shapes",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "tutor_text": "Point at the letter a. Which one is it?",
+        "options": [
+          {
+            "value": "a",
+            "glyph": "a"
+          },
+          {
+            "value": "b",
+            "glyph": "b"
+          },
+          {
+            "value": "d",
+            "glyph": "d"
+          },
+          {
+            "value": "m",
+            "glyph": "m"
+          }
+        ],
+        "answer": "a",
+        "practice": true,
+        "prompt_audio": "letters/a.mp3"
+      },
+      {
+        "item_key": "print.letter_shapes.s1",
+        "skill": "print.letter_shapes",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "tutor_text": "Point at the letter b. Which one is it?",
+        "options": [
+          {
+            "value": "b",
+            "glyph": "b"
+          },
+          {
+            "value": "a",
+            "glyph": "a"
+          },
+          {
+            "value": "d",
+            "glyph": "d"
+          },
+          {
+            "value": "m",
+            "glyph": "m"
+          }
+        ],
+        "answer": "b",
+        "practice": false,
+        "prompt_audio": "letters/b.mp3"
+      },
+      {
+        "item_key": "print.letter_shapes.s2",
+        "skill": "print.letter_shapes",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "tutor_text": "Point at the letter d. Which one is it?",
+        "options": [
+          {
+            "value": "d",
+            "glyph": "d"
+          },
+          {
+            "value": "a",
+            "glyph": "a"
+          },
+          {
+            "value": "b",
+            "glyph": "b"
+          },
+          {
+            "value": "m",
+            "glyph": "m"
+          }
+        ],
+        "answer": "d",
+        "practice": false,
+        "prompt_audio": "letters/d.mp3"
+      },
+      {
+        "item_key": "print.letter_shapes.s3",
+        "skill": "print.letter_shapes",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "tutor_text": "Point at the letter m. Which one is it?",
+        "options": [
+          {
+            "value": "m",
+            "glyph": "m"
+          },
+          {
+            "value": "a",
+            "glyph": "a"
+          },
+          {
+            "value": "b",
+            "glyph": "b"
+          },
+          {
+            "value": "d",
+            "glyph": "d"
+          }
+        ],
+        "answer": "m",
+        "practice": false,
+        "prompt_audio": "letters/m.mp3"
+      },
+      {
+        "item_key": "print.letter_shapes.s4",
+        "skill": "print.letter_shapes",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "tutor_text": "Point at the letter s. Which one is it?",
+        "options": [
+          {
+            "value": "s",
+            "glyph": "s"
+          },
+          {
+            "value": "a",
+            "glyph": "a"
+          },
+          {
+            "value": "b",
+            "glyph": "b"
+          },
+          {
+            "value": "d",
+            "glyph": "d"
+          }
+        ],
+        "answer": "s",
+        "practice": false,
+        "prompt_audio": "letters/s.mp3"
+      },
+      {
+        "item_key": "print.letter_shapes.s5",
+        "skill": "print.letter_shapes",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "tutor_text": "Point at the letter t. Which one is it?",
+        "options": [
+          {
+            "value": "t",
+            "glyph": "t"
+          },
+          {
+            "value": "a",
+            "glyph": "a"
+          },
+          {
+            "value": "b",
+            "glyph": "b"
+          },
+          {
+            "value": "d",
+            "glyph": "d"
+          }
+        ],
+        "answer": "t",
+        "practice": false,
+        "prompt_audio": "letters/t.mp3"
+      },
+      {
+        "item_key": "en.oral.vocab_core.p0",
+        "skill": "en.oral.vocab_core",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Show me: cat",
+        "tutor_text": "Say: show me the cat",
+        "options": [
+          {
+            "value": "cat",
+            "glyph": "🐱"
+          },
+          {
+            "value": "dog",
+            "glyph": "🐶"
+          },
+          {
+            "value": "apple",
+            "glyph": "🍎"
+          },
+          {
+            "value": "bread",
+            "glyph": "🍞"
+          }
+        ],
+        "answer": "cat",
+        "practice": true,
+        "domain": "home_family"
+      },
+      {
+        "item_key": "en.oral.vocab_core.s1",
+        "skill": "en.oral.vocab_core",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Show me: dog",
+        "tutor_text": "Say: show me the dog",
+        "options": [
+          {
+            "value": "dog",
+            "glyph": "🐶"
+          },
+          {
+            "value": "apple",
+            "glyph": "🍎"
+          },
+          {
+            "value": "bread",
+            "glyph": "🍞"
+          },
+          {
+            "value": "house",
+            "glyph": "🏠"
+          }
+        ],
+        "answer": "dog",
+        "practice": false,
+        "domain": "home_family"
+      },
+      {
+        "item_key": "en.oral.vocab_core.s2",
+        "skill": "en.oral.vocab_core",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Show me: apple",
+        "tutor_text": "Say: show me the apple",
+        "options": [
+          {
+            "value": "apple",
+            "glyph": "🍎"
+          },
+          {
+            "value": "bread",
+            "glyph": "🍞"
+          },
+          {
+            "value": "house",
+            "glyph": "🏠"
+          },
+          {
+            "value": "book",
+            "glyph": "📖"
+          }
+        ],
+        "answer": "apple",
+        "practice": false,
+        "domain": "food_shopping"
+      },
+      {
+        "item_key": "en.oral.vocab_core.s3",
+        "skill": "en.oral.vocab_core",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Show me: bread",
+        "tutor_text": "Say: show me the bread",
+        "options": [
+          {
+            "value": "bread",
+            "glyph": "🍞"
+          },
+          {
+            "value": "house",
+            "glyph": "🏠"
+          },
+          {
+            "value": "book",
+            "glyph": "📖"
+          },
+          {
+            "value": "bus",
+            "glyph": "🚌"
+          }
+        ],
+        "answer": "bread",
+        "practice": false,
+        "domain": "food_shopping"
+      },
+      {
+        "item_key": "en.oral.vocab_core.s4",
+        "skill": "en.oral.vocab_core",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Show me: house",
+        "tutor_text": "Say: show me the house",
+        "options": [
+          {
+            "value": "house",
+            "glyph": "🏠"
+          },
+          {
+            "value": "book",
+            "glyph": "📖"
+          },
+          {
+            "value": "bus",
+            "glyph": "🚌"
+          },
+          {
+            "value": "water",
+            "glyph": "💧"
+          }
+        ],
+        "answer": "house",
+        "practice": false,
+        "domain": "home_family"
+      },
+      {
+        "item_key": "en.oral.vocab_core.s5",
+        "skill": "en.oral.vocab_core",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Show me: book",
+        "tutor_text": "Say: show me the book",
+        "options": [
+          {
+            "value": "book",
+            "glyph": "📖"
+          },
+          {
+            "value": "bus",
+            "glyph": "🚌"
+          },
+          {
+            "value": "water",
+            "glyph": "💧"
+          },
+          {
+            "value": "sun",
+            "glyph": "☀️"
+          }
+        ],
+        "answer": "book",
+        "practice": false,
+        "domain": "home_family"
+      },
+      {
+        "item_key": "en.oral.listening_instructions.p0",
+        "skill": "en.oral.listening_instructions",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Point to the door",
+        "tutor_text": "Say: Point to the door",
+        "options": [
+          {
+            "value": "door",
+            "glyph": "🚪"
+          },
+          {
+            "value": "window",
+            "glyph": "🪟"
+          },
+          {
+            "value": "chair",
+            "glyph": "🪑"
+          },
+          {
+            "value": "table",
+            "glyph": "🪵"
+          }
+        ],
+        "answer": "door",
+        "practice": true,
+        "domain": "school_classroom"
+      },
+      {
+        "item_key": "en.oral.listening_instructions.s1",
+        "skill": "en.oral.listening_instructions",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Show me the book",
+        "tutor_text": "Say: Show me the book",
+        "options": [
+          {
+            "value": "book",
+            "glyph": "📖"
+          },
+          {
+            "value": "pen",
+            "glyph": "🖊️"
+          },
+          {
+            "value": "bag",
+            "glyph": "🎒"
+          },
+          {
+            "value": "clock",
+            "glyph": "🕒"
+          }
+        ],
+        "answer": "book",
+        "practice": false,
+        "domain": "school_classroom"
+      },
+      {
+        "item_key": "en.oral.listening_instructions.s2",
+        "skill": "en.oral.listening_instructions",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Touch your head",
+        "tutor_text": "Say: Touch your head",
+        "options": [
+          {
+            "value": "head",
+            "glyph": "🙂"
+          },
+          {
+            "value": "hand",
+            "glyph": "✋"
+          },
+          {
+            "value": "foot",
+            "glyph": "🦶"
+          },
+          {
+            "value": "ear",
+            "glyph": "👂"
+          }
+        ],
+        "answer": "head",
+        "practice": false,
+        "domain": "school_classroom"
+      },
+      {
+        "item_key": "en.oral.listening_instructions.s3",
+        "skill": "en.oral.listening_instructions",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Pick up the pen",
+        "tutor_text": "Say: Pick up the pen",
+        "options": [
+          {
+            "value": "pen",
+            "glyph": "🖊️"
+          },
+          {
+            "value": "book",
+            "glyph": "📖"
+          },
+          {
+            "value": "bag",
+            "glyph": "🎒"
+          },
+          {
+            "value": "cup",
+            "glyph": "☕"
+          }
+        ],
+        "answer": "pen",
+        "practice": false,
+        "domain": "school_classroom"
+      },
+      {
+        "item_key": "en.oral.listening_instructions.s4",
+        "skill": "en.oral.listening_instructions",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Point to the clock",
+        "tutor_text": "Say: Point to the clock",
+        "options": [
+          {
+            "value": "clock",
+            "glyph": "🕒"
+          },
+          {
+            "value": "door",
+            "glyph": "🚪"
+          },
+          {
+            "value": "pen",
+            "glyph": "🖊️"
+          },
+          {
+            "value": "bag",
+            "glyph": "🎒"
+          }
+        ],
+        "answer": "clock",
+        "practice": false,
+        "domain": "school_classroom"
+      },
+      {
+        "item_key": "en.oral.listening_instructions.s5",
+        "skill": "en.oral.listening_instructions",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Show me the bag",
+        "tutor_text": "Say: Show me the bag",
+        "options": [
+          {
+            "value": "bag",
+            "glyph": "🎒"
+          },
+          {
+            "value": "clock",
+            "glyph": "🕒"
+          },
+          {
+            "value": "door",
+            "glyph": "🚪"
+          },
+          {
+            "value": "cup",
+            "glyph": "☕"
+          }
+        ],
+        "answer": "bag",
+        "practice": false,
+        "domain": "school_classroom"
+      },
+      {
+        "item_key": "en.oral.speaking.p0",
+        "skill": "en.oral.speaking",
+        "difficulty": 1,
+        "content_type": "tutor_check",
+        "tutor_text": "Ask: What do you say when you meet someone?",
+        "criterion": "Says hello or a greeting",
+        "practice": true,
+        "domain": "self_greetings"
+      },
+      {
+        "item_key": "en.oral.speaking.s1",
+        "skill": "en.oral.speaking",
+        "difficulty": 1,
+        "content_type": "tutor_check",
+        "tutor_text": "Ask: What is your name?",
+        "criterion": "Says their own name",
+        "practice": false,
+        "domain": "self_greetings"
+      },
+      {
+        "item_key": "en.oral.speaking.s2",
+        "skill": "en.oral.speaking",
+        "difficulty": 1,
+        "content_type": "tutor_check",
+        "tutor_text": "Show the apple. Ask: What is this?",
+        "criterion": "Names the food in the picture",
+        "practice": false,
+        "domain": "food_shopping"
+      },
+      {
+        "item_key": "en.oral.speaking.s3",
+        "skill": "en.oral.speaking",
+        "difficulty": 1,
+        "content_type": "tutor_check",
+        "tutor_text": "Ask: What is in the room?",
+        "criterion": "Says one word for something in the room",
+        "practice": false,
+        "domain": "school_classroom"
+      },
+      {
+        "item_key": "en.oral.speaking.s4",
+        "skill": "en.oral.speaking",
+        "difficulty": 1,
+        "content_type": "tutor_check",
+        "tutor_text": "Ask: What do you say when someone helps you?",
+        "criterion": "Says thank you",
+        "practice": false,
+        "domain": "help_safety"
+      },
+      {
+        "item_key": "en.oral.speaking.s5",
+        "skill": "en.oral.speaking",
+        "difficulty": 1,
+        "content_type": "tutor_check",
+        "tutor_text": "Ask: What day is it?",
+        "criterion": "Says a day or a time word",
+        "practice": false,
+        "domain": "time_days"
+      },
+      {
+        "item_key": "en.code.letter_sounds.p0",
+        "skill": "en.code.letter_sounds",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "tutor_text": "Play the sound. Which letter says this?",
+        "options": [
+          {
+            "value": "s",
+            "glyph": "s"
+          },
+          {
+            "value": "m",
+            "glyph": "m"
+          },
+          {
+            "value": "d",
+            "glyph": "d"
+          },
+          {
+            "value": "g",
+            "glyph": "g"
+          }
+        ],
+        "answer": "s",
+        "practice": true,
+        "target": "s",
+        "prompt_audio": "phonemes/s.mp3"
+      },
+      {
+        "item_key": "en.code.letter_sounds.s1",
+        "skill": "en.code.letter_sounds",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "tutor_text": "Play the sound. Which letter says this?",
+        "options": [
+          {
+            "value": "a",
+            "glyph": "a"
+          },
+          {
+            "value": "m",
+            "glyph": "m"
+          },
+          {
+            "value": "d",
+            "glyph": "d"
+          },
+          {
+            "value": "g",
+            "glyph": "g"
+          }
+        ],
+        "answer": "a",
+        "practice": false,
+        "target": "a",
+        "prompt_audio": "phonemes/a.mp3"
+      },
+      {
+        "item_key": "en.code.letter_sounds.s2",
+        "skill": "en.code.letter_sounds",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "tutor_text": "Play the sound. Which letter says this?",
+        "options": [
+          {
+            "value": "t",
+            "glyph": "t"
+          },
+          {
+            "value": "m",
+            "glyph": "m"
+          },
+          {
+            "value": "d",
+            "glyph": "d"
+          },
+          {
+            "value": "g",
+            "glyph": "g"
+          }
+        ],
+        "answer": "t",
+        "practice": false,
+        "target": "t",
+        "prompt_audio": "phonemes/t.mp3"
+      },
+      {
+        "item_key": "en.code.letter_sounds.s3",
+        "skill": "en.code.letter_sounds",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "tutor_text": "Play the sound. Which letter says this?",
+        "options": [
+          {
+            "value": "p",
+            "glyph": "p"
+          },
+          {
+            "value": "m",
+            "glyph": "m"
+          },
+          {
+            "value": "d",
+            "glyph": "d"
+          },
+          {
+            "value": "g",
+            "glyph": "g"
+          }
+        ],
+        "answer": "p",
+        "practice": false,
+        "target": "p",
+        "prompt_audio": "phonemes/p.mp3"
+      },
+      {
+        "item_key": "en.code.letter_sounds.s4",
+        "skill": "en.code.letter_sounds",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "tutor_text": "Play the sound. Which letter says this?",
+        "options": [
+          {
+            "value": "i",
+            "glyph": "i"
+          },
+          {
+            "value": "m",
+            "glyph": "m"
+          },
+          {
+            "value": "d",
+            "glyph": "d"
+          },
+          {
+            "value": "g",
+            "glyph": "g"
+          }
+        ],
+        "answer": "i",
+        "practice": false,
+        "target": "i",
+        "prompt_audio": "phonemes/i.mp3"
+      },
+      {
+        "item_key": "en.code.letter_sounds.s5",
+        "skill": "en.code.letter_sounds",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "tutor_text": "Play the sound. Which letter says this?",
+        "options": [
+          {
+            "value": "n",
+            "glyph": "n"
+          },
+          {
+            "value": "m",
+            "glyph": "m"
+          },
+          {
+            "value": "d",
+            "glyph": "d"
+          },
+          {
+            "value": "g",
+            "glyph": "g"
+          }
+        ],
+        "answer": "n",
+        "practice": false,
+        "target": "n",
+        "prompt_audio": "phonemes/n.mp3"
+      },
+      {
+        "item_key": "en.phon.syllables.p0",
+        "skill": "en.phon.syllables",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "How many beats in banana?",
+        "tutor_text": "Say: banana. Clap the beats. How many?",
+        "options": [
+          {
+            "value": "1",
+            "glyph": "1"
+          },
+          {
+            "value": "2",
+            "glyph": "2"
+          },
+          {
+            "value": "3",
+            "glyph": "3"
+          },
+          {
+            "value": "4",
+            "glyph": "4"
+          }
+        ],
+        "answer": "3",
+        "practice": true
+      },
+      {
+        "item_key": "en.phon.syllables.s1",
+        "skill": "en.phon.syllables",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "How many beats in cat?",
+        "tutor_text": "Say: cat. Clap the beats. How many?",
+        "options": [
+          {
+            "value": "1",
+            "glyph": "1"
+          },
+          {
+            "value": "2",
+            "glyph": "2"
+          },
+          {
+            "value": "3",
+            "glyph": "3"
+          },
+          {
+            "value": "4",
+            "glyph": "4"
+          }
+        ],
+        "answer": "1",
+        "practice": false
+      },
+      {
+        "item_key": "en.phon.syllables.s2",
+        "skill": "en.phon.syllables",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "How many beats in water?",
+        "tutor_text": "Say: water. Clap the beats. How many?",
+        "options": [
+          {
+            "value": "1",
+            "glyph": "1"
+          },
+          {
+            "value": "2",
+            "glyph": "2"
+          },
+          {
+            "value": "3",
+            "glyph": "3"
+          },
+          {
+            "value": "4",
+            "glyph": "4"
+          }
+        ],
+        "answer": "2",
+        "practice": false
+      },
+      {
+        "item_key": "en.phon.syllables.s3",
+        "skill": "en.phon.syllables",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "How many beats in elephant?",
+        "tutor_text": "Say: elephant. Clap the beats. How many?",
+        "options": [
+          {
+            "value": "1",
+            "glyph": "1"
+          },
+          {
+            "value": "2",
+            "glyph": "2"
+          },
+          {
+            "value": "3",
+            "glyph": "3"
+          },
+          {
+            "value": "4",
+            "glyph": "4"
+          }
+        ],
+        "answer": "3",
+        "practice": false
+      },
+      {
+        "item_key": "en.phon.syllables.s4",
+        "skill": "en.phon.syllables",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "How many beats in apple?",
+        "tutor_text": "Say: apple. Clap the beats. How many?",
+        "options": [
+          {
+            "value": "1",
+            "glyph": "1"
+          },
+          {
+            "value": "2",
+            "glyph": "2"
+          },
+          {
+            "value": "3",
+            "glyph": "3"
+          },
+          {
+            "value": "4",
+            "glyph": "4"
+          }
+        ],
+        "answer": "2",
+        "practice": false
+      },
+      {
+        "item_key": "en.phon.syllables.s5",
+        "skill": "en.phon.syllables",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "How many beats in tomato?",
+        "tutor_text": "Say: tomato. Clap the beats. How many?",
+        "options": [
+          {
+            "value": "1",
+            "glyph": "1"
+          },
+          {
+            "value": "2",
+            "glyph": "2"
+          },
+          {
+            "value": "3",
+            "glyph": "3"
+          },
+          {
+            "value": "4",
+            "glyph": "4"
+          }
+        ],
+        "answer": "3",
+        "practice": false
+      },
+      {
+        "item_key": "en.phon.initial_sound.p0",
+        "skill": "en.phon.initial_sound",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "What sound starts sun?",
+        "tutor_text": "Say: sun. What sound does it start with?",
+        "options": [
+          {
+            "value": "s",
+            "glyph": "s"
+          },
+          {
+            "value": "p",
+            "glyph": "p"
+          },
+          {
+            "value": "t",
+            "glyph": "t"
+          },
+          {
+            "value": "m",
+            "glyph": "m"
+          }
+        ],
+        "answer": "s",
+        "practice": true
+      },
+      {
+        "item_key": "en.phon.initial_sound.s1",
+        "skill": "en.phon.initial_sound",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "What sound starts map?",
+        "tutor_text": "Say: map. What sound does it start with?",
+        "options": [
+          {
+            "value": "m",
+            "glyph": "m"
+          },
+          {
+            "value": "s",
+            "glyph": "s"
+          },
+          {
+            "value": "p",
+            "glyph": "p"
+          },
+          {
+            "value": "t",
+            "glyph": "t"
+          }
+        ],
+        "answer": "m",
+        "practice": false
+      },
+      {
+        "item_key": "en.phon.initial_sound.s2",
+        "skill": "en.phon.initial_sound",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "What sound starts tap?",
+        "tutor_text": "Say: tap. What sound does it start with?",
+        "options": [
+          {
+            "value": "t",
+            "glyph": "t"
+          },
+          {
+            "value": "s",
+            "glyph": "s"
+          },
+          {
+            "value": "p",
+            "glyph": "p"
+          },
+          {
+            "value": "m",
+            "glyph": "m"
+          }
+        ],
+        "answer": "t",
+        "practice": false
+      },
+      {
+        "item_key": "en.phon.initial_sound.s3",
+        "skill": "en.phon.initial_sound",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "What sound starts pig?",
+        "tutor_text": "Say: pig. What sound does it start with?",
+        "options": [
+          {
+            "value": "p",
+            "glyph": "p"
+          },
+          {
+            "value": "s",
+            "glyph": "s"
+          },
+          {
+            "value": "t",
+            "glyph": "t"
+          },
+          {
+            "value": "m",
+            "glyph": "m"
+          }
+        ],
+        "answer": "p",
+        "practice": false
+      },
+      {
+        "item_key": "en.phon.initial_sound.s4",
+        "skill": "en.phon.initial_sound",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "What sound starts net?",
+        "tutor_text": "Say: net. What sound does it start with?",
+        "options": [
+          {
+            "value": "n",
+            "glyph": "n"
+          },
+          {
+            "value": "s",
+            "glyph": "s"
+          },
+          {
+            "value": "p",
+            "glyph": "p"
+          },
+          {
+            "value": "t",
+            "glyph": "t"
+          }
+        ],
+        "answer": "n",
+        "practice": false
+      },
+      {
+        "item_key": "en.phon.initial_sound.s5",
+        "skill": "en.phon.initial_sound",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "What sound starts dog?",
+        "tutor_text": "Say: dog. What sound does it start with?",
+        "options": [
+          {
+            "value": "d",
+            "glyph": "d"
+          },
+          {
+            "value": "s",
+            "glyph": "s"
+          },
+          {
+            "value": "p",
+            "glyph": "p"
+          },
+          {
+            "value": "t",
+            "glyph": "t"
+          }
+        ],
+        "answer": "d",
+        "practice": false
+      },
+      {
+        "item_key": "en.code.decoding_cvc.p0",
+        "skill": "en.code.decoding_cvc",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Which word says cat?",
+        "tutor_text": "Say: cat. Which word is it?",
+        "options": [
+          {
+            "value": "cat",
+            "glyph": "cat"
+          },
+          {
+            "value": "cot",
+            "glyph": "cot"
+          },
+          {
+            "value": "cut",
+            "glyph": "cut"
+          },
+          {
+            "value": "can",
+            "glyph": "can"
+          }
+        ],
+        "answer": "cat",
+        "practice": true
+      },
+      {
+        "item_key": "en.code.decoding_cvc.s1",
+        "skill": "en.code.decoding_cvc",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Which word says dog?",
+        "tutor_text": "Say: dog. Which word is it?",
+        "options": [
+          {
+            "value": "dog",
+            "glyph": "dog"
+          },
+          {
+            "value": "dig",
+            "glyph": "dig"
+          },
+          {
+            "value": "dug",
+            "glyph": "dug"
+          },
+          {
+            "value": "dot",
+            "glyph": "dot"
+          }
+        ],
+        "answer": "dog",
+        "practice": false
+      },
+      {
+        "item_key": "en.code.decoding_cvc.s2",
+        "skill": "en.code.decoding_cvc",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Which word says sun?",
+        "tutor_text": "Say: sun. Which word is it?",
+        "options": [
+          {
+            "value": "sun",
+            "glyph": "sun"
+          },
+          {
+            "value": "sin",
+            "glyph": "sin"
+          },
+          {
+            "value": "son",
+            "glyph": "son"
+          },
+          {
+            "value": "sit",
+            "glyph": "sit"
+          }
+        ],
+        "answer": "sun",
+        "practice": false
+      },
+      {
+        "item_key": "en.code.decoding_cvc.s3",
+        "skill": "en.code.decoding_cvc",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Which word says pen?",
+        "tutor_text": "Say: pen. Which word is it?",
+        "options": [
+          {
+            "value": "pen",
+            "glyph": "pen"
+          },
+          {
+            "value": "pan",
+            "glyph": "pan"
+          },
+          {
+            "value": "pin",
+            "glyph": "pin"
+          },
+          {
+            "value": "pet",
+            "glyph": "pet"
+          }
+        ],
+        "answer": "pen",
+        "practice": false
+      },
+      {
+        "item_key": "en.code.decoding_cvc.s4",
+        "skill": "en.code.decoding_cvc",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Which word says map?",
+        "tutor_text": "Say: map. Which word is it?",
+        "options": [
+          {
+            "value": "map",
+            "glyph": "map"
+          },
+          {
+            "value": "mop",
+            "glyph": "mop"
+          },
+          {
+            "value": "mat",
+            "glyph": "mat"
+          },
+          {
+            "value": "men",
+            "glyph": "men"
+          }
+        ],
+        "answer": "map",
+        "practice": false
+      },
+      {
+        "item_key": "en.code.decoding_cvc.s5",
+        "skill": "en.code.decoding_cvc",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Which word says bed?",
+        "tutor_text": "Say: bed. Which word is it?",
+        "options": [
+          {
+            "value": "bed",
+            "glyph": "bed"
+          },
+          {
+            "value": "bad",
+            "glyph": "bad"
+          },
+          {
+            "value": "bud",
+            "glyph": "bud"
+          },
+          {
+            "value": "bet",
+            "glyph": "bet"
+          }
+        ],
+        "answer": "bed",
+        "practice": false
+      },
+      {
+        "item_key": "en.code.sight_words.p0",
+        "skill": "en.code.sight_words",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Find the word the",
+        "tutor_text": "Say: the. Point to the word.",
+        "options": [
+          {
+            "value": "the",
+            "glyph": "the"
+          },
+          {
+            "value": "and",
+            "glyph": "and"
+          },
+          {
+            "value": "can",
+            "glyph": "can"
+          },
+          {
+            "value": "see",
+            "glyph": "see"
+          }
+        ],
+        "answer": "the",
+        "practice": true,
+        "target": "the"
+      },
+      {
+        "item_key": "en.code.sight_words.s1",
+        "skill": "en.code.sight_words",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Find the word and",
+        "tutor_text": "Say: and. Point to the word.",
+        "options": [
+          {
+            "value": "and",
+            "glyph": "and"
+          },
+          {
+            "value": "the",
+            "glyph": "the"
+          },
+          {
+            "value": "can",
+            "glyph": "can"
+          },
+          {
+            "value": "see",
+            "glyph": "see"
+          }
+        ],
+        "answer": "and",
+        "practice": false,
+        "target": "and"
+      },
+      {
+        "item_key": "en.code.sight_words.s2",
+        "skill": "en.code.sight_words",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Find the word can",
+        "tutor_text": "Say: can. Point to the word.",
+        "options": [
+          {
+            "value": "can",
+            "glyph": "can"
+          },
+          {
+            "value": "the",
+            "glyph": "the"
+          },
+          {
+            "value": "and",
+            "glyph": "and"
+          },
+          {
+            "value": "see",
+            "glyph": "see"
+          }
+        ],
+        "answer": "can",
+        "practice": false,
+        "target": "can"
+      },
+      {
+        "item_key": "en.code.sight_words.s3",
+        "skill": "en.code.sight_words",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Find the word see",
+        "tutor_text": "Say: see. Point to the word.",
+        "options": [
+          {
+            "value": "see",
+            "glyph": "see"
+          },
+          {
+            "value": "the",
+            "glyph": "the"
+          },
+          {
+            "value": "and",
+            "glyph": "and"
+          },
+          {
+            "value": "can",
+            "glyph": "can"
+          }
+        ],
+        "answer": "see",
+        "practice": false,
+        "target": "see"
+      },
+      {
+        "item_key": "en.code.sight_words.s4",
+        "skill": "en.code.sight_words",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Find the word not",
+        "tutor_text": "Say: not. Point to the word.",
+        "options": [
+          {
+            "value": "not",
+            "glyph": "not"
+          },
+          {
+            "value": "the",
+            "glyph": "the"
+          },
+          {
+            "value": "and",
+            "glyph": "and"
+          },
+          {
+            "value": "can",
+            "glyph": "can"
+          }
+        ],
+        "answer": "not",
+        "practice": false,
+        "target": "not"
+      },
+      {
+        "item_key": "en.code.sight_words.s5",
+        "skill": "en.code.sight_words",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Find the word here",
+        "tutor_text": "Say: here. Point to the word.",
+        "options": [
+          {
+            "value": "here",
+            "glyph": "here"
+          },
+          {
+            "value": "the",
+            "glyph": "the"
+          },
+          {
+            "value": "and",
+            "glyph": "and"
+          },
+          {
+            "value": "can",
+            "glyph": "can"
+          }
+        ],
+        "answer": "here",
+        "target": "here",
+        "practice": false
+      },
+      {
+        "item_key": "en.read.sentences.p0",
+        "skill": "en.read.sentences",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "The cat sat.",
+        "tutor_text": "Ask the learner to read: The cat sat. Which word do they point to for the thing?",
+        "options": [
+          {
+            "value": "cat",
+            "glyph": "cat"
+          },
+          {
+            "value": "dog",
+            "glyph": "dog"
+          },
+          {
+            "value": "bus",
+            "glyph": "bus"
+          },
+          {
+            "value": "sun",
+            "glyph": "sun"
+          }
+        ],
+        "answer": "cat",
+        "practice": true
+      },
+      {
+        "item_key": "en.read.sentences.s1",
+        "skill": "en.read.sentences",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "I see a dog.",
+        "tutor_text": "Ask the learner to read: I see a dog. Which word do they point to for the thing?",
+        "options": [
+          {
+            "value": "cat",
+            "glyph": "cat"
+          },
+          {
+            "value": "dog",
+            "glyph": "dog"
+          },
+          {
+            "value": "bus",
+            "glyph": "bus"
+          },
+          {
+            "value": "sun",
+            "glyph": "sun"
+          }
+        ],
+        "answer": "dog",
+        "practice": false
+      },
+      {
+        "item_key": "en.read.sentences.s2",
+        "skill": "en.read.sentences",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "The sun is hot.",
+        "tutor_text": "Ask the learner to read: The sun is hot. Which word do they point to for the thing?",
+        "options": [
+          {
+            "value": "sun",
+            "glyph": "sun"
+          },
+          {
+            "value": "moon",
+            "glyph": "moon"
+          },
+          {
+            "value": "star",
+            "glyph": "star"
+          },
+          {
+            "value": "rain",
+            "glyph": "rain"
+          }
+        ],
+        "answer": "sun",
+        "practice": false
+      },
+      {
+        "item_key": "en.read.sentences.s3",
+        "skill": "en.read.sentences",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "A bus can go.",
+        "tutor_text": "Ask the learner to read: A bus can go. Which word do they point to for the thing?",
+        "options": [
+          {
+            "value": "bus",
+            "glyph": "bus"
+          },
+          {
+            "value": "car",
+            "glyph": "car"
+          },
+          {
+            "value": "bike",
+            "glyph": "bike"
+          },
+          {
+            "value": "bed",
+            "glyph": "bed"
+          }
+        ],
+        "answer": "bus",
+        "practice": false
+      },
+      {
+        "item_key": "en.read.sentences.s4",
+        "skill": "en.read.sentences",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "I can run.",
+        "tutor_text": "Ask the learner to read: I can run. Which word do they point to for the thing?",
+        "options": [
+          {
+            "value": "run",
+            "glyph": "run"
+          },
+          {
+            "value": "sit",
+            "glyph": "sit"
+          },
+          {
+            "value": "eat",
+            "glyph": "eat"
+          },
+          {
+            "value": "nap",
+            "glyph": "nap"
+          }
+        ],
+        "answer": "run",
+        "practice": false
+      },
+      {
+        "item_key": "en.read.sentences.s5",
+        "skill": "en.read.sentences",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "The pen is red.",
+        "tutor_text": "Ask the learner to read: The pen is red. Which word do they point to for the thing?",
+        "options": [
+          {
+            "value": "pen",
+            "glyph": "pen"
+          },
+          {
+            "value": "bag",
+            "glyph": "bag"
+          },
+          {
+            "value": "book",
+            "glyph": "book"
+          },
+          {
+            "value": "cup",
+            "glyph": "cup"
+          }
+        ],
+        "answer": "pen",
+        "practice": false
+      },
+      {
+        "item_key": "num.quantity.p0",
+        "skill": "num.quantity",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Which shows 3?",
+        "tutor_text": "Say: show me 3.",
+        "options": [
+          {
+            "value": "3 dots",
+            "glyph": "●●●"
+          },
+          {
+            "value": "6 dots",
+            "glyph": "●●●●●●"
+          }
+        ],
+        "answer": "3 dots",
+        "practice": true
+      },
+      {
+        "item_key": "num.quantity.s1",
+        "skill": "num.quantity",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Which shows 5?",
+        "tutor_text": "Say: show me 5.",
+        "options": [
+          {
+            "value": "5 dots",
+            "glyph": "●●●●●"
+          },
+          {
+            "value": "2 dots",
+            "glyph": "●●"
+          }
+        ],
+        "answer": "5 dots",
+        "practice": false
+      },
+      {
+        "item_key": "num.quantity.s2",
+        "skill": "num.quantity",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Which shows 2?",
+        "tutor_text": "Say: show me 2.",
+        "options": [
+          {
+            "value": "2 dots",
+            "glyph": "●●"
+          },
+          {
+            "value": "4 dots",
+            "glyph": "●●●●"
+          }
+        ],
+        "answer": "2 dots",
+        "practice": false
+      },
+      {
+        "item_key": "num.quantity.s3",
+        "skill": "num.quantity",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Which shows 7?",
+        "tutor_text": "Say: show me 7.",
+        "options": [
+          {
+            "value": "7 dots",
+            "glyph": "●●●●●●●"
+          },
+          {
+            "value": "3 dots",
+            "glyph": "●●●"
+          }
+        ],
+        "answer": "7 dots",
+        "practice": false
+      },
+      {
+        "item_key": "num.quantity.s4",
+        "skill": "num.quantity",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Which shows 4?",
+        "tutor_text": "Say: show me 4.",
+        "options": [
+          {
+            "value": "4 dots",
+            "glyph": "●●●●"
+          },
+          {
+            "value": "8 dots",
+            "glyph": "●●●●●●●●"
+          }
+        ],
+        "answer": "4 dots",
+        "practice": false
+      },
+      {
+        "item_key": "num.quantity.s5",
+        "skill": "num.quantity",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Which shows 6?",
+        "tutor_text": "Say: show me 6.",
+        "options": [
+          {
+            "value": "6 dots",
+            "glyph": "●●●●●●"
+          },
+          {
+            "value": "9 dots",
+            "glyph": "●●●●●●●●●"
+          }
+        ],
+        "answer": "6 dots",
+        "practice": false
+      },
+      {
+        "item_key": "num.numerals_1digit.p0",
+        "skill": "num.numerals_1digit",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Find the number 3",
+        "tutor_text": "Say: 3. Point to the number.",
+        "options": [
+          {
+            "value": "3",
+            "glyph": "3"
+          },
+          {
+            "value": "1",
+            "glyph": "1"
+          },
+          {
+            "value": "6",
+            "glyph": "6"
+          },
+          {
+            "value": "8",
+            "glyph": "8"
+          }
+        ],
+        "answer": "3",
+        "practice": true
+      },
+      {
+        "item_key": "num.numerals_1digit.s1",
+        "skill": "num.numerals_1digit",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Find the number 5",
+        "tutor_text": "Say: 5. Point to the number.",
+        "options": [
+          {
+            "value": "5",
+            "glyph": "5"
+          },
+          {
+            "value": "1",
+            "glyph": "1"
+          },
+          {
+            "value": "6",
+            "glyph": "6"
+          },
+          {
+            "value": "8",
+            "glyph": "8"
+          }
+        ],
+        "answer": "5",
+        "practice": false
+      },
+      {
+        "item_key": "num.numerals_1digit.s2",
+        "skill": "num.numerals_1digit",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Find the number 2",
+        "tutor_text": "Say: 2. Point to the number.",
+        "options": [
+          {
+            "value": "2",
+            "glyph": "2"
+          },
+          {
+            "value": "1",
+            "glyph": "1"
+          },
+          {
+            "value": "6",
+            "glyph": "6"
+          },
+          {
+            "value": "8",
+            "glyph": "8"
+          }
+        ],
+        "answer": "2",
+        "practice": false
+      },
+      {
+        "item_key": "num.numerals_1digit.s3",
+        "skill": "num.numerals_1digit",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Find the number 7",
+        "tutor_text": "Say: 7. Point to the number.",
+        "options": [
+          {
+            "value": "7",
+            "glyph": "7"
+          },
+          {
+            "value": "1",
+            "glyph": "1"
+          },
+          {
+            "value": "6",
+            "glyph": "6"
+          },
+          {
+            "value": "8",
+            "glyph": "8"
+          }
+        ],
+        "answer": "7",
+        "practice": false
+      },
+      {
+        "item_key": "num.numerals_1digit.s4",
+        "skill": "num.numerals_1digit",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Find the number 4",
+        "tutor_text": "Say: 4. Point to the number.",
+        "options": [
+          {
+            "value": "4",
+            "glyph": "4"
+          },
+          {
+            "value": "1",
+            "glyph": "1"
+          },
+          {
+            "value": "6",
+            "glyph": "6"
+          },
+          {
+            "value": "8",
+            "glyph": "8"
+          }
+        ],
+        "answer": "4",
+        "practice": false
+      },
+      {
+        "item_key": "num.numerals_1digit.s5",
+        "skill": "num.numerals_1digit",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Find the number 9",
+        "tutor_text": "Say: 9. Point to the number.",
+        "options": [
+          {
+            "value": "9",
+            "glyph": "9"
+          },
+          {
+            "value": "1",
+            "glyph": "1"
+          },
+          {
+            "value": "6",
+            "glyph": "6"
+          },
+          {
+            "value": "8",
+            "glyph": "8"
+          }
+        ],
+        "answer": "9",
+        "practice": false
+      },
+      {
+        "item_key": "en.num.number_words.p0",
+        "skill": "en.num.number_words",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Which number is one?",
+        "tutor_text": "Say: one. Which number?",
+        "options": [
+          {
+            "value": "1",
+            "glyph": "1"
+          },
+          {
+            "value": "2",
+            "glyph": "2"
+          },
+          {
+            "value": "3",
+            "glyph": "3"
+          },
+          {
+            "value": "4",
+            "glyph": "4"
+          }
+        ],
+        "answer": "1",
+        "practice": true
+      },
+      {
+        "item_key": "en.num.number_words.s1",
+        "skill": "en.num.number_words",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Which number is two?",
+        "tutor_text": "Say: two. Which number?",
+        "options": [
+          {
+            "value": "2",
+            "glyph": "2"
+          },
+          {
+            "value": "1",
+            "glyph": "1"
+          },
+          {
+            "value": "3",
+            "glyph": "3"
+          },
+          {
+            "value": "4",
+            "glyph": "4"
+          }
+        ],
+        "answer": "2",
+        "practice": false
+      },
+      {
+        "item_key": "en.num.number_words.s2",
+        "skill": "en.num.number_words",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Which number is three?",
+        "tutor_text": "Say: three. Which number?",
+        "options": [
+          {
+            "value": "3",
+            "glyph": "3"
+          },
+          {
+            "value": "1",
+            "glyph": "1"
+          },
+          {
+            "value": "2",
+            "glyph": "2"
+          },
+          {
+            "value": "4",
+            "glyph": "4"
+          }
+        ],
+        "answer": "3",
+        "practice": false
+      },
+      {
+        "item_key": "en.num.number_words.s3",
+        "skill": "en.num.number_words",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Which number is four?",
+        "tutor_text": "Say: four. Which number?",
+        "options": [
+          {
+            "value": "4",
+            "glyph": "4"
+          },
+          {
+            "value": "1",
+            "glyph": "1"
+          },
+          {
+            "value": "2",
+            "glyph": "2"
+          },
+          {
+            "value": "3",
+            "glyph": "3"
+          }
+        ],
+        "answer": "4",
+        "practice": false
+      },
+      {
+        "item_key": "en.num.number_words.s4",
+        "skill": "en.num.number_words",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Which number is five?",
+        "tutor_text": "Say: five. Which number?",
+        "options": [
+          {
+            "value": "5",
+            "glyph": "5"
+          },
+          {
+            "value": "1",
+            "glyph": "1"
+          },
+          {
+            "value": "2",
+            "glyph": "2"
+          },
+          {
+            "value": "3",
+            "glyph": "3"
+          }
+        ],
+        "answer": "5",
+        "practice": false
+      },
+      {
+        "item_key": "en.num.number_words.s5",
+        "skill": "en.num.number_words",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Which number is six?",
+        "tutor_text": "Say: six. Which number?",
+        "options": [
+          {
+            "value": "6",
+            "glyph": "6"
+          },
+          {
+            "value": "1",
+            "glyph": "1"
+          },
+          {
+            "value": "2",
+            "glyph": "2"
+          },
+          {
+            "value": "3",
+            "glyph": "3"
+          }
+        ],
+        "answer": "6",
+        "practice": false
+      },
+      {
+        "item_key": "num.money.p0",
+        "skill": "num.money",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Which is a coin?",
+        "tutor_text": "Ask: Which is a coin?",
+        "options": [
+          {
+            "value": "coin",
+            "glyph": "coin"
+          },
+          {
+            "value": "key",
+            "glyph": "key"
+          },
+          {
+            "value": "stone",
+            "glyph": "stone"
+          },
+          {
+            "value": "button",
+            "glyph": "button"
+          }
+        ],
+        "answer": "coin",
+        "practice": true
+      },
+      {
+        "item_key": "num.money.s1",
+        "skill": "num.money",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Which is for buying bread?",
+        "tutor_text": "Ask: Which is for buying bread?",
+        "options": [
+          {
+            "value": "money",
+            "glyph": "money"
+          },
+          {
+            "value": "paper",
+            "glyph": "paper"
+          },
+          {
+            "value": "sand",
+            "glyph": "sand"
+          },
+          {
+            "value": "leaf",
+            "glyph": "leaf"
+          }
+        ],
+        "answer": "money",
+        "practice": false
+      },
+      {
+        "item_key": "num.money.s2",
+        "skill": "num.money",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Which is more money?",
+        "tutor_text": "Ask: Which is more money?",
+        "options": [
+          {
+            "value": "10 euros",
+            "glyph": "10 euros"
+          },
+          {
+            "value": "1 euro",
+            "glyph": "1 euro"
+          },
+          {
+            "value": "2 euros",
+            "glyph": "2 euros"
+          },
+          {
+            "value": "5 cents",
+            "glyph": "5 cents"
+          }
+        ],
+        "answer": "10 euros",
+        "practice": false
+      },
+      {
+        "item_key": "num.money.s3",
+        "skill": "num.money",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Which is less money?",
+        "tutor_text": "Ask: Which is less money?",
+        "options": [
+          {
+            "value": "1 euro",
+            "glyph": "1 euro"
+          },
+          {
+            "value": "10 euros",
+            "glyph": "10 euros"
+          },
+          {
+            "value": "5 euros",
+            "glyph": "5 euros"
+          },
+          {
+            "value": "20 euros",
+            "glyph": "20 euros"
+          }
+        ],
+        "answer": "1 euro",
+        "practice": false
+      },
+      {
+        "item_key": "num.money.s4",
+        "skill": "num.money",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "Which is a note?",
+        "tutor_text": "Ask: Which is a note?",
+        "options": [
+          {
+            "value": "note",
+            "glyph": "note"
+          },
+          {
+            "value": "coin",
+            "glyph": "coin"
+          },
+          {
+            "value": "key",
+            "glyph": "key"
+          },
+          {
+            "value": "card",
+            "glyph": "card"
+          }
+        ],
+        "answer": "note",
+        "practice": false
+      },
+      {
+        "item_key": "num.money.s5",
+        "skill": "num.money",
+        "difficulty": 1,
+        "content_type": "multiple_choice",
+        "prompt": "How much is a coin with 2?",
+        "tutor_text": "Ask: How much is a coin with 2?",
+        "options": [
+          {
+            "value": "2 euros",
+            "glyph": "2 euros"
+          },
+          {
+            "value": "1 euro",
+            "glyph": "1 euro"
+          },
+          {
+            "value": "5 euros",
+            "glyph": "5 euros"
+          },
+          {
+            "value": "20 euros",
+            "glyph": "20 euros"
+          }
+        ],
+        "answer": "2 euros",
+        "practice": false
+      }
+    ]
   }
 ]

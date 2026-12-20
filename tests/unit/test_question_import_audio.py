@@ -160,6 +160,25 @@ def test_generating_ahead_makes_every_spoken_text(db_session, content_file, monk
     assert set(storage.under("audio/")) == {_name(text) for text in listed}
 
 
+def test_spoken_texts_include_skills_check_prompts(db_session):
+    from helpers.audio_cache import spoken_texts
+    from models import SkillsCheckItem
+
+    db_session.add(SkillsCheckItem(
+        item_key="en.oral.vocab_core.t1", skill="en.oral.vocab_core", difficulty=1, content_type="multiple_choice",
+        prompt="Show me the apple", tutor_text="Say: show me the apple", options=[], answer="a",
+        domain="food", practice=False,
+    ))
+    db_session.add(SkillsCheckItem(
+        item_key="en.code.letter_sounds.t1", skill="en.code.letter_sounds", difficulty=1,
+        content_type="multiple_choice", prompt=None, prompt_audio="phonemes/s.mp3", tutor_text="x", options=[],
+        answer="s", target="s", practice=False,
+    ))
+    db_session.commit()
+
+    assert "Show me the apple" in spoken_texts()
+
+
 def test_importing_never_generates_audio(db_session, content_file, audio_storage):
     from helpers.content import import_questions
 

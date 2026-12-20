@@ -17,6 +17,7 @@ __all__ = [
     "CONTENT_TYPES",
     "PLACEMENT_CONTENT_TYPES",
     "PLACEMENT_ENTRY",
+    "SKILLS_CHECK_ENTRY",
     "FileKeys",
     "file_keys",
     "keyed_entries",
@@ -27,6 +28,8 @@ __all__ = [
 
 #: The top-level entry whose questions are placement questions, not a course.
 PLACEMENT_ENTRY = "Map Test"
+#: The top-level entry whose items are skills-check items (`SkillsCheckItem`), keyed by `item_key`.
+SKILLS_CHECK_ENTRY = "Skills Check"
 
 #: Choice types: the learner picks one of `options`; graded by exact match on `answer`.
 CHOICE_TYPES = frozenset({
@@ -86,6 +89,10 @@ def keyed_entries(data: list[Any]) -> Iterator[tuple[tuple[Any, ...], str]]:
     """Every topic, lesson, question and placement question in a validated-shape file, as
     `(natural key, where it is)`. The key's first item names its kind."""
     for entry in data:
+        if entry["name"] == SKILLS_CHECK_ENTRY:
+            for item in entry.get("items", []):
+                yield ("skills_item", item["item_key"]), f"{SKILLS_CHECK_ENTRY}: item '{item['item_key']}'"
+            continue
         if entry["name"] == PLACEMENT_ENTRY:
             for q in entry.get("questions", []):
                 yield (("map", q["subject_name"], q["level"], q["question_text"]),
@@ -112,6 +119,7 @@ class FileKeys:
     lessons: set[tuple[str, str, str]] = field(default_factory=set)
     questions: set[tuple[str, str, str, str, str]] = field(default_factory=set)
     map_questions: set[tuple[str, int, str]] = field(default_factory=set)
+    skills_items: set[str] = field(default_factory=set)
 
 
 def file_keys(data: list[Any]) -> FileKeys:
@@ -119,9 +127,11 @@ def file_keys(data: list[Any]) -> FileKeys:
     keys = FileKeys()
     by_kind: dict[str, set[Any]] = {
         "topic": keys.topics, "lesson": keys.lessons, "question": keys.questions, "map": keys.map_questions,
+        "skills_item": set(),
     }
     for key, _where in keyed_entries(data):
         by_kind[key[0]].add(key[1:])
-    keys.subjects = {entry["name"] for entry in data if entry["name"] != PLACEMENT_ENTRY}
+    keys.skills_items = {key[0] for key in by_kind["skills_item"]}
+    keys.subjects = {entry["name"] for entry in data if entry["name"] not in (PLACEMENT_ENTRY, SKILLS_CHECK_ENTRY)}
     keys.subjects |= {scale for scale, _level, _text in keys.map_questions}
     return keys

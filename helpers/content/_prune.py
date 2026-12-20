@@ -20,6 +20,7 @@ from models import (
     Lesson,
     MapQuestion,
     Question,
+    SkillsCheckItem,
     Subject,
     Topic,
 )
@@ -42,11 +43,15 @@ class PrunePlan:
     removed_lessons: list[str] = field(default_factory=list)
     removed_questions: list[str] = field(default_factory=list)
     removed_map_questions: list[str] = field(default_factory=list)
+    removed_skills_items: list[str] = field(default_factory=list)
     subject_ids: set[int] = field(default_factory=set)
     topic_ids: set[int] = field(default_factory=set)
     lesson_ids: set[int] = field(default_factory=set)
     question_ids: set[int] = field(default_factory=set)
     map_question_ids: set[int] = field(default_factory=set)
+    skills_item_ids: set[int] = field(default_factory=set)
+    #: skills-check session id -> its `subject_state` with removed items taken out (the session is kept).
+    skills_session_states: dict[int, dict[str, Any]] = field(default_factory=dict)
     session_ids: set[int] = field(default_factory=set)
     #: learner id -> the columns to rewrite on that learner.
     learner_updates: dict[int, dict[str, Any]] = field(default_factory=dict)
@@ -55,7 +60,8 @@ class PrunePlan:
     @property
     def is_empty(self) -> bool:
         return not (self.subject_ids or self.topic_ids or self.lesson_ids or self.question_ids
-                    or self.map_question_ids or self.session_ids or self.learner_updates)
+                    or self.map_question_ids or self.session_ids or self.learner_updates
+                    or self.skills_item_ids or self.skills_session_states)
 
     def lines(self) -> list[str]:
         """The plan as readable report lines."""
@@ -71,7 +77,8 @@ class PrunePlan:
             out.append("Topics:")
             out += [f"  - {path} ({lessons} lessons)" for path, lessons in self.removed_topics]
         for title, rows in (("Lessons:", self.removed_lessons), ("Questions:", self.removed_questions),
-                            ("Placement questions:", self.removed_map_questions)):
+                            ("Placement questions:", self.removed_map_questions),
+                            ("Skills check items:", self.removed_skills_items)):
             if rows:
                 out.append(title)
                 out += [f"  - {row}" for row in rows]
@@ -85,6 +92,11 @@ class PrunePlan:
                 f"  {self.reassessed_learners} of them were placed only on removed placement scales and will "
                 "be asked to take the placement test again."
             )
+        if self.skills_session_states:
+            out.append(
+                f"Skills checks in progress: {len(self.skills_session_states)} (kept; a removed item that was "
+                "waiting to be answered is replaced by another)."
+            )
         if self.session_ids:
             out.append(
                 f"Learning sessions: {len(self.session_ids)} (on removed lessons, quizzes whose questions "
@@ -96,6 +108,22 @@ class PrunePlan:
 def _snip(text: str | None, limit: int = 60) -> str:
     text = " ".join((text or "").split())
     return text if len(text) <= limit else text[: limit - 1] + "…"
+
+
+def _without_items(state: dict[str, Any], removed: set[int]) -> dict[str, Any] | None:
+    """`state` (a `subject_state`) with the removed item ids taken out of its skills-check part, or
+    None when none of them was there."""
+    check = state.get("skills_check")
+    if not isinstance(check, dict):
+        return None
+    cleaned = dict(check)
+    if cleaned.get("pending_item_id") in removed:
+        cleaned["pending_item_id"] = None
+    cleaned["seen_item_ids"] = [i for i in cleaned.get("seen_item_ids", []) if i not in removed]
+    current = cleaned.get("current")
+    if isinstance(current, dict):
+        cleaned["current"] = {**current, "asked": [i for i in current.get("asked", []) if i not in removed]}
+    return {**state, "skills_check": cleaned} if cleaned != check else None
 
 
 def plan_prune(db: SQLAlchemy, data: list[Any]) -> PrunePlan:
@@ -159,8 +187,17 @@ def plan_prune(db: SQLAlchemy, data: list[Any]) -> PrunePlan:
                 sum(1 for mq in map_questions if mq.subject_id == s.id),
             ))
 
+    for item in db.session.scalars(db.select(SkillsCheckItem)).all():
+        if item.item_key not in keys.skills_items:
+            plan.skills_item_ids.add(item.id)
+            plan.removed_skills_items.append(item.item_key)
+
     sessions = db.session.scalars(db.select(LearningSession)).all()
     for row in sessions:
+        if row.session_type == "skills_check" and plan.skills_item_ids:
+            cleaned = _without_items(row.subject_state or {}, plan.skills_item_ids)
+            if cleaned is not None:
+                plan.skills_session_states[row.id] = cleaned
         if (
             (row.lesson_id is not None and row.lesson_id in plan.lesson_ids)
             or (row.session_type == answer_log.LOG_TYPE and row.lesson_id in lessons_that_lost_questions)
@@ -207,6 +244,12 @@ def apply_prune(db: SQLAlchemy, plan: PrunePlan) -> None:
                 setattr(learner, column, value)
     db.session.flush()
 
+    for session_id, state in plan.skills_session_states.items():
+        row = db.session.get(LearningSession, session_id)
+        if row is not None:
+            row.subject_state = state
+    db.session.flush()
+
     _delete_ids(db, LearningSession, plan.session_ids)
     if plan.subject_ids:
         db.session.execute(
@@ -218,5 +261,6 @@ def apply_prune(db: SQLAlchemy, plan: PrunePlan) -> None:
     _delete_ids(db, Lesson, plan.lesson_ids)
     _delete_ids(db, Topic, plan.topic_ids)
     _delete_ids(db, MapQuestion, plan.map_question_ids)
+    _delete_ids(db, SkillsCheckItem, plan.skills_item_ids)
     _delete_ids(db, Subject, plan.subject_ids)
     db.session.expire_all()

@@ -81,9 +81,9 @@ def spoken_texts() -> set[str]:
 
     Returns:
         set[str]: Lesson question text, options, word banks and Match Up pairs; placement question
-        text and options; the landing demo's questions; and the `SPOKEN_UI_KEYS` lines.
+        text and options; skills-check prompts; the landing demo's questions; and the `SPOKEN_UI_KEYS` lines.
     """
-    from models import MapQuestion, Question
+    from models import MapQuestion, Question, SkillsCheckItem
     from routes.base._public import LANDING_DEMO_QUESTIONS
 
     texts: set[str] = set()
@@ -100,6 +100,9 @@ def spoken_texts() -> set[str]:
     for question_text, options in db.session.execute(db.select(MapQuestion.question_text, MapQuestion.options)):
         texts.add(question_text)
         texts.update(_strings(options))
+    texts.update(
+        _strings(list(db.session.scalars(db.select(SkillsCheckItem.prompt).where(SkillsCheckItem.prompt.is_not(None)))))
+    )
     texts.update(_strings([demo["question_text"] for demo in LANDING_DEMO_QUESTIONS]))
     texts.update(_ui_lines())
     return {spoken for text in texts if (spoken := spoken_form(text))}
