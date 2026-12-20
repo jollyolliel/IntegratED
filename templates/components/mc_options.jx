@@ -35,7 +35,11 @@
   /* Each state (base / selected / correct / wrong) only re-points these four
      vars; the hover + press rules below read them, so border and shadow can
      never drift apart or fall back to the unselected sky on hover. */
+  /* Registered so the browser can animate them. */
+  @property --mc-shift { syntax: "<length>"; inherits: false; initial-value: 0px; }
+  @property --mc-edge-now { syntax: "<color>"; inherits: false; initial-value: transparent; }
   .mc-option {
+    --mc-edge-now: var(--mc-edge);
     --mc-edge: var(--color-sky-200); /* border + shadow at rest */
     --mc-edge-hi: var(--color-sky-300); /* border + shadow while hovered/pressed */
     --mc-fill: white; /* background at rest */
@@ -50,29 +54,29 @@
     color: var(--color-ink-heading);
     border: 2.5px solid var(--mc-edge);
     border-radius: 14px;
-    box-shadow: 3px 3px 0 var(--mc-edge);
+    transform: translate(var(--mc-shift), var(--mc-shift));
+    box-shadow: calc(3px - var(--mc-shift)) calc(3px - var(--mc-shift)) 0 var(--mc-edge-now);
     font-size: 0.95rem;
     font-weight: 600;
     cursor: pointer;
     text-align: left;
     transition:
-      transform 150ms ease-out,
-      box-shadow 150ms ease-out,
+      --mc-shift 150ms ease-out,
+      --mc-edge-now 150ms ease-out,
       border-color 150ms,
       background 150ms;
   }
-  /* Clay motion: lift 1.5px and deepen the shadow 3px -> 4.5px on hover, sink
-     2px and flatten it to 1px on press. Movement + shadow stays 3px, so the
-     shadow's edge never moves. Same offsets as .btn-clay. */
+  /* Clay motion: lift 1.5px on hover, sink 2px on press. --mc-shift drives both
+     the movement and the shadow (3px - shift), so they cannot drift apart mid-animation. */
   .mc-option:hover:not(:disabled) {
-    transform: translate(-1.5px, -1.5px);
-    box-shadow: 4.5px 4.5px 0 var(--mc-edge-hi);
+    --mc-shift: -1.5px;
+    --mc-edge-now: var(--mc-edge-hi);
     border-color: var(--mc-edge-hi);
     background: var(--mc-fill-hi);
   }
   .mc-option:active:not(:disabled) {
-    transform: translate(2px, 2px);
-    box-shadow: 1px 1px 0 var(--mc-edge-hi);
+    --mc-shift: 2px;
+    --mc-edge-now: var(--mc-edge-hi);
     border-color: var(--mc-edge-hi);
     background: var(--mc-fill-press);
   }
@@ -106,13 +110,13 @@
   .mc-option:disabled {
     cursor: default;
     opacity: 0.85;
-    transform: none;
+    --mc-shift: 0px;
     pointer-events: none;
   }
   @media (prefers-reduced-motion: reduce) {
     .mc-option {
-      transition: box-shadow 150ms, border-color 150ms, background 150ms;
-      transform: none !important;
+      transition: --mc-edge-now 150ms, border-color 150ms, background 150ms;
+      --mc-shift: 0px !important;
     }
   }
 

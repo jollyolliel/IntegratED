@@ -1,6 +1,5 @@
-"""Clay shadows must stay put: on hover and press, translate + shadow equals the resting shadow."""
+"""Clay shadows must stay put: the answer button's move and shadow come from one animated value."""
 
-import re
 from pathlib import Path
 
 import pytest
@@ -10,17 +9,12 @@ pytestmark = pytest.mark.unit
 SOURCE = (Path(__file__).parents[2] / "templates/components/mc_options.jx").read_text(encoding="utf-8")
 
 
-def _px(pattern: str, selector: str) -> float:
-    rule = re.search(rf"(?m)^\s*{re.escape(selector)}\s*\{{([^}}]*)\}}", SOURCE)
-    assert rule, f"no rule for {selector}"
-    value = re.search(pattern, rule[1])
-    assert value, f"{selector} lacks {pattern}"
-    return float(value[1])
+def test_move_and_shadow_share_one_value() -> None:
+    assert "transform: translate(var(--mc-shift), var(--mc-shift));" in SOURCE
+    assert "box-shadow: calc(3px - var(--mc-shift)) calc(3px - var(--mc-shift)) 0 var(--mc-edge-now);" in SOURCE
 
 
-@pytest.mark.parametrize("state", [":hover:not(:disabled)", ":active:not(:disabled)"])
-def test_answer_button_shadow_edge_does_not_move(state: str) -> None:
-    resting = _px(r"box-shadow:\s*([\d.]+)px", ".mc-option")
-    moved = _px(r"translate\((-?[\d.]+)px", f".mc-option{state}")
-    shadow = _px(r"box-shadow:\s*([\d.]+)px", f".mc-option{state}")
-    assert moved + shadow == resting
+def test_only_the_shared_value_is_animated() -> None:
+    assert "--mc-shift 150ms ease-out" in SOURCE
+    assert "transform 150ms" not in SOURCE
+    assert "box-shadow 150ms ease-out" not in SOURCE
