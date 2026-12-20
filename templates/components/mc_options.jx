@@ -61,16 +61,17 @@
       border-color 150ms,
       background 150ms;
   }
-  /* Clay motion: lift 1.5px and deepen the shadow 3px -> 5px on hover, then
-     sink 1.5px and flatten it to 1px on press. Same offsets as .btn-lang. */
+  /* Clay motion: lift 1.5px and deepen the shadow 3px -> 4.5px on hover, sink
+     2px and flatten it to 1px on press. Movement + shadow stays 3px, so the
+     shadow's edge never moves. Same offsets as .btn-clay. */
   .mc-option:hover:not(:disabled) {
     transform: translate(-1.5px, -1.5px);
-    box-shadow: 5px 5px 0 var(--mc-edge-hi);
+    box-shadow: 4.5px 4.5px 0 var(--mc-edge-hi);
     border-color: var(--mc-edge-hi);
     background: var(--mc-fill-hi);
   }
   .mc-option:active:not(:disabled) {
-    transform: translate(1.5px, 1.5px);
+    transform: translate(2px, 2px);
     box-shadow: 1px 1px 0 var(--mc-edge-hi);
     border-color: var(--mc-edge-hi);
     background: var(--mc-fill-press);
