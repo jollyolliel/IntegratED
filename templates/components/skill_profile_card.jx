@@ -2,7 +2,8 @@
     strengths outside the path, a row of skills per strand, the letter grid, sight words, survival
     words and what the intake recorded. Shape comes first, colour second: ○ not yet, ◐ emerging,
     ● secure, – not checked, and a dashed outline when confidence is low. Letters, words and language
-    names are data and always render left-to-right. Read-only. Called as
+    names are data and always render left-to-right. Next steps (from `read_path`) name the topic that
+    teaches each, as text: topics open only for the learner. Read-only. Called as
     <SkillProfileCard card={{ card }} />. -#}
 {#import "@components/base/card.jx" as Card #}
 {#def card #}
@@ -122,6 +123,23 @@
         {%- if domain.not_yet %}<span dir="ltr" class="ms-2 text-ink-muted">{{ t('teacher.skills_profile.words_not_yet') }}: {{ domain.not_yet|join(', ') }}</span>{% endif %}
       </li>
       {%- endfor %}
+    </ul>
+  </div>
+  {%- endif %}
+
+  {%- if card.next_steps or card.no_lesson %}
+  <div class="mt-5">
+    <h4 class="text-xs font-bold uppercase tracking-wider text-ink-muted mb-2">{{ t('teacher.skills_profile.next_steps') }}</h4>
+    <ul class="list-disc space-y-1 ps-5 text-sm text-ink-body">
+      {%- for step in card.next_steps %}
+      <li>
+        {%- if step.script_key %}{{ t(step.key, script=t(step.script_key)) }}{% else %}{{ t(step.key, **step.params) }}{% endif %}
+        {%- if step.topic_title %} <span class="text-ink-muted">{{ t('teacher.skills_profile.next_step_topic', topic=step.topic_title) }}</span>{% endif %}
+      </li>
+      {%- endfor %}
+      {%- if card.no_lesson %}
+      <li>{{ t('teacher.skills_profile.no_lesson_yet') }}: <span dir="ltr" class="font-semibold">{{ card.no_lesson|join(', ') }}</span></li>
+      {%- endif %}
     </ul>
   </div>
   {%- endif %}

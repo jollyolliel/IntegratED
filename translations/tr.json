@@ -434,7 +434,8 @@
       "recommended_start_course_hint": "{course} · Yerleştirme testine göre — başlamak için dokun.",
       "top_level": "You've reached the top level!",
       "numbers_check_title": "Numbers check",
-      "numbers_check_desc": "5 minutes with your helper."
+      "numbers_check_desc": "5 minutes with your helper.",
+      "your_map": "Your map"
     },
     "overview": {
       "breadcrumb_label": "Gezinti",
@@ -786,6 +787,9 @@
         "scripts_solo": "Which of these can you read?",
         "schooling_solo": "How many years did you go to school?"
       }
+    },
+    "topic": {
+      "you_know_these": "You know these"
     }
   },
   "volunteer": {
@@ -1518,7 +1522,10 @@
       "strength_skills": "{strand}: {skills}",
       "strength_script": "Reads {script}: can move faster through letters.",
       "strength_english_sentences": "Speaks English in sentences.",
-      "strength_english_conversation": "Speaks English in conversation."
+      "strength_english_conversation": "Speaks English in conversation.",
+      "next_steps": "Next steps",
+      "no_lesson_yet": "No lesson yet: practise with your helper",
+      "next_step_topic": "Topic: {topic}"
     }
   },
   "admin": {
@@ -2142,6 +2149,14 @@
       "script_beng": "Bengali script",
       "script_deva": "Devanagari script",
       "script_other": "Another script"
+    },
+    "next": {
+      "letters_start_set": "Start letter sounds at set {set}: {letters}.",
+      "review_letters": "Review {letters}.",
+      "number_words": "Teach English number words. Counting is already secure.",
+      "script_transfer": "Reads {script}: move faster through letter shapes.",
+      "recheck_speaking": "Speaking wasn't checked. Re-check with a helper.",
+      "oral_first": "Start with listening and speaking topics."
     }
   }
 }

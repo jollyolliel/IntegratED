@@ -133,6 +133,40 @@ questions per level (see below), and real lessons in place of `"…"`.
   first topic of the highest topic level at or below L.
 - In a course **without a band**, `level` ranks topics inside the course
   (1 = easiest). It defaults to the topic's position in the list.
+- Optional **skill tags** tie a topic to the skills profile (ADR 0018):
+  `skills` (registry ids from `helpers/learning/_skills.py`), `targets`
+  (the letters or sight words it teaches, each one listed by one of its
+  skills) and `strand` (`oral`, `print`, `code` or `num`; defaults to the
+  strand of its first skill). A topic with no tags is in no strand: never a
+  start, never a skip. See "Tagging production topics" below.
+
+#### Tagging production topics
+
+The production `questions.json` lives in the bucket, so the tags are a content
+change, not a code one. The importer, schema and tests are in place; until a
+topic is tagged the dashboard keeps recommending from the placement level.
+
+| Production topic(s) | strand | skills | targets |
+|---|---|---|---|
+| First Steps L1 "Look and listen", "Colours" | oral | `en.oral.vocab_core` | none |
+| First Steps L1 "Numbers 1 to 10" | num | `num.numerals_1digit`, `en.num.number_words` | none |
+| First Steps L1 "Letter shapes" | print | `print.letter_shapes` | none |
+| First Steps L2 "Sounds s,a,t,p,i,n" / "m,d,g,o,c,k" / "e,u,r,h,b,f,l" | code | `en.code.letter_sounds` | the letters in the title |
+| First Steps L2 "First words"; Reading Start L3 "Short vowels", "CVC words" | code | `en.code.decoding_cvc` | none |
+| First Steps L2 "The alphabet" (letter names, not assessed) | code | none | none; leave untagged |
+| Reading Start L3 "Little stories" | code | `en.read.sentences` | none |
+| Reading Start L4 "sh/ch/th" | code | `en.code.decoding_digraphs` | none |
+| Reading Start L4 "Sight words 1", "Sight words 2" | code | `en.code.sight_words` | the ten words of each |
+| Reading Start L5 vowel topics | code | `en.code.decoding_long_vowels` | none |
+| Everyday L6 "Hello and goodbye", "In the classroom", "My day" | oral | `en.oral.listening_sentences`, `en.oral.speaking` | none |
+| Everyday L6 "Numbers and time", "Days and months" | num | `en.num.number_words`, `num.time_dates` | none |
+| Everyday L7 "Shopping" / "Food and drink" | num / oral | `num.money` / `en.oral.domains` | none |
+| Everyday L7 "My body and health", "Around Athens", "Weather", "Sport and hobbies" | oral | `en.oral.domains` | none |
+| Sentences and Grammar L8 / L9 / L10 | code | `en.grammar.basic` / `en.grammar.present` / `en.grammar.past` | none |
+
+The path has no oral survival topics at levels 1 and 2 and none that teaches
+j, q, v, w, x, y, z as sounds: those letters show on the profile card as "No
+lesson yet: practise with your helper" until content adds them.
 
 ### Lessons
 
@@ -262,7 +296,9 @@ content_type 'fill_gap'`). `flask import-questions` exits 1. It refuses:
 - bands that overlap, leave a scale level in no course's band, go past the
   scale's highest level, have `min_level` above `max_level`, or name a scale
   with no placement questions; a banded course with no topics; a topic
-  without a level or outside its course's band; and a scale that has
+  without a level or outside its course's band; a topic tag that names an
+  unknown skill, a target none of its skills lists, targets without skills or
+  a strand that is not one of the four; and a scale that has
   courses on it but is itself a course.
 
 ## How the importer behaves
@@ -273,7 +309,8 @@ content_type 'fill_gap'`). `flask import-questions` exits 1. It refuses:
   `question_text`). Renaming any of these creates a second copy, and the old
   one stays until you prune.
 - **On re-import only some fields refresh**: a course's band and whether a
-  subject is placement-only, a topic's `level`, a lesson's `game_type`, and
+  subject is placement-only, a topic's `level` and skill tags (a tag removed
+  from the file is cleared), a lesson's `game_type`, and
   every field of a question or placement question. A course's, topic's or
   lesson's icon, description and overview keep their first-imported values.
 - Without `--prune` nothing is ever deleted.

@@ -13,7 +13,7 @@
 {#import "@components/shell/main.jx" as Main #}
 {#def snapshot, topic_progress, recommended_start, assigned_worksheets, face_equipped, face_items, face_categories,
     face_layer_order, face_unlock_level, current_level, current_level_name, level_names, level, next_unlock_count,
-    pending_announcement=None, numbers_check_pending=False #}
+    pending_announcement=None, numbers_check_pending=False, map_starts=() #}
 <Page title={{ t('learner.dashboard.title') }} styles="dashboard" announcement={{ pending_announcement }}>
   <Main class="dash-root">
       {#- level_progress (helpers/gamification/_xp.py) owns the formula; past the last level the
@@ -92,7 +92,10 @@
         <Card class="dash-statcard">
           <div class="dash-kv"><IconBox icon="clock" tone="amber" size="sm" /><span><b>{{ current_user.hours_learned }}</b><small>{{ t('learner.dashboard.hours_learned') }}</small></span></div>
           <div class="dash-kv"><IconBox icon="check-circle" tone="green" size="sm" /><span><b>{{ current_user.completed_topic_ids | length }}</b><small>{{ t('learner.dashboard.topics_completed') }}</small></span></div>
+          {#- A level number is the single score the skills check moves away from: learners with a profile see "Your map" instead. -#}
+          {%- if not current_user.skill_profile %}
           <div class="dash-kv"><IconBox icon="academic-cap" tone="sky" size="sm" /><span><b class="!text-sm">{{ placement }}</b><small>{{ t('learner.dashboard.placement_levels') }}</small></span></div>
+          {%- endif %}
           <div class="dash-kv"><IconBox icon="map" tone={{ 'green' if map_done else 'amber' }} size="sm" /><span><b class="!text-sm">{{ map_text }}</b><small>{{ t('learner.dashboard.map_status') }}</small></span></div>
         </Card>
         {%- if numbers_check_pending %}
@@ -105,6 +108,25 @@
           eyebrow={{ t('learner.dashboard.recommended_start_label') }} title={{ recommended_start.topic_title }}
           description={{ t('learner.dashboard.recommended_start_course_hint', course=recommended_start.subject) }}
           onclick={{ "window.analytics?.trackEvent?.('map_recommendation_clicked', {topic_id: " ~ recommended_start.topic_id ~ ", topic_level: " ~ recommended_start.topic_level ~ ", course_id: " ~ recommended_start.subject_id ~ ", source: 'dashboard'});" }} />
+        {%- endif %}
+        {%- if map_starts %}
+        {#- One flag per strand with somewhere to start, icon first: the strand's name is for the helper. -#}
+        {%- set strand_icon = {"code": "language", "oral": "chat-bubble-left-right", "num": "calculator", "print": "book-open"} %}
+        {%- set strand_tone = {"code": "sky", "oral": "green", "num": "amber", "print": "purple"} %}
+        <Card class="mb-5">
+          <h3 class="display-font font-bold text-lg text-sky-900 mb-3 flex items-center gap-2"><Icon name="map" size="5" class="text-primary" />{{ t('learner.dashboard.your_map') }}</h3>
+          <div class="your-map grid grid-cols-3 gap-3">
+            {%- for start in map_starts %}
+            <a href="{{ url_for('learner.learner_topic_lessons', topic_id=start.topic_id) }}" data-strand="{{ start.strand }}"
+              class="flex flex-col items-center gap-2 rounded-2xl p-3 min-h-[5.5rem] text-center bg-sky-50 border-2 border-sky-100 hover:border-sky-300"
+              aria-label="{{ t('skills.strand.' ~ start.strand) }}: {{ start.topic_title }}"
+              onclick="window.analytics?.trackEvent?.('skills_next_step_clicked', {skill: {{ (start.skills[0] if start.skills else start.strand) | tojson }}, topic_id: {{ start.topic_id }}, viewer_role: 'learner'});">
+              <IconBox icon={{ strand_icon[start.strand] }} tone={{ strand_tone[start.strand] }} size="lg" />
+              <span class="text-sm font-bold text-primary-dark">{{ t('skills.strand.' ~ start.strand) }}</span>
+            </a>
+            {%- endfor %}
+          </div>
+        </Card>
         {%- endif %}
         <div class="dash-cols">
           <div class="dash-col">

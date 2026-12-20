@@ -147,3 +147,157 @@ def test_the_topic_list_of_the_recommended_course_marks_the_starting_topic(clien
     card = page.find("a", "topic-card-recommended")
     assert english["topics"][4].title in card.all_text
     assert other.find_all(cls="topic-card-recommended") == []
+
+
+# ── a stored skills profile picks the start (M5) ─────────────────────────────
+
+LETTER_SOUNDS = "en.code.letter_sounds"
+
+
+@pytest.fixture
+def tagged(db_session, english):
+    """The english fixture's topics tagged: a listening topic, then two letter topics."""
+    topics = english["topics"]
+    topics[1].skills, topics[1].strand = ["en.oral.vocab_core"], "oral"
+    topics[2].skills, topics[2].targets, topics[2].strand = [LETTER_SOUNDS], list("satpin"), "code"
+    topics[3].skills, topics[3].targets, topics[3].strand = [LETTER_SOUNDS], list("mdgock"), "code"
+    db_session.commit()
+    return topics
+
+
+def _profile(known, status="emerging"):
+    from helpers.learning._skills import LETTERS
+
+    items = {letter: "known" if letter in known else "not_yet" for letter in LETTERS}
+    return {"schema_version": 1, "skills": {LETTER_SOUNDS: {"status": status, "items": items}}}
+
+
+def test_dashboard_recommendation_uses_profile_code_start(client, db_session, english, tagged):
+    from tests.support.auth import login_as
+    from tests.support.html import parse
+
+    learner = make_learner(db_session, subject_levels={"English": 1}, skill_profile=_profile("satpin"))
+    login_as(client, learner)
+
+    page = parse(client.get("/learner/").get_data(as_text=True))
+
+    topic = tagged[3]
+    card = next(a for a in page.find_all("a") if a.attrs.get("href") == f"/learner/learn/topics/{topic.id}/lessons")
+    assert topic.title in card.all_text
+    assert "English: Everyday" in card.all_text  # the course of the topic, not of level 1
+
+
+def test_recommended_start_unchanged_without_stored_profile(db_session, english, tagged):
+    from helpers.learning import get_recommended_start
+
+    learner = make_learner(db_session, subject_levels={"English": 1}, skill_profile=None)
+
+    start = get_recommended_start(learner)
+
+    assert start and start["topic_id"] == english["topics"][1].id and start["subject"] == "English: First Steps"
+
+
+def test_recommended_start_falls_back_to_the_level_when_no_topic_is_tagged(db_session, english):
+    from helpers.learning import get_recommended_start
+
+    learner = make_learner(db_session, subject_levels={"English": 3}, skill_profile=_profile("satpin"))
+
+    start = get_recommended_start(learner)
+    assert start and start["topic_id"] == english["topics"][3].id
+
+
+def test_recommended_start_moves_to_oral_when_the_code_strand_is_all_known(db_session, english, tagged):
+    from helpers.learning import get_recommended_start
+    from helpers.learning._skills import LETTERS
+
+    profile = _profile("".join(LETTERS), status="secure")
+    profile["skills"]["en.oral.vocab_core"] = {"status": "not_yet"}
+    learner = make_learner(db_session, subject_levels={"English": 4}, skill_profile=profile)
+
+    start = get_recommended_start(learner)
+    assert start and start["topic_id"] == english["topics"][1].id
+
+
+def test_topic_badges_never_change_completed_lessons_or_xp(client, db_session, english, tagged):
+    from tests.support.auth import login_as
+
+    learner = make_learner(db_session, subject_levels={"English": 1}, skill_profile=_profile("satpin"), xp=0)
+    login_as(client, learner)
+
+    client.get(f"/learner/learn/subjects/{english['first'].id}/topics")
+    db_session.expire_all()
+
+    assert (learner.completed_lesson_ids or []) == [] and (learner.completed_topic_ids or []) == []
+    assert not learner.xp
+
+
+def test_the_topic_list_badges_topics_the_profile_shows_as_known(client, db_session, english, tagged):
+    from tests.support.auth import login_as
+    from tests.support.html import parse
+
+    learner = make_learner(db_session, subject_levels={"English": 1}, skill_profile=_profile("satpin"))
+    login_as(client, learner)
+
+    page = parse(client.get(f"/learner/learn/subjects/{english['first'].id}/topics").get_data(as_text=True))
+
+    cards = {a.find("h3").all_text.strip(): a for a in page.find_all("a", "topic-card")}
+    known = [title for title, card in cards.items() if card.find_all("span", "known-pill")]
+    assert known == [tagged[2].title]
+
+
+def test_the_dashboard_your_map_row_shows_up_to_three_strand_flags(client, db_session, english, tagged):
+    from tests.support.auth import login_as
+    from tests.support.factories import make_lesson, make_topic
+    from tests.support.html import parse
+
+    numbers = english["topics"][4]
+    numbers.skills, numbers.strand = ["en.num.number_words"], "num"
+    shapes = make_topic(db_session, english["everyday"], title="Shapes", level=4,
+                        skills=["print.letter_shapes"], strand="print")
+    make_lesson(db_session, shapes, title="Shapes lesson")
+    db_session.commit()
+    learner = make_learner(db_session, subject_levels={"English": 1}, skill_profile=_profile("satpin"))
+    login_as(client, learner)
+
+    page = parse(client.get("/learner/").get_data(as_text=True))
+
+    row = page.find("div", "your-map")
+    flags = row.find_all("a")
+    assert [(a.attrs["data-strand"], a.attrs["href"]) for a in flags] == [
+        ("code", f"/learner/learn/topics/{tagged[3].id}/lessons"),
+        ("oral", f"/learner/learn/topics/{tagged[1].id}/lessons"),
+        ("num", f"/learner/learn/topics/{numbers.id}/lessons"),
+    ]
+    assert "skills_next_step_clicked" in str(flags[0].attrs["onclick"])
+    assert all(a.find("svg") for a in flags)
+
+
+def test_the_dashboard_has_no_your_map_row_without_a_stored_profile(client, db_session, english, tagged):
+    from tests.support.auth import login_as
+    from tests.support.html import parse
+
+    learner = make_learner(db_session, subject_levels={"English": 1}, skill_profile=None)
+    login_as(client, learner)
+
+    page = parse(client.get("/learner/").get_data(as_text=True))
+
+    assert not page.find_all("div", "your-map")
+
+
+def test_a_learner_with_a_skills_profile_no_longer_sees_a_level_number(client, db_session, english):
+    from tests.support.auth import login_as
+
+    with_profile = make_learner(db_session, subject_levels={"English": 3}, skill_profile=_profile("satpin"))
+    login_as(client, with_profile)
+    import re
+    assert not re.search(r"English: \S+ 3", client.get("/learner/").get_data(as_text=True))
+
+
+def test_a_learner_placed_by_the_old_test_still_sees_their_level(client, db_session, english):
+    from tests.support.auth import login_as
+
+    legacy = make_learner(db_session, subject_levels={"English": 3}, skill_profile=None)
+    login_as(client, legacy)
+    page = client.get("/learner/").get_data(as_text=True)
+    import re
+    assert re.search(r"English: \S+ 3", page)

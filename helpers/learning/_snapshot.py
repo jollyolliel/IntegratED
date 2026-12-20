@@ -9,6 +9,8 @@ from helpers.learning._course_placement import (
     placed_course,
     starting_topic,
 )
+from helpers.learning._skill_path import get_recommended_starts, path_order
+from helpers.learning._skills import LEGACY_SCALE
 from helpers.utils import normalize_subject_bucket, tokenize_text
 from models import Learner, Lesson, Subject, Teacher, Topic, Volunteer, Worksheet
 
@@ -284,6 +286,35 @@ def _topic_progress(topic: Topic | None, completed_lesson_ids: set[int]) -> Curr
     return {"topic": topic.title, "done": done, "total": total, "progress": int(done / total * 100) if total else 0}
 
 
+#: A stored skills profile places a learner by the first of these strands that still has a start.
+_PROFILE_START_STRANDS = ("code", "oral", "num")
+
+
+def _profile_start(learner: Learner, ctx: SnapshotContext) -> RecommendedStart | None:
+    """The start a stored skills profile gives: the code strand's, else oral's, else numbers'.
+
+    None when the learner has no stored profile or no topic is tagged for them (the content is not
+    tagged yet), so `get_recommended_start` then answers from the placement level as before.
+    """
+    topics = [topic for course_topics in ctx["topics_by_subject"].values() for topic in course_topics]
+    by_strand = {start["strand"]: start for start in get_recommended_starts(learner, path_order(topics))}
+    chosen = next((by_strand[strand] for strand in _PROFILE_START_STRANDS if strand in by_strand), None)
+    if chosen is None:
+        return None
+    topic = ctx["topics_by_id"][chosen["topic_id"]]
+    scale = topic.subject.placement_scale
+    raw = (learner.subject_levels or {}).get(LEGACY_SCALE)
+    return {
+        "subject": chosen["course"],
+        "subject_id": chosen["subject_id"],
+        "placement_scale": scale.name if scale else chosen["course"],
+        "topic_id": topic.id,
+        "topic_title": topic.title,
+        "topic_level": topic.level,
+        "assessed_level": assessed_level(raw) if raw is not None else topic.level,
+    }
+
+
 def get_recommended_start(learner: Learner, context: SnapshotContext | None = None) -> RecommendedStart | None:
     """Translate a placement result into a starting course and Topic.
 
@@ -299,9 +330,12 @@ def get_recommended_start(learner: Learner, context: SnapshotContext | None = No
         RecommendedStart | None: None if nothing to recommend (test skipped,
             levels empty, or no matching content).
     """
+    ctx = context or _build_snapshot_context()
+    from_profile = _profile_start(learner, ctx)
+    if from_profile is not None:
+        return from_profile
     if not learner.subject_levels:
         return None
-    ctx = context or _build_snapshot_context()
     placement = _first_placement(learner, ctx)
     if placement is None:
         return None

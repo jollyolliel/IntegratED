@@ -112,6 +112,25 @@ item. Not built yet: the optional spoken-letters grid.
   first lesson is finished: on the placement result, the dashboard, the
   course list and the topic list. Every course and topic stays open
   regardless.
+- **With a stored skills profile** the start is read from the profile instead
+  (`helpers/learning/_skill_path.py`, ADR 0018). Topics carry `skills`,
+  `targets` and `strand` tags. For each strand, in path order (course band,
+  topic level, id), the start is the first tagged topic the profile does not
+  show as known: a topic is known when every target it lists is `known` or
+  `likely` and every skill it lists without targets is `secure`; a skill that
+  was not assessed counts as not secure, so the start errs low.
+  `get_recommended_starts` returns one start per strand that has one, with
+  the earlier known topics as `skip_topic_ids`; `get_recommended_start` keeps
+  its shape and returns the code strand's start, else oral, else numbers.
+  When no topic is tagged, or the learner has no stored profile (the coarse
+  profile from an old level never places anyone), it answers from the level
+  as above. The dashboard's "Your map" row links to up to three strand
+  starts; the topic list marks the skipped topics "You know these", a badge
+  only: they are never added to `completed_lesson_ids` and earn no XP.
+  `get_gap_queue` lists the letters and sight words still to learn (not yet,
+  then untested, then likely, in set order) with the topic that teaches each,
+  or none, shown on the profile card as "No lesson yet". `next_steps` turns
+  the three into up to three lines for the helper.
 - `get_learner_progress_position(learner)` answers "what should they do
   next": in their current course (last finished topic's, else the
   recommended one), the lowest-level topic with unfinished lessons and its

@@ -522,3 +522,17 @@ def test_topic_card_pills_size_their_icon_from_css_not_inline_style(render_jx, s
 def test_topic_card_raises_on_an_unknown_state(render_jx):
     with pytest.raises(ValueError, match="TopicCard.*state.*locked"):
         _topic_card(render_jx, "locked")
+
+
+def test_topic_card_known_adds_the_you_know_these_pill_to_an_empty_topic(render_jx):
+    source = _imports("TopicCard") + "{#def topic #}" + '<TopicCard topic={{ topic }} state="empty" known={{ true }} href="/t/7" />'
+    card = parse(render_jx(source, topic=_topic())).children[0]
+
+    assert card.find("span", "known-pill").all_text == "You know these"
+
+
+def test_topic_card_known_never_hides_the_start_here_pill(render_jx):
+    source = _imports("TopicCard") + "{#def topic #}" + '<TopicCard topic={{ topic }} state="recommended" known={{ true }} href="/t/7" />'
+    card = parse(render_jx(source, topic=_topic())).children[0]
+
+    assert card.find("span", "start-here-pill") and not card.find_all("span", "known-pill")

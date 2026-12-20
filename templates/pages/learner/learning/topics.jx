@@ -6,7 +6,7 @@
 {#import "@components/shell/main.jx" as Main #}
 {#import "@components/topic_card.jx" as TopicCard #}
 {#import "@components/base/button.jx" as Button #}
-{#def is_lesson, subject=None, topics=None, topic_states=None, lessons=None, completed_lesson_ids=None, lesson_badge=None #}
+{#def is_lesson, subject=None, topics=None, topic_states=None, known_topic_ids=(), lessons=None, completed_lesson_ids=None, lesson_badge=None #}
 {%- set head %}
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css" />
 {%- endset %}
@@ -26,7 +26,7 @@
         <!-- Topic list -->
         <div class="space-y-4">
           {% for topic in topics %}
-          <TopicCard topic={{ topic }} state={{ topic_states[topic.id] }}
+          <TopicCard topic={{ topic }} state={{ topic_states[topic.id] }} known={{ topic.id in known_topic_ids }}
             href={{ url_for('learner.learner_topic_lessons', topic_id=topic.id) }} />
           {% endfor %}
         </div>

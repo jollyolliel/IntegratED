@@ -16,6 +16,7 @@ from helpers.content._schema import (
 )
 from helpers.content._skills_items import check_skills_entry
 from helpers.learning._games import GAMES
+from helpers.learning._skills import SKILLS, STRANDS
 from helpers.problems import ProblemsError
 
 __all__ = ["ContentError", "validate_content"]
@@ -124,6 +125,31 @@ def _check_lesson(lesson: Any, topic_path: str, index: int, problems: list[str])
         problems.append(f"{path}: a {game_type} lesson needs multiple-choice questions")
 
 
+def _check_topic_tags(topic: dict[str, Any], path: str, problems: list[str]) -> None:
+    """The optional `skills`, `targets` and `strand` of a topic: known skill ids, targets that one of
+    those skills lists, a strand of the registry."""
+    skills, targets, strand = topic.get("skills"), topic.get("targets"), topic.get("strand")
+    if strand is not None and strand not in STRANDS:
+        problems.append(f"{path}: strand must be one of {', '.join(STRANDS)}")
+    if skills is not None and not (isinstance(skills, list) and all(isinstance(s, str) for s in skills)):
+        problems.append(f"{path}: 'skills' must be a list of skill ids")
+        skills = None
+    if targets is not None and not (isinstance(targets, list) and all(isinstance(t, str) for t in targets)):
+        problems.append(f"{path}: 'targets' must be a list of strings")
+        targets = None
+    unknown = [s for s in skills or [] if s not in SKILLS]
+    for skill_id in unknown:
+        problems.append(f"{path}: unknown skill '{skill_id}'")
+    if targets and not skills:
+        problems.append(f"{path}: 'targets' needs 'skills'")
+        return
+    if targets and not unknown:
+        allowed = {t for s in skills or [] for t in SKILLS[s].targets or ()}
+        for target in targets:
+            if target not in allowed:
+                problems.append(f"{path}: target '{target}' is not one of the targets of its skills")
+
+
 def _check_course(entry: dict[str, Any], problems: list[str]) -> None:
     name = entry["name"]
     band = entry.get("placement")
@@ -162,6 +188,7 @@ def _check_course(entry: dict[str, Any], problems: list[str]) -> None:
                 problems.append(f"{path}: a topic in a course with a placement band needs an explicit level")
             elif not low <= level <= high:
                 problems.append(f"{path}: topic level {level} is outside the course's band {low}-{high}")
+        _check_topic_tags(topic, path, problems)
         for l_index, lesson in enumerate(topic.get("lessons") or [], 1):
             _check_lesson(lesson, path, l_index, problems)
 

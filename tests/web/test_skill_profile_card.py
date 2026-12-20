@@ -151,3 +151,51 @@ def test_no_profile_event_when_the_learner_has_no_profile(client, db_session, pa
     _detail(client, learner)
 
     assert "skills_profile_viewed" not in [name for name, _ in events]
+
+
+# ── next steps from the profile read against the path (M5) ───────────────────
+
+
+def _stored(learner, db_session):
+    learner.skill_profile = sample_profile(utcnow_naive())
+    db_session.commit()
+
+
+def test_card_lists_next_steps_with_the_topic_that_teaches_them(client, db_session, pair):
+    from tests.support.factories import make_lesson, make_subject, make_topic
+
+    course = make_subject(db_session, name="English: First Steps")
+    topic = make_topic(db_session, course, title="Sounds s,a,t,p,i,n", level=1,
+                       skills=["en.code.letter_sounds"], targets=list("satpin"), strand="code")
+    make_lesson(db_session, topic, title="Sounds lesson")
+    _stored(pair["learner"], db_session)
+
+    body = _detail(client, pair["learner"])
+
+    assert "Next steps" in body
+    assert "Start letter sounds at set 1: p." in body
+    assert "Sounds s,a,t,p,i,n" in body
+
+
+def test_card_says_no_lesson_yet_for_letters_the_path_does_not_teach(client, db_session, pair):
+    _stored(pair["learner"], db_session)  # no topic is tagged, so no letter has a lesson
+
+    body = _detail(client, pair["learner"])
+
+    assert "No lesson yet: practise with your helper" in body
+
+
+def test_volunteer_sees_the_same_next_steps(client, db_session, pair):
+    _stored(pair["learner"], db_session)
+    login_as(client, pair["volunteer"])
+
+    body = assert_success(client.get("/volunteer/my-partner")).get_data(as_text=True)
+
+    assert "Next steps" in body and "Start letter sounds at set 1: p." in body
+
+
+def test_a_learner_placed_by_the_old_test_gets_no_next_steps(client, db_session, pair):
+    pair["learner"].subject_levels = {"English": 3}
+    db_session.commit()
+
+    assert "Next steps" not in _detail(client, pair["learner"])

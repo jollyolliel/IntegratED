@@ -73,6 +73,14 @@ class Topic(db.Model):
     title: Mapped[str] = db.Column(db.String(150), nullable=False)
     overview_markdown: Mapped[str] = db.Column(db.Text, nullable=False)
 
+    # What the topic teaches, in the skills registry's terms (`helpers/learning/_skills.py`): the
+    # skill ids, the item-level targets (letters, sight words) and the strand it belongs to. All
+    # optional; they refresh on every import. The skills profile is read against them to pick where
+    # each strand starts (`helpers/learning/_skill_path.py`).
+    skills: Mapped[list[str] | None] = db.Column(db.JSON, nullable=True)
+    targets: Mapped[list[str] | None] = db.Column(db.JSON, nullable=True)
+    strand: Mapped[str | None] = db.Column(db.String(8), nullable=True)
+
     subject: Mapped[Subject] = relationship("Subject", back_populates="topics")
 
     lessons: Mapped[list[Lesson]] = relationship(

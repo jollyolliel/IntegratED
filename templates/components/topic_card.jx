@@ -1,9 +1,11 @@
 {#- One topic in a subject's topic list. `state`: `empty` (not started), `in_progress` (some
     lessons finished, amber), `completed` (every lesson finished — green, still a link so it can be redone)
-    or `recommended` (the placement test's starting topic, green, click tracked). Styled by
+    or `recommended` (the placement test's starting topic, green, click tracked). `known` adds a
+    "You know these" pill on a topic the skills profile shows as already learnt; it is only a
+    suggestion, never a completion. A topic with a state of its own keeps that pill instead. Styled by
     static/css/pages/learning-nav.css, so the page must include that partial; `topic.icon` is a
     Font Awesome name the page loads. -#}
-{#def topic, href, state=None #}
+{#def topic, href, state=None, known=False #}
 {%- set state = prop("TopicCard", "state", state) -%}
 {%- set is_completed = state == "completed" -%}
 <a
@@ -40,6 +42,11 @@
       <span class="start-here-pill">
         <i class="fas fa-star"></i>
         {{ t('learner.topics.start_here') }}
+      </span>
+      {% elif known %}
+      <span class="known-pill">
+        <i class="fas fa-circle-check"></i>
+        {{ t('learner.topic.you_know_these') }}
       </span>
       {% endif %}
     </div>

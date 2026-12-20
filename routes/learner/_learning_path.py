@@ -3,7 +3,7 @@ from flask import abort
 from extensions import db
 from helpers.analytics import capture_event
 from helpers.current_user import current_learner as current_user
-from helpers.learning import get_first_step
+from helpers.learning import get_first_step, get_recommended_starts
 from helpers.render import render_template
 from models import Lesson, Subject, Topic
 from routes.learner import learner_bp
@@ -52,6 +52,8 @@ def learner_subject_topics(subject_id):
         else "empty"
         for topic in topics
     }
+    # Topics the skills profile shows as already known: a badge only, never a completion.
+    known_topic_ids = {tid for start in get_recommended_starts(current_user) for tid in start["skip_topic_ids"]}
     capture_event(
         str(current_user.id),
         "page_viewed",
@@ -63,6 +65,7 @@ def learner_subject_topics(subject_id):
         subject=subject,
         is_lesson=False,
         topic_states=topic_states,
+        known_topic_ids=known_topic_ids,
     )
 
 

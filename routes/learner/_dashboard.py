@@ -18,6 +18,7 @@ from helpers.gamification import (
 from helpers.i18n import strings_under
 from helpers.learning import _skills_check_test as skills_check
 from helpers.learning import (
+    get_recommended_starts,
     learner_journey,
 )
 from helpers.learning._placement_engine import placement_engine_for
@@ -56,6 +57,7 @@ def learner_dashboard():
         level=level,
         next_unlock_count=len(items_unlocked_between(current_level, current_level + 1)),
         pending_announcement=get_pending_announcement(current_user),
+        map_starts=get_recommended_starts(current_user)[:3],
         numbers_check_pending=placement_engine_for(current_user) == "skills_check"
         and skills_check.part_two_pending(current_user),
     )

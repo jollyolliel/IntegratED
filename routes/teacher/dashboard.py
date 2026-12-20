@@ -21,6 +21,7 @@ from helpers.learning import (
     get_learner_progress_position,
     get_recommended_worksheets,
     profile_source,
+    read_path,
     skill_profile_card,
 )
 from helpers.learning._placement_engine import placement_engine_for
@@ -370,7 +371,7 @@ def teacher_learner_detail(learner_id):
         "@pages/teacher/learner_detail.jx",
         learner=learner,
         engine_control=_engine_control(learner),
-        skills_card=skill_profile_card(profile, now) if profile is not None else None,
+        skills_card=skill_profile_card(profile, now, read_path(learner)) if profile is not None else None,
         match_score=(
             _match_score(learner, learner.volunteer_match, Scorer.for_teacher(teacher.match_settings))
             if learner.is_matched and learner.volunteer_match

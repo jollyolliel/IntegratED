@@ -17,6 +17,7 @@ from helpers.learning import (
     effective_profile,
     get_pair_learning_snapshot,
     profile_source,
+    read_path,
     skill_profile_card,
 )
 from helpers.render import render_template
@@ -125,7 +126,7 @@ def volunteer_my_partner():
         "assignment_total": assignment_total,
     }
     profile = effective_profile(learner)
-    context["skills_card"] = skill_profile_card(profile, utcnow_naive()) if profile is not None else None
+    context["skills_card"] = skill_profile_card(profile, utcnow_naive(), read_path(learner)) if profile is not None else None
     if profile is not None:
         capture_event(
             str(current_user.id),

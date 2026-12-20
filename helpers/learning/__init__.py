@@ -20,6 +20,7 @@ Layout:
   _skills.py      the skill registry: strands, skills, letter and sight-word sets, intake lists
   _skill_profile.py  the skills profile: validation, legacy projection, coarse profile, confidence, merge
   _skill_profile_view.py  the profile as the staff card shows it
+  _skill_path.py     the profile read against the path: strand starts, gap queue, next steps
   _skill_sample.py  a complete sample profile for the dev login and previews
 
 The placement-test staircase algorithm is documented on `apply_map_answer`.
@@ -60,6 +61,11 @@ from helpers.learning._run import (  # noqa: F401
     LessonRun,
     hint,
     lesson_run,
+)
+from helpers.learning._skill_path import (  # noqa: F401
+    get_gap_queue,
+    get_recommended_starts,
+    read_path,
 )
 from helpers.learning._skill_profile import effective_profile  # noqa: F401
 from helpers.learning._skill_profile_view import profile_source, skill_profile_card  # noqa: F401

@@ -534,3 +534,89 @@ def test_the_cli_reports_validation_problems_and_exits_non_zero(app, db_session,
 
     assert result.exit_code == 1
     assert "unknown game_type 'race_car'" in result.output
+
+
+# ── topic skill tags (M5) ────────────────────────────────────────────────────
+
+
+def _tagged_curriculum(**tags):
+    data = _curriculum()
+    data[1]["topics"][0].update(tags)
+    return data
+
+
+def _first_topic(db_session):
+    from models import Topic
+
+    return db_session.scalar(select(Topic).filter_by(title="Sounds"))
+
+
+def test_topic_skill_tags_import(db_session, content_file):
+    from helpers.content import import_questions
+
+    content_file(_tagged_curriculum(skills=["en.code.letter_sounds"], targets=["s", "a", "t"], strand="code"))
+    import_questions(db, content_file.path)
+
+    topic = _first_topic(db_session)
+    assert (topic.skills, topic.targets, topic.strand) == (["en.code.letter_sounds"], ["s", "a", "t"], "code")
+    untagged = db_session.scalar(select(__import__("models").Topic).filter_by(title="Letters"))
+    assert (untagged.skills, untagged.targets, untagged.strand) == (None, None, None)
+
+
+def test_topic_unknown_skill_is_refused(db_session, content_file):
+    from helpers.content import ContentError, import_questions
+
+    content_file(_tagged_curriculum(skills=["en.code.telepathy"]))
+
+    with pytest.raises(ContentError) as raised:
+        import_questions(db, content_file.path)
+
+    assert "unknown skill 'en.code.telepathy'" in str(raised.value)
+
+
+def test_topic_targets_outside_skill_are_refused(db_session, content_file):
+    from helpers.content import ContentError, import_questions
+
+    content_file(_tagged_curriculum(skills=["en.code.letter_sounds"], targets=["s", "banana"]))
+
+    with pytest.raises(ContentError) as raised:
+        import_questions(db, content_file.path)
+
+    assert "target 'banana' is not one of the targets of its skills" in str(raised.value)
+
+
+@pytest.mark.parametrize(
+    "tags, expected",
+    [
+        ({"strand": "reading"}, "strand must be one of"),
+        ({"skills": "en.code.letter_sounds"}, "'skills' must be a list of skill ids"),
+        ({"targets": ["s"]}, "'targets' needs 'skills'"),
+    ],
+)
+def test_topic_tags_with_the_wrong_shape_are_refused(db_session, content_file, tags, expected):
+    from helpers.content import ContentError, import_questions
+
+    content_file(_tagged_curriculum(**tags))
+
+    with pytest.raises(ContentError) as raised:
+        import_questions(db, content_file.path)
+
+    assert expected in str(raised.value)
+
+
+def test_topic_skills_refresh_on_reimport(db_session, content_file):
+    from helpers.content import import_questions
+
+    content_file(_tagged_curriculum(skills=["en.code.letter_sounds"], targets=["s"], strand="code"))
+    import_questions(db, content_file.path)
+    content_file(_tagged_curriculum(skills=["en.code.sight_words"], targets=["the"], strand="code"))
+    import_questions(db, content_file.path)
+    db_session.expire_all()
+    assert _first_topic(db_session).skills == ["en.code.sight_words"]
+    assert _first_topic(db_session).targets == ["the"]
+
+    content_file(_curriculum())
+    import_questions(db, content_file.path)
+    db_session.expire_all()
+    topic = _first_topic(db_session)
+    assert (topic.skills, topic.targets, topic.strand) == (None, None, None)

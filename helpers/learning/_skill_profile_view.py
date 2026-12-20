@@ -8,6 +8,7 @@ that must look the same in every UI language (letters, sight words, language end
 from datetime import datetime
 from typing import Literal, TypedDict
 
+from helpers.learning._skill_path import PathReading
 from helpers.learning._skill_profile import (
     Profile,
     SkillEntry,
@@ -86,6 +87,15 @@ class IntakeView(TypedDict):
     any: bool
 
 
+class NextStepView(TypedDict):
+    """A next step as the card prints it: the key, its values, the script's name key if it has one."""
+
+    key: str
+    params: dict[str, str]
+    script_key: str | None
+    topic_title: str | None
+
+
 class CardView(TypedDict):
     legacy: bool
     checked_at: datetime | None
@@ -96,6 +106,8 @@ class CardView(TypedDict):
     sight_words: list[TargetCell] | None
     domains: list[DomainRow]
     intake: IntakeView
+    next_steps: list[NextStepView]
+    no_lesson: list[str]
 
 
 def profile_source(profile: Profile) -> Literal["skills_check", "legacy"]:
@@ -166,8 +178,25 @@ def _strengths(profile: Profile) -> list[StrengthView]:
     return views
 
 
-def skill_profile_card(profile: Profile, now: datetime) -> CardView:
-    """Everything the profile card renders for `profile` as read at `now` (naive UTC)."""
+def _next_steps(path: PathReading | None) -> list[NextStepView]:
+    views: list[NextStepView] = []
+    for step in (path or {}).get("steps", []):
+        params = dict(step["params"])
+        script = params.pop("script", None)
+        views.append(
+            {
+                "key": step["key"],
+                "params": params,
+                "script_key": SCRIPTS.get(script) if script else None,
+                "topic_title": step["topic_title"],
+            }
+        )
+    return views
+
+
+def skill_profile_card(profile: Profile, now: datetime, path: PathReading | None = None) -> CardView:
+    """Everything the profile card renders for `profile` as read at `now` (naive UTC). `path` adds the
+    next steps and the letters with no lesson (`read_path`); without it the card has neither."""
     skills = profile.get("skills", {})
     administration = profile.get("administration", {})
     legacy = profile_source(profile) == "legacy"
@@ -202,4 +231,6 @@ def skill_profile_card(profile: Profile, now: datetime) -> CardView:
             if domain in domains
         ],
         "intake": _intake(profile),
+        "next_steps": [] if legacy else _next_steps(path),
+        "no_lesson": [] if legacy or not path else list(path["no_lesson"]),
     }

@@ -184,6 +184,10 @@ def _upsert_course(db: SQLAlchemy, sub_data: dict[str, Any], subjects_by_name: d
             db.session.flush()
         else:
             topic.level = topic_level
+        # Tags refresh like the level does: a tag dropped from the file is cleared.
+        topic.skills = list(top_data["skills"]) if top_data.get("skills") else None
+        topic.targets = list(top_data["targets"]) if top_data.get("targets") else None
+        topic.strand = top_data.get("strand")
 
         for lesson_data in top_data.get("lessons", []):
             lesson = db.session.scalar(db.select(Lesson).filter_by(title=lesson_data["title"], topic_id=topic.id))

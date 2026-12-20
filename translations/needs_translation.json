@@ -20075,6 +20075,204 @@
         "tr",
         "uk"
       ]
+    },
+    "learner.topic.you_know_these": {
+      "en": "You know these",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.dashboard.your_map": {
+      "en": "Your map",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "teacher.skills_profile.next_steps": {
+      "en": "Next steps",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "teacher.skills_profile.no_lesson_yet": {
+      "en": "No lesson yet: practise with your helper",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "teacher.skills_profile.next_step_topic": {
+      "en": "Topic: {topic}",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "skills.next.letters_start_set": {
+      "en": "Start letter sounds at set {set}: {letters}.",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "skills.next.review_letters": {
+      "en": "Review {letters}.",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "skills.next.number_words": {
+      "en": "Teach English number words. Counting is already secure.",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "skills.next.script_transfer": {
+      "en": "Reads {script}: move faster through letter shapes.",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "skills.next.recheck_speaking": {
+      "en": "Speaking wasn't checked. Re-check with a helper.",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "skills.next.oral_first": {
+      "en": "Start with listening and speaking topics.",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
     }
   }
 }
