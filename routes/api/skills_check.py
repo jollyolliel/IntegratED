@@ -21,6 +21,7 @@ from helpers.audio_cache import audio_url, ipa_url
 from helpers.current_user import current_learner as current_user
 from helpers.learning import _skills_check as engine
 from helpers.learning import _skills_check_test as check
+from helpers.learning import _skills_recheck as recheck
 from helpers.learning._placement_engine import engine_decision
 from helpers.learning._skills import SCRIPTS
 from models import LearningSession, SkillsCheckItem
@@ -241,9 +242,71 @@ def skills_check_tutor_text():
     return jsonify({"tutor_text": text})
 
 
+_RECHECK_ACTIONS = {"start", "answer", "audio_failed", "audio_failed_skip", "defer"}
+
+
+def _recheck_item(session: LearningSession) -> dict[str, Any]:
+    """The pending re-check item as the page draws it, or the end of the re-check (which it finishes)."""
+    row = recheck.pending_item(session)
+    if row is None:
+        result = recheck.finish(current_user, session)
+        return {"kind": "done", "starts": [], "strengths": _strengths(result.profile), "events": result.events}
+    done = recheck.progress(session)
+    payload = _item_payload(session, row, False, {"part": 1, "results": {}})
+    payload["progress"] = {"part": 1, "skills_done": done["done"], "skills_total": done["total"]}
+    payload["nudge"] = False
+    return payload
+
+
+@learner_api.route("/skills-check/recheck", methods=["POST"])
+def skills_recheck_step():
+    """One action of the light re-check (`helpers.learning._skills_recheck`); the answer is what to show next."""
+    data = request.get_json(silent=True) or {}
+    action = data.get("action", "start")
+    if action not in _RECHECK_ACTIONS:
+        return jsonify({"error": "unknown_action"}), 400
+    user_id = str(current_user.id)
+    trigger = recheck.pending(current_user)
+    if trigger is None:
+        return jsonify({"error": "no_recheck"}), 409
+    events: check.Events = []
+    if action == "defer":
+        recheck.defer_today(current_user)
+        db.session.commit()
+        return jsonify({"kind": "deferred"})
+    session = recheck.session_for(current_user)
+    created = session is None
+    if session is None:
+        session = recheck.start(current_user, trigger=trigger)
+        if session is None:
+            # Nothing to ask (no usable items): the re-check is not owed again today.
+            recheck.defer_today(current_user)
+            db.session.commit()
+            return jsonify({"kind": "deferred"})
+    if action == "start" and created:
+        events.append(("skills_recheck_started", {"trigger": trigger, "item_count": len(session.subject_state["recheck"]["items"])}))
+    elif action == "answer":
+        correct = recheck.answer(session, data)
+        if correct is not None:
+            events.append(("skills_check_item_answered", {
+                "skill": (session.subject_state["recheck"]["answers"] or [{}])[-1].get("skill"),
+                "is_correct": correct, "dont_know": bool(data.get("dont_know")), "recheck": True,
+                "response_ms": check._int(data.get("response_ms")),
+            }))
+    elif action == "audio_failed":
+        return jsonify({"status": "recorded"})
+    elif action == "audio_failed_skip":
+        recheck.skip(session, data.get("item_id"))
+    payload = _recheck_item(session)
+    events += payload.pop("events", [])
+    db.session.commit()
+    _send(user_id, events)
+    return jsonify(payload)
+
+
 def _send(user_id: str, events: check.Events) -> None:
     for name, properties in events:
         capture_event(user_id, name, properties)
 
 
-__all__ = ["skills_check_step", "skills_check_tutor_text"]
+__all__ = ["skills_check_step", "skills_check_tutor_text", "skills_recheck_step"]

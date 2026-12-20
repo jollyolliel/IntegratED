@@ -15,6 +15,7 @@ from helpers.auth_utils import (
 )
 from helpers.current_user import current_teacher as current_user
 from helpers.i18n import get_current_lang, make_translator
+from helpers.learning import _skills_recheck as skills_recheck
 from helpers.learning import (
     build_teacher_pair_summaries,
     effective_profile,
@@ -295,6 +296,28 @@ def teacher_set_placement_engine(learner_id):
     return redirect(url_for("teacher.teacher_learner_detail", learner_id=learner_id))
 
 
+@teacher_bp.route("/learners/<int:learner_id>/recheck", methods=["POST"])
+def teacher_request_recheck(learner_id):
+    """Ask for a light re-check of a learner's skills before their next lesson."""
+    teacher = current_user
+    try:
+        teacher_ops.request_skills_recheck(teacher, learner_id)
+    except (LookupError, PermissionError):
+        abort(403)
+    except ValueError as exc:
+        if wants_json():
+            return jsonify(success=False, message=refusal_message(exc)), 400
+        flash(refusal_message(exc), "error")
+        return redirect(url_for("teacher.teacher_learner_detail", learner_id=learner_id))
+    capture_event(str(teacher.id), "skills_recheck_requested",
+                  properties={"learner_id": learner_id, "by_role": "teacher", "kind": "light"})
+    saved = make_translator(get_current_lang())("teacher.skills_profile.recheck_requested")
+    if wants_json():
+        return jsonify(success=True, message=saved)
+    flash(saved, "success")
+    return redirect(url_for("teacher.teacher_learner_detail", learner_id=learner_id))
+
+
 @teacher_bp.route("/learners/<int:learner_id>")
 def teacher_learner_detail(learner_id):
     """Everything about one learner, including the pair as one of its facts."""
@@ -371,6 +394,7 @@ def teacher_learner_detail(learner_id):
         "@pages/teacher/learner_detail.jx",
         learner=learner,
         engine_control=_engine_control(learner),
+        can_recheck=skills_recheck.can_request(learner),
         skills_card=skill_profile_card(profile, now, read_path(learner)) if profile is not None else None,
         match_score=(
             _match_score(learner, learner.volunteer_match, Scorer.for_teacher(teacher.match_settings))

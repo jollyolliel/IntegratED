@@ -11,7 +11,7 @@
 {#import "@components/base/icon.jx" as Icon #}
 {#import "@components/shell/main.jx" as Main #}
 {#def learner, partners, completed_topics=(), completed_lessons=(), subjects=(), completed_lesson_objs=(),
-    assigned_worksheets=(), assignment_total=0, skills_card=None #}
+    assigned_worksheets=(), assignment_total=0, skills_card=None, can_recheck=False, ask_fit=False #}
 {%- set head %}
   <style>
     .topic-row:hover { border-color: var(--color-sky-200); }
@@ -83,6 +83,23 @@
 
         {%- if skills_card %}
         <SkillProfileCard card={{ skills_card }} />
+        {%- if can_recheck %}
+        <form method="post" action="{{ url_for('volunteer.volunteer_request_recheck') }}" class="-mt-3">
+          <input type="hidden" name="learner" value="{{ learner.id }}">
+          <Button type="submit" flat>{{ t('teacher.skills_profile.recheck') }}</Button>
+        </form>
+        {%- endif %}
+        {%- if ask_fit %}
+        <Card>
+          <h3 class="display-font font-bold text-base text-sky-900 mb-3">{{ t('volunteer.my_partner.start_fit_question') }}</h3>
+          <form method="post" action="{{ url_for('volunteer.volunteer_start_feedback') }}" class="flex flex-wrap gap-2">
+            <input type="hidden" name="learner" value="{{ learner.id }}">
+            <Button type="submit" name="fit" value="easy" flat>{{ t('volunteer.my_partner.start_fit_easy') }}</Button>
+            <Button type="submit" name="fit" value="right">{{ t('volunteer.my_partner.start_fit_right') }}</Button>
+            <Button type="submit" name="fit" value="hard" flat>{{ t('volunteer.my_partner.start_fit_hard') }}</Button>
+          </form>
+        </Card>
+        {%- endif %}
         {%- endif %}
 
         <Card>

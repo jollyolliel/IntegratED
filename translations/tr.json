@@ -435,7 +435,8 @@
       "top_level": "You've reached the top level!",
       "numbers_check_title": "Numbers check",
       "numbers_check_desc": "5 minutes with your helper.",
-      "your_map": "Your map"
+      "your_map": "Your map",
+      "recheck_desc": "A two-minute check before your next lesson."
     },
     "overview": {
       "breadcrumb_label": "Gezinti",
@@ -786,7 +787,8 @@
         "no": "No",
         "scripts_solo": "Which of these can you read?",
         "schooling_solo": "How many years did you go to school?"
-      }
+      },
+      "recheck_title": "Quick check"
     },
     "topic": {
       "you_know_these": "You know these"
@@ -850,7 +852,12 @@
       "heading": "Öğrenme Partnerim",
       "no_partner": "Henüz bir ortak atanmadı.",
       "assigned_worksheets": "Atanan Çalışma Kağıtları",
-      "switch_partner": "Partner değiştir"
+      "switch_partner": "Partner değiştir",
+      "start_fit_question": "Was the starting point right?",
+      "start_fit_easy": "Too easy",
+      "start_fit_right": "About right",
+      "start_fit_hard": "Too hard",
+      "start_fit_thanks": "Thanks, that helps."
     },
     "resources": {
       "eyebrow": "Kaynaklar",
@@ -1525,7 +1532,10 @@
       "strength_english_conversation": "Speaks English in conversation.",
       "next_steps": "Next steps",
       "no_lesson_yet": "No lesson yet: practise with your helper",
-      "next_step_topic": "Topic: {topic}"
+      "next_step_topic": "Topic: {topic}",
+      "recheck": "Re-check",
+      "recheck_requested": "Re-check requested. It runs before the next lesson.",
+      "recheck_unavailable": "This learner has no skills check to repeat yet."
     }
   },
   "admin": {

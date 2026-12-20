@@ -434,7 +434,8 @@
       "top_level": "You've reached the top level!",
       "numbers_check_title": "Numbers check",
       "numbers_check_desc": "5 minutes with your helper.",
-      "your_map": "Your map"
+      "your_map": "Your map",
+      "recheck_desc": "A two-minute check before your next lesson."
     },
     "map_intro": {
       "title": "MAP Assessment - IntegratED",
@@ -785,7 +786,8 @@
         "no": "No",
         "scripts_solo": "Which of these can you read?",
         "schooling_solo": "How many years did you go to school?"
-      }
+      },
+      "recheck_title": "Quick check"
     },
     "topic": {
       "you_know_these": "You know these"
@@ -849,7 +851,12 @@
       "heading": "Mon partenaire d'apprentissage",
       "no_partner": "Vous n'avez pas encore de partenaire assigné.",
       "assigned_worksheets": "Feuilles de travail assignées",
-      "switch_partner": "Changer de partenaire"
+      "switch_partner": "Changer de partenaire",
+      "start_fit_question": "Was the starting point right?",
+      "start_fit_easy": "Too easy",
+      "start_fit_right": "About right",
+      "start_fit_hard": "Too hard",
+      "start_fit_thanks": "Thanks, that helps."
     },
     "resources": {
       "eyebrow": "Ressources",
@@ -1524,7 +1531,10 @@
       "strength_english_conversation": "Speaks English in conversation.",
       "next_steps": "Next steps",
       "no_lesson_yet": "No lesson yet: practise with your helper",
-      "next_step_topic": "Topic: {topic}"
+      "next_step_topic": "Topic: {topic}",
+      "recheck": "Re-check",
+      "recheck_requested": "Re-check requested. It runs before the next lesson.",
+      "recheck_unavailable": "This learner has no skills check to repeat yet."
     }
   },
   "administrator": {

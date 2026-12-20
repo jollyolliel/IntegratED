@@ -1,8 +1,9 @@
-from flask import abort
+from flask import abort, redirect, url_for
 
 from extensions import db
 from helpers.analytics import capture_event
 from helpers.current_user import current_learner as current_user
+from helpers.learning import _skills_recheck as skills_recheck
 from helpers.learning import get_first_step, get_recommended_starts
 from helpers.render import render_template
 from models import Lesson, Subject, Topic
@@ -73,6 +74,9 @@ def learner_subject_topics(subject_id):
 def learner_topic_lessons(topic_id):
     lessons = db.session.scalars(db.select(Lesson).filter_by(topic_id=topic_id).order_by(Lesson.id)).all()
     if not lessons: abort(404)
+    if skills_recheck.pending(current_user) is not None:
+        # A quick check is owed before the next lesson ("later" waits until tomorrow).
+        return redirect(url_for("learner.learner_map"))
     completed_lesson_ids = set(current_user.completed_lesson_ids or [])
     capture_event(
         str(current_user.id),

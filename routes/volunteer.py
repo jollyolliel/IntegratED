@@ -1,6 +1,7 @@
 from flask import (
     Blueprint,
     abort,
+    flash,
     redirect,
     request,
     url_for,
@@ -13,13 +14,17 @@ from helpers.announcements import get_pending_announcement
 from helpers.auth_utils import match_required
 from helpers.current_user import current_volunteer as current_user
 from helpers.documents import render_worksheet_html
+from helpers.i18n import get_current_lang, make_translator
+from helpers.learning import _skills_recheck as skills_recheck
 from helpers.learning import (
     effective_profile,
     get_pair_learning_snapshot,
+    get_recommended_starts,
     profile_source,
     read_path,
     skill_profile_card,
 )
+from helpers.learning._placement_engine import placement_engine_for
 from helpers.render import render_template
 from helpers.survey_languages import SURVEY_LANGUAGES
 from helpers.utils import utcnow_naive, wants_fragment
@@ -40,6 +45,10 @@ limiter.limit("120 per minute")(volunteer_bp)
 # Partner page's read-only assigned-worksheets card previews this many,
 # newest first — no full paged archive exists for this list yet.
 _ASSIGNMENTS_PREVIEW_SIZE = 7
+
+# The partner page asks whether the starting point was right once the learner has finished this many lessons.
+_FIT_AFTER_LESSONS = 2
+_FIT_ANSWERS = ("easy", "right", "hard")
 
 @volunteer_bp.before_request
 @login_required
@@ -139,7 +148,48 @@ def volunteer_my_partner():
             },
         )
 
+    context["can_recheck"] = skills_recheck.can_request(learner)
+    context["ask_fit"] = bool(profile) and profile_source(profile) != "legacy" and len(completed_lesson_ids) >= _FIT_AFTER_LESSONS
     return render_template("@pages/volunteer/my_partner.jx", **context)
+
+
+def _own_learner():
+    """The partner named by the posted `learner` id, or 403 when it is not one of this volunteer's matches."""
+    learner_id = request.form.get("learner", type=int)
+    learner = next((l for l in current_user.learner_matches if l.id == learner_id), None)
+    if learner is None:
+        abort(403)
+    return learner
+
+
+@volunteer_bp.route("/my-partner/recheck", methods=["POST"])
+def volunteer_request_recheck():
+    """Ask for a light re-check of a partner's skills before their next lesson."""
+    learner = _own_learner()
+    if skills_recheck.request(learner):
+        db.session.commit()
+        capture_event(str(current_user.id), "skills_recheck_requested",
+                      properties={"learner_id": learner.id, "by_role": "volunteer", "kind": "light"})
+        flash(make_translator(get_current_lang())("teacher.skills_profile.recheck_requested"), "success")
+    else:
+        flash(make_translator(get_current_lang())("teacher.skills_profile.recheck_unavailable"), "error")
+    return redirect(url_for("volunteer.volunteer_my_partner", learner=learner.id))
+
+
+@volunteer_bp.route("/my-partner/start-feedback", methods=["POST"])
+def volunteer_start_feedback():
+    """Was the learner's starting point right? One answer, kept as an analytics event."""
+    learner = _own_learner()
+    fit = request.form.get("fit", "")
+    if fit not in _FIT_ANSWERS:
+        abort(400)
+    starts = get_recommended_starts(learner)
+    capture_event(str(current_user.id), "skills_start_feedback_given", properties={
+        "learner_id": learner.id, "fit": fit, "strand": starts[0]["strand"] if starts else None,
+        "engine": placement_engine_for(learner),
+    })
+    flash(make_translator(get_current_lang())("volunteer.my_partner.start_fit_thanks"), "success")
+    return redirect(url_for("volunteer.volunteer_my_partner", learner=learner.id))
 
 @volunteer_bp.route("/profile")
 @match_required(completed_survey=True, redirect_to="volunteer.volunteer_survey")

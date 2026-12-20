@@ -17,6 +17,7 @@ from helpers.gamification import (
 )
 from helpers.i18n import strings_under
 from helpers.learning import _skills_check_test as skills_check
+from helpers.learning import _skills_recheck as skills_recheck
 from helpers.learning import (
     get_recommended_starts,
     learner_journey,
@@ -60,6 +61,7 @@ def learner_dashboard():
         map_starts=get_recommended_starts(current_user)[:3],
         numbers_check_pending=placement_engine_for(current_user) == "skills_check"
         and skills_check.part_two_pending(current_user),
+        recheck_pending=skills_recheck.pending(current_user) is not None,
     )
 
 
@@ -132,10 +134,16 @@ def learner_map():
     new_engine = placement_engine_for(current_user) == "skills_check"
     # Behind the gate already, a learner with the Numbers check waiting may come back for it.
     waiting = new_engine and skills_check.part_two_pending(current_user)
-    if current_user.completed_map_test and not current_user.map_test_deferred and not waiting:
+    rechecking = not waiting and skills_recheck.pending(current_user) is not None
+    if current_user.completed_map_test and not current_user.map_test_deferred and not waiting and not rechecking:
         return redirect(url_for("learner.learner_dashboard"))
     if not current_user.completed_survey:
         return redirect(url_for("learner.learner_survey"))
+    if rechecking:
+        capture_event(str(current_user.id), "page_viewed", properties={"page": "learner_skills_recheck"})
+        return render_template(
+            "@pages/learner/skills_check.jx", strings=strings_under("learner.skills_check", "skills.intake"), recheck=True
+        )
     if new_engine:
         capture_event(str(current_user.id), "page_viewed", properties={"page": "learner_skills_check"})
         return render_template(

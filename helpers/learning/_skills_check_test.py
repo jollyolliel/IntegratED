@@ -352,6 +352,7 @@ def build_profile(state: dict[str, Any], now: datetime, *, part: int) -> Profile
             "parts_done": ["words_letters"] if part == 1 else ["numbers"],
             "item_count": state["budget"]["part_items"], "started_at": state["started_at"],
             "completed_at": stamp, "engine_version": engine.ENGINE_VERSION,
+            "seen_item_ids": sorted(set(state["seen_item_ids"])),
         },
         "intake": cast("Any", dict(intake)),
         "skills": skills,

@@ -20273,6 +20273,186 @@
         "tr",
         "uk"
       ]
+    },
+    "learner.skills_check.recheck_title": {
+      "en": "Quick check",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.dashboard.recheck_desc": {
+      "en": "A two-minute check before your next lesson.",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "teacher.skills_profile.recheck": {
+      "en": "Re-check",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "teacher.skills_profile.recheck_requested": {
+      "en": "Re-check requested. It runs before the next lesson.",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "teacher.skills_profile.recheck_unavailable": {
+      "en": "This learner has no skills check to repeat yet.",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "volunteer.my_partner.start_fit_question": {
+      "en": "Was the starting point right?",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "volunteer.my_partner.start_fit_easy": {
+      "en": "Too easy",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "volunteer.my_partner.start_fit_right": {
+      "en": "About right",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "volunteer.my_partner.start_fit_hard": {
+      "en": "Too hard",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "volunteer.my_partner.start_fit_thanks": {
+      "en": "Thanks, that helps.",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
     }
   }
 }

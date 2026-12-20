@@ -130,6 +130,8 @@ class Administration(TypedDict, total=False):
     # Schema v2: when the last light re-check finished, and the ids of the skills-check items the
     # learner has seen, so a re-check serves new ones.
     rechecked_at: str | None
+    recheck_requested_at: str | None
+    recheck_deferred_on: str | None
     seen_item_ids: list[int]
 
 
@@ -284,9 +286,10 @@ def _check_context(profile: dict[str, Any], problems: list[str]) -> None:
         seen = administration.get("seen_item_ids", [])
         if not (isinstance(seen, list) and all(_non_negative_int(n) for n in seen)):
             problems.append("administration seen_item_ids must be a list of item ids")
-        rechecked = administration.get("rechecked_at")
-        if rechecked is not None and _parse_time(rechecked) is None:
-            problems.append("administration rechecked_at must be a date-time")
+        for key in ("rechecked_at", "recheck_requested_at"):
+            stamp = administration.get(key)
+            if stamp is not None and _parse_time(stamp) is None:
+                problems.append(f"administration {key} must be a date-time")
     updated_at = profile.get("updated_at")
     if updated_at is None and administration.get("mode") == "legacy":
         pass
@@ -589,6 +592,9 @@ def merge_profiles(old: Profile | None, new: Profile) -> Profile:
     administration: Administration = {**before, **after}
     if parts:
         administration["parts_done"] = parts
+    seen = sorted(set(before.get("seen_item_ids", [])) | set(after.get("seen_item_ids", [])))
+    if seen:
+        administration["seen_item_ids"] = seen
     if "item_count" in before or "item_count" in after:
         administration["item_count"] = before.get("item_count", 0) + after.get("item_count", 0)
     starts = [t for t in (before.get("started_at"), after.get("started_at")) if t]

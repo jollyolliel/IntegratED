@@ -200,7 +200,7 @@ def skill_profile_card(profile: Profile, now: datetime, path: PathReading | None
     skills = profile.get("skills", {})
     administration = profile.get("administration", {})
     legacy = profile_source(profile) == "legacy"
-    checked = administration.get("completed_at") or profile.get("updated_at")
+    checked = administration.get("rechecked_at") or administration.get("completed_at") or profile.get("updated_at")
     try:
         checked_at = datetime.fromisoformat(checked).replace(tzinfo=None) if checked else None
     except ValueError:

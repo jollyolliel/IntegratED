@@ -20,7 +20,7 @@ Exceptions:
 Layout:
   _shared.py      _owned ownership check, date/bool coercion, MAX_VOLUNTEER_CAPACITY,
                   learner_name/volunteer_name display names
-  _placement.py   set_placement_engine: which placement test a learner takes
+  _placement.py   set_placement_engine, request_skills_recheck: which placement test, and a re-check
   _worksheets.py  assign_worksheet, set_assignment_completion, complete_assignments, and the
                   tracker's queries (learner_assignments, assignment_summary, pair_rows)
   _attendance.py  update_user_attendance, log_attendance_batch/pair
@@ -59,7 +59,9 @@ from helpers.teacher_ops._matching import (  # noqa: F401
 )
 from helpers.teacher_ops._placement import (  # noqa: F401
     ENGINES,
+    request_skills_recheck,
     set_placement_engine,
+    validate_request_skills_recheck,
     validate_set_placement_engine,
 )
 from helpers.teacher_ops._shared import (  # noqa: F401

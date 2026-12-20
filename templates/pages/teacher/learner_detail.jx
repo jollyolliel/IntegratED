@@ -12,7 +12,7 @@
 {#import "@components/base/icon.jx" as Icon #}
 {#import "@components/shell/main.jx" as Main #}
 {#def learner, match_score, attendance, attendance_total, completed_topics, position, worksheets,
-    outstanding_assignments, completed_assignments, assignment_total, now, recent_completion_days, outstanding_ids=(), max_print_batch=100, skills_card=None, engine_control=None #}
+    outstanding_assignments, completed_assignments, assignment_total, now, recent_completion_days, outstanding_ids=(), max_print_batch=100, skills_card=None, engine_control=None, can_recheck=False #}
 <Page title={{ "Learner Profile - " ~ (learner.name or learner.username) }} styles="admin">
   <Main>
     <div class="mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
@@ -84,6 +84,11 @@
 
         {%- if skills_card %}
         <SkillProfileCard card={{ skills_card }} />
+        {%- if can_recheck %}
+        <form method="post" action="{{ url_for('teacher.teacher_request_recheck', learner_id=learner.id) }}" class="-mt-3">
+          <Button type="submit" flat>{{ t('teacher.skills_profile.recheck') }}</Button>
+        </form>
+        {%- endif %}
         <Card>
           <div class="flex justify-between items-center">
             <span class="text-sm text-ink-muted font-medium">Total Hours Learned</span>

@@ -13,7 +13,7 @@
 {#import "@components/shell/main.jx" as Main #}
 {#def snapshot, topic_progress, recommended_start, assigned_worksheets, face_equipped, face_items, face_categories,
     face_layer_order, face_unlock_level, current_level, current_level_name, level_names, level, next_unlock_count,
-    pending_announcement=None, numbers_check_pending=False, map_starts=() #}
+    pending_announcement=None, numbers_check_pending=False, recheck_pending=False, map_starts=() #}
 <Page title={{ t('learner.dashboard.title') }} styles="dashboard" announcement={{ pending_announcement }}>
   <Main class="dash-root">
       {#- level_progress (helpers/gamification/_xp.py) owns the formula; past the last level the
@@ -101,6 +101,10 @@
         {%- if numbers_check_pending %}
         <QuickAction layout="row" tone="amber" class="mb-5" icon="map" href={{ url_for('learner.learner_map') }}
           title={{ t('learner.dashboard.numbers_check_title') }} description={{ t('learner.dashboard.numbers_check_desc') }} />
+        {%- endif %}
+        {%- if recheck_pending %}
+        <QuickAction layout="row" tone="amber" class="mb-5" icon="map" href={{ url_for('learner.learner_map') }}
+          title={{ t('learner.skills_check.recheck_title') }} description={{ t('learner.dashboard.recheck_desc') }} />
         {%- endif %}
         {%- if recommended_start %}
         <QuickAction layout="row" tone="green" class="mb-5" icon="bookmark"

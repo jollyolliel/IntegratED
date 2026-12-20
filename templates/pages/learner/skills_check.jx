@@ -16,8 +16,8 @@
 {#import "@components/tutor_sheet.jx" as TutorSheet #}
 {#import "@components/word_build.jx" as WordBuild #}
 {#import "@components/read_aloud.jx" as ReadAloud #}
-{#def strings #}
-<Page title={{ t('learner.skills_check.title') }} styles="learning-nav">
+{#def strings, recheck=False #}
+<Page title={{ t('learner.skills_check.recheck_title') if recheck else t('learner.skills_check.title') }} styles="learning-nav">
   <style>
     .sc-wrap { padding-bottom: 14rem; }
     .sc-steps { display: flex; gap: 0.35rem; flex-wrap: wrap; align-items: center; flex: 1; min-width: 0; }
@@ -129,7 +129,7 @@
 
   <script>
     (function () {
-      const STEP_URL = {{ url_for('api.learner.skills_check_step') | tojson }};
+      const STEP_URL = {{ (url_for('api.learner.skills_recheck_step') if recheck else url_for('api.learner.skills_check_step')) | tojson }};
       const TUTOR_TEXT_URL = {{ url_for('api.learner.skills_check_tutor_text') | tojson }};
       const DASHBOARD = {{ url_for('learner.learner_dashboard') | tojson }};
       const S = {{ strings | tojson }};
