@@ -176,7 +176,7 @@ item under `--prune`).
 | Field | Notes |
 |---|---|
 | `item_key`, `skill`, `difficulty` (1-3), `content_type` | `multiple_choice`, `tutor_check`, `word_build`, or `open_answer` (grammar skills only). |
-| `prompt` / `prompt_audio` | Text read aloud (voiced like any spoken text), or a recorded bucket key under `content/audio/`. Letter-sound items **must** use `prompt_audio`: TTS cannot say a bare sound. |
+| `prompt` / `prompt_ipa` / `prompt_audio` | What the learner hears. `prompt`: text read aloud, voiced like any spoken text. `prompt_ipa`: a bare sound written in IPA symbols without slashes (`s`), voiced by ElevenLabs as the symbols between slashes, `/s/` (`ipa_speech`; the form ElevenLabs documents for `eleven_v4` and `eleven_v3`, so `ELEVEN_MODEL_ID` must be one of those). `prompt_audio`: a recorded bucket key under `content/audio/`, which wins over `prompt_ipa`. Letter-sound items need `prompt_ipa` or `prompt_audio`: TTS says a letter's name ("ess"), not its sound. **Whether IPA voicing sounds right is unverified**: a person must listen to all 26 letters and the blending words before relying on it (see Audio below). |
 | `tutor_text` | What the tutor says or does. Required on every item. |
 | `options`, `answer` | Exactly 4 options (2 for `print.concepts`, `num.quantity`), each with a unique `value` and exactly one of `image` (bucket key, needs `alt`) or `glyph`. `answer` is one of the values. |
 | `target`, `domain` | `target` (a letter, sight word...) is required for set skills; `domain` for oral skills. |
@@ -300,10 +300,36 @@ files that exist, gives up after three failures in a row, and never fails a
 deploy. New or edited words use the browser's voice until it runs; so does a
 new `ELEVEN_VOICE_ID`, which changes every name.
 
-The API sends `question_sound_url` for each question; a page that only has
-the words (a tapped option, a tile, a game line) asks
-`/audio/speak?text=…`, which redirects to that file. The browser side is one
-helper, `window.ReadAloud` (`components/read_aloud.jx`).
+The API sends `question_sound_url` for each question (a cacheable GET). A
+page that only has the words (a tapped option, a tile, a game line) asks
+`POST /api/audio` with the words in the body (`{"text": …}`, or `{"ipa": "s"}`
+for a bare sound) when someone is signed in, and `GET /audio/speak?text=…`,
+which redirects to the file, when not (the landing demo). Both end at the same
+bucket file and neither calls ElevenLabs: a missing file is a 404. The POST
+exists so the words stay out of URLs and logs and so any role is checked; the
+GET `/audio/<file>` stays because an `<audio src>` cannot POST and the browser
+caches it for good. The browser side is one helper, `window.ReadAloud`
+(`components/read_aloud.jx`): it keeps the bytes of each POST, so a text is
+fetched once per page, and `/api/audio` has its own 240 per minute limit.
+
+### The audio manifest
+
+`audio_manifest()` (`helpers/audio_cache.py`) is the one list of everything the
+app can speak or play: each entry has a `kind` (`speech`, `ipa`, or a recorded
+`clip`), its bucket key and the sources that need it (`lessons`, `placement`,
+`skills_check`, `landing_demo`, `interface`). The batch, `flask audio-status`
+and the production readiness guard (90% of the `skills_check` source) all read
+it. `flask audio-status [--source …] [--strict]` prints what is present and
+missing; `flask release` ends with the gap count. Recorded clips cannot be
+generated: someone uploads them. A new `ReadAloud.play` / `GameKit.speak` call
+must be added to `SPEAKING_CALLS` in `tests/unit/test_audio_manifest.py`, which
+fails until the text it speaks is in the manifest.
+
+In production the web service has no `ELEVEN_API_KEY`, and the release job
+reportedly has none either, so the bucket is nearly empty: `flask audio-status`
+shows the size of that gap, and the skills check serves the classic test until
+it is closed. Giving the release job the key and `TTS_ENABLED=true` is an ops
+step.
 
 ## Retiring old content — `--prune`
 

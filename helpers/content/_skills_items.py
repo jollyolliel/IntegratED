@@ -90,8 +90,11 @@ def _check_item(item: Any, number: int, problems: list[str]) -> str | None:
         problems.append(f"{path}: unknown content_type {content_type!r}")
     elif content_type == "open_answer" and not skill.id.startswith("en.grammar."):
         problems.append(f"{path}: open_answer is only for en.grammar.* skills")
-    if content_type != "tutor_check" and not (item.get("prompt") or item.get("prompt_audio")):
-        problems.append(f"{path}: needs a prompt or a recorded prompt_audio")
+    ipa = item.get("prompt_ipa")
+    if ipa is not None and not (isinstance(ipa, str) and ipa.strip() and len(ipa) <= 40 and "/" not in ipa):
+        problems.append(f"{path}: prompt_ipa must be the sound's IPA symbols, without slashes (for example s)")
+    if content_type != "tutor_check" and not (item.get("prompt") or item.get("prompt_audio") or ipa):
+        problems.append(f"{path}: needs a prompt, a prompt_ipa or a recorded prompt_audio")
     if not item.get("tutor_text"):
         problems.append(f"{path}: missing tutor_text")
     if skill.strand == "oral" and not item.get("domain"):
@@ -103,8 +106,8 @@ def _check_item(item: Any, number: int, problems: list[str]) -> str | None:
         problems.append(f"{path}: a {skill.id} item needs a target")
     if target and skill.targets is not None and target not in skill.targets:
         problems.append(f"{path}: target {target!r} is not one of the targets of {skill.id}")
-    if skill.id == _LETTER_SOUNDS and not item.get("prompt_audio"):
-        problems.append(f"{path}: letter-sound items need a recorded prompt_audio (TTS cannot say a bare sound)")
+    if skill.id == _LETTER_SOUNDS and not (item.get("prompt_audio") or ipa):
+        problems.append(f"{path}: letter-sound items need a prompt_ipa or a recorded prompt_audio (TTS says a letter's name, not its sound)")
     if content_type == "multiple_choice":
         _check_options(item, skill, path, problems)
     elif content_type == "tutor_check":

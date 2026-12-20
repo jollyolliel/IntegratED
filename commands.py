@@ -8,7 +8,7 @@ from flask.cli import with_appcontext
 from sqlalchemy.exc import SQLAlchemyError
 
 from extensions import db
-from helpers.audio_cache import generate_spoken_audio
+from helpers.audio_cache import AUDIO_SOURCES, audio_status, generate_spoken_audio
 from helpers.content import (
     ContentError,
     ImportResult,
@@ -74,6 +74,18 @@ def _generate_audio() -> None:
     click.echo(f"Audio ready for {ready} of {total} spoken texts.")
 
 
+def _echo_audio_gap() -> None:
+    """Say how much audio the bucket lacks, so a release that cannot make it is not silent."""
+    try:
+        status = audio_status()
+    except Exception as error:  # noqa: BLE001 - a report must never fail the release
+        click.echo(f"Audio gap: could not be counted ({error}).")
+        return
+    total = len(status.present) + len(status.missing)
+    if status.missing:
+        click.echo(f"Audio gap: {len(status.missing)} of {total} files are missing. Run `flask audio-status` for the list.")
+
+
 def _release_audio() -> None:
     """Generate the audio new content needs, as the last step of a release. Off without
     `TTS_ENABLED`, and never fails the deploy: a missing clip only means the browser's voice."""
@@ -81,13 +93,42 @@ def _release_audio() -> None:
 
     if not get_settings().tts_enabled:
         click.echo("Audio: skipped (TTS_ENABLED is off).")
+        _echo_audio_gap()
         return
     try:
         ready, total = generate_spoken_audio()
     except Exception as error:  # noqa: BLE001 - the content is already live; audio is optional
         click.echo(f"Audio: skipped ({error}).")
+        _echo_audio_gap()
         return
     click.echo(f"Audio: ready for {ready} of {total} spoken texts.")
+    _echo_audio_gap()
+
+
+@click.command("audio-status")
+@click.option("--source", "sources", multiple=True, type=click.Choice(AUDIO_SOURCES),
+              help="Only what this source needs (repeatable). All sources when omitted.")
+@click.option("--strict", is_flag=True, help="Exit 1 when any file is missing.")
+@with_appcontext
+def audio_status_command(sources, strict):
+    """List the audio the app can ask for and which files the bucket lacks (helpers/audio_cache.py)."""
+    status = audio_status(sources or None)
+    total = len(status.present) + len(status.missing)
+    click.echo(f"Audio present: {len(status.present)} of {total} files.")
+    counts: dict[str, list[int]] = {}
+    for entries, index in ((status.present, 0), (status.missing, 1)):
+        for entry in entries:
+            for source in entry.sources:
+                counts.setdefault(source, [0, 0])[index] += 1
+    for source, (have, lack) in sorted(counts.items()):
+        click.echo(f"  {source}: {have} present, {lack} missing")
+    for entry in status.missing:
+        click.echo(f"Missing [{entry.kind}] {entry.key}  ({', '.join(entry.sources)})  {entry.text[:80]}")
+    if status.missing:
+        click.echo("Speech and ipa files are made by `flask import-questions --sound` (needs TTS_ENABLED and ELEVEN_API_KEY); "
+                   "recorded clips must be uploaded to the bucket.")
+    if strict and status.missing:
+        raise click.exceptions.Exit(1)
 
 
 def _echo_import(result: ImportResult) -> None:
@@ -412,4 +453,5 @@ def register_commands(app: Flask) -> None:
     app.cli.add_command(seed_command)
     app.cli.add_command(seed_preview_command)
     app.cli.add_command(release_command)
+    app.cli.add_command(audio_status_command)
     app.cli.add_command(sync_worksheets_command)

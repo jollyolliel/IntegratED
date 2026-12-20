@@ -12,9 +12,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from extensions import db
-from helpers.audio_cache import spoken_form
-from helpers.eleven_labs import audio_filename
-from helpers.storage import get_bucket
+from helpers.audio_cache import audio_status
 from models import Learner, SkillsCheckItem
 from settings import get_settings
 
@@ -38,24 +36,15 @@ class EngineDecision:
 
 
 def audio_ready_ratio(*, use_cache: bool = True) -> float:
-    """Share (0 to 1) of the item bank's audio that exists in the bucket; 0 when the bank is empty."""
+    """Share (0 to 1) of the skills check's audio (`audio_manifest`) that exists in the bucket; 0 when
+    the bank is empty."""
     cached = _cache.get("ratio")
     if use_cache and cached and time.monotonic() - cached[0] < _CACHE_SECONDS:
         return cached[1]
-    prompts, clips = set(), set()
-    for prompt, clip in db.session.execute(db.select(SkillsCheckItem.prompt, SkillsCheckItem.prompt_audio)):
-        if spoken := spoken_form(prompt):
-            prompts.add(spoken)
-        if clip:
-            clips.add(clip)
-    keys = {"audio/" + audio_filename(text) for text in prompts} | {"content/audio/" + clip for clip in clips}
-    if not db.session.scalar(db.select(db.func.count(SkillsCheckItem.id))):
-        ratio = 0.0
-    elif not keys:
-        ratio = 1.0
+    if db.session.scalar(db.select(db.func.count(SkillsCheckItem.id))):
+        ratio = audio_status({"skills_check"}).ratio
     else:
-        bucket = get_bucket()
-        ratio = sum(1 for key in keys if bucket.exists(key)) / len(keys)
+        ratio = 0.0
     _cache["ratio"] = (time.monotonic(), ratio)
     return ratio
 

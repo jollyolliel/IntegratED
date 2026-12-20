@@ -5,6 +5,7 @@ Layout:
                      one answer or Match Up pair, completion          (learner_api)
   map_test.py       placement test — map/question, skip-map-test        (learner_api)
   skills_check.py   the skills check — step, tutor-text                  (learner_api)
+  audio.py          POST /api/audio: a stored read-aloud clip, any role   (own limit)
   garden.py         persistent Garden Grow state + cosmetic item equip  (learner_api)
   matching.py       teacher-triggered Hungarian matching run
   announcements.py  feature announcement popup dismissal
@@ -58,6 +59,7 @@ def gate_learners():
 
 from routes.api import (  # noqa: F401
     announcements,
+    audio,
     garden,
     lessons,
     map_test,

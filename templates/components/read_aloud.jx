@@ -3,10 +3,13 @@
     missing. Loaded by <GamePage> (quiz and every game), the placement test and the landing demo.
 
     ReadAloud.play(text, {url, auto, onError})
-        Says `text`. `url` is the clip the API gave (`question_sound_url`); without one the clip is
-        looked up by the words (`/audio/speak?text=…`). When the clip cannot play, `onError` runs and
-        the browser's voice says `text` instead, and `read_aloud_fallback` goes to PostHog. `auto`
-        marks a play nobody tapped for: the browser may block it, and then nothing is said.
+        Says `text`. `url` is the clip the API gave (`question_sound_url`, `prompt_audio_url`: a GET
+        that the browser caches). Without one the clip is looked up by the words: `POST /api/audio`
+        when signed in (the words stay out of the URL; the bytes are kept, so each text is fetched
+        once per page), `GET /audio/speak?text=…` when not (the landing demo). When the clip cannot
+        play, `onError` runs and the browser's voice says `text` instead, and `read_aloud_fallback`
+        goes to PostHog. `auto` marks a play nobody tapped for: the browser may block it, and then
+        nothing is said.
     ReadAloud.speak(text)        → the browser's voice only
     ReadAloud.available(url)     → false only when there is no clip and no browser voice: hide the button
     ReadAloud.stop()             → stops whatever is being said -#}
@@ -14,6 +17,13 @@
 window.ReadAloud = window.ReadAloud || (function () {
   const player = new Audio();
   let turn = 0;
+  let unlocked = false;
+  // Words → the clip to play: a blob URL, the GET twin when nobody is signed in, or null when the
+  // clip was never made (a 404). A lookup that failed on the network is dropped, so a tap retries.
+  const clips = new Map();
+  // 44 bytes of silence: playing it inside a tap unlocks the player on iOS, which refuses a play()
+  // that comes after a fetch.
+  const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
 
   // The words as said: no markup, a blank said as "blank". DOMParser runs no script or handler.
   function plain(text) {
@@ -47,12 +57,34 @@ window.ReadAloud = window.ReadAloud || (function () {
     return words ? '/audio/speak?text=' + encodeURIComponent(words) : null;
   }
 
+  function clipFor(words) {
+    if (!clips.has(words)) {
+      const lookup = fetch('/api/audio', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
+        body: JSON.stringify({ text: words }),
+      }).then((res) => {
+        if (res.status === 404) return null;
+        if (res.ok && (res.headers.get('Content-Type') || '').startsWith('audio/')) {
+          return res.blob().then((blob) => URL.createObjectURL(blob));
+        }
+        return urlFor(words);
+      });
+      clips.set(words, lookup.catch(() => {
+        clips.delete(words);
+        return urlFor(words);
+      }));
+    }
+    return clips.get(words);
+  }
+
   function play(text, opts) {
     opts = opts || {};
     stop();
     const mine = turn;
-    const src = opts.url || urlFor(text);
-    if (!src) {
+    const words = String(text || '').trim();
+    if (!opts.url && !words) {
       if (!opts.auto) speak(text);
       return;
     }
@@ -66,16 +98,29 @@ window.ReadAloud = window.ReadAloud || (function () {
       if (opts.onError) opts.onError();
       if (!opts.auto) speak(text);
     };
-    player.onerror = fail;
-    player.src = src;
-    player.play().catch((e) => {
+    const start = (src) => {
+      player.onerror = fail;
+      player.src = src;
+      player.play().catch((e) => {
+        if (mine !== turn) return;
+        // Blocked until a tap: not a missing clip, so the words stay hidden and a tap replays it.
+        if (e && e.name === 'NotAllowedError') {
+          if (!opts.auto) speak(text);
+          return;
+        }
+        fail();
+      });
+    };
+    if (opts.url) return start(opts.url);
+    if (!opts.auto && !unlocked) {
+      unlocked = true;
+      player.src = SILENCE;
+      player.play().catch((e) => { if (e && e.name === 'NotAllowedError') unlocked = false; });
+    }
+    clipFor(words).then((src) => {
       if (mine !== turn) return;
-      // Blocked until a tap: not a missing clip, so the words stay hidden and a tap replays it.
-      if (e && e.name === 'NotAllowedError') {
-        if (!opts.auto) speak(text);
-        return;
-      }
-      fail();
+      if (src) start(src);
+      else fail();
     });
   }
 

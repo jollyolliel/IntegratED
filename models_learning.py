@@ -219,6 +219,8 @@ class SkillsCheckItem(db.Model):
     content_type: Mapped[str] = db.Column(db.String(30), nullable=False)
     prompt: Mapped[str | None] = db.Column(db.Text, nullable=True)
     prompt_audio: Mapped[str | None] = db.Column(db.String(300), nullable=True)
+    # A bare sound written in IPA (`s`): voiced by ElevenLabs unless `prompt_audio` overrides it.
+    prompt_ipa: Mapped[str | None] = db.Column(db.String(40), nullable=True)
     tutor_text: Mapped[str] = db.Column(db.Text, nullable=False)
     options: Mapped[list[Any] | None] = db.Column(db.JSON, nullable=True)
     answer: Mapped[str | None] = db.Column(db.String(120), nullable=True)

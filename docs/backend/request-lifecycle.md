@@ -85,7 +85,8 @@ is invisible to `severity>=ERROR` alerts.
 ## App-level routes
 
 `/health` (database ping, the container health check), `/audio/<file>`
-(pre-generated read-aloud audio, or a 404) and `/audio/speak?text=` (redirects
-to the file for those words) — [../learning/content.md](../learning/content.md), `/set-language` (POST, stores
+(pre-generated read-aloud audio, or a 404), `/audio/speak?text=` (redirects
+to the file for those words) and `POST /api/audio` (the same lookup for a
+signed-in user, words in the body) — [../learning/content.md](../learning/content.md), `/set-language` (POST, stores
 `ui_lang`). A language without a translations file is machine-translated
 from English on first use and cached per process.

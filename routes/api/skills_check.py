@@ -15,7 +15,7 @@ from flask import jsonify, request, url_for
 
 from extensions import db
 from helpers.analytics import capture_event
-from helpers.audio_cache import audio_url
+from helpers.audio_cache import audio_url, ipa_url
 from helpers.current_user import current_learner as current_user
 from helpers.learning import _skills_check as engine
 from helpers.learning import _skills_check_test as check
@@ -73,6 +73,8 @@ def _item_payload(session: LearningSession, row: SkillsCheckItem, practice: bool
     random.Random(f"{session.id}:{row.id}:t").shuffle(tiles)
     if row.prompt_audio:
         prompt_audio_url: str | None = _content_url("content/audio/" + row.prompt_audio)
+    elif row.prompt_ipa:
+        prompt_audio_url = ipa_url(row.prompt_ipa)
     else:
         prompt_audio_url = audio_url(row.prompt)
     stimulus = None

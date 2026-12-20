@@ -79,6 +79,7 @@ def _upsert_skills_items(db: SQLAlchemy, entry: dict[str, Any], counts: Question
             "content_type": item["content_type"],
             "prompt": item.get("prompt"),
             "prompt_audio": item.get("prompt_audio"),
+            "prompt_ipa": item.get("prompt_ipa"),
             "tutor_text": item["tutor_text"],
             "options": item.get("options"),
             "answer": item.get("answer"),

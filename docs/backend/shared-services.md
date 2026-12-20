@@ -104,7 +104,8 @@ Python must produce a translated string, use
 ElevenLabs text-to-speech is called only by the batch that pre-generates
 read-aloud audio (`flask release`, `flask import-questions --sound`;
 `helpers/audio_cache.py`, rules in [../learning/content.md](../learning/content.md)),
-never by a request. The key is read when called, so a missing key disables
+never by a request (`POST /api/audio` and `/audio/<file>` only read the bucket;
+`audio_manifest` lists every file, `flask audio-status` reports the gaps). The key is read when called, so a missing key disables
 audio without breaking boot; the browser's `speechSynthesis` is the runtime
 fallback.
 

@@ -34,6 +34,8 @@ EXACT_POLICY = {
     "/api/matching/preview": ("teacher",),
     # Every role sees announcement popups, so every role may dismiss one.
     "/api/announcements/<int:announcement_id>/dismiss": ALL_ROLES,
+    # Read-aloud clips are for every signed-in role (routes/api/audio.py).
+    "/api/audio": ALL_ROLES,
     # Any signed-in user edits their own profile.
     "/settings": ALL_ROLES,
 }
