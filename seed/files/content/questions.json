@@ -124,6 +124,21 @@
       },
       {
         "subject_name": "English",
+        "level": 1,
+        "content_type": "multiple_choice",
+        "question_prompt": "Listen and choose",
+        "question_text": "Select the word moon.",
+        "options": [
+          "moon",
+          "mop",
+          "man"
+        ],
+        "answer": "moon",
+        "question_sound": true,
+        "audio_only": true
+      },
+      {
+        "subject_name": "English",
         "level": 2,
         "content_type": "multiple_choice",
         "question_prompt": "Listen and choose",
