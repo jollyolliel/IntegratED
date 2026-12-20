@@ -92,6 +92,7 @@ secret version; running revisions keep the old one until the next deploy.
 | `CONTACT_EMAIL`, `GITHUB_REPO_URL` | env | legal-page contact line and footer link; each is left out when empty |
 | `TEACHER_EMAILS` | env | comma-separated Google addresses that sign up as teachers whatever their domain (e.g. students who run the programme); case-insensitive. An entry `a@x=shared@y` instead signs `a@x` into the existing teacher account `shared@y`, so several people share one class's roster. A plain entry whose domain no school owns (e.g. `gmail.com`) gets a teacher with no school, who can't match anyone, so give gmail addresses the `=` form. In `gcloud --update-env-vars` write `"^;^TEACHER_EMAILS=a@x,b@y"` so the commas survive |
 | `TTS_ENABLED`, `ELEVEN_VOICE_ID`, `ELEVEN_MODEL_ID` | env | audio generation is off unless `TTS_ENABLED=true`; set it on the `integrated-release` job |
+| `SKILLS_CHECK_MODE` | env | `off` (default): every learner takes the classic map test, whatever a teacher chose. `opt_in`: teachers switch single learners to the skills check. `on`: it is the default for all, a teacher can switch one back. Anything else stops startup. Previews default to `opt_in`. In production the skills check is also withheld while under 90% of its audio exists in the bucket (ADR 0018) |
 | `RATELIMIT_STORAGE_URI` | env | default per-process memory |
 | `TEST_DATABASE_URL` | tests | set by the test harness |
 

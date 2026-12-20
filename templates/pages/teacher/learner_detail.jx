@@ -12,7 +12,7 @@
 {#import "@components/base/icon.jx" as Icon #}
 {#import "@components/shell/main.jx" as Main #}
 {#def learner, match_score, attendance, attendance_total, completed_topics, position, worksheets,
-    outstanding_assignments, completed_assignments, assignment_total, now, recent_completion_days, outstanding_ids=(), max_print_batch=100, skills_card=None #}
+    outstanding_assignments, completed_assignments, assignment_total, now, recent_completion_days, outstanding_ids=(), max_print_batch=100, skills_card=None, engine_control=None #}
 <Page title={{ "Learner Profile - " ~ (learner.name or learner.username) }} styles="admin">
   <Main>
     <div class="mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
@@ -105,6 +105,17 @@
               <span class="display-font text-xl font-extrabold text-accent">{{ "%.1f"|format(learner.hours_learned) }}</span>
             </div>
           </div>
+        </Card>
+        {%- endif %}
+
+        {%- if engine_control %}
+        <Card>
+          <h3 class="display-font font-bold text-base text-sky-900 mb-3">{{ t('teacher.learner_detail.engine_label') }}</h3>
+          <form method="post" action="{{ url_for('teacher.teacher_set_placement_engine', learner_id=learner.id) }}"
+                class="flex flex-wrap gap-2">
+            <Button type="submit" name="engine" value="legacy" flat={{ engine_control.current != 'legacy' }} disabled={{ not engine_control.editable }}>{{ t('teacher.learner_detail.engine_legacy') }}</Button>
+            <Button type="submit" name="engine" value="skills_check" flat={{ engine_control.current != 'skills_check' }} disabled={{ not engine_control.editable }}>{{ t('teacher.learner_detail.engine_skills_check') }}</Button>
+          </form>
         </Card>
         {%- endif %}
 

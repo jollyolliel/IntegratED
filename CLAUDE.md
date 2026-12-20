@@ -92,7 +92,8 @@ Green pytest is not proof. Before finishing:
    - Anything a user sees or clicks → that page in a real browser, as each
      role that sees it: `/dev/login-as?type=<user_type>&next=/path` (`next` is the full path with
      the role prefix, e.g. `/learner/map`, never `/map`). Set first-run state with
-     `&survey=0|1`, `&map_test=0|1|deferred` and `&skills_check=0|1` (learner). Click
+     `&survey=0|1`, `&map_test=0|1|deferred`, `&skills_check=0|part1|1` and
+     `&engine=legacy|skills_check` (learner). Click
      through the flow; check the console for errors.
    - Copy or style tweak → load the one page it's on.
 3. **Report what you exercised and how** — "tests pass" alone is not a report.

@@ -14,6 +14,9 @@ Layout:
   _snapshot.py    pair/progress snapshots, recommended course + start, worksheets
   _course_placement.py  placement bands: the course and starting topic a level points at
   _validators.py  grade — a validator per quiz content type, dispatched on it
+  _skills_check.py  the skills check's pure routing: queue, run conditions, blocks, sets, budgets
+  _skills_check_test.py  the check around the database: session, grading, writing the profile
+  _placement_engine.py  which placement engine a learner takes (SKILLS_CHECK_MODE, audio guard)
   _skills.py      the skill registry: strands, skills, letter and sight-word sets, intake lists
   _skill_profile.py  the skills profile: validation, legacy projection, coarse profile, confidence, merge
   _skill_profile_view.py  the profile as the staff card shows it

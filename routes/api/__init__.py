@@ -4,6 +4,7 @@ Layout:
   lessons.py        a lesson's run for the quiz and every game: questions, grading
                      one answer or Match Up pair, completion          (learner_api)
   map_test.py       placement test — map/question, skip-map-test        (learner_api)
+  skills_check.py   the skills check — step, tutor-text                  (learner_api)
   garden.py         persistent Garden Grow state + cosmetic item equip  (learner_api)
   matching.py       teacher-triggered Hungarian matching run
   announcements.py  feature announcement popup dismissal
@@ -29,7 +30,12 @@ learner_api = Blueprint("learner", __name__)
 limiter.limit("60 per minute")(learner_api)
 
 #: The placement test's own calls: open once the survey is done, before the test is.
-PLACEMENT_ENDPOINTS = {"api.learner.api_map_question", "api.learner.skip_map_test"}
+PLACEMENT_ENDPOINTS = {
+    "api.learner.api_map_question",
+    "api.learner.skip_map_test",
+    "api.learner.skills_check_step",
+    "api.learner.skills_check_tutor_text",
+}
 
 
 @learner_api.before_request
@@ -56,6 +62,7 @@ from routes.api import (  # noqa: F401
     lessons,
     map_test,
     matching,
+    skills_check,
 )
 
 api_bp.register_blueprint(learner_api)

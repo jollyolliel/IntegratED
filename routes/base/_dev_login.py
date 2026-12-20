@@ -10,7 +10,10 @@ check (Claude in Chrome) can switch role with one navigation instead of copying 
   &survey=0|1                       set completed_survey (learner, volunteer)
   &map_test=0|1|deferred            not taken / completed / "do it later" (learner); 0 and
                                     deferred also clear subject_levels
-  &skills_check=0|1                 clear the skills profile / write a complete sample one (learner)
+  &skills_check=0|part1|1           clear the skills profile / write one with Part 1 done only (Numbers
+                                    waiting) / write a complete sample one (learner)
+  &engine=legacy|skills_check       which placement test the learner takes (needs SKILLS_CHECK_MODE
+                                    other than off to have an effect)
 Applied to an existing user too, so `?type=learner&map_test=0` resets the oldest learner.
 
 404 outside development and to any non-loopback client, so a dev server bound to 0.0.0.0 on a shared
@@ -27,6 +30,7 @@ from sqlalchemy import select
 from extensions import db
 from helpers.auth_utils import dashboard_url, is_local_dev_request, sign_in
 from helpers.learning._skill_sample import sample_profile
+from helpers.learning._skills_check import PART2_QUEUE
 from helpers.utils import safe_local_path, utcnow_naive
 from models import Administrator, Learner, School, SchoolAdmin, Teacher, User, Volunteer
 from routes.base import base_bp
@@ -144,14 +148,30 @@ def _flag(name: str, allowed: tuple[str, ...]) -> str | None:
     return value
 
 
+def _sample(kind: str) -> dict[str, Any] | None:
+    """The sample skills profile for `&skills_check=`: none, Part 1 only, or complete."""
+    if kind == "0":
+        return None
+    profile = sample_profile(utcnow_naive())
+    if kind == "part1":
+        for skill_id in PART2_QUEUE:
+            profile["skills"][skill_id] = {"status": "not_assessed", "basis": "none", "confidence": None,
+                                           "reason": "part_not_taken"}
+        profile["administration"]["parts_done"] = ["words_letters"]
+    return cast("dict[str, Any]", profile)
+
+
 def _apply_state(user: User) -> None:
     """Set onboarding state from `survey` / `map_test` / `skills_check` params; absent params change nothing.
     `survey` applies to learners and volunteers, `map_test` to learners."""
     survey = _flag("survey", ("0", "1"))
     map_test = _flag("map_test", ("0", "1", "deferred"))
-    skills_check = _flag("skills_check", ("0", "1"))
+    skills_check = _flag("skills_check", ("0", "part1", "1"))
+    engine = _flag("engine", ("legacy", "skills_check"))
+    if engine is not None and isinstance(user, Learner):
+        user.placement_engine = engine
     if skills_check is not None and isinstance(user, Learner):
-        user.skill_profile = cast("dict[str, Any]", sample_profile(utcnow_naive())) if skills_check == "1" else None
+        user.skill_profile = _sample(skills_check)
     if survey is not None and isinstance(user, (Learner, Volunteer)):
         user.completed_survey = survey == "1"
     if map_test is not None and isinstance(user, Learner):

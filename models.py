@@ -140,6 +140,10 @@ class Learner(User):
     # actually finished.
     map_test_deferred: Mapped[bool] = db.Column(db.Boolean, default=False, nullable=False, server_default=db.false())
 
+    # Which placement engine this learner takes: None follows SKILLS_CHECK_MODE, "legacy" the classic
+    # map test, "skills_check" the diagnostic (helpers/learning/_placement_engine.py decides).
+    placement_engine: Mapped[str | None] = db.Column(db.String(16), nullable=True)
+
     # Empty dict = "not assessed yet" (no map test taken). Do NOT default to a
     # real level — that makes the unassessed state indistinguishable from a
     # learner genuinely placed at level 1.

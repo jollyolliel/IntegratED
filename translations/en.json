@@ -1141,7 +1141,11 @@
       "no_worksheets": "No worksheets have been assigned to this learner yet.",
       "col_status": "Status",
       "btn_print_outstanding": "Print all outstanding ({count})",
-      "worksheets_view_all": "View all {total}"
+      "worksheets_view_all": "View all {total}",
+      "engine_label": "Map test version",
+      "engine_legacy": "Classic map test",
+      "engine_skills_check": "Skills check (new)",
+      "engine_saved": "Saved."
     },
     "volunteer_detail": {
       "volunteer_from": "Volunteer from {school}",

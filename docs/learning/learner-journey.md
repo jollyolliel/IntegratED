@@ -59,8 +59,39 @@ profile if there is one, otherwise, for a learner placed by the old test, a
 coarse low-confidence profile computed on the spot from their `English` level
 (`coarse_profile_from_level`, never writing anything back). Staff see it as
 the skills profile card on the teacher's learner page and the volunteer's
-partner page. Nothing writes a profile yet except the dev login
-(`&skills_check=1`). ADR 0018.
+partner page. ADR 0018.
+
+### The two placement engines
+
+`placement_engine_for(learner)` (`helpers/learning/_placement_engine.py`) picks
+the test. `SKILLS_CHECK_MODE` is the switch: `off` is a kill switch that serves
+the classic test to everyone; `opt_in` serves the skills check only to learners
+a teacher switched (`Learner.placement_engine`, the toggle on the teacher's
+learner page, allowed only before the learner has taken the test or while it is
+deferred); `on` makes it the default. In production a skills check that is
+wanted but has under 90% of its audio in the bucket falls back to the classic
+test (`skills_check_audio_unready`).
+
+The skills check is `POST /api/skills-check/step` (`routes/api/skills_check.py`),
+a state machine kept server-side in a `LearningSession(session_type="skills_check")`
+(`helpers/learning/_skills_check.py` routes, `_skills_check_test.py` stores).
+Intake (helper present, languages, scripts read, name writing, schooling,
+English, keyboard) builds Part 1's queue, then skills run in a fixed order with
+run conditions, so failing the reading ladder never removes the oral or
+numbers skills. Blocks stop as soon as the outcome is decided; letter and
+sight-word sets continue while accuracy holds; helper-marked skills settle
+`not_assessed` when no helper is there. Part 1 is capped at 45 scored items and
+Part 2 at 30; what is left settles `not_reached`. A reload re-serves the same
+pending item, a double submit is ignored, and a session untouched for 21 days
+restarts only its in-progress skill.
+
+Finishing Part 1 writes the partial profile (Part 2 skills `part_not_taken`),
+projects `subject_levels["English"]` with `project_level`, and opens the gate;
+the session stays so Part 2 can follow. Finishing Part 2 merges into the
+profile and deletes the session (ADR 0002). "Later" defers as in ADR 0004 and
+keeps both the session and an earlier placement. Not built yet: the learner
+page (`/learner/map` still serves the classic page for everyone), the 12 and 8
+minute time budgets, and the optional spoken-letters grid.
 
 ## Where to start, where they are
 

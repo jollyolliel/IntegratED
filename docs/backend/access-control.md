@@ -138,8 +138,10 @@ development server from localhost.
 `&survey=0|1` and `&map_test=0|1|deferred` set the learner's (survey: also
 volunteer's) onboarding state before sign-in, on an existing user too — use
 them to test first-run flows. `map_test=0|deferred` also clears placement
-levels. `&skills_check=1` writes a complete sample skills profile on a learner
-and `&skills_check=0` clears it.
+levels. `&skills_check=1` writes a complete sample skills profile on a learner,
+`&skills_check=part1` one with only Part 1 done (Numbers waiting) and
+`&skills_check=0` clears it. `&engine=legacy|skills_check` sets which placement
+test the learner takes (it only matters while `SKILLS_CHECK_MODE` is not `off`).
 
 `next` is the **full URL path, blueprint prefix included** — it is a plain
 redirect, not a route name. Role pages live under their role's prefix

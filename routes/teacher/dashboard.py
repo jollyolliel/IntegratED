@@ -14,6 +14,7 @@ from helpers.auth_utils import (
     regenerate_invite_code,
 )
 from helpers.current_user import current_teacher as current_user
+from helpers.i18n import get_current_lang, make_translator
 from helpers.learning import (
     build_teacher_pair_summaries,
     effective_profile,
@@ -22,6 +23,7 @@ from helpers.learning import (
     profile_source,
     skill_profile_card,
 )
+from helpers.learning._placement_engine import placement_engine_for
 from helpers.matching import (
     FACTORS,
     SPREAD_PENALTIES,
@@ -36,6 +38,7 @@ from helpers.teacher_ops import MAX_VOLUNTEER_CAPACITY
 from helpers.utils import day_bounds, utcnow_naive, wants_json
 from models import Attendance, Learner, Topic, Volunteer, WorksheetAssignment
 from routes.teacher import teacher_bp, worksheet_assignments
+from settings import get_settings
 
 # How long a finished worksheet still counts as "just done" on the learner page
 # — inside the window the card is green and counts days, outside it goes blue
@@ -258,6 +261,39 @@ def _match_score(learner: Learner, volunteer: Volunteer, scorer: Scorer) -> Matc
     return {"score": score, "band": match_band(score)}
 
 
+def _engine_control(learner: Learner) -> dict[str, object] | None:
+    """The learner-detail switch between the two placement tests; None while the skills check is off."""
+    if get_settings().skills_check_mode == "off":
+        return None
+    return {
+        "current": "skills_check" if placement_engine_for(learner) == "skills_check" else "legacy",
+        "editable": not learner.completed_map_test or bool(learner.map_test_deferred),
+    }
+
+
+@teacher_bp.route("/learners/<int:learner_id>/placement-engine", methods=["POST"])
+def teacher_set_placement_engine(learner_id):
+    """Switch a learner who has not taken the map test between the classic test and the skills check."""
+    teacher = current_user
+    engine = request.form.get("engine") or (request.get_json(silent=True) or {}).get("engine", "")
+    try:
+        teacher_ops.set_placement_engine(teacher, learner_id, engine)
+    except (LookupError, PermissionError):
+        abort(403)
+    except ValueError as exc:
+        if wants_json():
+            return jsonify(success=False, message=refusal_message(exc)), 400
+        flash(refusal_message(exc), "error")
+        return redirect(url_for("teacher.teacher_learner_detail", learner_id=learner_id))
+    capture_event(str(teacher.id), "placement_engine_changed",
+                  properties={"learner_id": learner_id, "engine": engine, "by_role": "teacher"})
+    saved = make_translator(get_current_lang())("teacher.learner_detail.engine_saved")
+    if wants_json():
+        return jsonify(success=True, message=saved)
+    flash(saved, "success")
+    return redirect(url_for("teacher.teacher_learner_detail", learner_id=learner_id))
+
+
 @teacher_bp.route("/learners/<int:learner_id>")
 def teacher_learner_detail(learner_id):
     """Everything about one learner, including the pair as one of its facts."""
@@ -333,6 +369,7 @@ def teacher_learner_detail(learner_id):
     return render_template(
         "@pages/teacher/learner_detail.jx",
         learner=learner,
+        engine_control=_engine_control(learner),
         skills_card=skill_profile_card(profile, now) if profile is not None else None,
         match_score=(
             _match_score(learner, learner.volunteer_match, Scorer.for_teacher(teacher.match_settings))

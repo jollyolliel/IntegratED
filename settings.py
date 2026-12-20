@@ -85,6 +85,16 @@ def _refuse_real_infrastructure(environ: Mapping[str, str]) -> None:
         raise SettingsError("APP_ENV=preview only runs as a `pr-<number>` or `main` service; K_SERVICE is neither.")
 
 
+SKILLS_CHECK_MODES = ("off", "opt_in", "on")
+
+
+def _skills_check_mode(environ: Mapping[str, str], preview: bool) -> str:
+    mode = _read(environ, "SKILLS_CHECK_MODE").lower() or ("opt_in" if preview else "off")
+    if mode not in SKILLS_CHECK_MODES:
+        raise SettingsError(f"SKILLS_CHECK_MODE must be one of {', '.join(SKILLS_CHECK_MODES)}, not {mode!r}.")
+    return mode
+
+
 def _require(environ: Mapping[str, str], name: str, why: str) -> str:
     value = _read(environ, name)
     if not value:
@@ -121,6 +131,9 @@ class Settings:
     preview_pr: str
     preview_links: str
     preview_data_dir: str
+    #: `off`: every learner takes the classic map test; `opt_in`: those a teacher switched take the
+    #: skills check; `on`: everyone does unless switched back (ADR 0018). Previews default to `opt_in`.
+    skills_check_mode: str = "off"
 
     @property
     def is_production(self) -> bool:
@@ -219,6 +232,7 @@ class Settings:
             preview_data_dir=(
                 _read(environ, "PREVIEW_DATA_DIR") or os.path.join(tempfile.gettempdir(), "integrated-preview")
             ),
+            skills_check_mode=_skills_check_mode(environ, preview),
         )
 
 

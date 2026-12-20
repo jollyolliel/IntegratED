@@ -84,6 +84,29 @@ def test_skills_check_0_clears_the_skills_profile(client, db_session):
     assert learner.skill_profile is None
 
 
+def test_skills_check_part1_writes_a_profile_with_numbers_waiting(client, db_session):
+    from helpers.learning._skill_profile import validate_profile
+
+    learner = make_learner(db_session, make_school(db_session))
+
+    client.get("/dev/login-as", query_string={"id": learner.id, "skills_check": "part1"})
+
+    db_session.refresh(learner)
+    validate_profile(learner.skill_profile)
+    assert learner.skill_profile["administration"]["parts_done"] == ["words_letters"]
+    assert learner.skill_profile["skills"]["num.quantity"]["reason"] == "part_not_taken"
+
+
+def test_engine_flag_sets_the_placement_engine_and_refuses_unknown_values(client, db_session):
+    learner = make_learner(db_session, make_school(db_session))
+
+    client.get("/dev/login-as", query_string={"id": learner.id, "engine": "skills_check"})
+    db_session.refresh(learner)
+    assert learner.placement_engine == "skills_check"
+
+    assert client.get("/dev/login-as", query_string={"id": learner.id, "engine": "x"}).status_code == 400
+
+
 @pytest.mark.parametrize(("value", "expected"), [("0", False), ("1", True)])
 def test_survey_state_can_be_set(client, db_session, value, expected):
     learner = make_learner(db_session, make_school(db_session))

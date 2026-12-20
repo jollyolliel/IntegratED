@@ -1149,7 +1149,11 @@
       "attendance_showing": "Showing {shown} of {total} sessions",
       "attendance_view_all": "عرض كافة الجلسات {total}",
       "btn_print_outstanding": "Print all outstanding ({count})",
-      "worksheets_view_all": "View all {total}"
+      "worksheets_view_all": "View all {total}",
+      "engine_label": "Map test version",
+      "engine_legacy": "Classic map test",
+      "engine_skills_check": "Skills check (new)",
+      "engine_saved": "Saved."
     },
     "pair_detail": {
       "title": "تفاصيل الزوج - متكامل",
