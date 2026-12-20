@@ -22,6 +22,7 @@ from helpers.learning._completion import (
     lock_learner,
     record_lesson_completion,
 )
+from helpers.learning._lesson_evidence import update_profile_from_lesson
 from models import Learner, LearningSession, Lesson, Question
 
 __all__ = [
@@ -237,6 +238,11 @@ def complete_lesson(learner: Learner, lesson: Lesson, payload: object) -> Comple
         grant_xp_boost=bool(kind.bonus and kind.bonus.grants_boost and bonus > 0 and correct > 0),
     )
     _record(learner, lesson, correct, total)
+    first = answer_log.first_tries(log)
+    update_profile_from_lesson(learner, [
+        (unit.question.skill, unit.question.target, first[unit.key])
+        for unit in units if unit.question.skill and unit.key in first
+    ])
     answer_log.clear(learner.id, lesson.id)
     db.session.commit()
 

@@ -139,6 +139,13 @@ questions per level (see below), and real lessons in place of `"…"`.
   skills) and `strand` (`oral`, `print`, `code` or `num`; defaults to the
   strand of its first skill). A topic with no tags is in no strand: never a
   start, never a skip. See "Tagging production topics" below.
+- A lesson question may carry `skill` (a registry id) and, for a letter or
+  sight word, `target` (one of that skill's targets). Finishing the lesson
+  folds each tagged question's first-try result into the learner's stored
+  profile (`helpers/learning/_lesson_evidence.py`): a letter becomes `likely`
+  after one right answer and `known` after right answers on two different
+  days, and drops back after two later misses; a skill becomes `secure` after
+  two days at 80% or more over five answers. Untagged questions change nothing.
 
 #### Tagging production topics
 

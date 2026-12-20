@@ -162,6 +162,11 @@ class Question(db.Model):
 
     answer: Mapped[str | None] = db.Column(db.String(300), nullable=True)
 
+    # What the question exercises, in the skills registry's terms: a skill id and, for a letter or a
+    # sight word, its target. Finishing a lesson reads them to update the skills profile.
+    skill: Mapped[str | None] = db.Column(db.String(60), nullable=True)
+    target: Mapped[str | None] = db.Column(db.String(40), nullable=True)
+
     # Context/reference material
     context_group_id: Mapped[str | None] = db.Column(db.String(100), nullable=True)
     context_text: Mapped[str | None] = db.Column(db.Text, nullable=True)

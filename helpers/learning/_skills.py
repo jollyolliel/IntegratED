@@ -35,7 +35,7 @@ __all__ = [
 #: `YYYY.N`. Adding a skill bumps N: older profiles simply lack it and read as `not_assessed`.
 TAXONOMY_VERSION = "2027.1"
 #: Changing the JSON shape of a profile bumps this, with an upgrader from every older version.
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 #: Old skill ID → new skill ID, applied by `upgrade_profile` when a skill is renamed or split.
 TAXONOMY_RENAMES: dict[str, str] = {}
 

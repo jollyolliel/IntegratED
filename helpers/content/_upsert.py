@@ -151,6 +151,8 @@ def _upsert_lesson_question(db: SQLAlchemy, q_data: dict[str, Any], context: dic
             "word_type": q_data.get("word_type"),
             "max_attempts": q_data.get("max_attempts"),
             "match_pairs": q_data.get("match_pairs"),
+            "skill": q_data.get("skill"),
+            "target": q_data.get("target"),
         },
         counts,
     )

@@ -38,7 +38,7 @@ def _skill(status, *, basis="tested", reason="pass", confidence="high", **extra)
 
 def _profile(skills, **overrides):
     profile = {
-        "schema_version": 1,
+        "schema_version": 2,
         "taxonomy_version": "2027.1",
         "language": "en",
         "updated_at": "2027-02-03T10:14:00Z",
@@ -218,7 +218,7 @@ def test_validate_profile_reports_every_problem_at_once():
 
 def test_validate_profile_rejects_wrong_schema_version_and_domain():
     with pytest.raises(InvalidProfile, match="schema_version"):
-        validate_profile(_profile({}, schema_version=2))
+        validate_profile(_profile({}, schema_version=3))
     with pytest.raises(InvalidProfile, match="domain"):
         validate_profile(_profile({}, domains={"weather": {"asked": 1, "correct": 1}}))
 

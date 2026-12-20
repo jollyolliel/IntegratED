@@ -12,7 +12,7 @@ import copy
 import logging
 import re
 from collections.abc import Callable
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Any, Literal, TypedDict
 
 from helpers.learning._course_placement import assessed_level
@@ -95,6 +95,10 @@ class SkillEntry(TypedDict, total=False):
     dont_know: int
     assessed_at: str | None
     items: dict[str, str]
+    # Schema v2: the days a letter or word was first-try right (`ok`) or wrong (`miss`) in a lesson,
+    # and per day how many of this skill's lesson questions were right and asked: [right, asked].
+    days: dict[str, dict[str, list[str]]]
+    lesson_days: dict[str, list[int]]
     attempts: list[dict[str, str]]
 
 
@@ -123,6 +127,10 @@ class Administration(TypedDict, total=False):
     started_at: str | None
     completed_at: str | None
     engine_version: str
+    # Schema v2: when the last light re-check finished, and the ids of the skills-check items the
+    # learner has seen, so a re-check serves new ones.
+    rechecked_at: str | None
+    seen_item_ids: list[int]
 
 
 class LegacyInfo(TypedDict, total=False):
@@ -218,6 +226,7 @@ def _check_skill(skill_id: str, entry: Any, problems: list[str]) -> None:
             problems.append(f"{skill_id}: items key {key!r} is not a target of the skill")
         if state not in _ITEM_STATES:
             problems.append(f"{skill_id}: items state {state!r} is not one of {', '.join(_ITEM_STATES)}")
+    _check_evidence_days(skill_id, skill, entry, problems)
     attempts = entry.get("attempts")
     if attempts is not None:
         if not skill_id.startswith("en.spelling."):
@@ -227,6 +236,28 @@ def _check_skill(skill_id: str, entry: Any, problems: list[str]) -> None:
             for a in attempts
         ):
             problems.append(f"{skill_id}: attempts holds at most 10 target/given pairs of 12 characters")
+
+
+def _is_day(value: Any) -> bool:
+    try:
+        date.fromisoformat(str(value))
+    except ValueError:
+        return False
+    return isinstance(value, str)
+
+
+def _check_evidence_days(skill_id: str, skill: SkillDef, entry: dict[str, Any], problems: list[str]) -> None:
+    """The schema v2 day stamps of one skill entry."""
+    for target, record in (entry.get("days") or {}).items():
+        if skill.targets is None or target not in skill.targets:
+            problems.append(f"{skill_id}: days key {target!r} is not a target of the skill")
+        if not (isinstance(record, dict) and set(record) <= {"ok", "miss"}
+                and all(isinstance(v, list) and all(_is_day(d) for d in v) for v in record.values())):
+            problems.append(f"{skill_id}: days for {target!r} must hold lists of dates under ok and miss")
+    for day, counts in (entry.get("lesson_days") or {}).items():
+        if not (_is_day(day) and isinstance(counts, list) and len(counts) == 2
+                and all(_non_negative_int(n) for n in counts) and counts[0] <= counts[1]):
+            problems.append(f"{skill_id}: lesson_days {day!r} must map a date to [right, asked]")
 
 
 def _check_context(profile: dict[str, Any], problems: list[str]) -> None:
@@ -250,6 +281,12 @@ def _check_context(profile: dict[str, Any], problems: list[str]) -> None:
             problems.append("administration parts_done holds an unknown part")
         if "item_count" in administration and not _non_negative_int(administration["item_count"]):
             problems.append("administration item_count must be a non-negative integer")
+        seen = administration.get("seen_item_ids", [])
+        if not (isinstance(seen, list) and all(_non_negative_int(n) for n in seen)):
+            problems.append("administration seen_item_ids must be a list of item ids")
+        rechecked = administration.get("rechecked_at")
+        if rechecked is not None and _parse_time(rechecked) is None:
+            problems.append("administration rechecked_at must be a date-time")
     updated_at = profile.get("updated_at")
     if updated_at is None and administration.get("mode") == "legacy":
         pass
@@ -286,7 +323,7 @@ def _check_context(profile: dict[str, Any], problems: list[str]) -> None:
 
 
 def validate_profile(profile: Any) -> None:
-    """Raise `InvalidProfile`, listing every broken rule, unless `profile` follows schema v1.
+    """Raise `InvalidProfile`, listing every broken rule, unless `profile` follows the current schema.
 
     Use it before a profile is written. Readers do not call it: an old profile has to keep rendering,
     so `upgrade_profile` drops what it no longer knows instead of raising.
@@ -309,8 +346,17 @@ def validate_profile(profile: Any) -> None:
 
 # --- upgrading on read --------------------------------------------------------------------------
 
-#: Schema upgraders keyed by the version they upgrade *from*. There is only v1 so far.
-_UPGRADERS: dict[int, Callable[[Profile], Profile]] = {}
+def _v1_to_v2(profile: Profile) -> Profile:
+    """v2 adds per-letter day stamps: every skill that keeps item-level detail starts with none."""
+    for entry in profile.get("skills", {}).values():
+        if entry.get("items") is not None:
+            entry.setdefault("days", {})
+    profile["schema_version"] = 2
+    return profile
+
+
+#: Schema upgraders keyed by the version they upgrade *from*.
+_UPGRADERS: dict[int, Callable[[Profile], Profile]] = {1: _v1_to_v2}
 
 
 def upgrade_profile(profile: Profile) -> Profile:

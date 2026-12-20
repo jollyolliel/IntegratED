@@ -25,6 +25,7 @@ __all__ = [
     "clear",
     "correct_units",
     "find",
+    "first_tries",
     "first_try_correct",
     "log_answer",
     "pair_unit",
@@ -68,6 +69,14 @@ def first_try_correct(log: LearningSession | None, units: set[str]) -> int:
     for entry in _entries(log):
         first.setdefault(entry["unit"], bool(entry.get("is_correct")))
     return sum(1 for unit, right in first.items() if right and unit in units)
+
+
+def first_tries(log: LearningSession | None) -> dict[str, bool]:
+    """Each logged unit's first try: right or not."""
+    first: dict[str, bool] = {}
+    for entry in _entries(log):
+        first.setdefault(entry["unit"], bool(entry.get("is_correct")))
+    return first
 
 
 def wrong_tries(log: LearningSession | None, unit: str) -> int:

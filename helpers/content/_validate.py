@@ -46,6 +46,26 @@ def _missing(entry: dict[str, Any], keys: Iterable[str]) -> list[str]:
     return [key for key in keys if key not in entry]
 
 
+def _check_question_tags(q: dict[str, Any], path: str, problems: list[str]) -> None:
+    """The optional `skill` and `target` of a question: a skill id of the registry and, for a letter
+    or sight word, one of that skill's targets."""
+    skill, target = q.get("skill"), q.get("target")
+    if skill is not None and not isinstance(skill, str):
+        problems.append(f"{path}: 'skill' must be a skill id")
+        return
+    if target is not None and not isinstance(target, str):
+        problems.append(f"{path}: 'target' must be a string")
+        return
+    if skill is None:
+        if target is not None:
+            problems.append(f"{path}: 'target' needs 'skill'")
+        return
+    if skill not in SKILLS:
+        problems.append(f"{path}: unknown skill '{skill}'")
+    elif target is not None and target not in (SKILLS[skill].targets or ()):
+        problems.append(f"{path}: target '{target}' is not one of the targets of {skill}")
+
+
 def _check_question(q: Any, path: str, problems: list[str], *, in_group: bool = False) -> list[dict[str, Any]]:
     """Validate one lesson question (or a text_group of them).
 
@@ -55,6 +75,7 @@ def _check_question(q: Any, path: str, problems: list[str], *, in_group: bool = 
     if not isinstance(q, dict):
         problems.append(f"{path}: must be an object")
         return []
+    _check_question_tags(q, path, problems)
     ct = q.get("content_type")
     if ct == "text_group":
         if in_group:

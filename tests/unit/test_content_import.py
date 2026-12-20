@@ -620,3 +620,64 @@ def test_topic_skills_refresh_on_reimport(db_session, content_file):
     db_session.expire_all()
     topic = _first_topic(db_session)
     assert (topic.skills, topic.targets, topic.strand) == (None, None, None)
+
+
+# ── question skill tags (M6) ─────────────────────────────────────────────────
+
+
+def _tagged_question(**tags):
+    data = _curriculum()
+    data[1]["topics"][0]["lessons"][0]["questions"][0].update(tags)
+    return data
+
+
+def _first_question(db_session):
+    from models import Question
+
+    return db_session.scalar(select(Question).filter_by(question_text="Sounds lesson q1"))
+
+
+def test_question_skill_and_target_import(db_session, content_file):
+    from helpers.content import import_questions
+
+    content_file(_tagged_question(skill="en.code.letter_sounds", target="s"))
+    import_questions(db, content_file.path)
+
+    question = _first_question(db_session)
+    assert (question.skill, question.target) == ("en.code.letter_sounds", "s")
+
+
+@pytest.mark.parametrize(
+    "tags, expected",
+    [
+        ({"skill": "en.code.telepathy"}, "unknown skill 'en.code.telepathy'"),
+        ({"skill": "en.code.letter_sounds", "target": "banana"}, "target 'banana' is not one of the targets of en.code.letter_sounds"),
+        ({"target": "s"}, "'target' needs 'skill'"),
+        ({"skill": 3}, "'skill' must be a skill id"),
+    ],
+)
+def test_question_tags_with_the_wrong_shape_are_refused(db_session, content_file, tags, expected):
+    from helpers.content import ContentError, import_questions
+
+    content_file(_tagged_question(**tags))
+
+    with pytest.raises(ContentError) as raised:
+        import_questions(db, content_file.path)
+
+    assert expected in str(raised.value)
+
+
+def test_question_tags_refresh_on_reimport(db_session, content_file):
+    from helpers.content import import_questions
+
+    content_file(_tagged_question(skill="en.code.letter_sounds", target="s"))
+    import_questions(db, content_file.path)
+    content_file(_tagged_question(skill="en.code.sight_words", target="the"))
+    import_questions(db, content_file.path)
+    db_session.expire_all()
+    assert (_first_question(db_session).skill, _first_question(db_session).target) == ("en.code.sight_words", "the")
+
+    content_file(_curriculum())
+    import_questions(db, content_file.path)
+    db_session.expire_all()
+    assert (_first_question(db_session).skill, _first_question(db_session).target) == (None, None)
