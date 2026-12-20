@@ -90,6 +90,24 @@ gate, not proof it was taken — so a separate deferred flag is what
 distinguishes a genuine completion from a skip. "Assessed" means completed
 **and not** deferred; completion alone doesn't mean the test was taken.
 
+**Skill**:
+One thing a Learner can or can't yet do, such as "letter sounds" or "money and prices". Defined in code with a stable ID (`en.code.letter_sounds`), never in content. Has a status (not yet, emerging, secure, not checked) and a confidence, not a level.
+
+**Strand**:
+A group of skills measured and taught together: Oral English, Print and letters, Reading, Numbers. A learner can be far ahead in one strand and at the start of another.
+
+**Skills profile**:
+A Learner's status in every Skill, with item-level detail for letters, sight words and survival words, stored in `Learner.skill_profile`. Replaces one placement level as the real result of placement. A Learner placed by the old map test has no stored profile and gets a coarse one computed on read.
+
+**Skills check**:
+The diagnostic that produces a Skills profile, taken with a helper beside the learner in two parts, "Words and letters" and "Numbers". Replaces the Placement Test.
+
+**Tutor-marked item**:
+A Skills check item the helper marks (said it, not yet, not sure) because the app can't hear it, such as speaking or saying a letter's sound. Evidence from it never alone raises a reading skill above emerging.
+
+**Legacy projection**:
+The fixed rule that turns a Skills profile into one placement level, written to `subject_levels` so course banding and older readers keep working.
+
 ### Minigames
 
 **Grain**:

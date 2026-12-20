@@ -13,7 +13,10 @@ from flask import abort, request, session
 
 from helpers.clay_primitives import COMPONENTS
 from helpers.i18n import NATIVE_LANGS
+from helpers.learning import skill_profile_card
+from helpers.learning._skill_sample import sample_profile
 from helpers.render import render_template
+from helpers.utils import utcnow_naive
 from routes.base import base_bp
 from settings import get_settings
 
@@ -31,6 +34,7 @@ def _dev_only() -> None:
 
 def _demo() -> SimpleNamespace:
     """Sample data for the components that render records."""
+    now = utcnow_naive()
     maths = SimpleNamespace(id=1, title="Fractions 1", subject="Maths", topic="Fractions", file_type="pdf")
     english = SimpleNamespace(id=2, title="Everyday words", subject="English", topic=None, file_type="md")
     pair = SimpleNamespace(
@@ -48,6 +52,7 @@ def _demo() -> SimpleNamespace:
             "cta_label": "Open the library", "cta_url": "#", "secondary_label": "Later",
         }),
         meta=[{"label": "Subject", "value": "Maths"}, {"label": "Topic", "value": "Fractions"}],
+        skills_card=skill_profile_card(sample_profile(now), now),
         markdown="<h2>Halves and quarters</h2><p>Colour <strong>half</strong> of each shape.</p>",
     )
 

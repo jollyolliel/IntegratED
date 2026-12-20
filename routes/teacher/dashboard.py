@@ -16,8 +16,11 @@ from helpers.auth_utils import (
 from helpers.current_user import current_teacher as current_user
 from helpers.learning import (
     build_teacher_pair_summaries,
+    effective_profile,
     get_learner_progress_position,
     get_recommended_worksheets,
+    profile_source,
+    skill_profile_card,
 )
 from helpers.matching import (
     FACTORS,
@@ -313,9 +316,24 @@ def teacher_learner_detail(learner_id):
         reverse=True,
     )
 
+    now = utcnow_naive()
+    profile = effective_profile(learner)
+    if profile is not None:
+        capture_event(
+            str(teacher.id),
+            "skills_profile_viewed",
+            properties={
+                "viewer_role": "teacher",
+                "learner_id": learner.id,
+                "source": "teacher_detail",
+                "profile_source": profile_source(profile),
+            },
+        )
+
     return render_template(
         "@pages/teacher/learner_detail.jx",
         learner=learner,
+        skills_card=skill_profile_card(profile, now) if profile is not None else None,
         match_score=(
             _match_score(learner, learner.volunteer_match, Scorer.for_teacher(teacher.match_settings))
             if learner.is_matched and learner.volunteer_match
@@ -333,7 +351,7 @@ def teacher_learner_detail(learner_id):
         assignment_total=assignment_total,
         outstanding_ids=outstanding_ids,
         max_print_batch=worksheet_assignments.MAX_PRINT_BATCH,
-        now=utcnow_naive(),
+        now=now,
         recent_completion_days=RECENT_COMPLETION_DAYS,
     )
 

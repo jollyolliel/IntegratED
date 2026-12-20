@@ -145,6 +145,12 @@ class Learner(User):
     # learner genuinely placed at level 1.
     subject_levels: Mapped[dict[str, Any]] = db.Column(db.JSON, default=dict, nullable=False)
 
+    # The skills profile (helpers/learning/_skill_profile.py): a status per skill with item-level
+    # detail. None = no profile; do NOT default to an empty one, for the same reason as
+    # subject_levels. A learner placed by the old map test has None here and gets a coarse profile
+    # computed on read (`effective_profile`), so nothing is backfilled.
+    skill_profile: Mapped[dict[str, Any] | None] = db.Column(db.JSON, nullable=True)
+
     school_id: Mapped[int | None] = db.Column(db.Integer, db.ForeignKey("schools.id"), nullable=True, index=True)
     school: Mapped[School | None] = relationship("School", back_populates="learners")
 

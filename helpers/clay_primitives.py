@@ -244,6 +244,7 @@ COMPONENTS: dict[str, Spec] = {
         file="templates/components/match_score_chip.jx",
         props={"band": Prop(("strong", "good", "fair", "weak"), None)},
     ),
+    "SkillProfileCard": Spec(file="templates/components/skill_profile_card.jx"),
     "TopicCard": Spec(
         file="templates/components/topic_card.jx",
         props={"state": Prop(("empty", "in_progress", "completed", "recommended"), "empty", looks={

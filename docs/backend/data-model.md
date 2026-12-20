@@ -21,7 +21,10 @@ and behaviour are on its own class docstring in `models.py` /
 - **Learner progress lives in JSON columns** on `Learner`:
   `completed_lesson_ids` (the single source of what's finished),
   `completed_topic_ids`, `subject_levels` (placement results — `{}` means
-  *not assessed*, never default it to a level), `garden_state`,
+  *not assessed*, never default it to a level), `skill_profile` (a status per
+  skill; `None` means *no profile*, never default it to an empty one — a
+  learner placed by the old map test has `None` and gets a coarse profile
+  computed on read by `effective_profile`), `garden_state`,
   `equipped_items`, `survey_data`. They are not mutation-tracked: build a new
   value and assign it; editing in place is silently not saved.
 - **Reading a relationship in a loop is a query per row** — a round trip each

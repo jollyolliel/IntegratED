@@ -14,6 +14,10 @@ Layout:
   _snapshot.py    pair/progress snapshots, recommended course + start, worksheets
   _course_placement.py  placement bands: the course and starting topic a level points at
   _validators.py  grade — a validator per quiz content type, dispatched on it
+  _skills.py      the skill registry: strands, skills, letter and sight-word sets, intake lists
+  _skill_profile.py  the skills profile: validation, legacy projection, coarse profile, confidence, merge
+  _skill_profile_view.py  the profile as the staff card shows it
+  _skill_sample.py  a complete sample profile for the dev login and previews
 
 The placement-test staircase algorithm is documented on `apply_map_answer`.
 Matching algorithm (Hungarian, capacity): `docs/features/matching.md`.
@@ -54,6 +58,8 @@ from helpers.learning._run import (  # noqa: F401
     hint,
     lesson_run,
 )
+from helpers.learning._skill_profile import effective_profile  # noqa: F401
+from helpers.learning._skill_profile_view import profile_source, skill_profile_card  # noqa: F401
 from helpers.learning._snapshot import (  # noqa: F401
     build_teacher_pair_summaries,
     get_current_topic_progress,

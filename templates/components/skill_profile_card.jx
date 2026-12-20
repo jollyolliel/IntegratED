@@ -1,0 +1,156 @@
+{#- The staff view of a learner's skills profile (helpers/learning/_skill_profile_view.py builds `card`):
+    strengths outside the path, a row of skills per strand, the letter grid, sight words, survival
+    words and what the intake recorded. Shape comes first, colour second: ○ not yet, ◐ emerging,
+    ● secure, – not checked, and a dashed outline when confidence is low. Letters, words and language
+    names are data and always render left-to-right. Read-only. Called as
+    <SkillProfileCard card={{ card }} />. -#}
+{#import "@components/base/card.jx" as Card #}
+{#def card #}
+{%- set tones = {
+  "secure": "border-green-200 bg-green-50 text-green-700",
+  "emerging": "border-amber-200 bg-amber-50 text-amber-700",
+  "not_yet": "border-sky-200 bg-white text-sky-800",
+  "not_assessed": "border-gray-200 bg-gray-50 text-ink-faint",
+} -%}
+{%- set cell_tones = {
+  "known": "bg-green-500 border-green-500 text-white",
+  "likely": "bg-green-100 border-green-500 border-dashed text-green-700",
+  "not_yet": "bg-white border-red-300 text-red-500",
+  "untested": "bg-gray-100 border-gray-200 text-ink-faint",
+} -%}
+<Card tag="section" attrs={{ attrs }}>
+  <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-3">
+    <h3 class="display-font font-bold text-base text-sky-900">{{ t('teacher.skills_profile.title') }}</h3>
+    <p class="text-xs text-ink-faint">
+      {%- if card.checked_at %}{{ t('teacher.skills_profile.checked_on', date=card.checked_at.strftime('%d %b %Y')) }}{% endif %}
+      {%- if card.mode_key %}{% if card.checked_at %} · {% endif %}{{ t(card.mode_key) }}{% endif %}
+    </p>
+  </div>
+
+  {%- if card.legacy %}
+  <p class="mb-4 rounded-xl border-2 border-dashed border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-700">{{ t('teacher.skills_profile.legacy_banner') }}</p>
+  {%- endif %}
+
+  {%- if card.strengths %}
+  <div class="mb-4 rounded-xl border-2 border-green-200 bg-green-50 px-3 py-2">
+    <h4 class="text-xs font-bold uppercase tracking-wider text-green-700 mb-1">{{ t('teacher.skills_profile.strengths') }}</h4>
+    <ul class="space-y-0.5 text-sm text-ink-body">
+      {%- for s in card.strengths %}
+      <li>
+        {%- if s.kind == 'skills' -%}
+          {%- set names = [] -%}
+          {%- for key in s.skill_keys %}{% do names.append(t(key)) %}{% endfor -%}
+          {{ t('teacher.skills_profile.strength_skills', strand=t(s.strand_key), skills=names|join(', ')) }}
+        {%- elif s.kind == 'script' -%}
+          {{ t('teacher.skills_profile.strength_script', script=t(s.script_key)) }}
+        {%- else -%}
+          {{ t('teacher.skills_profile.strength_english_' ~ s.level) }}
+        {%- endif -%}
+      </li>
+      {%- endfor %}
+    </ul>
+  </div>
+  {%- endif %}
+
+  {%- for strand in card.strands %}
+  <div class="mt-4">
+    <h4 class="text-xs font-bold uppercase tracking-wider text-ink-muted mb-2">{{ t(strand.label_key) }}</h4>
+    <ul class="grid gap-2 sm:grid-cols-2">
+      {%- for row in strand.skills %}
+      <li class="flex items-start gap-2 rounded-xl border-2 px-3 py-2 text-sm {{ tones[row.status] }}{{ ' border-dashed' if row.unsure }}">
+        <span aria-hidden="true" class="text-base leading-5 shrink-0">{{ row.glyph }}</span>
+        <span class="min-w-0">
+          <span class="block font-semibold leading-5">{{ t(row.label_key) }}</span>
+          {%- if row.status == 'not_assessed' %}
+          <span class="block text-xs">{{ t('teacher.skills_profile.status_not_assessed') }}</span>
+          <span class="sr-only">{{ t('teacher.skills_profile.sr_skill_unchecked', skill=t(row.label_key)) }}</span>
+          {%- else %}
+          <span class="block text-xs">
+            {{ t('teacher.skills_profile.status_' ~ row.status) }}
+            {%- if row.confidence %} · {{ t('teacher.skills_profile.confidence_' ~ row.confidence) }}{% endif %}
+            {%- if row.asked %} · {{ t('teacher.skills_profile.evidence', correct=row.correct, asked=row.asked) }}{% endif %}
+          </span>
+          <span class="sr-only">{{ t('teacher.skills_profile.sr_skill', skill=t(row.label_key), status=t('teacher.skills_profile.status_' ~ row.status), confidence=t('teacher.skills_profile.confidence_' ~ row.confidence) if row.confidence else '') }}</span>
+          {%- endif %}
+        </span>
+      </li>
+      {%- endfor %}
+    </ul>
+  </div>
+  {%- endfor %}
+
+  {%- if card.letters %}
+  <div class="mt-5">
+    <h4 class="text-xs font-bold uppercase tracking-wider text-ink-muted mb-2">{{ t('teacher.skills_profile.letter_grid') }}</h4>
+    <ul dir="ltr" class="flex flex-wrap gap-1.5">
+      {%- for cell in card.letters %}
+      <li class="flex h-9 w-9 items-center justify-center rounded-full border-2 text-base font-bold {{ cell_tones[cell.state] }}">
+        <span aria-hidden="true">{{ cell.value }}</span>
+        <span class="sr-only">{{ t('teacher.skills_profile.sr_target', target=cell.value, state=t('teacher.skills_profile.letter_' ~ cell.state)) }}</span>
+      </li>
+      {%- endfor %}
+    </ul>
+    <ul class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-muted">
+      {%- for state in ['known', 'likely', 'not_yet', 'untested'] %}
+      <li class="flex items-center gap-1.5"><span aria-hidden="true" class="inline-block h-3.5 w-3.5 rounded-full border-2 {{ cell_tones[state] }}"></span>{{ t('teacher.skills_profile.letter_' ~ state) }}</li>
+      {%- endfor %}
+    </ul>
+  </div>
+  {%- endif %}
+
+  {%- if card.sight_words %}
+  <div class="mt-5">
+    <h4 class="text-xs font-bold uppercase tracking-wider text-ink-muted mb-2">{{ t('teacher.skills_profile.sight_words') }}</h4>
+    <ul dir="ltr" class="flex flex-wrap gap-1.5">
+      {%- for cell in card.sight_words %}
+      <li class="rounded-full border-2 px-2.5 py-0.5 text-sm font-semibold {{ cell_tones[cell.state] }}">
+        {{ cell.value }}<span class="sr-only"> {{ t('teacher.skills_profile.letter_' ~ cell.state) }}</span>
+      </li>
+      {%- endfor %}
+    </ul>
+  </div>
+  {%- endif %}
+
+  {%- if card.domains %}
+  <div class="mt-5">
+    <h4 class="text-xs font-bold uppercase tracking-wider text-ink-muted mb-2">{{ t('teacher.skills_profile.domains') }}</h4>
+    <ul class="space-y-1.5 text-sm">
+      {%- for domain in card.domains %}
+      <li>
+        <span class="font-semibold text-ink-body">{{ t(domain.label_key) }}</span>
+        {%- if domain.known %}<span dir="ltr" class="ms-2 text-green-700">{{ t('teacher.skills_profile.words_known') }}: {{ domain.known|join(', ') }}</span>{% endif %}
+        {%- if domain.not_yet %}<span dir="ltr" class="ms-2 text-ink-muted">{{ t('teacher.skills_profile.words_not_yet') }}: {{ domain.not_yet|join(', ') }}</span>{% endif %}
+      </li>
+      {%- endfor %}
+    </ul>
+  </div>
+  {%- endif %}
+
+  {%- if card.intake.any %}
+  <div class="mt-5">
+    <h4 class="text-xs font-bold uppercase tracking-wider text-ink-muted mb-2">{{ t('teacher.skills_profile.intake') }}</h4>
+    <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+      {%- if card.intake.languages %}
+      <dt class="text-ink-muted">{{ t('teacher.skills_profile.languages') }}</dt>
+      <dd class="text-ink-body">{% for language in card.intake.languages %}{% if not loop.first %}, {% endif %}<span dir="auto">{{ language.endonym if language.endonym else t('skills.intake.language_other') }}</span>{% endfor %}</dd>
+      {%- endif %}
+      {%- if card.intake.scripts or card.intake.no_script %}
+      <dt class="text-ink-muted">{{ t('teacher.skills_profile.scripts') }}</dt>
+      <dd class="text-ink-body">{% if card.intake.scripts %}{% for key in card.intake.scripts %}{% if not loop.first %}, {% endif %}{{ t(key) }}{% endfor %}{% else %}{{ t('skills.intake.script_none') }}{% endif %}</dd>
+      {%- endif %}
+      {%- if card.intake.schooling_key %}
+      <dt class="text-ink-muted">{{ t('teacher.skills_profile.schooling') }}</dt>
+      <dd class="text-ink-body">{{ t(card.intake.schooling_key) }}</dd>
+      {%- endif %}
+      {%- if card.intake.age %}
+      <dt class="text-ink-muted">{{ t('teacher.skills_profile.age') }}</dt>
+      <dd class="text-ink-body">{{ card.intake.age }}</dd>
+      {%- endif %}
+      {%- if card.intake.name_writing_key %}
+      <dt class="text-ink-muted">{{ t('teacher.skills_profile.name_writing') }}</dt>
+      <dd class="text-ink-body">{{ t(card.intake.name_writing_key) }}</dd>
+      {%- endif %}
+    </dl>
+  </div>
+  {%- endif %}
+</Card>

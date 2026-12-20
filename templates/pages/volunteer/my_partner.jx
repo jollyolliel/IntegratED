@@ -6,11 +6,12 @@
 {#import "@components/section_badge.jx" as SectionBadge #}
 {#import "@components/icon_box.jx" as IconBox #}
 {#import "@components/base/card.jx" as Card #}
+{#import "@components/skill_profile_card.jx" as SkillProfileCard #}
 {#import "@components/base/button.jx" as Button #}
 {#import "@components/base/icon.jx" as Icon #}
 {#import "@components/shell/main.jx" as Main #}
 {#def learner, partners, completed_topics=(), completed_lessons=(), subjects=(), completed_lesson_objs=(),
-    assigned_worksheets=(), assignment_total=0 #}
+    assigned_worksheets=(), assignment_total=0, skills_card=None #}
 {%- set head %}
   <style>
     .topic-row:hover { border-color: var(--color-sky-200); }
@@ -79,6 +80,10 @@
       </div>
 
       <div class="md:col-span-2 space-y-6">
+
+        {%- if skills_card %}
+        <SkillProfileCard card={{ skills_card }} />
+        {%- endif %}
 
         <Card>
           <div class="flex items-center gap-2 mb-5">

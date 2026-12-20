@@ -63,6 +63,27 @@ def test_map_test_state_can_be_set(client, db_session, query, completed, deferre
         assert learner.subject_levels == {}
 
 
+def test_skills_check_1_writes_a_sample_skills_profile(client, db_session):
+    learner = make_learner(db_session, make_school(db_session))
+
+    client.get("/dev/login-as", query_string={"id": learner.id, "skills_check": "1"})
+
+    db_session.refresh(learner)
+    profile = learner.skill_profile
+    assert profile is not None
+    assert profile["administration"]["source"] == "skills_check"
+
+
+def test_skills_check_0_clears_the_skills_profile(client, db_session):
+    learner = make_learner(db_session, make_school(db_session))
+    client.get("/dev/login-as", query_string={"id": learner.id, "skills_check": "1"})
+
+    client.get("/dev/login-as", query_string={"id": learner.id, "skills_check": "0"})
+
+    db_session.refresh(learner)
+    assert learner.skill_profile is None
+
+
 @pytest.mark.parametrize(("value", "expected"), [("0", False), ("1", True)])
 def test_survey_state_can_be_set(client, db_session, value, expected):
     learner = make_learner(db_session, make_school(db_session))

@@ -33,4 +33,4 @@ courses on it can't also be a course. One staircase over the whole range
 needs more placement questions per level than a short per-course test did;
 the content doc sets the numbers.
 
-Status: accepted.
+Status: accepted. Partly superseded by ADR 0018 (measurement); bands unchanged.

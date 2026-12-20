@@ -4,6 +4,7 @@
 {#import "@components/shell/page.jx" as Page #}
 {#import "@components/back_link.jx" as BackLink #}
 {#import "@components/match_score_chip.jx" as MatchScoreChip #}
+{#import "@components/skill_profile_card.jx" as SkillProfileCard #}
 {#import "@components/base/card.jx" as Card #}
 {#import "@components/base/input.jx" as Input #}
 {#import "@components/base/table.jx" as Table #}
@@ -11,7 +12,7 @@
 {#import "@components/base/icon.jx" as Icon #}
 {#import "@components/shell/main.jx" as Main #}
 {#def learner, match_score, attendance, attendance_total, completed_topics, position, worksheets,
-    outstanding_assignments, completed_assignments, assignment_total, now, recent_completion_days, outstanding_ids=(), max_print_batch=100 #}
+    outstanding_assignments, completed_assignments, assignment_total, now, recent_completion_days, outstanding_ids=(), max_print_batch=100, skills_card=None #}
 <Page title={{ "Learner Profile - " ~ (learner.name or learner.username) }} styles="admin">
   <Main>
     <div class="mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
@@ -81,6 +82,15 @@
           {%- endif %}
         </Card>
 
+        {%- if skills_card %}
+        <SkillProfileCard card={{ skills_card }} />
+        <Card>
+          <div class="flex justify-between items-center">
+            <span class="text-sm text-ink-muted font-medium">Total Hours Learned</span>
+            <span class="display-font text-xl font-extrabold text-accent">{{ "%.1f"|format(learner.hours_learned) }}</span>
+          </div>
+        </Card>
+        {%- else %}
         <Card>
           <h3 class="display-font font-bold text-base text-sky-900 mb-4">{{ t('teacher.learner_detail.section_academic_levels') }}</h3>
           <div class="space-y-3">
@@ -96,6 +106,7 @@
             </div>
           </div>
         </Card>
+        {%- endif %}
 
         <Card tone="green">
           <h3 class="display-font font-bold text-base text-sky-900 mb-4">Completed Topics</h3>

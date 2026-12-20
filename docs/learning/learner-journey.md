@@ -50,6 +50,18 @@ On completion the result is just `Learner.subject_levels` (`{scale: level}`)
 plus the two flags; the session is deleted and no detail is kept (ADR 0002).
 Deferring sets `subject_levels` to `{}` — empty means *not assessed*.
 
+## Skills profile
+
+`Learner.skill_profile` holds a status per skill (`helpers/learning/_skills.py`
+is the registry), with confidence and item-level detail. `None` means no
+profile. `effective_profile(learner)` is how everything reads it: the stored
+profile if there is one, otherwise, for a learner placed by the old test, a
+coarse low-confidence profile computed on the spot from their `English` level
+(`coarse_profile_from_level`, never writing anything back). Staff see it as
+the skills profile card on the teacher's learner page and the volunteer's
+partner page. Nothing writes a profile yet except the dev login
+(`&skills_check=1`). ADR 0018.
+
 ## Where to start, where they are
 
 - `get_recommended_start(learner)` turns an assessed level into a starting

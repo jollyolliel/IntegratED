@@ -10,6 +10,7 @@ check (Claude in Chrome) can switch role with one navigation instead of copying 
   &survey=0|1                       set completed_survey (learner, volunteer)
   &map_test=0|1|deferred            not taken / completed / "do it later" (learner); 0 and
                                     deferred also clear subject_levels
+  &skills_check=0|1                 clear the skills profile / write a complete sample one (learner)
 Applied to an existing user too, so `?type=learner&map_test=0` resets the oldest learner.
 
 404 outside development and to any non-loopback client, so a dev server bound to 0.0.0.0 on a shared
@@ -18,13 +19,15 @@ network does not hand out logins. No PostHog events and no translation keys: it 
 from __future__ import annotations
 
 import secrets
+from typing import Any, cast
 
 from flask import abort, jsonify, redirect, request
 from sqlalchemy import select
 
 from extensions import db
 from helpers.auth_utils import dashboard_url, is_local_dev_request, sign_in
-from helpers.utils import safe_local_path
+from helpers.learning._skill_sample import sample_profile
+from helpers.utils import safe_local_path, utcnow_naive
 from models import Administrator, Learner, School, SchoolAdmin, Teacher, User, Volunteer
 from routes.base import base_bp
 
@@ -142,10 +145,13 @@ def _flag(name: str, allowed: tuple[str, ...]) -> str | None:
 
 
 def _apply_state(user: User) -> None:
-    """Set onboarding state from `survey` / `map_test` params; absent params change nothing.
+    """Set onboarding state from `survey` / `map_test` / `skills_check` params; absent params change nothing.
     `survey` applies to learners and volunteers, `map_test` to learners."""
     survey = _flag("survey", ("0", "1"))
     map_test = _flag("map_test", ("0", "1", "deferred"))
+    skills_check = _flag("skills_check", ("0", "1"))
+    if skills_check is not None and isinstance(user, Learner):
+        user.skill_profile = cast("dict[str, Any]", sample_profile(utcnow_naive())) if skills_check == "1" else None
     if survey is not None and isinstance(user, (Learner, Volunteer)):
         user.completed_survey = survey == "1"
     if map_test is not None and isinstance(user, Learner):

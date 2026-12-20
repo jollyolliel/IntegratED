@@ -13,9 +13,14 @@ from helpers.announcements import get_pending_announcement
 from helpers.auth_utils import match_required
 from helpers.current_user import current_volunteer as current_user
 from helpers.documents import render_worksheet_html
-from helpers.learning import get_pair_learning_snapshot
+from helpers.learning import (
+    effective_profile,
+    get_pair_learning_snapshot,
+    profile_source,
+    skill_profile_card,
+)
 from helpers.render import render_template
-from helpers.utils import wants_fragment
+from helpers.utils import utcnow_naive, wants_fragment
 from helpers.worksheet_library import (
     library_batch,
     library_fragment,
@@ -118,7 +123,20 @@ def volunteer_my_partner():
         "assigned_worksheets": assigned_worksheets,
         "assignment_total": assignment_total,
     }
-    
+    profile = effective_profile(learner)
+    context["skills_card"] = skill_profile_card(profile, utcnow_naive()) if profile is not None else None
+    if profile is not None:
+        capture_event(
+            str(current_user.id),
+            "skills_profile_viewed",
+            properties={
+                "viewer_role": "volunteer",
+                "learner_id": learner.id,
+                "source": "volunteer_partner",
+                "profile_source": profile_source(profile),
+            },
+        )
+
     return render_template("@pages/volunteer/my_partner.jx", **context)
 
 @volunteer_bp.route("/profile")

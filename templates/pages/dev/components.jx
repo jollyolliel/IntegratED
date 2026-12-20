@@ -32,6 +32,7 @@
 {#import "@components/file_type_badge.jx" as FileTypeBadge #}
 {#import "@components/section_title.jx" as SectionTitle #}
 {#import "@components/match_score_chip.jx" as MatchScoreChip #}
+{#import "@components/skill_profile_card.jx" as SkillProfileCard #}
 {#import "@components/form_heading.jx" as FormHeading #}
 {#import "@components/language_row.jx" as LanguageRow #}
 {#import "@components/step_indicator.jx" as StepIndicator #}
@@ -104,7 +105,7 @@
     ["Type", "Icon", "Button", "Card", "Badge", "Input", "Textarea", "Choice", "Field", "Table", "ProgressBar"]),
   ("composed", "Composed", "templates/components/ — bases plus a class or two, or a few bases together.",
     ["IconBox", "StatTile", "QuickAction", "EmptyState", "PageHeader", "SectionTitle", "SectionBadge", "CountPill",
-     "StatusPill", "FileTypeBadge", "MatchScoreChip", "GoogleButton", "LangButton", "AudioButton", "FormHeading",
+     "StatusPill", "FileTypeBadge", "MatchScoreChip", "SkillProfileCard", "GoogleButton", "LangButton", "AudioButton", "FormHeading",
      "LanguageRow", "StepIndicator", "JourneyScene", "JourneyLoader", "BackLink", "Pagination", "WorksheetCard", "TopicCard", "WorksheetViewer", "WorksheetProse",
      "WorksheetMeta", "McOptions", "LevelUpModal", "GameKit", "ReadAloud", "FeatureAnnouncement", "AssistantPanel"]),
   ("shell", "Shell", "templates/components/shell/ — whole pages and the header / footer chrome.",
@@ -425,6 +426,11 @@
               <MatchScoreChip match={{ {"score": 90 - loop.index0 * 20, "band": band} }} /><span class="{{ label }}">{{ band }}</span>
               {%- endfor %}
             </div>
+          </section>
+
+          <section id="SkillProfileCard" data-component="SkillProfileCard" class="scroll-mt-24 space-y-4">
+            <h3 class="{{ heading }}">SkillProfileCard <span class="{{ label }}">Card</span></h3>
+            <SkillProfileCard card={{ demo.skills_card }} />
           </section>
 
           <section id="GoogleButton" data-component="GoogleButton" class="scroll-mt-24 space-y-4">
