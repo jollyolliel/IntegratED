@@ -106,7 +106,7 @@ t('lang.sw'))] %} {% endif %}
       </a>
 
       <!-- Desktop Navigation -->
-      <div class="hidden md:flex items-center gap-3">
+      <div class="hidden md:flex items-center gap-3 nav-desktop">
         {% if nav_links is none %}
         <p class="text-sm text-gray-500">{{ t('nav.error_signin') }}</p>
         {% else %}
@@ -263,7 +263,7 @@ t('lang.sw'))] %} {% endif %}
       </div>
 
       <!-- Mobile Menu Button -->
-      <div class="flex items-center gap-2 md:hidden">
+      <div class="flex items-center gap-2 md:hidden nav-mobile-bar">
         <!-- Mobile Language Toggle -->
         <div class="relative" id="lang-dropdown-wrapper-mobile">
           <button
@@ -330,7 +330,7 @@ t('lang.sw'))] %} {% endif %}
     </nav>
 
     <!-- Mobile Navigation Menu -->
-    <div id="mobile-menu" class="md:hidden mobile-menu">
+    <div id="mobile-menu" class="md:hidden mobile-menu nav-mobile-menu">
       <div class="py-4 space-y-1 px-3">
         {% if nav_links is none %}
         <p class="px-4 py-3 text-sm text-gray-500">
@@ -496,20 +496,6 @@ t('lang.sw'))] %} {% endif %}
           wrapper.appendChild(moreMenu);
           navGroup.appendChild(wrapper);
 
-          // Intrinsic single-line width of each link's label — measured once via an
-          // off-screen nowrap clone. Flexbox stretches all siblings to equal height,
-          // so comparing rendered heights can't reveal which label wrapped; comparing
-          // rendered width to this intrinsic width can.
-          const naturalWidths = items.map((a) => {
-            const clone = a.cloneNode(true);
-            clone.style.cssText =
-              "position:absolute; visibility:hidden; white-space:nowrap; width:auto; height:auto; left:-9999px; top:0;";
-            document.body.appendChild(clone);
-            const w = clone.getBoundingClientRect().width;
-            document.body.removeChild(clone);
-            return w;
-          });
-
           moreBtn.addEventListener("click", (e) => {
             e.stopPropagation();
             const isOpen = !moreMenu.classList.contains("hidden");
@@ -522,31 +508,37 @@ t('lang.sw'))] %} {% endif %}
             moreBtn.setAttribute("aria-expanded", "false");
           });
 
+          const navEl = navGroup.closest("nav");
+          const desktopNav = navGroup.closest(".nav-desktop");
+          const headerEl = navGroup.closest("header");
+          const overflows = () => navEl.scrollWidth > navEl.clientWidth + 1;
+
           const recalcNavOverflow = () => {
+            headerEl.removeAttribute("data-nav-compact");
+            // Below the md breakpoint the desktop nav is display:none; nothing to fit.
+            if (desktopNav.offsetParent === null) return;
             items.forEach((a) => a.classList.remove("hidden"));
             wrapper.classList.add("hidden");
             moreMenu.classList.add("hidden");
             moreMenu.innerHTML = "";
 
-            // A link has wrapped onto a 2nd line when it renders narrower than its
-            // intrinsic single-line width — that's what blows the navbar out
-            // vertically (link ~85px tall vs navbar's fixed 65px).
-            const wraps = () =>
-              items.some(
-                (a, i) =>
-                  !a.classList.contains("hidden") &&
-                  naturalWidths[i] > a.getBoundingClientRect().width + 1,
-              );
-            if (!wraps()) return;
+            // Links never wrap (nowrap), so "no room" shows up as the nav row
+            // overflowing its own box.
+            if (!overflows()) return;
 
             wrapper.classList.remove("hidden");
             let hidden = 0;
-            while (hidden < items.length - 1 && wraps()) {
+            while (hidden < items.length - 1 && overflows()) {
               hidden++;
               items[items.length - hidden].classList.add("hidden");
             }
             if (hidden === 0) {
               wrapper.classList.add("hidden");
+              return;
+            }
+            // Even one link plus "More" doesn't fit: use the compact menu instead.
+            if (overflows()) {
+              headerEl.setAttribute("data-nav-compact", "");
               return;
             }
 
@@ -566,11 +558,16 @@ t('lang.sw'))] %} {% endif %}
             }
           };
 
-          let resizeTimer;
-          window.addEventListener("resize", () => {
-            clearTimeout(resizeTimer);
-            resizeTimer = setTimeout(recalcNavOverflow, 120);
-          });
+          // The nav's width also changes with no window resize (the assistant
+          // panel docks by padding <body>), so watch the nav itself.
+          let navRaf = 0;
+          let navWidth = navEl.clientWidth;
+          new ResizeObserver(() => {
+            if (navEl.clientWidth === navWidth) return;
+            navWidth = navEl.clientWidth;
+            cancelAnimationFrame(navRaf);
+            navRaf = requestAnimationFrame(recalcNavOverflow);
+          }).observe(navEl);
           window.addEventListener("load", recalcNavOverflow);
           recalcNavOverflow();
         }
