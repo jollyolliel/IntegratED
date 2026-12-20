@@ -22,9 +22,7 @@ from typing import Any, Literal, TypedDict, cast
 
 from helpers.learning._skill_profile import SkillEntry, confidence_for, set_status
 from helpers.learning._skills import (
-    INTAKE_LANGUAGES,
     LETTER_SETS,
-    OTHER_LANGUAGE,
     SCRIPTS,
     SIGHT_WORD_SETS,
     SKILLS,
@@ -60,9 +58,9 @@ BUDGETS = {1: 45, 2: 30}
 STALE_AFTER = timedelta(days=21)
 
 #: The helper's questions, in order, after "are you sitting with your learner?". A learner alone is
-#: asked the first, second and fourth themselves and the rest stay unanswered.
-INTAKE_STEPS = ("home_languages", "scripts", "name_writing", "schooling", "english", "keyboard")
-_SOLO_STEPS = ("home_languages", "scripts", "schooling")
+#: asked the first and the third themselves and the rest stay unanswered.
+INTAKE_STEPS = ("scripts", "name_writing", "schooling", "english", "keyboard")
+_SOLO_STEPS = ("scripts", "schooling")
 _INTAKE_CHOICES: dict[str, tuple[str, ...]] = {
     "name_writing": ("fluent", "slow", "cannot"),
     "schooling": ("none", "1-2", "3-5", "6+"),
@@ -70,7 +68,7 @@ _INTAKE_CHOICES: dict[str, tuple[str, ...]] = {
     "keyboard": ("yes", "a_bit", "no"),
 }
 _INTAKE_FIELDS = {
-    "home_languages": "home_languages", "scripts": "scripts_read", "name_writing": "l1_name_writing",
+    "scripts": "scripts_read", "name_writing": "l1_name_writing",
     "schooling": "schooling", "english": "english_speaking", "keyboard": "keyboard",
 }
 
@@ -171,12 +169,6 @@ def record_intake(state: dict[str, Any], step: str, value: Any) -> None:
 
 
 def _intake_value(step: str, value: Any) -> Any:
-    if step == "home_languages":
-        if not isinstance(value, list) or not 1 <= len(value) <= 3 or len(set(value)) != len(value):
-            raise ValueError("home_languages needs 1 to 3 different language codes")
-        if any(code not in INTAKE_LANGUAGES and code != OTHER_LANGUAGE for code in value):
-            raise ValueError("home_languages holds an unknown language code")
-        return list(value)
     if step == "scripts":
         if not isinstance(value, list) or len(set(value)) != len(value) or any(code not in SCRIPTS for code in value):
             raise ValueError("scripts holds an unknown script")

@@ -44,7 +44,6 @@ def sample_profile(now: datetime) -> Profile:
             "engine_version": "1",
         },
         "intake": {
-            "home_languages": ["prs"],
             "scripts_read": ["Arab"],
             "l1_name_writing": "fluent",
             "schooling": "6+",

@@ -34,7 +34,7 @@ def untested(learner, db_session):
 
 
 def through_intake(session, **overrides):
-    values = {"helper_present": "yes", "home_languages": ["prs"], "scripts": ["Latn"], "name_writing": "slow",
+    values = {"helper_present": "yes", "scripts": ["Latn"], "name_writing": "slow",
               "schooling": "3-5", "english": "words", "keyboard": "a_bit", **overrides}
     state = check.load_state(session)
     while state["phase"] == "intake":
@@ -165,7 +165,7 @@ def test_finish_part_two_merges_and_deletes_session(bank, untested):
     assert profile["skills"]["num.quantity"]["status"] == "secure"
     assert profile["administration"]["parts_done"] == ["words_letters", "numbers"]
     assert profile["administration"]["item_count"] > part_one_items
-    assert profile["intake"]["home_languages"] == ["prs"]
+    assert "home_languages" not in profile["intake"]
     assert {name for name, _ in events} == {"skills_check_part_completed", "skills_check_completed"}
     assert count_sessions(untested) == 0
 

@@ -2,6 +2,7 @@
 the coarse profile for learners placed by the old test, confidence, merging and strengths."""
 
 import copy
+import json
 import logging
 from datetime import datetime, timedelta
 from types import SimpleNamespace
@@ -460,3 +461,15 @@ def test_the_sample_profile_shows_numbers_and_script_as_strengths():
     kinds = {(s["kind"], s.get("strand") or s.get("script")) for s in profile_strengths(sample_profile(NOW))}
     assert ("skills", "num") in kinds
     assert ("script", "Arab") in kinds
+
+
+def test_an_old_profile_that_recorded_home_languages_still_validates():
+    from datetime import UTC, datetime
+
+    from helpers.learning._skill_profile import validate_profile
+    from helpers.learning._skill_sample import sample_profile
+
+    profile = json.loads(json.dumps(sample_profile(datetime.now(UTC))))  # as stored: plain JSON
+    profile["intake"]["home_languages"] = ["prs", "other"]
+
+    validate_profile(profile)  # raises on a problem

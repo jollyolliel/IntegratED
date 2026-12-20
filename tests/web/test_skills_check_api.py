@@ -135,7 +135,7 @@ def test_item_payload_has_no_answer_or_tutor_text(client, opted_in):
 
 
 def _walk_to_first_item(client):
-    answers = {"helper_present": "yes", "home_languages": ["prs"], "scripts": [], "name_writing": "cannot",
+    answers = {"helper_present": "yes", "scripts": [], "name_writing": "cannot",
                "schooling": "none", "english": "none", "keyboard": "no"}
     body = {"action": "start"}
     for _ in range(12):

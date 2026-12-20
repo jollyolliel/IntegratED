@@ -19,6 +19,7 @@ from helpers.learning import (
     learner_journey,
 )
 from helpers.render import render_template
+from helpers.survey_languages import SURVEY_LANGUAGES
 from models import WorksheetAssignment
 from routes.learner import learner_bp
 
@@ -100,6 +101,7 @@ def learner_survey():
         has_completed=current_user.completed_survey,
         languages=usr_languages,
         survey=survey,
+        survey_languages=SURVEY_LANGUAGES,
     )
 
 

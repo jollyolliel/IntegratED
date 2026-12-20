@@ -20,7 +20,7 @@ from helpers.current_user import current_learner as current_user
 from helpers.learning import _skills_check as engine
 from helpers.learning import _skills_check_test as check
 from helpers.learning._placement_engine import engine_decision
-from helpers.learning._skills import INTAKE_LANGUAGES, OTHER_LANGUAGE, SCRIPTS
+from helpers.learning._skills import SCRIPTS
 from models import LearningSession, SkillsCheckItem
 from routes.api import learner_api
 
@@ -95,9 +95,6 @@ def _intake_payload(step: str, state: dict[str, Any]) -> dict[str, Any]:
     payload: dict[str, Any] = {"kind": "intake", "step": step, "helper_text_key": _PREFIX + step, "multi": False}
     if step == "helper_present":
         payload["choices"] = [{"value": "yes", "label_key": _PREFIX + "yes"}, {"value": "no", "label_key": _PREFIX + "no"}]
-    elif step == "home_languages":
-        payload.update(multi=True, max=3, choices=[{"value": code, "label": name} for code, name in INTAKE_LANGUAGES.items()]
-                       + [{"value": OTHER_LANGUAGE, "label_key": "skills.intake.language_other"}])
     elif step == "scripts":
         payload.update(multi=True, max=len(SCRIPTS), choices=[
             {"value": code, "sample": sample} for code, sample in _SCRIPT_SAMPLES.items()

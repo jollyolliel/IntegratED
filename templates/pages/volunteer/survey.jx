@@ -9,7 +9,7 @@
 {#import "@components/base/choice.jx" as Choice #}
 {#import "@components/base/button.jx" as Button #}
 {#import "@components/shell/main.jx" as Main #}
-{#def has_completed, languages, survey #}
+{#def has_completed, languages, survey, survey_languages #}
 {%- set motivations = [
   ("Help learn language", "motivation_help_language"),
   ("Make new friend", "motivation_new_friend"),
@@ -19,7 +19,6 @@
 {%- set personalities = ["Outgoing & Social", "Quiet & Thoughtful", "Creative & Expressive", "Logical & Analytical", "Kind & Supportive", "Adventurous & Curious"] %}
 {%- set traits = ["Patient", "Problem-solver", "Goal-oriented", "Collaborative"] %}
 {%- set hobbies = ["Sports", "Music", "Arts & Crafts", "Reading & Writing", "Cooking & Baking", "Video Games", "Outdoor Activities", "Science & Tech", "Nature & Gardening", "Movies & TV", "Traveling", "Photography"] %}
-{%- set language_names = ["English", "Arabic", "Greek", "Spanish", "French", "German", "Chinese", "Italian"] %}
 {%- set techs = ["Coding", "Web Design", "Game Development", "Video Editing", "Graphic Design", "Digital Marketing", "Basic Computer Skills", "AI & Robotics"] %}
 {%- set activities = ["Language Practice", "Tech Projects", "Playing Games", "Creative Projects", "Mathematics", "Storytelling"] %}
 {#- The choice grids sit 1rem under their prompt, as before Field's tighter label margin. -#}
@@ -127,8 +126,8 @@
         <FormHeading>{{ t('volunteer.survey.section_languages') }}</FormHeading>
         <Field error={{ t('volunteer.survey.error_languages') }} error_id="error-languages">
           <div class="space-y-3">
-            {%- for lang in language_names %}
-            <LanguageRow value={{ lang }} levels={{ ["Beginner", "Intermediate", "Advanced"] }}
+            {%- for lang, key in survey_languages.items() %}
+            <LanguageRow value={{ lang }} label={{ t(key) }} levels={{ ["Beginner", "Intermediate", "Advanced"] }}
               checked={{ has_completed and lang in languages }}
               level={{ languages[lang] if has_completed and lang in languages else none }} />
             {%- endfor %}

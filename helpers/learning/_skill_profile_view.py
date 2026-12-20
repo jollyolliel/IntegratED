@@ -16,9 +16,7 @@ from helpers.learning._skill_profile import (
 )
 from helpers.learning._skills import (
     DOMAINS,
-    INTAKE_LANGUAGES,
     LETTERS,
-    OTHER_LANGUAGE,
     SCRIPTS,
     SIGHT_WORDS,
     SKILLS,
@@ -79,12 +77,7 @@ class StrengthView(TypedDict, total=False):
     level: str
 
 
-class Language(TypedDict):
-    endonym: str | None
-
-
 class IntakeView(TypedDict):
-    languages: list[Language]
     scripts: list[str]
     no_script: bool
     schooling_key: str | None
@@ -137,15 +130,10 @@ def _cells(entry: SkillEntry | None, targets: tuple[str, ...]) -> list[TargetCel
 
 def _intake(profile: Profile) -> IntakeView:
     intake = profile.get("intake", {})
-    languages: list[Language] = [
-        {"endonym": INTAKE_LANGUAGES.get(code) if code != OTHER_LANGUAGE else None}
-        for code in intake.get("home_languages", [])
-    ]
     scripts = [SCRIPTS[code] for code in intake.get("scripts_read", []) if code in SCRIPTS]
     schooling = intake.get("schooling")
     writing = intake.get("l1_name_writing")
     view: IntakeView = {
-        "languages": languages,
         "scripts": scripts,
         "no_script": "scripts_read" in intake and not scripts,
         "schooling_key": _SCHOOLING_KEYS.get(schooling) if schooling else None,
@@ -154,7 +142,7 @@ def _intake(profile: Profile) -> IntakeView:
         "any": False,
     }
     view["any"] = bool(
-        languages or scripts or view["no_script"] or view["schooling_key"] or view["age"] or view["name_writing_key"]
+        scripts or view["no_script"] or view["schooling_key"] or view["age"] or view["name_writing_key"]
     )
     return view
 

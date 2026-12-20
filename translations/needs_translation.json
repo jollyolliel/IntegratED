@@ -17484,24 +17484,6 @@
         "uk"
       ]
     },
-    "teacher.skills_profile.languages": {
-      "en": "Home languages",
-      "added": "2026-12-20",
-      "langs_needing_translation": [
-        "ar",
-        "el",
-        "es",
-        "fa",
-        "fr",
-        "ps",
-        "rhg",
-        "so",
-        "sw",
-        "ti",
-        "tr",
-        "uk"
-      ]
-    },
     "teacher.skills_profile.scripts": {
       "en": "Reads",
       "added": "2026-12-20",
@@ -18690,24 +18672,6 @@
         "uk"
       ]
     },
-    "skills.intake.language_other": {
-      "en": "Another language",
-      "added": "2026-12-20",
-      "langs_needing_translation": [
-        "ar",
-        "el",
-        "es",
-        "fa",
-        "fr",
-        "ps",
-        "rhg",
-        "so",
-        "sw",
-        "ti",
-        "tr",
-        "uk"
-      ]
-    },
     "skills.intake.script_arab": {
       "en": "Arabic script",
       "added": "2026-12-20",
@@ -18890,6 +18854,78 @@
     },
     "teacher.learner_detail.engine_saved": {
       "en": "Saved.",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.survey.language_farsi": {
+      "en": "Farsi",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.survey.language_dari": {
+      "en": "Dari",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.survey.language_pashto": {
+      "en": "Pashto",
+      "added": "2026-12-20",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "learner.survey.language_urdu": {
+      "en": "Urdu",
       "added": "2026-12-20",
       "langs_needing_translation": [
         "ar",

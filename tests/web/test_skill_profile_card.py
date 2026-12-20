@@ -32,7 +32,7 @@ def test_teacher_learner_detail_shows_profile_card_for_profiled_learner(client, 
     assert "Skills profile" in body
     assert "Letter sounds" in body
     assert "Strengths outside the path" in body
-    assert "دری" in body
+    assert "دری" not in body  # home languages are for matching, not the profile card
     assert LEGACY_BANNER not in body
     assert "Total Hours Learned" in body
 

@@ -7,7 +7,6 @@ import pytest
 
 from helpers.learning._skills import (
     DOMAINS,
-    INTAKE_LANGUAGES,
     LETTER_SETS,
     LETTERS,
     PARTS,
@@ -66,14 +65,6 @@ def test_set_skills_carry_their_targets_and_others_carry_none():
     assert SKILLS["en.code.letter_sounds"].targets == LETTERS
     assert SKILLS["en.code.sight_words"].targets == SIGHT_WORDS
     assert SKILLS["en.oral.vocab_core"].targets is None
-
-
-def test_intake_languages_have_endonyms():
-    assert "prs" in INTAKE_LANGUAGES and "ar" in INTAKE_LANGUAGES
-    for code, endonym in INTAKE_LANGUAGES.items():
-        assert code.isalpha() and code.islower()
-        assert endonym.strip(), code
-    assert INTAKE_LANGUAGES["ar"] == "العربية"
 
 
 def test_block_skills_use_the_thresholds_of_their_option_count():

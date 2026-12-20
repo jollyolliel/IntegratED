@@ -77,7 +77,6 @@ _INTAKE_ENUMS: dict[str, tuple[Any, ...]] = {
     "reported_by": ("tutor", "learner", None),
 }
 _SCRIPT_CODES = ("Arab", "Latn", "Cyrl", "Ethi", "Beng", "Deva", "other")
-_LANGUAGE_CODE = re.compile(r"^[a-z]{2,3}$|^other$")
 _TAXONOMY_PATTERN = re.compile(r"^[0-9]{4}\.[0-9]+$")
 
 
@@ -107,7 +106,6 @@ class DomainEntry(TypedDict, total=False):
 
 
 class Intake(TypedDict, total=False):
-    home_languages: list[str]
     scripts_read: list[str]
     l1_name_writing: str | None
     schooling: str | None
@@ -264,9 +262,6 @@ def _check_context(profile: dict[str, Any], problems: list[str]) -> None:
         for field, allowed in _INTAKE_ENUMS.items():
             if field in intake and intake[field] not in allowed:
                 problems.append(f"intake {field} {intake[field]!r} is not allowed")
-        languages = intake.get("home_languages", [])
-        if len(languages) > 3 or not all(_LANGUAGE_CODE.match(str(code)) for code in languages):
-            problems.append("intake home_languages holds up to 3 language codes")
         if not set(intake.get("scripts_read", [])) <= set(_SCRIPT_CODES):
             problems.append("intake scripts_read holds an unknown script")
         age = intake.get("age")

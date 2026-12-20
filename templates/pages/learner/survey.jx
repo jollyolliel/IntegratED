@@ -9,7 +9,7 @@
 {#import "@components/base/choice.jx" as Choice #}
 {#import "@components/base/button.jx" as Button #}
 {#import "@components/shell/main.jx" as Main #}
-{#def has_completed, languages, survey #}
+{#def has_completed, languages, survey, survey_languages #}
 {#- Four values below carry a line break and an indent ("Kind &\n…Supportive"): the old template
     wrapped its list literals mid-string, saved surveys hold the values that way, and the redo form
     only re-checks an answer whose value is the same string. -#}
@@ -18,7 +18,6 @@
 {%- set traits = {"Patient": t('learner.survey.trait_patient'), "Problem-solver": t('learner.survey.trait_problem_solver'), "Goal-oriented": t('learner.survey.trait_goal_oriented'), "Collaborative": t('learner.survey.trait_collaborative')} %}
 {%- set hobbies = {"Sports": t('learner.survey.hobby_sports'), "Music": t('learner.survey.hobby_music'), "Arts & Crafts": t('learner.survey.hobby_arts_crafts'), "Reading &
               Writing": t('learner.survey.hobby_reading_writing'), "Cooking & Baking": t('learner.survey.hobby_cooking'), "Video Games": t('learner.survey.hobby_video_games'), "Outdoor Activities": t('learner.survey.hobby_outdoor'), "Science & Tech": t('learner.survey.hobby_science_tech'), "Nature & Gardening": t('learner.survey.hobby_nature'), "Movies & TV": t('learner.survey.hobby_movies_tv'), "Traveling": t('learner.survey.hobby_traveling'), "Photography": t('learner.survey.hobby_photography')} %}
-{%- set language_names = {"English": t('learner.survey.language_english'), "Arabic": t('learner.survey.language_arabic'), "Greek": t('learner.survey.language_greek'), "Spanish": t('learner.survey.language_spanish'), "French": t('learner.survey.language_french'), "German": t('learner.survey.language_german'), "Chinese": t('learner.survey.language_chinese'), "Italian": t('learner.survey.language_italian')} %}
 {%- set techs = {"Coding": t('learner.survey.tech_coding'), "Web Design": t('learner.survey.tech_web_design'), "Game Development": t('learner.survey.tech_game_dev'), "Video Editing": t('learner.survey.tech_video_editing'), "Graphic Design": t('learner.survey.tech_graphic_design'), "Digital Marketing": t('learner.survey.tech_digital_marketing'), "Basic
                   Computer Skills": t('learner.survey.tech_basic_computer'), "AI & Robotics": t('learner.survey.tech_ai_robotics')} %}
 {%- set activities = {"Language Practice": t('learner.survey.activity_language_practice'), "Tech Projects": t('learner.survey.activity_tech_projects'), "Playing
@@ -118,8 +117,8 @@
         <FormHeading>{{ t('learner.survey.section_languages') }}</FormHeading>
         <Field error={{ t('learner.survey.error_languages') }} error_id="error-languages">
           <div class="space-y-3">
-            {%- for lang, lang_label in language_names.items() %}
-            <LanguageRow value={{ lang }} label={{ lang_label }} levels={{ level_labels }}
+            {%- for lang, lang_key in survey_languages.items() %}
+            <LanguageRow value={{ lang }} label={{ t(lang_key) }} levels={{ level_labels }}
               checked={{ has_completed and lang in languages }}
               level={{ languages[lang] if has_completed and lang in languages else none }} />
             {%- endfor %}

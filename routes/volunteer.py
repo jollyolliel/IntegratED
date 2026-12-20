@@ -20,6 +20,7 @@ from helpers.learning import (
     skill_profile_card,
 )
 from helpers.render import render_template
+from helpers.survey_languages import SURVEY_LANGUAGES
 from helpers.utils import utcnow_naive, wants_fragment
 from helpers.worksheet_library import (
     library_batch,
@@ -242,4 +243,5 @@ def volunteer_survey():
         has_completed=current_user.completed_survey,
         languages=usr_languages,
         survey=survey,
+        survey_languages=SURVEY_LANGUAGES,
     )

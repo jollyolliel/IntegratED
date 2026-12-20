@@ -199,8 +199,7 @@ def record_intake(session: LearningSession, step: str, value: Any, now: datetime
     if state["phase"] != "intake":
         intake = state["intake"]
         events.append(("skills_check_intake_completed", {
-            "mode": state["mode"], "home_language_count": len(intake.get("home_languages", [])),
-            "home_languages": intake.get("home_languages", []), "scripts_read": intake.get("scripts_read", []),
+            "mode": state["mode"], "scripts_read": intake.get("scripts_read", []),
             "schooling": intake.get("schooling"), "english_speaking": intake.get("english_speaking"),
             "keyboard": intake.get("keyboard"),
         }))

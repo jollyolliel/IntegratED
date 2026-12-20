@@ -75,7 +75,7 @@ test (`skills_check_audio_unready`).
 The skills check is `POST /api/skills-check/step` (`routes/api/skills_check.py`),
 a state machine kept server-side in a `LearningSession(session_type="skills_check")`
 (`helpers/learning/_skills_check.py` routes, `_skills_check_test.py` stores).
-Intake (helper present, languages, scripts read, name writing, schooling,
+Intake (helper present, scripts read, name writing, schooling,
 English, keyboard) builds Part 1's queue, then skills run in a fixed order with
 run conditions, so failing the reading ladder never removes the oral or
 numbers skills. Blocks stop as soon as the outcome is decided; letter and

@@ -51,7 +51,6 @@ def build_pool(per_skill: int = 12) -> dict[str, list[dict]]:
 def started(*, mode="tutor", scripts=(), writing="cannot", english="none", schooling="none") -> dict:
     state = new_check_state(NOW)
     record_intake(state, "helper_present", "yes" if mode == "tutor" else "no")
-    record_intake(state, "home_languages", ["prs"])
     record_intake(state, "scripts", list(scripts))
     if mode == "tutor":
         record_intake(state, "name_writing", writing)
@@ -468,9 +467,7 @@ def test_intake_refuses_a_step_out_of_order_and_bad_values():
         record_intake(state, "schooling", "none")
     record_intake(state, "helper_present", "yes")
     with pytest.raises(ValueError):
-        record_intake(state, "home_languages", ["xx"])
-    with pytest.raises(ValueError):
-        record_intake(state, "home_languages", ["ar", "fa", "ps", "ur"])
+        record_intake(state, "home_languages", ["ar"])  # the intake no longer asks: language is for matching only
 
 
 def test_a_finished_part_one_is_a_valid_profile():

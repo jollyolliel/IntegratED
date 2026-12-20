@@ -54,7 +54,7 @@ def play(client, knows, *, intake=None, part_two=True, limit=300):
     Returns:
         list[dict]: Every response, in order; the last one is the part-done or done payload.
     """
-    answers = {"helper_present": "yes", "home_languages": ["prs"], "scripts": [], "name_writing": "cannot",
+    answers = {"helper_present": "yes", "scripts": [], "name_writing": "cannot",
                "schooling": "none", "english": "none", "keyboard": "no", **(intake or {})}
     responses = []
     body = {"action": "start"}

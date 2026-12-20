@@ -130,10 +130,6 @@
   <div class="mt-5">
     <h4 class="text-xs font-bold uppercase tracking-wider text-ink-muted mb-2">{{ t('teacher.skills_profile.intake') }}</h4>
     <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-      {%- if card.intake.languages %}
-      <dt class="text-ink-muted">{{ t('teacher.skills_profile.languages') }}</dt>
-      <dd class="text-ink-body">{% for language in card.intake.languages %}{% if not loop.first %}, {% endif %}<span dir="auto">{{ language.endonym if language.endonym else t('skills.intake.language_other') }}</span>{% endfor %}</dd>
-      {%- endif %}
       {%- if card.intake.scripts or card.intake.no_script %}
       <dt class="text-ink-muted">{{ t('teacher.skills_profile.scripts') }}</dt>
       <dd class="text-ink-body">{% if card.intake.scripts %}{% for key in card.intake.scripts %}{% if not loop.first %}, {% endif %}{{ t(key) }}{% endfor %}{% else %}{{ t('skills.intake.script_none') }}{% endif %}</dd>

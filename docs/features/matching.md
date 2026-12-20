@@ -76,4 +76,16 @@ columns.
    (the priorities modal loops over `FACTORS`).
 4. The factor list in the assistant's `match_score` tool description.
 
+## Survey languages
+
+Language is for matching only (the skills check's intake does not ask for it). Both
+surveys offer `SURVEY_LANGUAGES` (`helpers/survey_languages.py`), each name shown from
+a `learner.survey.language_*` translation key in the user's UI language. The stored
+value is the English name and is compared exactly, so a name is never renamed, and a
+new language needs a key (`scripts/add_translation_key.py`). Farsi, Dari, Pashto and
+Urdu were added to what was English, Arabic, Greek and four European languages:
+existing scores do not change, but a learner and a volunteer who both tick one now
+share a language. Farsi and Dari are separate strings, so those two do not match
+each other.
+
 No migration: survey answers are JSON, and missing priority levels default.

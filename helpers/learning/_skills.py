@@ -15,11 +15,9 @@ from typing import Literal
 
 __all__ = [
     "DOMAINS",
-    "INTAKE_LANGUAGES",
     "LEGACY_SCALE",
     "LETTERS",
     "LETTER_SETS",
-    "OTHER_LANGUAGE",
     "PARTS",
     "SCHEMA_VERSION",
     "SCRIPTS",
@@ -86,32 +84,6 @@ DOMAINS: tuple[str, ...] = (
     "home_family",
     "help_safety",
 )
-
-#: Home-language codes the intake offers, each with the language's own name in its own script.
-#: Data, not translation keys: an endonym must look the same in every UI language.
-INTAKE_LANGUAGES: dict[str, str] = {
-    "ar": "العربية",
-    "fa": "فارسی",
-    "prs": "دری",
-    "ps": "پښتو",
-    "ur": "اردو",
-    "ckb": "کوردی (سۆرانی)",
-    "kmr": "Kurmancî",
-    "so": "Soomaali",
-    "ti": "ትግርኛ",
-    "am": "አማርኛ",
-    "ln": "Lingála",
-    "fr": "Français",
-    "en": "English",
-    "bn": "বাংলা",
-    "pa": "ਪੰਜਾਬੀ / پنجابی",
-    "rhg": "Ruáingga",
-    "tr": "Türkçe",
-    "uk": "Українська",
-    "sw": "Kiswahili",
-}
-#: The intake's catch-all language code. It has no endonym, so staff screens show a translated label.
-OTHER_LANGUAGE = "other"
 
 #: ISO 15924 codes the intake records for "which scripts can they read", each with the translation
 #: key staff screens show it under.

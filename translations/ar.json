@@ -522,7 +522,11 @@
       "activity_playing_games": "لعب الألعاب",
       "activity_creative_projects": "مشاريع إبداعية",
       "activity_mathematics": "الرياضيات",
-      "activity_storytelling": "رواية القصص"
+      "activity_storytelling": "رواية القصص",
+      "language_farsi": "Farsi",
+      "language_dari": "Dari",
+      "language_pashto": "Pashto",
+      "language_urdu": "Urdu"
     },
     "quiz": {
       "answer_placeholder": "Type your answer here...",
@@ -1432,7 +1436,6 @@
       "sight_words": "Sight words",
       "domains": "Survival words",
       "intake": "About this learner",
-      "languages": "Home languages",
       "scripts": "Reads",
       "schooling": "School",
       "name_writing": "Writes own name",
@@ -2063,7 +2066,6 @@
       "writing_slow": "Slowly",
       "writing_cannot": "Not yet",
       "script_none": "No script yet",
-      "language_other": "Another language",
       "script_arab": "Arabic script",
       "script_latn": "Latin script",
       "script_cyrl": "Cyrillic script",
