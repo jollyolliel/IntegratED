@@ -1,8 +1,8 @@
 {#- A worksheet in a card: a PDF in an iframe with an "open in new tab" link, or markdown
     already rendered to `worksheet_html` as prose. -#}
-{#import "@components/base/card.jx" as Card #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/worksheet_prose.jx" as WorksheetProse #}
+{#import "components/base/card.jx" as Card #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/worksheet_prose.jx" as WorksheetProse #}
 {#def file_type=None, file_url=None, worksheet_html="" #}
 {%- set file_type = prop("WorksheetViewer", "file_type", file_type) -%}
 <Card class="p-0 overflow-hidden" attrs={{ attrs }}>

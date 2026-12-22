@@ -196,7 +196,7 @@ def teacher_attendance():
     capture_event(str(teacher.id), "page_viewed", properties={"page": "teacher_attendance"})
 
     return render_template(
-        "@pages/teacher/attendance.jx",
+        "pages/teacher/attendance.jx",
         roster=roster,
         session_date=session_date,
         learner_count=learner_count,
@@ -292,8 +292,8 @@ def teacher_attendance_history():
         ],
     }
     if wants_fragment():
-        return render_template("@page_components/teacher/history_results.jx", **ctx)
-    return render_template("@pages/teacher/attendance_history.jx", **ctx)
+        return render_template("page_components/teacher/history_results.jx", **ctx)
+    return render_template("pages/teacher/attendance_history.jx", **ctx)
 
 
 @teacher_bp.route("/attendance/update", methods=["POST"])

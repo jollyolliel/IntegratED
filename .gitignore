@@ -51,3 +51,6 @@ CLAUDE.local.md
 tools/live-extension/
 teaching/
 translations/*.lock
+
+# ── jx templates, compiled to Python (helpers/jx_catalog.py) ─────────────────
+.jx-compiled/

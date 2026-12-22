@@ -6,7 +6,7 @@
     `size="lg"` is the larger field of the sign-in card. Add `data-no-spaces` to a username or password
     field and no space can be typed or pasted into it (every whitespace character is dropped as it
     arrives); its script binds once per page. -#}
-{#import "@components/base/icon.jx" as Icon #}
+{#import "components/base/icon.jx" as Icon #}
 {#def type=None, icon=None, size=None #}
 {%- set type = prop("Input", "type", type) -%}
 {%- set classes = ["clay-input", look("Input", "size", size, "field"), "ps-[38px]" if icon] | select | join(" ") -%}

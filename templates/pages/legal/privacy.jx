@@ -1,5 +1,5 @@
 {#- The privacy policy: the policy prose inside <LegalPage>, linking across to the terms of use. -#}
-{#import "@components/shell/legal_page.jx" as LegalPage #}
+{#import "components/shell/legal_page.jx" as LegalPage #}
 <LegalPage title={{ t('privacy.page_title') }} updated="25 May 2026" other_href={{ url_for('base.terms') }} other_label="Terms of Use">
   <p>IntegratED (the "Company") is committed to maintaining robust privacy protections for its users. Our Privacy Policy ("Privacy Policy") is designed to help you understand how we collect, use and safeguard the information you provide to us and to assist you in making informed decisions when using our Service.</p>
 

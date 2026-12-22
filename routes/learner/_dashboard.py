@@ -36,7 +36,7 @@ def learner_dashboard():
     level = level_progress(current_user.xp or 0)
     current_level = level["level"]
     return render_template(
-        "@pages/learner/dashboard.jx",
+        "pages/learner/dashboard.jx",
         snapshot=journey["snapshot"],
         topic_progress=journey["topic_progress"],
         recommended_start=journey["first_step"],
@@ -96,7 +96,7 @@ def learner_survey():
         "match_activities": survey_data.get("match_activities", []),
     }
     return render_template(
-        "@pages/learner/survey.jx",
+        "pages/learner/survey.jx",
         has_completed=current_user.completed_survey,
         languages=usr_languages,
         survey=survey,
@@ -112,7 +112,7 @@ def learner_map_intro():
     if not current_user.completed_survey:
         return redirect(url_for("learner.learner_survey"))
     capture_event(str(current_user.id), "page_viewed", properties={"page": "learner_map_intro"})
-    return render_template("@pages/learner/map-intro.jx")
+    return render_template("pages/learner/map-intro.jx")
 
 
 @learner_bp.route("/map")
@@ -122,4 +122,4 @@ def learner_map():
     if not current_user.completed_survey:
         return redirect(url_for("learner.learner_survey"))
     capture_event(str(current_user.id), "page_viewed", properties={"page": "learner_map"})
-    return render_template("@pages/learner/map.jx")
+    return render_template("pages/learner/map.jx")

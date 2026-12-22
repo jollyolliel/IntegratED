@@ -17,7 +17,7 @@ from helpers.render import render_template
 from routes.base import base_bp
 from settings import get_settings
 
-GALLERY = "@pages/dev/components.jx"
+GALLERY = "pages/dev/components.jx"
 SHELLS = ("game", "legal", "library", "announcement", "assistant")
 
 
@@ -31,8 +31,8 @@ def _dev_only() -> None:
 
 def _demo() -> SimpleNamespace:
     """Sample data for the components that render records."""
-    maths = SimpleNamespace(id=1, title="Fractions 1", subject="Maths", topic="Fractions", file_type="pdf")
-    english = SimpleNamespace(id=2, title="Everyday words", subject="English", topic=None, file_type="md")
+    maths = SimpleNamespace(id=1, title="Fractions 1", subject="Maths", topic="Fractions", file_type="pdf", level=None, tags=None)
+    english = SimpleNamespace(id=2, title="Everyday words", subject="English", topic=None, file_type="md", level=None, tags=None)
     pair = SimpleNamespace(
         worksheets=[maths],
         learner=SimpleNamespace(name="Amina", username="amina"),
@@ -62,7 +62,7 @@ def component_gallery():
 def quiz_hint_preview():
     """The quiz's wrong-answer card in both hint states, for designing the hint button."""
     _dev_only()
-    return render_template("@pages/dev/quiz_hint.jx", lesson=_demo().lesson)
+    return render_template("pages/dev/quiz_hint.jx", lesson=_demo().lesson)
 
 
 @base_bp.route("/dev/components/shell/<name>")

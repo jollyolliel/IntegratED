@@ -8,13 +8,15 @@ import flask
 from flask import current_app
 
 
+def template_globals() -> dict[str, Any]:
+    """What every component sees undeclared: Flask's template globals, then the context processors'."""
+    values: dict[str, Any] = {}
+    current_app.update_template_context(values)
+    return {**current_app.jinja_env.globals, **values}
+
+
 def render_template(template_name: str, /, **context: Any) -> str:
-    """A `.jx` page gets the context-processor values (`t`, `current_user`, …) as globals every nested
-    component sees, and `context` as props. Any other name goes to Flask unchanged."""
+    """`context` is a `.jx` page's props; any other name goes to Flask unchanged."""
     if not template_name.endswith(".jx"):
         return flask.render_template(template_name, **context)
-    ctx: dict[str, Any] = {}
-    current_app.update_template_context(ctx)
-    for key in context:  # the route's value wins, as in Flask; jx globals would override props
-        ctx.pop(key, None)
-    return current_app.extensions["jx"].render(template_name, globals=ctx, **context)
+    return current_app.extensions["jx"].render(template_name, globals=template_globals(), **context)

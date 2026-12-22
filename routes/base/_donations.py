@@ -52,7 +52,7 @@ def donations():
     requested_id = request.args.get("school", type=int)
     selected = next((s for s in schools if s.id == requested_id), schools[0] if schools else None)
     return render_template(
-        "@pages/donations.jx", stats=programme_stats(), schools=schools, selected=selected, impact_lines=_impact_lines()
+        "pages/donations.jx", stats=programme_stats(), schools=schools, selected=selected, impact_lines=_impact_lines()
     )
 
 
@@ -202,7 +202,7 @@ def donation_success():
             # donation either way.
             logger.warning("Donation success page could not read its Stripe session", exc_info=True)
     return render_template(
-        "@pages/donation_success.jx", school=school, amount=amount, tier=impact_tier(amount) if amount else None
+        "pages/donation_success.jx", school=school, amount=amount, tier=impact_tier(amount) if amount else None
     )
 
 

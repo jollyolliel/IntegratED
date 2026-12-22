@@ -2,9 +2,9 @@
     its route; the last one lands it on the glowing home planet. A wrong answer only makes it
     sputter and wait: no fuel, no timer, try again freely. The server scores first-try answers;
     questions, checks and completion go through GameKit (components/game_kit.jx). -#}
-{#import "@components/shell/game_page.jx" as GamePage #}
-{#import "@components/audio_button.jx" as AudioButton #}
-{#import "@components/base/button.jx" as Button #}
+{#import "components/shell/game_page.jx" as GamePage #}
+{#import "components/audio_button.jx" as AudioButton #}
+{#import "components/base/button.jx" as Button #}
 {#def lesson, already_completed=False #}
 <GamePage title={{ t('learner.rocket.title') ~ ' — ' ~ lesson.title ~ ' - IntegratED' }} lesson={{ lesson }} styles="game-rocket">
   <div class="rk-layout">

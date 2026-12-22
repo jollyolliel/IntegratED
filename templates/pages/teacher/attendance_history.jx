@@ -1,18 +1,18 @@
 {#- A teacher's attendance history: filters that refetch the results region in place, and in-row
     editing of any record. The type-to-filter pickers search the teacher's own roster, shipped
     with the page. -#}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@components/back_link.jx" as BackLink #}
-{#import "@components/section_badge.jx" as SectionBadge #}
-{#import "@components/base/input.jx" as Input #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@page_components/teacher/history_results.jx" as HistoryResults #}
-{#import "@components/shell/main.jx" as Main #}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/back_link.jx" as BackLink #}
+{#import "components/section_badge.jx" as SectionBadge #}
+{#import "components/base/input.jx" as Input #}
+{#import "components/base/button.jx" as Button #}
+{#import "page_components/teacher/history_results.jx" as HistoryResults #}
+{#import "components/shell/main.jx" as Main #}
 {#def records, day_groups, filters, page, page_count, total_sessions, present_sessions, absent_sessions,
       attendance_rate, total_hours, learner_options, volunteer_options #}
 {%- set range_presets = [('today', t('teacher.attendance_history.range_today')), ('week', t('teacher.attendance_history.range_week')), ('month', t('teacher.attendance_history.range_month')), ('all', t('teacher.attendance_history.range_all'))] %}
-{%- set selected_learner = (learner_options | selectattr('id', 'equalto', filters.learner_id) | first | default(none, true)) if filters.learner_id else none %}
-{%- set selected_volunteer = (volunteer_options | selectattr('id', 'equalto', filters.volunteer_id) | first | default(none, true)) if filters.volunteer_id else none %}
+{%- set selected_learner = (learner_options | first_with('id', filters.learner_id)) if filters.learner_id else none %}
+{%- set selected_volunteer = (volunteer_options | first_with('id', filters.volunteer_id)) if filters.volunteer_id else none %}
 <Page title={{ t('teacher.attendance_history.title') }} styles="admin">
   <Main>
     <BackLink href={{ url_for('teacher.teacher_attendance') }} label={{ t('teacher.attendance_history.back_to_sheet') }} />

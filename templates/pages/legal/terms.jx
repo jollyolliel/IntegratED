@@ -1,5 +1,5 @@
 {#- The terms of use: the policy prose inside <LegalPage>, linking across to the privacy policy. -#}
-{#import "@components/shell/legal_page.jx" as LegalPage #}
+{#import "components/shell/legal_page.jx" as LegalPage #}
 <LegalPage title={{ t('terms.page_title') }} updated="25 May 2026" other_href={{ url_for('base.privacy') }} other_label="Privacy Policy" other_icon="lock-closed">
   <p>Welcome to the IntegratED's Terms of Use agreement. For purposes of this agreement, "Site" refers to the Company's website. "Service" refers to the Company's services accessed via the Site, in which users can learn and acquire basic language skills and knowledge in English and a local language<sup>1</sup>, learn basic digital literacy<sup>2</sup>, while also connecting with local student aged volunteers. The terms "we," "us," and "our" refer to the Company. "You" refers to you, as a user of our Site or our Service.</p>
 

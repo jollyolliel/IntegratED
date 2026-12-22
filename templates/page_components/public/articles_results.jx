@@ -2,9 +2,9 @@
     card (page 1 only; its hero image, else book art), the rest as a reading list, and the
     pager. Its CSS lives in that page's head; the rows' in public.css. `routes/base/_public.py` renders it alone for an
     `X-Fragment` request. -#}
-{#import "@components/base/icon.jx" as Icon #}
-{#import "@components/pagination.jx" as Pagination #}
-{#import "@page_components/public/article_row.jx" as ArticleRow #}
+{#import "components/base/icon.jx" as Icon #}
+{#import "components/pagination.jx" as Pagination #}
+{#import "page_components/public/article_row.jx" as ArticleRow #}
 {#def articles, page, page_count #}
 <div data-swap-region>
 <div class="article-index">

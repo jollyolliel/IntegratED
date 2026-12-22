@@ -113,7 +113,7 @@ def register():
         )
         return redirect(url_for("learner.learner_survey"))
     elif request.method == "GET":
-        return render_template("@pages/register.jx")
+        return render_template("pages/register.jx")
     else:
         return jsonify({"status": "error", "message": "Method not allowed"}), 405
 

@@ -43,8 +43,8 @@ def test_page_sets_language_and_direction_on_the_html_element(render_jx):
 
 def test_page_links_its_page_stylesheets_after_tailwind_and_then_its_head(render_jx):
     source = _imports("Page") + (
-        '{% set head %}<script src="/extra.js"></script>{% endset %}'
-        '<Page title="x" styles="legal matching" head={{ head }}>y</Page>'
+        '{% macro head() %}<script src="/extra.js"></script>{% endmacro %}'
+        '<Page title="x" styles="legal matching" head={{ head() }}>y</Page>'
     )
     head = parse(render_jx(source)).find("head")
     sheets = [link.attrs.get("href") or "" for link in head.find_all("link") if link.attrs.get("rel") == "stylesheet"]

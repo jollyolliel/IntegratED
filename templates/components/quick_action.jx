@@ -1,9 +1,9 @@
 {#- A clickable "go here next" card. `stack` (dashboards): icon box, title, description.
     `row` (a recommendation): icon box, eyebrow + title + description, a trailing arrow that
     mirrors in RTL. -#}
-{#import "@components/base/card.jx" as Card #}
-{#import "@components/icon_box.jx" as IconBox #}
-{#import "@components/base/icon.jx" as Icon #}
+{#import "components/base/card.jx" as Card #}
+{#import "components/icon_box.jx" as IconBox #}
+{#import "components/base/icon.jx" as Icon #}
 {#def href, icon, title, description=None, eyebrow=None, tone=None, layout=None #}
 {%- set tone = prop("QuickAction", "tone", tone) -%}
 {%- set layout = prop("QuickAction", "layout", layout) -%}

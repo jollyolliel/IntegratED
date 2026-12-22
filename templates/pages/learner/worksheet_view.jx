@@ -2,10 +2,10 @@
     a "mark as done" button (or the completed pill), then the worksheet itself: the PDF embedded
     with a full-screen link (an open button stands in where the browser can't show PDFs inline),
     the rendered markdown, or a placeholder when there is no content. -#}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@components/worksheet_prose.jx" as WorksheetProse #}
-{#import "@components/base/icon.jx" as Icon #}
-{#import "@components/shell/main.jx" as Main #}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/worksheet_prose.jx" as WorksheetProse #}
+{#import "components/base/icon.jx" as Icon #}
+{#import "components/shell/main.jx" as Main #}
 {#def assignment, worksheet_html #}
 {%- set worksheet = assignment.worksheet %}
 <Page title={{ worksheet.title ~ " - IntegratED" }} styles="learning-nav">

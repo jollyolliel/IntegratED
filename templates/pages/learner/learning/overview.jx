@@ -1,10 +1,10 @@
 {#- One lesson before its game: the lesson's overview article (KaTeX maths rendered on load), the
     button that starts the lesson's game, and a sidebar of the topic's lessons with one progress
     tick per lesson. -#}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@components/shell/main.jx" as Main #}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/shell/main.jx" as Main #}
 {#def lesson, start, topic_lessons, completed_lesson_ids, completed_count, total_lessons, percentage #}
-{%- set head %}
+{%- macro head() %}
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
@@ -16,8 +16,8 @@
       throwOnError: false,
     })"
   ></script>
-{%- endset %}
-<Page title={{ lesson.title ~ ' — IntegratED' }} styles="learning-nav" head={{ head }}>
+{%- endmacro %}
+<Page title={{ lesson.title ~ ' — IntegratED' }} styles="learning-nav" head={{ head() }}>
     <Main>
 
       <!-- Breadcrumb -->
@@ -52,7 +52,7 @@
               <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
               </svg>
-              {{ t('learner.overview.min_read', minutes=((lesson.overview_markdown|length)/200)|round|int) }}
+              {{ t('learner.overview.min_read', minutes=((lesson.overview_markdown|len)/200)|round|int) }}
             </div>
           </div>
 

@@ -427,7 +427,7 @@ def test_a_changed_jx_page_selects_the_route_that_renders_it(tmp_path):
 
     _write_fake_repo(tmp_path)
     (tmp_path / "routes" / "teacher.py").write_text(
-        ROUTE_SOURCE.replace('"teacher/roster.html"', '"@pages/teacher/roster.jx"'), encoding="utf-8"
+        ROUTE_SOURCE.replace('"teacher/roster.html"', '"pages/teacher/roster.jx"'), encoding="utf-8"
     )
 
     selection = compute_selection(

@@ -1,10 +1,10 @@
 {#- The learner's onboarding step 3: what the placement (MAP) test is, then start it or save it
     for later. "Later" marks the test deferred and goes to the dashboard. -#}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@components/step_indicator.jx" as StepIndicator #}
-{#import "@components/base/icon.jx" as Icon #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/shell/main.jx" as Main #}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/step_indicator.jx" as StepIndicator #}
+{#import "components/base/icon.jx" as Icon #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/shell/main.jx" as Main #}
 {%- set points = [
   ("clock", "duration"),
   ("face-smile", "no_wrong"),

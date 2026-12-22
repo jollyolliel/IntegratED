@@ -112,11 +112,11 @@ def teacher_worksheets():
 
     if wants_fragment():
         return library_fragment(
-            "@page_components/teacher/worksheet_cards.jx", batch,
+            "page_components/teacher/worksheet_cards.jx", batch,
             matched_pairs=matched_pairs, recommended_ids=recommended_ids,
         )
     return render_template(
-        "@pages/teacher/worksheets.jx",
+        "pages/teacher/worksheets.jx",
         worksheets=batch.worksheets,
         subjects=library_subjects(),
         levels=library_levels(),
@@ -160,7 +160,7 @@ def teacher_bulk_assign_worksheets():
             )
             return generate_assignments_pdf(created_assignments, f"worksheet-packet-{utcnow_naive().strftime('%Y%m%d-%H%M%S')}.pdf", double_sided)
 
-    return render_template("@pages/teacher/worksheet_assigner.jx", matched_pairs=matched_pairs, all_worksheets=all_worksheets)
+    return render_template("pages/teacher/worksheet_assigner.jx", matched_pairs=matched_pairs, all_worksheets=all_worksheets)
 
 @teacher_bp.route("/worksheets/<int:worksheet_id>")
 def teacher_worksheet_preview(worksheet_id):
@@ -187,7 +187,7 @@ def teacher_worksheet_preview(worksheet_id):
     ).all()
 
     return render_template(
-        "@pages/teacher/worksheet_preview.jx",
+        "pages/teacher/worksheet_preview.jx",
         worksheet=worksheet,
         worksheet_html=render_worksheet_html(worksheet),
         matched_pairs=build_teacher_pair_summaries(teacher, recommendation_limit=2),

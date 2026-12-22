@@ -57,7 +57,7 @@ def hub():
         for persona, path in decode_links(get_settings().preview_links)
     ]
     return render_template(
-        "@pages/preview/hub.jx", personas=PERSONAS, links=links, sizes=SIZES,
+        "pages/preview/hub.jx", personas=PERSONAS, links=links, sizes=SIZES,
         pr=get_settings().preview_pr, sha=inject_version()["app_version"],
     )
 

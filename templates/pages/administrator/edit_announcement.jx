@@ -3,17 +3,17 @@
     its links, who sees it and when it goes live. `fields` / `when` / `publish_date` / `publish_time`
     refill the form, from the row or from a failed submit; `errors` lists what to fix. The popup
     copy is English and is shown as typed (docs/development/translations.md). -#}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@components/back_link.jx" as BackLink #}
-{#import "@components/section_badge.jx" as SectionBadge #}
-{#import "@components/base/card.jx" as Card #}
-{#import "@components/base/field.jx" as Field #}
-{#import "@components/base/input.jx" as Input #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/base/choice.jx" as Choice #}
-{#import "@components/base/icon.jx" as Icon #}
-{#import "@components/feature_announcement.jx" as FeatureAnnouncement #}
-{#import "@components/shell/main.jx" as Main #}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/back_link.jx" as BackLink #}
+{#import "components/section_badge.jx" as SectionBadge #}
+{#import "components/base/card.jx" as Card #}
+{#import "components/base/field.jx" as Field #}
+{#import "components/base/input.jx" as Input #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/base/choice.jx" as Choice #}
+{#import "components/base/icon.jx" as Icon #}
+{#import "components/feature_announcement.jx" as FeatureAnnouncement #}
+{#import "components/shell/main.jx" as Main #}
 {#def announcement, fields, when, publish_date, publish_time, schools, layouts, roles, errors #}
 {%- set heading = t('admin.announcements.edit_heading') if announcement else t('admin.announcements.create_heading') %}
 {%- set is_live = announcement is not none and announcement.status == 'live' %}

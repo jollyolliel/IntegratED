@@ -1,38 +1,38 @@
 {#- The teacher's worksheet library: header actions, the Assigned / Library tabs, the recommended-for
     banner when opened from a pair (`?learner=`), stats, the shared library grid, and the upload
     modal. What has been assigned lives on the Assigned tab (worksheet_assignments.jx). -#}
-{#import "@components/shell/worksheet_library.jx" as WorksheetLibrary #}
-{#import "@components/page_header.jx" as PageHeader #}
-{#import "@components/section_badge.jx" as SectionBadge #}
-{#import "@components/stat_tile.jx" as StatTile #}
-{#import "@components/empty_state.jx" as EmptyState #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/base/card.jx" as Card #}
-{#import "@components/base/field.jx" as Field #}
-{#import "@components/base/icon.jx" as Icon #}
-{#import "@components/base/input.jx" as Input #}
-{#import "@page_components/teacher/worksheet_cards.jx" as WorksheetCards #}
-{#import "@page_components/teacher/worksheet_tabs.jx" as WorksheetTabs #}
+{#import "components/shell/worksheet_library.jx" as WorksheetLibrary #}
+{#import "components/page_header.jx" as PageHeader #}
+{#import "components/section_badge.jx" as SectionBadge #}
+{#import "components/stat_tile.jx" as StatTile #}
+{#import "components/empty_state.jx" as EmptyState #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/base/card.jx" as Card #}
+{#import "components/base/field.jx" as Field #}
+{#import "components/base/icon.jx" as Icon #}
+{#import "components/base/input.jx" as Input #}
+{#import "page_components/teacher/worksheet_cards.jx" as WorksheetCards #}
+{#import "page_components/teacher/worksheet_tabs.jx" as WorksheetTabs #}
 {#def worksheets, subjects, upload_curriculum, selected_subject, q, matched_pairs, outstanding_count, recommended_for,
       recommended_ids, endpoint, has_more, total_worksheets, levels=(), selected_level=None, upload_levels=(),
       tag_max_length=40 #}
-{%- set head %}
+{%- macro head() %}
   <style>
     .clay-modal { background: white; border-radius: 24px; border: 2px solid var(--color-sky-200); box-shadow: 6px 6px 0 var(--color-sky-100); width: 100%; max-width: 460px; }
   </style>
-{%- endset %}
+{%- endmacro %}
 {#- The id lets the library's script update the total after a search. #}
-{%- set total_value %}<span id="ws-stat-total">{{ total_worksheets }}</span>{% endset %}
-{%- set file_label %}{{ t('teacher.worksheets.modal_file_label') }} <span class="font-normal text-ink-faint">({{ t('teacher.worksheets.modal_file_hint') }})</span>{% endset %}
-{%- set topic_label %}{{ t('teacher.worksheets.modal_topic_label') }} <span class="font-normal text-ink-faint">({{ t('teacher.worksheets.modal_topic_hint') }})</span>{% endset %}
-{%- set level_label %}{{ t('teacher.worksheets.modal_level_label') }} <span class="font-normal text-ink-faint">({{ t('teacher.worksheets.modal_level_hint') }})</span>{% endset %}
-{%- set tags_label %}{{ t('teacher.worksheets.modal_tags_label') }} <span class="font-normal text-ink-faint">({{ t('teacher.worksheets.modal_tags_hint') }})</span>{% endset %}
+{%- macro total_value() %}<span id="ws-stat-total">{{ total_worksheets }}</span>{% endmacro %}
+{%- macro file_label() %}{{ t('teacher.worksheets.modal_file_label') }} <span class="font-normal text-ink-faint">({{ t('teacher.worksheets.modal_file_hint') }})</span>{% endmacro %}
+{%- macro topic_label() %}{{ t('teacher.worksheets.modal_topic_label') }} <span class="font-normal text-ink-faint">({{ t('teacher.worksheets.modal_topic_hint') }})</span>{% endmacro %}
+{%- macro level_label() %}{{ t('teacher.worksheets.modal_level_label') }} <span class="font-normal text-ink-faint">({{ t('teacher.worksheets.modal_level_hint') }})</span>{% endmacro %}
+{%- macro tags_label() %}{{ t('teacher.worksheets.modal_tags_label') }} <span class="font-normal text-ink-faint">({{ t('teacher.worksheets.modal_tags_hint') }})</span>{% endmacro %}
 <WorksheetLibrary title={{ t('teacher.worksheets.title') }} endpoint={{ endpoint }} subjects={{ subjects }}
   worksheets={{ worksheets }} has_more={{ has_more }} selected_subject={{ selected_subject }} q={{ q }}
   levels={{ levels }} selected_level={{ selected_level }}
   search_placeholder={{ t('teacher.worksheets.search_placeholder') }} all_label={{ t('teacher.worksheets.filter_all') }}
   no_results_text={{ t('teacher.worksheets.no_search_results') }} no_results_sub_text={{ t('teacher.worksheets.no_search_results_sub') }}
-  head={{ head }}>
+  head={{ head() }}>
   {% fill header %}
   <PageHeader badge={{ t('teacher.portal_badge') }} title={{ t('teacher.worksheets.page_heading') }} subtitle={{ t('teacher.worksheets.page_subheading') }}>
     <div class="flex flex-wrap gap-3">
@@ -61,9 +61,9 @@
   {%- endif %}
 
   <section class="grid grid-cols-3 gap-4 mb-8">
-    <StatTile label={{ t('teacher.worksheets.stat_total') }} value={{ total_value }}
-      sub={{ subjects|length ~ (" subject" if subjects|length == 1 else " subjects") }} />
-    <StatTile tone="green" label={{ t('teacher.worksheets.stat_pairs') }} value={{ matched_pairs|length }} sub={{ t('teacher.worksheets.stat_pairs_sub') }} />
+    <StatTile label={{ t('teacher.worksheets.stat_total') }} value={{ total_value() }}
+      sub={{ subjects|len ~ (" subject" if subjects|len == 1 else " subjects") }} />
+    <StatTile tone="green" label={{ t('teacher.worksheets.stat_pairs') }} value={{ matched_pairs|len }} sub={{ t('teacher.worksheets.stat_pairs_sub') }} />
     <StatTile tone="amber" label={{ t('teacher.worksheets.stat_outstanding') }} value={{ outstanding_count }} sub={{ t('teacher.worksheets.stat_outstanding_sub') }} />
   </section>
 
@@ -85,7 +85,7 @@
       </div>
 
       <form method="post" action="{{ url_for('teacher.teacher_upload_worksheet') }}" enctype="multipart/form-data" class="p-6 space-y-4">
-        <Field label={{ file_label }}>
+        <Field label={{ file_label() }}>
           <div id="drop-area"
                class="relative flex flex-col items-center justify-center gap-2 rounded-xl p-6 cursor-pointer text-center transition-colors border-2 border-dashed border-primary-light bg-surface-card"
                onclick="document.getElementById('file-input').click()">
@@ -111,7 +111,7 @@
           </select>
         </Field>
 
-        <Field label={{ topic_label }} for_id="ws-upload-topic">
+        <Field label={{ topic_label() }} for_id="ws-upload-topic">
           <select id="ws-upload-topic" name="topic">
             <button><selectedcontent></selectedcontent></button>
             <option value="" selected>{{ t('teacher.worksheets.modal_topic_none') }}</option>
@@ -119,7 +119,7 @@
         </Field>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Field label={{ level_label }} for_id="ws-upload-level">
+          <Field label={{ level_label() }} for_id="ws-upload-level">
             <select id="ws-upload-level" name="level">
               <button><selectedcontent></selectedcontent></button>
               <option value="" selected>{{ t('teacher.worksheets.modal_level_none') }}</option>
@@ -129,7 +129,7 @@
             </select>
           </Field>
 
-          <Field label={{ tags_label }} for_id="ws-upload-tags">
+          <Field label={{ tags_label() }} for_id="ws-upload-tags">
             <Input id="ws-upload-tags" name="tags" placeholder={{ t('teacher.worksheets.modal_tags_placeholder') }} maxlength={{ tag_max_length * 10 }} />
           </Field>
         </div>

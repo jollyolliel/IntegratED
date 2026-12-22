@@ -129,7 +129,7 @@ def teacher_dashboard():
         "pending_announcement": get_pending_announcement(teacher),
     }
 
-    return render_template("@pages/teacher/dashboard.jx", **context)
+    return render_template("pages/teacher/dashboard.jx", **context)
 
 
 @teacher_bp.route("/regenerate-invite", methods=["POST"])
@@ -173,7 +173,7 @@ def teacher_people():
     )
 
     return render_template(
-        "@pages/teacher/people.jx",
+        "pages/teacher/people.jx",
         teacher=teacher,
         # The connector between a pair is coloured by the pair's band, read off
         # the learner card client-side (`drawPairLines`).
@@ -314,7 +314,7 @@ def teacher_learner_detail(learner_id):
     )
 
     return render_template(
-        "@pages/teacher/learner_detail.jx",
+        "pages/teacher/learner_detail.jx",
         learner=learner,
         match_score=(
             _match_score(learner, learner.volunteer_match, Scorer.for_teacher(teacher.match_settings))
@@ -372,7 +372,7 @@ def teacher_volunteer_detail(volunteer_id):
     scorer = Scorer.for_teacher(teacher.match_settings)
 
     return render_template(
-        "@pages/teacher/volunteer_detail.jx",
+        "pages/teacher/volunteer_detail.jx",
         volunteer=volunteer,
         match_scores={l.id: _match_score(l, volunteer, scorer) for l in volunteer.learner_matches},
         attendance=attendance,

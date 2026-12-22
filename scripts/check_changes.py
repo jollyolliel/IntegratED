@@ -383,8 +383,7 @@ def lint_problems(findings: list, touched: dict, root: str) -> list:
 
 def check_jx(path: str, lines: set, root: str = ROOT) -> list:
     """scripts/lint_jx.py findings on the changed lines of one `.jx` file."""
-    import jx
-
+    from scripts.jx_ast import JxSyntaxError
     from scripts.lint_jx import lint_jx
 
     source = read_text(path)
@@ -392,7 +391,7 @@ def check_jx(path: str, lines: set, root: str = ROOT) -> list:
         return []
     try:
         findings = lint_jx(source, where(path, root))
-    except jx.JxException:
+    except JxSyntaxError:
         return []  # mid-edit syntax — the catalog check in pytest reports it
     return [str(finding) for finding in findings if finding.line in lines]
 

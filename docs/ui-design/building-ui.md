@@ -6,17 +6,21 @@ components, this file is all you need.
 ## How a page is put together
 
 - A page is a `.jx` file under `templates/pages/<role>/`, rendered by a route
-  with `helpers.render.render_template("@pages/<role>/<name>.jx", **ctx)` —
+  with `helpers.render.render_template("pages/<role>/<name>.jx", **ctx)` —
   never Flask's own `render_template` (ruff bans it).
 - The file opens with explicit imports and its arguments:
   ```jinja
-  {#import "@components/shell/page.jx" as Page #}
-  {#import "@components/shell/main.jx" as Main #}
-  {#import "@components/base/button.jx" as Button #}
+  {#import "components/shell/page.jx" as Page #}
+  {#import "components/shell/main.jx" as Main #}
+  {#import "components/base/button.jx" as Button #}
   {#def learners, pending_announcement=None #}
   ```
-  Every name is `@` + its path under `templates/`. A misspelt variable renders
-  as empty, not an error — check the page, not just the status code.
+  Every name is its path under `templates/`. A misspelt variable, or a field the
+  record lacks, raises when that line renders, so open the page in each state. For
+  one that may be missing, write `x | default('')` or `is_defined(x.y)`.
+- jx compiles these files itself; it is not Jinja. There is no `with`, no
+  `{% set x %}…{% endset %}` (use a `macro`) and no `is defined` test, and a
+  variable `set` inside a `for` keeps its value after the loop.
 - `<Page title=… styles="…">` renders the whole document (theme, header,
   footer). Content goes in `<Main>` (`width="3xl"` caps it,
   `layout="centered"` for a lone form or card). Games use `<GamePage>`, the
@@ -25,7 +29,6 @@ components, this file is all you need.
   show. Only full-bleed pages (landing, games, map) write their own `<main>`.
 - `styles` names page stylesheets from `static/css/pages/` — see
   [page-stylesheets.md](page-stylesheets.md) for which one fits.
-- The dev server needs a restart to pick up a **new** `.jx` file.
 
 ## Which component for what
 

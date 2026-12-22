@@ -1,18 +1,18 @@
 {#- The school's own settings: its mission statement and the email domains that sign volunteers
     and teachers into it. -#}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@components/back_link.jx" as BackLink #}
-{#import "@components/section_badge.jx" as SectionBadge #}
-{#import "@components/icon_box.jx" as IconBox #}
-{#import "@components/base/card.jx" as Card #}
-{#import "@components/base/field.jx" as Field #}
-{#import "@components/base/input.jx" as Input #}
-{#import "@components/base/textarea.jx" as Textarea #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/shell/main.jx" as Main #}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/back_link.jx" as BackLink #}
+{#import "components/section_badge.jx" as SectionBadge #}
+{#import "components/icon_box.jx" as IconBox #}
+{#import "components/base/card.jx" as Card #}
+{#import "components/base/field.jx" as Field #}
+{#import "components/base/input.jx" as Input #}
+{#import "components/base/textarea.jx" as Textarea #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/shell/main.jx" as Main #}
 {#def school #}
-{%- set volunteer_label %}{{ t('school_admin.settings.volunteer_domain_label') }} <span class="font-normal text-ink-muted">({{ t('school_admin.settings.volunteer_domain_desc') }})</span>{% endset %}
-{%- set teacher_label %}{{ t('school_admin.settings.teacher_domain_label') }} <span class="font-normal text-ink-muted">({{ t('school_admin.settings.teacher_domain_desc') }})</span>{% endset %}
+{%- macro volunteer_label() %}{{ t('school_admin.settings.volunteer_domain_label') }} <span class="font-normal text-ink-muted">({{ t('school_admin.settings.volunteer_domain_desc') }})</span>{% endmacro %}
+{%- macro teacher_label() %}{{ t('school_admin.settings.teacher_domain_label') }} <span class="font-normal text-ink-muted">({{ t('school_admin.settings.teacher_domain_desc') }})</span>{% endmacro %}
 <Page title={{ "Settings — " ~ school.name }} styles="admin">
   <Main>
     <BackLink href={{ url_for('school_admin.dashboard') }} label="Dashboard" />
@@ -38,11 +38,11 @@
         <h2 class="display-font text-lg font-bold text-sky-900 mb-1">{{ t('school_admin.settings.email_domain_mapping') }}</h2>
         <p class="hint-text mb-5">{{ t('school_admin.settings.email_domain_hint') }}</p>
         <div class="space-y-5">
-          <Field label={{ volunteer_label }} for_id="volunteer_domain">
+          <Field label={{ volunteer_label() }} for_id="volunteer_domain">
             <Input name="volunteer_domain" id="volunteer_domain" value={{ school.volunteer_domain or '' }}
               placeholder={{ t('school_admin.student_domain_placeholder') }} class="font-mono" />
           </Field>
-          <Field label={{ teacher_label }} for_id="teacher_domain">
+          <Field label={{ teacher_label() }} for_id="teacher_domain">
             <Input name="teacher_domain" id="teacher_domain" value={{ school.teacher_domain or '' }}
               placeholder={{ t('school_admin.school_domain_placeholder') }} class="font-mono" />
           </Field>

@@ -73,7 +73,7 @@ def volunteer_dashboard():
         "pending_announcement": get_pending_announcement(volunteer),
     }
 
-    return render_template("@pages/volunteer/dashboard.jx", **context)
+    return render_template("pages/volunteer/dashboard.jx", **context)
 
 @volunteer_bp.route("/my-partner")
 @match_required(completed_survey=True, redirect_to="volunteer.volunteer_survey")
@@ -92,7 +92,7 @@ def volunteer_my_partner():
     )
 
     if not learner:
-        return render_template("@pages/volunteer/my_partner.jx", learner=None, partners=[])
+        return render_template("pages/volunteer/my_partner.jx", learner=None, partners=[])
 
     # Fetch all subjects with their topics
     subjects = db.session.scalars(db.select(Subject)).all()
@@ -119,13 +119,13 @@ def volunteer_my_partner():
         "assignment_total": assignment_total,
     }
     
-    return render_template("@pages/volunteer/my_partner.jx", **context)
+    return render_template("pages/volunteer/my_partner.jx", **context)
 
 @volunteer_bp.route("/profile")
 @match_required(completed_survey=True, redirect_to="volunteer.volunteer_survey")
 def volunteer_profile():
     capture_event(str(current_user.id), "page_viewed", properties={"page": "volunteer_profile"})
-    return render_template("@pages/volunteer/profile.jx", volunteer=current_user)
+    return render_template("pages/volunteer/profile.jx", volunteer=current_user)
 
 @volunteer_bp.route("/resources")
 @match_required(completed_survey=True, redirect_to="volunteer.volunteer_survey")
@@ -140,9 +140,9 @@ def volunteer_resources():
     track_library_view(current_user.id, "volunteer_resources", q, batch, level=selected_level)
 
     if wants_fragment():
-        return library_fragment("@page_components/volunteer/worksheet_cards.jx", batch)
+        return library_fragment("page_components/volunteer/worksheet_cards.jx", batch)
     return render_template(
-        "@pages/volunteer/resources.jx",
+        "pages/volunteer/resources.jx",
         worksheets=batch.worksheets,
         subjects=library_subjects(),
         levels=library_levels(),
@@ -165,7 +165,7 @@ def volunteer_worksheet_preview(worksheet_id):
         properties={"page": "volunteer_worksheet_preview", "worksheet_id": worksheet_id},
     )
     return render_template(
-        "@pages/volunteer/worksheet_preview.jx",
+        "pages/volunteer/worksheet_preview.jx",
         worksheet=worksheet,
         worksheet_html=render_worksheet_html(worksheet),
     )
@@ -220,7 +220,7 @@ def volunteer_survey():
         "motivation": survey_data.get("motivation", []),
     }
     return render_template(
-        "@pages/volunteer/survey.jx",
+        "pages/volunteer/survey.jx",
         has_completed=current_user.completed_survey,
         languages=usr_languages,
         survey=survey,

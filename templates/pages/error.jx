@@ -2,9 +2,9 @@
     `/error` route renders bare: an icon for the code, the code, its title and message, then the
     way back or home. A 404 also says why the page may be missing and offers a few public pages to
     go to instead; the help line links the contact email when the deploy sets one. -#}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@components/base/icon.jx" as Icon #}
-{#import "@components/shell/main.jx" as Main #}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/base/icon.jx" as Icon #}
+{#import "components/shell/main.jx" as Main #}
 {#def error_code=None, error_message=None #}
 {%- set icons = {404: "face-frown", 403: "lock-closed", 401: "user", 500: "exclamation-triangle"} %}
 {%- set titles = {401: "error.401_title", 403: "error.403_title", 500: "error.500_title", 404: "error.404_title"} %}

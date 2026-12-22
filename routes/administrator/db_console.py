@@ -130,7 +130,7 @@ def db_stats():
     stats, all_tables = _build_db_stats()
     db_size = _get_db_size()
     return render_template(
-        "@pages/administrator/db_stats.jx",
+        "pages/administrator/db_stats.jx",
         stats=stats,
         db_size=db_size,
         all_tables=all_tables,
@@ -165,7 +165,7 @@ def db_query():
     stats, all_tables = _build_db_stats()
     db_size = _get_db_size()
     return render_template(
-        "@pages/administrator/db_stats.jx",
+        "pages/administrator/db_stats.jx",
         stats=stats,
         db_size=db_size,
         all_tables=all_tables,
@@ -359,8 +359,8 @@ def db_table(table_name):
         'focus': {"col": focus[0], "val": request.args["focus_val"]} if focus else None,
     }
     if wants_fragment():
-        return render_template("@page_components/administrator/db_table_results.jx", **ctx)
-    return render_template("@pages/administrator/db_table.jx", **ctx)
+        return render_template("page_components/administrator/db_table_results.jx", **ctx)
+    return render_template("pages/administrator/db_table.jx", **ctx)
 
 @administrator_bp.route("/db/table/<table_name>/update-row", methods=["POST"])
 @login_required

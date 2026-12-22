@@ -2,19 +2,19 @@
     and past. Summary tiles and the per-pair overview cover everything; the filters narrow only
     the table below them. Everything marked `data-tracker-refresh` is re-read from the server after
     a complete/reopen, so the counts never disagree with the table. -#}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@components/shell/main.jx" as Main #}
-{#import "@components/page_header.jx" as PageHeader #}
-{#import "@components/stat_tile.jx" as StatTile #}
-{#import "@components/section_badge.jx" as SectionBadge #}
-{#import "@components/empty_state.jx" as EmptyState #}
-{#import "@components/base/badge.jx" as Badge #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/base/card.jx" as Card #}
-{#import "@components/base/input.jx" as Input #}
-{#import "@components/base/table.jx" as Table #}
-{#import "@page_components/teacher/worksheet_tabs.jx" as WorksheetTabs #}
-{#import "@page_components/teacher/assignment_results.jx" as AssignmentResults #}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/shell/main.jx" as Main #}
+{#import "components/page_header.jx" as PageHeader #}
+{#import "components/stat_tile.jx" as StatTile #}
+{#import "components/section_badge.jx" as SectionBadge #}
+{#import "components/empty_state.jx" as EmptyState #}
+{#import "components/base/badge.jx" as Badge #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/base/card.jx" as Card #}
+{#import "components/base/input.jx" as Input #}
+{#import "components/base/table.jx" as Table #}
+{#import "page_components/teacher/worksheet_tabs.jx" as WorksheetTabs #}
+{#import "page_components/teacher/assignment_results.jx" as AssignmentResults #}
 {#def summary, pair_rows, all_outstanding_ids, max_print_batch, learner_options, subjects, range_presets,
       assignments, filters, page_args, page, page_count, page_size, result_count, now, stale_after_days, next_url #}
 {%- macro days_label(days) -%}
@@ -28,10 +28,10 @@
     <PageHeader badge={{ t('teacher.portal_badge') }} title={{ t('teacher.worksheet_tracker.page_heading') }}
       subtitle={{ t('teacher.worksheet_tracker.page_subheading') }}>
       <div class="flex flex-wrap gap-3" data-tracker-refresh="actions">
-        {%- if all_outstanding_ids and all_outstanding_ids|length <= max_print_batch %}
+        {%- if all_outstanding_ids and all_outstanding_ids|len <= max_print_batch %}
         <Button icon="printer" target="_blank" data-print-all
           href={{ url_for('teacher.teacher_print_assignments', ids=all_outstanding_ids, source='tracker_all') }}>
-          {{- t('teacher.worksheet_tracker.btn_print_all', count=all_outstanding_ids|length) -}}
+          {{- t('teacher.worksheet_tracker.btn_print_all', count=all_outstanding_ids|len) -}}
         </Button>
         {%- endif %}
         <Button variant="sky" icon="plus" href={{ url_for('teacher.teacher_bulk_assign_worksheets') }}>{{ t('teacher.worksheets.assign_all_btn') }}</Button>
@@ -89,7 +89,7 @@
                 <Badge tone="amber">{{ t('teacher.worksheet_tracker.needs_sheet') }}</Badge>
                 {%- elif row.outstanding_ids %}
                 <a href="{{ url_for('teacher.teacher_worksheet_assignments', learner=learner.id, status='outstanding') }}"
-                   class="font-bold text-sky-900 hover:text-primary transition-colors">{{ row.outstanding_ids|length }}</a>
+                   class="font-bold text-sky-900 hover:text-primary transition-colors">{{ row.outstanding_ids|len }}</a>
                 {%- else %}
                 <span class="text-ink-faint">0</span>
                 {%- endif %}
@@ -100,10 +100,10 @@
               <td class="whitespace-nowrap text-ink-muted">{{ days_label(row.last_completed_days) }}</td>
               <td>
                 <div class="flex items-center justify-end gap-2">
-                  {%- if row.outstanding_ids and row.outstanding_ids|length <= max_print_batch %}
+                  {%- if row.outstanding_ids and row.outstanding_ids|len <= max_print_batch %}
                   <Button variant="sky" flat icon="printer" target="_blank"
                     href={{ url_for('teacher.teacher_print_assignments', ids=row.outstanding_ids, source='tracker_pair') }}>
-                    {{- t('teacher.worksheet_tracker.btn_print_pair', count=row.outstanding_ids|length) -}}
+                    {{- t('teacher.worksheet_tracker.btn_print_pair', count=row.outstanding_ids|len) -}}
                   </Button>
                   {%- endif %}
                   {%- if row.matched %}

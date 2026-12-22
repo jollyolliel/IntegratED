@@ -73,7 +73,7 @@ def dashboard():
     site_content = {sc.key: sc.value for sc in db.session.scalars(db.select(SiteContent)).all()}
 
     return render_template(
-        "@pages/administrator/dashboard.jx",
+        "pages/administrator/dashboard.jx",
         total_schools=total_schools,
         total_learners=total_learners,
         total_volunteers=total_volunteers,
@@ -125,8 +125,8 @@ def schools():
         })
     ctx = {"school_stats": school_stats, "page": page, "page_count": page_count}
     if wants_fragment():
-        return render_template("@page_components/administrator/schools_results.jx", **ctx)
-    return render_template("@pages/administrator/schools.jx", **ctx)
+        return render_template("page_components/administrator/schools_results.jx", **ctx)
+    return render_template("pages/administrator/schools.jx", **ctx)
 
 @administrator_bp.route("/schools/new", methods=["GET", "POST"])
 @login_required
@@ -146,19 +146,19 @@ def create_school():
 
         if not name:
             flash("School name is required.", "error")
-            return render_template("@pages/administrator/school_form.jx")
+            return render_template("pages/administrator/school_form.jx")
 
         if db.session.scalar(db.select(School).filter_by(name=name)):
             flash("A school with that name already exists.", "error")
-            return render_template("@pages/administrator/school_form.jx")
+            return render_template("pages/administrator/school_form.jx")
 
         if has_whitespace(admin_username) or has_whitespace(admin_password):
             flash("Admin username and password cannot contain spaces.", "error")
-            return render_template("@pages/administrator/school_form.jx")
+            return render_template("pages/administrator/school_form.jx")
 
         if admin_username and username_taken(admin_username):
             flash("Admin username already exists.", "error")
-            return render_template("@pages/administrator/school_form.jx")
+            return render_template("pages/administrator/school_form.jx")
 
         school = School(
             name=name,
@@ -182,7 +182,7 @@ def create_school():
         flash(f'School "{name}" created.', "success")
         return redirect(url_for("administrator.schools"))
 
-    return render_template("@pages/administrator/school_form.jx")
+    return render_template("pages/administrator/school_form.jx")
 
 @administrator_bp.route("/schools/<int:school_id>")
 @login_required
@@ -232,7 +232,7 @@ def school_detail(school_id):
         .where(Learner.school_id == school_id, Attendance.is_present)
     ) or 0
     return render_template(
-        "@pages/administrator/school_detail.jx",
+        "pages/administrator/school_detail.jx",
         school=school,
         learners=learners,
         volunteers=volunteers,
@@ -299,7 +299,7 @@ def users():
     not read as `.email`/`.username`/`.school` in the template: those are
     joined-table-inheritance columns deferred onto the subclass table, and an
     orphaned `users` row (no matching subclass row) raises `KeyError` on
-    access — which Jinja's `is defined` test does not catch, so it must be
+    access — which jx's `is_defined()` does not catch, so it must be
     swallowed here or the page 500s."""
     user_type_filter = request.args.get("type", "all")
     school_id_filter = request.args.get("school_id", type=int)
@@ -351,8 +351,8 @@ def users():
     # Base `User` rows that subclass `user_type` (learner/administrator/
     # school_admin) lazy-load their username/email/school from the subclass
     # table. If that row is missing (orphaned `users` row), SQLAlchemy raises
-    # a KeyError on access instead of AttributeError, which Jinja's `is
-    # defined` test does not catch. A subclass that has no such column at all
+    # a KeyError on access instead of AttributeError, which jx's
+    # `is_defined()` does not catch. A subclass that has no such column at all
     # (e.g. `Administrator` has no `email`) raises a plain AttributeError
     # instead. Resolve safely here so the page can't 500 either way.
     for u in all_users:
@@ -382,8 +382,8 @@ def users():
         "total_users": total,
     }
     if wants_fragment():
-        return render_template("@page_components/administrator/users_results.jx", **ctx)
-    return render_template("@pages/administrator/users.jx", **ctx)
+        return render_template("page_components/administrator/users_results.jx", **ctx)
+    return render_template("pages/administrator/users.jx", **ctx)
 
 @administrator_bp.route("/users/<int:user_id>/delete", methods=["POST"])
 @login_required
@@ -495,5 +495,5 @@ def donations():
         "school_filter": db.session.get(School, school_id_filter) if school_id_filter else None,
     }
     if wants_fragment():
-        return render_template("@page_components/administrator/donations_results.jx", **ctx)
-    return render_template("@pages/administrator/donations.jx", **ctx)
+        return render_template("page_components/administrator/donations_results.jx", **ctx)
+    return render_template("pages/administrator/donations.jx", **ctx)

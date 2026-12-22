@@ -685,7 +685,7 @@ requires-dist = [
     { name = "google-cloud-storage" },
     { name = "gunicorn" },
     { name = "heroicons", specifier = "==2.14.0" },
-    { name = "jx", specifier = "==0.16.0" },
+    { name = "jx", specifier = "==1.0.0" },
     { name = "markdown" },
     { name = "nh3", specifier = ">=0.3.8" },
     { name = "opentelemetry-api" },
@@ -753,14 +753,18 @@ wheels = [
 
 [[package]]
 name = "jx"
-version = "0.16.0"
+version = "1.0.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "jinja2" },
+    { name = "markupsafe" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/4f/8a/a2e8b691ee0642d2ad6686ee791eb04b83efe62cf58e3c0722872af3becb/jx-0.16.0.tar.gz", hash = "sha256:7dcf987e9af2e6db6f88b82113f5a89857b2e6195fdd474e2ee6d1cb3481f3d7", size = 72190, upload-time = "2026-09-11T12:19:59.363Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/6e/f5/af543423443e746da8c44c604a45fabfbd957a12741dd7e69bcdd9e6be65/jx-1.0.0.tar.gz", hash = "sha256:9b33dfe2d6ef4317d00b0e98d182fe3b959198e94c22f99471a7114a76dea6ef", size = 98718, upload-time = "2026-12-04T15:50:31.662Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/ea/2f/b7124df2db1b07c8e67a46d4832fd11744f25d4c7c17a97160eeec81e094/jx-0.16.0-py3-none-any.whl", hash = "sha256:bfea3966602878fd4af68a336b09d2b85b64f5b1183312ca35630679b77be059", size = 43626, upload-time = "2026-09-11T12:19:58.316Z" },
+    { url = "https://files.pythonhosted.org/packages/a0/af/47862b2749a05c5191c3e0f5117905c7e9762eaa32ebd197598e0a748d1e/jx-1.0.0-py3-none-macosx_10_13_x86_64.whl", hash = "sha256:397ad32b24c4150e1c3d55a23262191e47f5686df8cb575b75e17905441836e2", size = 329499, upload-time = "2026-12-04T15:50:26.572Z" },
+    { url = "https://files.pythonhosted.org/packages/b8/79/b76b6e0da5b94d8033889116adb8ca9bd333b93c6d0365e8ca8a8fe2aedf/jx-1.0.0-py3-none-macosx_11_0_arm64.whl", hash = "sha256:4617db6274b057d5d6d08b96ac091cc063dc19c76e3f598699d0e493cc8b5bfb", size = 316188, upload-time = "2026-12-04T15:50:27.7Z" },
+    { url = "https://files.pythonhosted.org/packages/74/43/16821234fe881091e562c1076aec9119b197a29c80ecc9d025b33d63e0cb/jx-1.0.0-py3-none-manylinux_2_17_aarch64.whl", hash = "sha256:c6aa63f8bb96d56687b79d83d70e333ca4a65ec6cbc7ce7b319cdd31466bd55a", size = 248913, upload-time = "2026-12-04T15:50:28.888Z" },
+    { url = "https://files.pythonhosted.org/packages/b7/1c/1676cedb96912ddb2d27d00649678df248a936e0686fe4fe18728eb2ab79/jx-1.0.0-py3-none-manylinux_2_17_x86_64.whl", hash = "sha256:9d1193c94f0c0e9bba3119b814b8a091e5df83fb8955d4aac847141be5fae120", size = 254457, upload-time = "2026-12-04T15:50:29.916Z" },
+    { url = "https://files.pythonhosted.org/packages/c9/7a/3d4808b580346194951a9be50de13fccab73a9d2e8d0fb01e41922b9ddeb/jx-1.0.0-py3-none-win_amd64.whl", hash = "sha256:3b840e5645bc747bb7049117adac7baf1f90ca3843abf336b9bf8ce7439af7ab", size = 275783, upload-time = "2026-12-04T15:50:30.868Z" },
 ]
 
 [[package]]

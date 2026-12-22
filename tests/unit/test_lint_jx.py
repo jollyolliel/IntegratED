@@ -15,9 +15,9 @@ ROOT = Path(__file__).resolve().parents[2]
 PAGE = "templates/pages/demo.jx"
 # Lines 1-3 of a source that uses the base components.
 IMPORTS = (
-    '{#import "@components/base/button.jx" as Button #}\n'
-    '{#import "@components/base/card.jx" as Card #}\n'
-    '{#import "@components/base/icon.jx" as Icon #}\n'
+    '{#import "components/base/button.jx" as Button #}\n'
+    '{#import "components/base/card.jx" as Card #}\n'
+    '{#import "components/base/icon.jx" as Icon #}\n'
 )
 
 
@@ -182,8 +182,8 @@ def test_look_alike_classes_comments_and_attrs_render_are_not_reported():
 
 def test_a_component_named_script_or_style_is_reported():
     source = (
-        '{#import "@components/script.jx" as Script #}\n'
-        '{#import "@components/style.jx" as Style #}\n'
+        '{#import "components/script.jx" as Script #}\n'
+        '{#import "components/style.jx" as Style #}\n'
         "<Script />\n"
     )
 
@@ -196,7 +196,7 @@ def test_a_component_named_script_or_style_is_reported():
 
 def test_other_names_like_real_elements_are_allowed():
     source = (
-        '{#import "@components/base/input.jx" as Input #}\n'
+        '{#import "components/base/input.jx" as Input #}\n'
         '<Input name="q" /><script>let x = 1;</script><style>p { color: red; }</style>\n'
     )
 
@@ -226,8 +226,8 @@ def test_the_component_catalog_has_no_check_errors():
 
 def test_a_component_is_known_by_its_import_path_not_its_alias():
     source = (
-        '{#import "@components/base/button.jx" as Btn #}\n'
-        '{#import "@page_components/teacher/card.jx" as Card #}\n'
+        '{#import "components/base/button.jx" as Btn #}\n'
+        '{#import "page_components/teacher/card.jx" as Card #}\n'
         '<Btn variant="acent" class="p-4">Go</Btn>\n'
         '<Card tone="blue" class="rounded-xl" />\n'
     )

@@ -1,12 +1,12 @@
 {#- The school's attendance ledger, optionally filtered to one teacher, learner or volunteer. The
     headline totals cover every matching record; the pager swaps only the table
    . -#}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@components/back_link.jx" as BackLink #}
-{#import "@components/section_badge.jx" as SectionBadge #}
-{#import "@components/stat_tile.jx" as StatTile #}
-{#import "@page_components/school_admin/attendance_results.jx" as AttendanceResults #}
-{#import "@components/shell/main.jx" as Main #}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/back_link.jx" as BackLink #}
+{#import "components/section_badge.jx" as SectionBadge #}
+{#import "components/stat_tile.jx" as StatTile #}
+{#import "page_components/school_admin/attendance_results.jx" as AttendanceResults #}
+{#import "components/shell/main.jx" as Main #}
 {#def school, records, record_count, total_hours, page, page_count, page_args #}
 <Page title={{ "Attendance — " ~ school.name }} styles="admin">
   <Main>

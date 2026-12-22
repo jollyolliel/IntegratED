@@ -1,17 +1,17 @@
 {#- The raw DB editor for one table: its header and table switcher, the add-row panel, the
     results region the pager swaps, and the in-place editing script, which reads
     the table name and columns once per page load. -#}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@components/back_link.jx" as BackLink #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@page_components/administrator/db_table_results.jx" as DbTableResults #}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/back_link.jx" as BackLink #}
+{#import "components/base/button.jx" as Button #}
+{#import "page_components/administrator/db_table_results.jx" as DbTableResults #}
 {#def table_name, col_names, rows, pk_cols, page, total_pages, total, all_tables, fk_map={}, focus=None #}
-{%- set head %}
+{%- macro head() %}
   <style>
     .warn-banner { background: var(--color-amber-50); border: 2px solid var(--color-amber-200); border-radius: 12px; padding: 12px 16px; color: var(--color-amber-800); font-size: 0.85rem; }
   </style>
-{%- endset %}
-<Page title={{ table_name ~ " — DB Editor" }} styles="admin" head={{ head }}>
+{%- endmacro %}
+<Page title={{ table_name ~ " — DB Editor" }} styles="admin" head={{ head() }}>
   <main class="flex-1 px-4 py-8 max-w-full overflow-x-auto clay-scroll">
     <div class="container mx-auto max-w-7xl mb-6 flex items-end gap-4 flex-wrap justify-between">
       <div>

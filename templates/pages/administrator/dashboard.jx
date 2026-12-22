@@ -1,15 +1,15 @@
 {#- The administrator's home: platform totals, quick navigation, recent donations, and the CMS
     (site copy, team members, articles) edited in place. -#}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@components/section_badge.jx" as SectionBadge #}
-{#import "@components/stat_tile.jx" as StatTile #}
-{#import "@components/quick_action.jx" as QuickAction #}
-{#import "@components/base/card.jx" as Card #}
-{#import "@components/base/table.jx" as Table #}
-{#import "@components/base/field.jx" as Field #}
-{#import "@components/base/textarea.jx" as Textarea #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/shell/main.jx" as Main #}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/section_badge.jx" as SectionBadge #}
+{#import "components/stat_tile.jx" as StatTile #}
+{#import "components/quick_action.jx" as QuickAction #}
+{#import "components/base/card.jx" as Card #}
+{#import "components/base/table.jx" as Table #}
+{#import "components/base/field.jx" as Field #}
+{#import "components/base/textarea.jx" as Textarea #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/shell/main.jx" as Main #}
 {#def total_schools, total_learners, total_volunteers, total_teachers, total_donations, total_hours,
     recent_donations, articles, article_count, team_members, site_content, pending_announcement=None #}
 <Page title="Master Admin — IntegratED" announcement={{ pending_announcement }}>
@@ -155,7 +155,7 @@
             {%- endfor %}
           </tbody>
         </Table>
-        {%- if article_count > articles|length %}
+        {%- if article_count > articles|len %}
         <div class="text-end mt-2">
           <Button variant="sky" flat href={{ url_for('base.articles_list') }}>
             {{- t('admin.dashboard.view_all_articles', count=article_count) -}}

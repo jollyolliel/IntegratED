@@ -76,7 +76,7 @@ def test_each_layer_lives_in_its_own_folder():
     assert misplaced == {}
 
 
-IMPORT_RE = re.compile(r"""\{#import\s+"@components/([^"]+)\.jx"\s""")
+IMPORT_RE = re.compile(r"""\{#import\s+"components/([^"]+)\.jx"\s""")
 
 
 def _imported_layers(path: Path) -> set[str]:

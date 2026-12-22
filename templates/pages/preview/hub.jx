@@ -1,10 +1,10 @@
 {#- PR previews only (routes/preview/): pick a persona and a page, follow the PR's links, reset
     the fake data. English only, no translation keys: it is a developer tool. -#}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@components/shell/main.jx" as Main #}
-{#import "@components/base/field.jx" as Field #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/base/input.jx" as Input #}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/shell/main.jx" as Main #}
+{#import "components/base/field.jx" as Field #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/base/input.jx" as Input #}
 {#def personas, links, sizes, pr="", sha="dev" #}
 <Page title="Preview - IntegratED" styles="auth">
   <Main layout="centered" width="md">
@@ -19,11 +19,10 @@
         </p>
       </div>
 
-      {% with messages = get_flashed_messages(with_categories=true) %}
+      {% set messages = get_flashed_messages(with_categories=true) %}
       {% for category, message in messages %}
       <p role="status" class="mb-4 text-center text-sm font-bold text-sky-950">{{ message }}</p>
       {% endfor %}
-      {% endwith %}
 
       {% if links %}
       <h2 class="display-font text-lg font-extrabold text-sky-950 mb-2">What this PR changed</h2>

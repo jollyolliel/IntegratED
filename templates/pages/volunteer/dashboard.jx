@@ -1,23 +1,23 @@
 {#- The volunteer's home: hours, match status, the first partner's levels and topics done, quick
     links, then one partnership row per learner (or the no-partner card). -#}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@components/section_badge.jx" as SectionBadge #}
-{#import "@components/stat_tile.jx" as StatTile #}
-{#import "@components/quick_action.jx" as QuickAction #}
-{#import "@components/icon_box.jx" as IconBox #}
-{#import "@components/base/card.jx" as Card #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/base/progress_bar.jx" as ProgressBar #}
-{#import "@components/shell/main.jx" as Main #}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/section_badge.jx" as SectionBadge #}
+{#import "components/stat_tile.jx" as StatTile #}
+{#import "components/quick_action.jx" as QuickAction #}
+{#import "components/icon_box.jx" as IconBox #}
+{#import "components/base/card.jx" as Card #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/base/progress_bar.jx" as ProgressBar #}
+{#import "components/shell/main.jx" as Main #}
 {#def volunteer, partners, matched_learner, pending_announcement=None #}
-{%- set head %}
+{%- macro head() %}
   <style>
     .info-row { display: flex; align-items: baseline; gap: 6px; margin-bottom: 6px; font-size: 0.87rem; }
     .info-label { color: var(--color-ink-faint); font-weight: 500; flex-shrink: 0; }
     .info-value { color: var(--color-ink-body); font-weight: 600; }
   </style>
-{%- endset %}
-<Page title={{ t('volunteer.dashboard.title') }} head={{ head }} announcement={{ pending_announcement }}>
+{%- endmacro %}
+<Page title={{ t('volunteer.dashboard.title') }} head={{ head() }} announcement={{ pending_announcement }}>
   <Main>
 
     <div class="mb-8">
@@ -32,23 +32,23 @@
 
       {%- if matched_learner %}
       <StatTile tone="green" icon="check-circle" label={{ t('volunteer.dashboard.match_status') }}
-        value={{ t('volunteer.dashboard.partner_count', count=partners|length) if partners|length > 1 else t('volunteer.dashboard.matched') }} />
+        value={{ t('volunteer.dashboard.partner_count', count=partners|len) if partners|len > 1 else t('volunteer.dashboard.matched') }} />
       {%- else %}
       <StatTile tone="amber" icon="exclamation-circle" label={{ t('volunteer.dashboard.match_status') }} value={{ t('volunteer.dashboard.unmatched') }} />
       {%- endif %}
 
       {#- One "subject: level" line per subject, smaller than a single stat value. -#}
-      {%- set levels %}
+      {%- macro levels() %}
         {%- if matched_learner %}
           {%- for subject, level in matched_learner.subject_levels.items() %}
           <div class="text-base">{{ subject }}: {{ level }}</div>
           {%- endfor %}
-          {%- if partners|length > 1 %}
-          <div class="text-[11px] text-ink-faint font-semibold">{{ t('volunteer.dashboard.plus_more_partners', count=partners|length - 1) }}</div>
+          {%- if partners|len > 1 %}
+          <div class="text-[11px] text-ink-faint font-semibold">{{ t('volunteer.dashboard.plus_more_partners', count=partners|len - 1) }}</div>
           {%- endif %}
         {%- else %}—{% endif %}
-      {%- endset %}
-      <StatTile tone="amber" icon="bolt" label={{ t('volunteer.dashboard.partners_level') }} value={{ levels }} />
+      {%- endmacro %}
+      <StatTile tone="amber" icon="bolt" label={{ t('volunteer.dashboard.partners_level') }} value={{ levels() }} />
 
       <StatTile tone="rose" icon="clipboard-document-check" label={{ t('volunteer.dashboard.topics_completed') }}
         value={{ partners|sum(attribute='completed_count') if partners else '—' }} />

@@ -3,11 +3,11 @@
     pages in `common_args`, so one hop leaves the others where they were. `routes/school_admin.py`
     renders it alone for an `X-Fragment` request. The amber / green table tints are the page's
     local style. -#}
-{#import "@components/section_title.jx" as SectionTitle #}
-{#import "@components/status_pill.jx" as StatusPill #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/base/table.jx" as Table #}
-{#import "@components/pagination.jx" as Pagination #}
+{#import "components/section_title.jx" as SectionTitle #}
+{#import "components/status_pill.jx" as StatusPill #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/base/table.jx" as Table #}
+{#import "components/pagination.jx" as Pagination #}
 {#def teachers, learners, volunteers, teacher_count, learner_count, volunteer_count,
       teacher_page, teacher_page_count, learner_page, learner_page_count,
       volunteer_page, volunteer_page_count, common_args #}
@@ -31,8 +31,8 @@
       <tr>
         <td class="font-medium text-sky-900">{{ tch.name or '—' }}</td>
         <td class="text-ink-faint">{{ tch.email }}</td>
-        <td>{{ tch.managed_learners|length }}</td>
-        <td>{{ tch.managed_volunteers|length }}</td>
+        <td>{{ tch.managed_learners|len }}</td>
+        <td>{{ tch.managed_volunteers|len }}</td>
         <td class="text-end">
           <Button variant="sky" flat href={{ url_for('school_admin.teacher_detail', teacher_id=tch.id) }}>{{ t('school_admin.people.view') }}</Button>
         </td>

@@ -1,15 +1,15 @@
 {#- Create (`article` is None) or edit one article: title, Markdown body and an optional hero
     image. `draft` refills the create form after a failed submit. -#}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@components/back_link.jx" as BackLink #}
-{#import "@components/base/card.jx" as Card #}
-{#import "@components/base/field.jx" as Field #}
-{#import "@components/base/input.jx" as Input #}
-{#import "@components/base/textarea.jx" as Textarea #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/base/choice.jx" as Choice #}
-{#import "@components/base/icon.jx" as Icon #}
-{#import "@components/shell/main.jx" as Main #}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/back_link.jx" as BackLink #}
+{#import "components/base/card.jx" as Card #}
+{#import "components/base/field.jx" as Field #}
+{#import "components/base/input.jx" as Input #}
+{#import "components/base/textarea.jx" as Textarea #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/base/choice.jx" as Choice #}
+{#import "components/base/icon.jx" as Icon #}
+{#import "components/shell/main.jx" as Main #}
 {#def article=None, draft=None #}
 {%- set src = article or draft %}
 {%- set heading = t('admin.articles.edit_heading') if article else t('admin.articles.create_heading') %}
@@ -21,11 +21,10 @@
         <h1 class="display-font text-4xl font-extrabold text-sky-950 mt-1">{{ heading }}</h1>
       </div>
 
-      {%- with messages = get_flashed_messages(with_categories=true) %}
+      {%- set messages = get_flashed_messages(with_categories=true) %}
       {%- for category, message in messages %}
       <div class="mb-4 p-4 rounded-xl text-red-700 font-medium bg-red-50 border-2 border-red-200">{{ message }}</div>
       {%- endfor %}
-      {%- endwith %}
 
       <Card>
         <form method="POST" enctype="multipart/form-data" class="space-y-6">

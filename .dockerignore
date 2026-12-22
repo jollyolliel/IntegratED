@@ -28,6 +28,7 @@ gha-creds-*.json
 **/*.py[cod]
 .pytest_cache/
 .ruff_cache/
+.jx-compiled/
 .coverage
 .coveragerc
 htmlcov/

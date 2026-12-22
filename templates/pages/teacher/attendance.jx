@@ -1,15 +1,15 @@
 {#- The day's attendance register: every learner the teacher manages, grouped under their volunteer,
     marked present / absent with hours and a note, then saved in one batch. A day already recorded
     for the whole roster shows a card instead; corrections happen on the history page. -#}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@components/section_badge.jx" as SectionBadge #}
-{#import "@components/icon_box.jx" as IconBox #}
-{#import "@components/empty_state.jx" as EmptyState #}
-{#import "@components/base/card.jx" as Card #}
-{#import "@components/base/input.jx" as Input #}
-{#import "@components/base/table.jx" as Table #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/shell/main.jx" as Main #}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/section_badge.jx" as SectionBadge #}
+{#import "components/icon_box.jx" as IconBox #}
+{#import "components/empty_state.jx" as EmptyState #}
+{#import "components/base/card.jx" as Card #}
+{#import "components/base/input.jx" as Input #}
+{#import "components/base/table.jx" as Table #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/shell/main.jx" as Main #}
 {#def roster, session_date, learner_count, recorded_count #}
 <Page title={{ t('teacher.attendance.title') }} styles="admin">
   <Main>
@@ -103,7 +103,7 @@
                 <span class="att-group-name">
                   {% if group.volunteer %}{{ volunteer_name }}{% else %}{{ t('teacher.attendance.group_no_volunteer') }}{% endif %}
                 </span>
-                <span class="att-group-count">{{ t('teacher.attendance.group_learner_count', n=group.rows|length) }}</span>
+                <span class="att-group-count">{{ t('teacher.attendance.group_learner_count', n=group.rows|len) }}</span>
                 <Button flat data-group-present>{{ t('teacher.attendance.btn_group_present') }}</Button>
               </div>
             </td>

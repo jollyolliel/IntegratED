@@ -62,7 +62,7 @@ def test_an_unknown_icon_goes_through_clay_check(app):
 
 
 def test_components_can_call_the_icon_global(render_component):
-    html = render_component("@fixtures/icons.jx", name="arrow-long-left")
+    html = render_component("icons.jx", name="arrow-long-left")
 
     assert "<span><svg" in html
     assert "icon-flip-rtl" in html
@@ -70,7 +70,7 @@ def test_components_can_call_the_icon_global(render_component):
 
 def test_a_rendered_component_raises_on_an_unknown_value_under_testing(render_component):
     with pytest.raises(ValueError, match="no-such-icon"):
-        render_component("@fixtures/icons.jx", name="no-such-icon")
+        render_component("icons.jx", name="no-such-icon")
 
 
 def test_build_catalog_imports_without_main():
@@ -106,6 +106,6 @@ def test_prop_raises_on_an_unknown_value_under_testing(app):
 
 
 def test_render_jx_renders_a_component_tag_from_a_source_string(render_jx):
-    html = render_jx('{#import "@fixtures/panel.jx" as Panel #}<div><Panel /></div>')
+    html = render_jx('{#import "panel.jx" as Panel #}<div><Panel /></div>')
 
     assert html.startswith("<div><section")

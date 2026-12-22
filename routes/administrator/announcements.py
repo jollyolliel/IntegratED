@@ -44,7 +44,7 @@ def _render_form(announcement: FeatureAnnouncement | None, form: AnnouncementFor
         content, when, publish_date, publish_time = {"roles": [], "school_ids": []}, "now", "", ""
     schools = db.session.scalars(db.select(School).order_by(School.name)).all()
     return render_template(
-        "@pages/administrator/edit_announcement.jx",
+        "pages/administrator/edit_announcement.jx",
         announcement=announcement,
         fields=content,
         when=when,
@@ -96,7 +96,7 @@ def announcements():
     rows = sorted(rows, key=lambda row: _STATUS_ORDER[row.status])
     school_names = {school_id: name for school_id, name in db.session.execute(db.select(School.id, School.name))}
     return render_template(
-        "@pages/administrator/announcements.jx",
+        "pages/administrator/announcements.jx",
         announcements=rows,
         school_names=school_names,
         local_time=local_time,

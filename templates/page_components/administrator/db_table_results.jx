@@ -1,9 +1,9 @@
 {#- The raw DB editor's swap region on `pages/administrator/db_table.jx`: the
     row count and page position, the editable table and its pager. `routes/administrator/db_console.py`
     renders it alone for an `X-Fragment` request; the editing script lives on the page. -#}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/base/table.jx" as Table #}
-{#import "@components/pagination.jx" as Pagination #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/base/table.jx" as Table #}
+{#import "components/pagination.jx" as Pagination #}
 {#def table_name, col_names, rows, pk_cols, page, total_pages, total, fk_map={}, focus=None #}
 <div data-swap-region>
 <p class="container mx-auto max-w-7xl text-sm mb-2 text-ink-heading/55">
@@ -26,7 +26,7 @@
     </thead>
     <tbody id="tableBody">
       {%- for row in rows %}
-      {%- set is_focused = focus and (row[col_names.index(focus.col)] | string) == focus.val %}
+      {%- set is_focused = focus and (row[col_names.index(focus.col)] | str) == focus.val %}
       <tr class="group{% if is_focused %} focused-row{% endif %}" data-row-idx="{{ loop.index0 }}" {% if is_focused %}data-focused{% endif %}>
         {%- for col in col_names %}
         {%- set cell_val = row[loop.index0] %}
@@ -53,7 +53,7 @@
       </tr>
       {%- else %}
       <tr>
-        <td colspan="{{ col_names|length + (1 if pk_cols else 0) }}" class="py-10 text-center text-ink-faint italic">No rows</td>
+        <td colspan="{{ col_names|len + (1 if pk_cols else 0) }}" class="py-10 text-center text-ink-faint italic">No rows</td>
       </tr>
       {%- endfor %}
     </tbody>

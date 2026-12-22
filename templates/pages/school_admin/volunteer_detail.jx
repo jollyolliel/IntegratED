@@ -1,16 +1,16 @@
 {#- One volunteer at the admin's school: profile and match status, headline stats, their matched
     learners, delete, then a preview of their sessions linking out to the full ledger. -#}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@components/back_link.jx" as BackLink #}
-{#import "@components/page_header.jx" as PageHeader #}
-{#import "@components/icon_box.jx" as IconBox #}
-{#import "@components/status_pill.jx" as StatusPill #}
-{#import "@components/section_badge.jx" as SectionBadge #}
-{#import "@components/stat_tile.jx" as StatTile #}
-{#import "@components/base/card.jx" as Card #}
-{#import "@components/base/table.jx" as Table #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/shell/main.jx" as Main #}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/back_link.jx" as BackLink #}
+{#import "components/page_header.jx" as PageHeader #}
+{#import "components/icon_box.jx" as IconBox #}
+{#import "components/status_pill.jx" as StatusPill #}
+{#import "components/section_badge.jx" as SectionBadge #}
+{#import "components/stat_tile.jx" as StatTile #}
+{#import "components/base/card.jx" as Card #}
+{#import "components/base/table.jx" as Table #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/shell/main.jx" as Main #}
 {#def school, volunteer, attendance_records, attendance_total, total_hours #}
 <Page title={{ (volunteer.name or volunteer.email) ~ " — " ~ school.name }}>
   <Main>
@@ -44,7 +44,7 @@
         <div>
           <p class="text-xs font-bold text-accent-dark uppercase tracking-wide">
             {{ t('school_admin.volunteer_detail.matched_learner') }}
-            <span class="text-accent normal-case">({{ volunteer.learner_matches|length }}/{{ volunteer.capacity }})</span>
+            <span class="text-accent normal-case">({{ volunteer.learner_matches|len }}/{{ volunteer.capacity }})</span>
           </p>
           <div class="flex flex-wrap gap-x-3 gap-y-1">
             {%- for l in volunteer.learner_matches %}
@@ -88,7 +88,7 @@
         {%- endfor %}
       </tbody>
     </Table>
-    {%- if attendance_total > attendance_records|length %}
+    {%- if attendance_total > attendance_records|len %}
     <div class="text-end mt-2">
       <Button variant="sky" flat href={{ url_for('school_admin.attendance', volunteer=volunteer.id) }}>
         {{- t('school_admin.volunteer_detail.view_all', count=attendance_total) -}}

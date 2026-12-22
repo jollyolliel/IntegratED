@@ -61,7 +61,7 @@ def login():
 
         return redirect(dashboard_url(db_user))
 
-    return render_template("@pages/login.jx", kept_username=session.pop("login_username", ""))
+    return render_template("pages/login.jx", kept_username=session.pop("login_username", ""))
 
 
 @auth_bp.route("/logout")

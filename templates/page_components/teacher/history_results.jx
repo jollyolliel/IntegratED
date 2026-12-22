@@ -3,10 +3,10 @@
     sheet grouped by day then volunteer, and the pager. `routes/teacher/attendance.py` renders it
     alone for an `X-Fragment` request; the page's script refetches it on every filter change and
     edits its rows in place (each row carries its record in `data-*`). -#}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/base/table.jx" as Table #}
-{#import "@components/pagination.jx" as Pagination #}
-{#import "@components/empty_state.jx" as EmptyState #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/base/table.jx" as Table #}
+{#import "components/pagination.jx" as Pagination #}
+{#import "components/empty_state.jx" as EmptyState #}
 {#def records, day_groups, filters, page, page_count, total_sessions, present_sessions, absent_sessions,
       attendance_rate, total_hours #}
 {#- Totals for the current filter, not for all time: the number the teacher is asked to report is
@@ -54,7 +54,7 @@
             <a href="{{ url_for('teacher.teacher_volunteer_detail', volunteer_id=group.volunteer.id) }}" class="text-primary-dark hover:text-primary transition-colors">{{ volunteer_name }}</a>
             {%- else %}{{ t('teacher.attendance_history.no_volunteer') }}{% endif %}
           </span>
-          <span class="att-group-count">{{ t('teacher.attendance.group_learner_count', n=group.rows|length) }}</span>
+          <span class="att-group-count">{{ t('teacher.attendance.group_learner_count', n=group.rows|len) }}</span>
         </div>
       </td>
       {%- if vr %}
@@ -116,7 +116,7 @@
   prev_label={{ t('teacher.attendance_history.prev') }} next_label={{ t('teacher.attendance_history.next') }} />
 
 <p class="text-xs text-ink-faint text-center mt-3">
-  {{ t('teacher.attendance_history.showing', shown=records|length, total=total_sessions) }}
+  {{ t('teacher.attendance_history.showing', shown=records|len, total=total_sessions) }}
 </p>
 {%- else %}
 <EmptyState message={{ t('teacher.attendance_history.no_records') }} />

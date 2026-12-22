@@ -3,12 +3,12 @@
     `X-Fragment` request. `school_stats` (this page, A–Z) and `top_schools` (the top three by
     donations, empty while searching or past page 1) rows are {school, total_donations,
     user_count}; `school_count` is how many schools match `q`. -#}
-{#import "@page_components/public/school_photo.jx" as SchoolPhoto #}
-{#import "@components/pagination.jx" as Pagination #}
-{#import "@components/base/card.jx" as Card #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/base/input.jx" as Input #}
-{#import "@components/base/icon.jx" as Icon #}
+{#import "page_components/public/school_photo.jx" as SchoolPhoto #}
+{#import "components/pagination.jx" as Pagination #}
+{#import "components/base/card.jx" as Card #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/base/input.jx" as Input #}
+{#import "components/base/icon.jx" as Icon #}
 {#def school_stats, page, page_count, top_schools=[], school_count=0, q="" #}
 <div data-swap-region>
 {%- macro rank_badge(rank) -%}

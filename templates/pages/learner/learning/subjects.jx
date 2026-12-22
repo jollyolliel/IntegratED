@@ -1,8 +1,8 @@
 {#- The learner's course picker: one card per course (the four `subject-card-N` colours repeat),
     each opening that course's topics. The course the placement test recommends
     (`recommended_subject_id`) is green with a "Start here" pill; every course stays open. -#}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@components/shell/main.jx" as Main #}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/shell/main.jx" as Main #}
 {#def subjects, recommended_subject_id=None #}
 <Page title={{ t('learner.subjects.page_title') }} styles="learning-nav">
     <Main>

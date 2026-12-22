@@ -4,9 +4,9 @@
     first time. No timer, no penalty for a wrong answer: the cauldron puffs and the bottle comes
     back. The scene's backdrop is decoration only (no ids, no JS hooks); the shelf and the
     cauldron in front of it are what the script drives. -#}
-{#import "@components/shell/game_page.jx" as GamePage #}
-{#import "@components/audio_button.jx" as AudioButton #}
-{#import "@components/base/button.jx" as Button #}
+{#import "components/shell/game_page.jx" as GamePage #}
+{#import "components/audio_button.jx" as AudioButton #}
+{#import "components/base/button.jx" as Button #}
 {#def lesson, already_completed=False #}
 <GamePage title={{ t('learner.potion_workshop.title') ~ ' — ' ~ lesson.title ~ ' - IntegratED' }} lesson={{ lesson }} styles="game-potion-workshop">
     <main class="flex-1 container mx-auto px-4 py-3 max-w-6xl w-full" id="page-content">

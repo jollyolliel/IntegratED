@@ -19,7 +19,7 @@
     <label class="lang-level-label">
       <input type="radio" name="language_level_{{ value }}" value="{{ option }}"
         {%- if level %} {{ 'checked' if option == level else 'disabled' }}{% endif %} />
-      {{ levels[option] if levels is mapping else option }}
+      {{ levels[option] if is_defined(levels.items) else option }}
     </label>
     {%- endfor %}
   </div>

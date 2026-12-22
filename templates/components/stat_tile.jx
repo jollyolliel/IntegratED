@@ -1,8 +1,8 @@
 {#- A single metric: optional icon box, the value in display type, its label, an optional line
     under it. The tone tracks what the number means (docs/ui-design/visual-language.md). A stat tile is a Card with
     tighter padding, a thicker border and its text centred. -#}
-{#import "@components/base/card.jx" as Card #}
-{#import "@components/icon_box.jx" as IconBox #}
+{#import "components/base/card.jx" as Card #}
+{#import "components/icon_box.jx" as IconBox #}
 {#def label, value, tone=None, icon=None, sub=None #}
 {%- set tone = prop("StatTile", "tone", tone) -%}
 <Card tone={{ tone }} class="text-center px-4 py-[22px] border-[length:var(--clay-border-width)]" attrs={{ attrs }}>

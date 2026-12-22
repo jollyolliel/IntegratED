@@ -133,14 +133,14 @@ def teacher_worksheet_assignments():
         "next_url": request.full_path.rstrip("?"),
     }
     if wants_fragment():
-        return render_template("@page_components/teacher/assignment_results.jx", **results_ctx)
+        return render_template("page_components/teacher/assignment_results.jx", **results_ctx)
 
     pair_rows = teacher_ops.pair_rows(teacher)
     subjects = db.session.scalars(
         teacher_ops.learner_assignments(teacher).with_only_columns(Worksheet.subject).distinct().order_by(Worksheet.subject)
     ).all()
     return render_template(
-        "@pages/teacher/worksheet_assignments.jx",
+        "pages/teacher/worksheet_assignments.jx",
         summary=teacher_ops.assignment_summary(teacher),
         pair_rows=pair_rows,
         # "Print all outstanding" — one packet, offered while it fits in one print batch.

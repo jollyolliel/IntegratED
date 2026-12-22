@@ -1,10 +1,10 @@
 {#- The schools table and its pager: the swap region on
     `pages/administrator/schools.jx`. `routes/administrator/people.py` renders it alone for an
     `X-Fragment` request. A delete removes its row in place (`js-ajax-form`). -#}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/base/table.jx" as Table #}
-{#import "@components/pagination.jx" as Pagination #}
-{#import "@components/empty_state.jx" as EmptyState #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/base/table.jx" as Table #}
+{#import "components/pagination.jx" as Pagination #}
+{#import "components/empty_state.jx" as EmptyState #}
 {#def school_stats, page, page_count #}
 <div data-swap-region>
 {%- if school_stats %}

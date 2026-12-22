@@ -90,7 +90,7 @@ def dev_google_sign_in():
     if not is_local_dev_request():
         abort(404)
     if request.method == "GET":
-        return render_template("@pages/dev/google_sign_in.jx", google_configured=_google_configured())
+        return render_template("pages/dev/google_sign_in.jx", google_configured=_google_configured())
     preset = request.form.get("preset")
     if preset in _DEV_PRESETS:
         email, name = _new_dev_account(preset)

@@ -1,10 +1,10 @@
 {#- The volunteer's worksheet library: the shared library grid, read-only (preview, no assign). -#}
-{#import "@components/shell/worksheet_library.jx" as WorksheetLibrary #}
-{#import "@components/back_link.jx" as BackLink #}
-{#import "@components/section_badge.jx" as SectionBadge #}
-{#import "@components/icon_box.jx" as IconBox #}
-{#import "@components/base/card.jx" as Card #}
-{#import "@page_components/volunteer/worksheet_cards.jx" as WorksheetCards #}
+{#import "components/shell/worksheet_library.jx" as WorksheetLibrary #}
+{#import "components/back_link.jx" as BackLink #}
+{#import "components/section_badge.jx" as SectionBadge #}
+{#import "components/icon_box.jx" as IconBox #}
+{#import "components/base/card.jx" as Card #}
+{#import "page_components/volunteer/worksheet_cards.jx" as WorksheetCards #}
 {#def worksheets, subjects, selected_subject, q, endpoint, has_more, total_worksheets, levels=(), selected_level=None #}
 <WorksheetLibrary title={{ t('volunteer.resources.title') }} endpoint={{ endpoint }} subjects={{ subjects }}
   worksheets={{ worksheets }} has_more={{ has_more }} selected_subject={{ selected_subject }} q={{ q }}

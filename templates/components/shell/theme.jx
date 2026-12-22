@@ -90,7 +90,7 @@
     user_type: "{{ current_user.user_type }}",
     is_authenticated: true,
     $name:
-      "{{ current_user.username or current_user.email or ('user_' ~ current_user.id) }}",
+      "{{ current_user.username | default('') or current_user.email | default('') or ('user_' ~ current_user.id) }}",
   });
   try {
     sessionStorage.setItem("ph_identified", "1");

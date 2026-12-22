@@ -5,10 +5,10 @@
     answer. The backdrop (.gg-world: rainforest morning, golden hour or moonlit fireflies, by lesson
     id) is decoration only — no ids, no JS hooks; the plants layer
     between its back and front SVGs is what the script draws. -#}
-{#import "@components/shell/game_page.jx" as GamePage #}
-{#import "@components/audio_button.jx" as AudioButton #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/base/card.jx" as Card #}
+{#import "components/shell/game_page.jx" as GamePage #}
+{#import "components/audio_button.jx" as AudioButton #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/base/card.jx" as Card #}
 {#def lesson, garden_plots, already_completed=False #}
 <GamePage title={{ t('learner.garden_grow.title') ~ ' — ' ~ lesson.title ~ ' - IntegratED' }} lesson={{ lesson }} styles="game-garden-grow">
   <main class="gg-layout" id="page-content">

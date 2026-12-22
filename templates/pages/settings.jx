@@ -3,16 +3,16 @@
     sections. One form per action; the route dispatches on the hidden `action`. The profile form
     (`data-save-on-change`) keeps Save disabled until a field differs from what loaded, and shows
     "Saving…" once pressed. -#}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@components/section_badge.jx" as SectionBadge #}
-{#import "@components/icon_box.jx" as IconBox #}
-{#import "@components/lang_button.jx" as LangButton #}
-{#import "@components/base/card.jx" as Card #}
-{#import "@components/base/field.jx" as Field #}
-{#import "@components/base/input.jx" as Input #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/base/icon.jx" as Icon #}
-{#import "@components/shell/main.jx" as Main #}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/section_badge.jx" as SectionBadge #}
+{#import "components/icon_box.jx" as IconBox #}
+{#import "components/lang_button.jx" as LangButton #}
+{#import "components/base/card.jx" as Card #}
+{#import "components/base/field.jx" as Field #}
+{#import "components/base/input.jx" as Input #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/base/icon.jx" as Icon #}
+{#import "components/shell/main.jx" as Main #}
 {%- set password_user = current_user.user_type in ('learner', 'administrator', 'school_admin') %}
 {%- set survey_user = current_user.user_type in ('learner', 'volunteer') %}
 {%- set google_user = current_user.user_type in ('volunteer', 'teacher') %}

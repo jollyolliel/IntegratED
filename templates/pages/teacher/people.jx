@@ -1,16 +1,16 @@
 {#- The teacher's roster: learners and volunteers in two columns, each pair drawn as a connector
     between them (docs/features/matching.md), a people search, the default learner limit, and the two matching
     modals (priorities, Auto-Match review). -#}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@components/page_header.jx" as PageHeader #}
-{#import "@components/status_pill.jx" as StatusPill #}
-{#import "@components/empty_state.jx" as EmptyState #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/base/icon.jx" as Icon #}
-{#import "@components/base/input.jx" as Input #}
-{#import "@page_components/teacher/match_priorities.jx" as MatchPriorities #}
-{#import "@page_components/teacher/match_preview.jx" as MatchPreview #}
-{#import "@components/shell/main.jx" as Main #}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/page_header.jx" as PageHeader #}
+{#import "components/status_pill.jx" as StatusPill #}
+{#import "components/empty_state.jx" as EmptyState #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/base/icon.jx" as Icon #}
+{#import "components/base/input.jx" as Input #}
+{#import "page_components/teacher/match_priorities.jx" as MatchPriorities #}
+{#import "page_components/teacher/match_preview.jx" as MatchPreview #}
+{#import "components/shell/main.jx" as Main #}
 {#def teacher, pair_scores, unmatched_learners, unmatched_volunteers, learners, volunteers, max_capacity,
       default_capacity, match_factors, match_levels, weight_level_count, spread_level_count #}
 <Page title={{ t('teacher.people.title') }} styles="admin matching">
@@ -73,7 +73,7 @@
           <section>
             <div class="flex items-center gap-2 mb-4">
               <Icon name="users" class="text-sky-400" aria-hidden="true" />
-              <h2 class="display-font text-xl font-bold text-sky-900">{{ t('teacher.people.all_learners') }} (<span data-count-learners data-total="{{ learners|length }}">{{ learners|length }}</span>)</h2>
+              <h2 class="display-font text-xl font-bold text-sky-900">{{ t('teacher.people.all_learners') }} (<span data-count-learners data-total="{{ learners|len }}">{{ learners|len }}</span>)</h2>
             </div>
             <div class="space-y-2">
               {%- for learner in learners %}
@@ -143,7 +143,7 @@
           <section>
             <div class="flex items-center gap-2 mb-4">
               <Icon name="heart" class="text-green-500" aria-hidden="true" />
-              <h2 class="display-font text-xl font-bold text-sky-900">{{ t('teacher.people.all_volunteers') }} (<span data-count-volunteers data-total="{{ volunteers|length }}">{{ volunteers|length }}</span>)</h2>
+              <h2 class="display-font text-xl font-bold text-sky-900">{{ t('teacher.people.all_volunteers') }} (<span data-count-volunteers data-total="{{ volunteers|len }}">{{ volunteers|len }}</span>)</h2>
             </div>
             <div class="space-y-2" data-volunteer-list>
               {%- for volunteer in volunteers %}
@@ -163,7 +163,7 @@
                           <span data-status="on" class="{{ '' if volunteer.is_full else 'hidden' }}"><StatusPill status="matched">{{ t('teacher.people.full_badge') }}</StatusPill></span>
                           <span data-status="off" class="{{ 'hidden' if volunteer.is_full else '' }}"><StatusPill status="unmatched">{{ t('teacher.people.available_badge') }}</StatusPill></span>
                         </span>
-                        <span id="volunteer-slots-{{ volunteer.id }}" class="text-[10px] text-ink-faint font-medium whitespace-nowrap">{{ t('teacher.people.slots_used', count=volunteer.learner_matches|length, limit=volunteer.capacity) }}</span>
+                        <span id="volunteer-slots-{{ volunteer.id }}" class="text-[10px] text-ink-faint font-medium whitespace-nowrap">{{ t('teacher.people.slots_used', count=volunteer.learner_matches|len, limit=volunteer.capacity) }}</span>
                         <span class="text-[10px] text-ink-faint font-medium whitespace-nowrap">{{ t('teacher.people.hours_short', hours=volunteer.hours_volunteered) }}</span>
                       </div>
                     </div>

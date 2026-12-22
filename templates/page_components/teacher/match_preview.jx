@@ -6,9 +6,9 @@
    Self-contained — markup plus its own script; the `.mp-*` styling lives in
    `static/css/pages/matching.css`. It exports `window.runAutoMatch` for the page's
    toolbar button and calls `window.refreshPeopleMap` once a run is applied. -#}
-{#import "@components/section_badge.jx" as SectionBadge #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/base/icon.jx" as Icon #}
+{#import "components/section_badge.jx" as SectionBadge #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/base/icon.jx" as Icon #}
 <div id="match-preview-overlay" class="mp-overlay hidden" role="dialog" aria-modal="true"
      aria-labelledby="match-preview-title">
   <div class="mp-card mp-card-wide">

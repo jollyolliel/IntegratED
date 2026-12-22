@@ -1,19 +1,19 @@
 {#- The plain lesson quiz (a lesson with no game): one question at a time under a sticky progress
     strip of one tick per question, with a context panel beside it when the question has a
     passage or picture. Handles every question type the content schema has. -#}
-{#import "@components/shell/game_page.jx" as GamePage #}
-{#import "@components/mc_options.jx" as McOptions #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/base/icon.jx" as Icon #}
+{#import "components/shell/game_page.jx" as GamePage #}
+{#import "components/mc_options.jx" as McOptions #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/base/icon.jx" as Icon #}
 {#def lesson #}
-{%- set head %}
+{%- macro head() %}
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
   <McOptions />
-{%- endset %}
-<GamePage title={{ lesson.title ~ ' — IntegratED' }} lesson={{ lesson }} head={{ head }}>
+{%- endmacro %}
+<GamePage title={{ lesson.title ~ ' — IntegratED' }} lesson={{ lesson }} head={{ head() }}>
       <main class="flex-1 flex flex-col relative w-full">
         <!-- Progress — one tick per question, mirroring the "Your progress"
              block on the lesson overview page. -->

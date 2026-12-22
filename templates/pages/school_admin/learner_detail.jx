@@ -1,17 +1,17 @@
 {#- One learner at the admin's school: profile and match status, headline stats, a password reset,
     delete, then previews of their attendance and worksheets linking out to the full ledger. -#}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@components/back_link.jx" as BackLink #}
-{#import "@components/page_header.jx" as PageHeader #}
-{#import "@components/icon_box.jx" as IconBox #}
-{#import "@components/status_pill.jx" as StatusPill #}
-{#import "@components/section_badge.jx" as SectionBadge #}
-{#import "@components/stat_tile.jx" as StatTile #}
-{#import "@components/base/card.jx" as Card #}
-{#import "@components/base/input.jx" as Input #}
-{#import "@components/base/table.jx" as Table #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/shell/main.jx" as Main #}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/back_link.jx" as BackLink #}
+{#import "components/page_header.jx" as PageHeader #}
+{#import "components/icon_box.jx" as IconBox #}
+{#import "components/status_pill.jx" as StatusPill #}
+{#import "components/section_badge.jx" as SectionBadge #}
+{#import "components/stat_tile.jx" as StatTile #}
+{#import "components/base/card.jx" as Card #}
+{#import "components/base/input.jx" as Input #}
+{#import "components/base/table.jx" as Table #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/shell/main.jx" as Main #}
 {#def school, learner, attendance_records, attendance_total, assignments, assignment_total #}
 <Page title={{ (learner.name or learner.username) ~ " — " ~ school.name }}>
   <Main>
@@ -76,7 +76,7 @@
         {%- endfor %}
       </tbody>
     </Table>
-    {%- if attendance_total > attendance_records|length %}
+    {%- if attendance_total > attendance_records|len %}
     <div class="text-end mb-8">
       <Button variant="sky" flat href={{ url_for('school_admin.attendance', learner=learner.id) }}>
         {{- t('school_admin.learner_detail.view_all', count=attendance_total) -}}

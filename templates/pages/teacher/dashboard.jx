@@ -1,14 +1,14 @@
 {#- The teacher's home: roster totals, the school's invite code, quick links to people, attendance
     and worksheets, then the unmatched learners and the newest pairs. -#}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@components/section_badge.jx" as SectionBadge #}
-{#import "@components/stat_tile.jx" as StatTile #}
-{#import "@components/quick_action.jx" as QuickAction #}
-{#import "@components/base/card.jx" as Card #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/base/icon.jx" as Icon #}
-{#import "@components/base/progress_bar.jx" as ProgressBar #}
-{#import "@components/shell/main.jx" as Main #}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/section_badge.jx" as SectionBadge #}
+{#import "components/stat_tile.jx" as StatTile #}
+{#import "components/quick_action.jx" as QuickAction #}
+{#import "components/base/card.jx" as Card #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/base/icon.jx" as Icon #}
+{#import "components/base/progress_bar.jx" as ProgressBar #}
+{#import "components/shell/main.jx" as Main #}
 {#def teacher, matched_pairs, unmatched_learners, unmatched_volunteers, total_learners, total_volunteers,
     total_people, active_matches, total_learning_hours, invite_code, pending_announcement=None #}
 <Page title={{ t('teacher.dashboard.title') }} styles="admin" announcement={{ pending_announcement }}>
@@ -27,7 +27,7 @@
       <StatTile icon="users" label={{ t('teacher.dashboard.total_people') }} value={{ total_people }} />
       <StatTile tone="green" icon="check-circle" label={{ t('teacher.dashboard.active_matches') }} value={{ active_matches }} />
       <StatTile tone="amber" icon="clock" label={{ t('teacher.dashboard.total_hours') }} value={{ "%.1f" | format(total_learning_hours) }} />
-      <StatTile tone="rose" icon="exclamation-triangle" label={{ t('teacher.dashboard.unmatched_learners') }} value={{ unmatched_learners | length }} />
+      <StatTile tone="rose" icon="exclamation-triangle" label={{ t('teacher.dashboard.unmatched_learners') }} value={{ unmatched_learners | len }} />
     </div>
 
     <div id="invite-code" class="mb-8 scroll-mt-24">

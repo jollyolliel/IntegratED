@@ -68,7 +68,7 @@ For `new`, `insert`, `refine` and `apply` only: read `docs/ui-design/DESIGN.md` 
 ## `new` / `insert`
 
 1. **Find the source.** Map `page.path` to its route and template (`routes/`,
-   `render_template("@pages/…")`), then search that template, and the components it uses, for the
+   `render_template("pages/…")`), then search that template, and the components it uses, for the
    element's classes or id, using `element.text` to tell repeats apart. Read only the lines needed.
    If the element shares a line with other markup, first move it onto its own lines in a separate
    edit: the script replaces whole lines only.
@@ -108,7 +108,7 @@ would see **before** the closing write:
    one direct edit to that variant, no new variants; when the prompt is unclear, make the most
    likely reading and say which in the reply.
 3. Place any CSS per `docs/ui-design/styling-system.md` ("Where does this CSS go?"): usually the
-   page's `{% set head %}<style>…</style>{% endset %}`, or the feature's page stylesheet when
+   page's `{% macro head() %}<style>…</style>{% endmacro %}`, or the feature's page stylesheet when
    several pages share it. Rename variant-specific classes to semantic ones, in the CSS and the
    markup alike.
 4. Turn new literal strings into `t()` keys (`uv run scripts/add_translation_key.py <section.key>

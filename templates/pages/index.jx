@@ -4,21 +4,21 @@
     learner-first design points, the games, community numbers, the latest articles and the ways to
     get involved. Its `lp-*` classes are in static/css/pages/landing.css; what it shares with About
     and Schools in public.css. -#}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@components/section_badge.jx" as SectionBadge #}
-{#import "@page_components/public/article_row.jx" as ArticleRow #}
-{#import "@page_components/landing/lesson_demo.jx" as LessonDemo #}
-{#import "@components/base/card.jx" as Card #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/base/icon.jx" as Icon #}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/section_badge.jx" as SectionBadge #}
+{#import "page_components/public/article_row.jx" as ArticleRow #}
+{#import "page_components/landing/lesson_demo.jx" as LessonDemo #}
+{#import "components/base/card.jx" as Card #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/base/icon.jx" as Icon #}
 {#def stats, latest_articles, demo_questions #}
-{%- set head %}
+{%- macro head() %}
   <meta name="description" content="{{ t('index.meta_description') }}" />
-{%- endset %}
+{%- endmacro %}
 {%- set art = url_for('static', filename='svg/') %}
 {%- set photos = url_for('static', filename='img/') %}
 {%- set sparkle_d = "M12 0C12 7 17 12 24 12C17 12 12 17 12 24C12 17 7 12 0 12C7 12 12 7 12 0Z" %}
-<Page title={{ t('index.title') }} styles="public landing" head={{ head }}>
+<Page title={{ t('index.title') }} styles="public landing" head={{ head() }}>
   <main class="flex-1">
     <!-- ━━ HERO — the promise, and a door for each kind of visitor ━━ -->
     <section class="hero-section lp-hero">

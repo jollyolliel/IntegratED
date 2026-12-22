@@ -3,13 +3,13 @@
     empty / no-results states. The route renders just the cards for an `X-Fragment` request.
     Slots: `preamble`, `header`, `pre_grid`, `cards` (the grid's cards), `empty` (the unfiltered
     empty state), `modals`. `head` adds page styles or scripts. -#}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@components/base/input.jx" as Input #}
-{#import "@components/empty_state.jx" as EmptyState #}
-{#import "@components/base/button.jx" as Button #}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/base/input.jx" as Input #}
+{#import "components/empty_state.jx" as EmptyState #}
+{#import "components/base/button.jx" as Button #}
 {#def title, endpoint, subjects, worksheets, has_more, selected_subject=None, q="", levels=(), selected_level=None,
       search_placeholder="", all_label="", no_results_text="", no_results_sub_text="", head="" #}
-{%- set library_head %}
+{%- macro library_head() %}
   <style>
     .subject-pill { display: inline-flex; align-items: center; padding: 6px 14px; font-size: 0.78rem; font-weight: 700; border-radius: 999px; border: 2px solid; transition: background 150ms, color 150ms, border-color 150ms; cursor: pointer; text-decoration: none; }
     .subject-pill-inactive { background: white; color: var(--color-ink-muted); border-color: var(--color-line); }
@@ -17,9 +17,9 @@
     .subject-pill-active { background: var(--color-primary); color: white; border-color: var(--color-sky-700); }
   </style>
   {{ head }}
-{%- endset -%}
+{%- endmacro -%}
 {%- set is_filtered = selected_subject or q or selected_level -%}
-<Page title={{ title }} styles="admin" head={{ library_head }}>
+<Page title={{ title }} styles="admin" head={{ library_head() }}>
   <main class="flex-1 container mx-auto px-4 py-6 md:py-8">
     {% slot preamble %}{% endslot %}
     {% slot header %}{% endslot %}
@@ -77,7 +77,7 @@
       const levelSelect = document.getElementById('ws-level-filter');
       const baseUrl = {{ url_for(endpoint) | tojson }};
       let activeSubject = {{ (selected_subject or '') | tojson }};
-      let activeLevel = {{ (selected_level or '') | string | tojson }};
+      let activeLevel = {{ (selected_level or '') | str | tojson }};
       let debounceTimer = null;
 
       function isFiltered() {

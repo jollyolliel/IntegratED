@@ -5,11 +5,11 @@
     `newItems` is the completion's `new_items_unlocked` ([{id, type, label}], optional);
     `window.dismissLevelUp()` (or Escape) closes it. Confetti comes
     from `CompletionOverlay.confetti`; the motion needs GSAP, which <GamePage> loads. -#}
-{#import "@components/base/card.jx" as Card #}
-{#import "@components/base/badge.jx" as Badge #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/icon_box.jx" as IconBox #}
-{#import "@components/section_badge.jx" as SectionBadge #}
+{#import "components/base/card.jx" as Card #}
+{#import "components/base/badge.jx" as Badge #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/icon_box.jx" as IconBox #}
+{#import "components/section_badge.jx" as SectionBadge #}
 {%- set art = url_for('static', filename='svg/') %}
 {%- set sparkle_d = "M12 0C12 7 17 12 24 12C17 12 12 17 12 24C12 17 7 12 0 12C7 12 12 7 12 0Z" %}
 <div id="levelUpModal" class="hidden fixed inset-0 z-[60] flex p-4 overflow-y-auto bg-primary/[0.3] backdrop-blur-[10px]">

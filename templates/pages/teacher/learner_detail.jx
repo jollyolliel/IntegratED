@@ -1,15 +1,15 @@
 {#- One of the teacher's learners: where they are in the course, their match and its score, levels,
     completed topics, account actions, survey answers, recommended and assigned worksheets, and the
     newest attendance linking out to the history page. -#}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@components/back_link.jx" as BackLink #}
-{#import "@components/match_score_chip.jx" as MatchScoreChip #}
-{#import "@components/base/card.jx" as Card #}
-{#import "@components/base/input.jx" as Input #}
-{#import "@components/base/table.jx" as Table #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/base/icon.jx" as Icon #}
-{#import "@components/shell/main.jx" as Main #}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/back_link.jx" as BackLink #}
+{#import "components/match_score_chip.jx" as MatchScoreChip #}
+{#import "components/base/card.jx" as Card #}
+{#import "components/base/input.jx" as Input #}
+{#import "components/base/table.jx" as Table #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/base/icon.jx" as Icon #}
+{#import "components/shell/main.jx" as Main #}
 {#def learner, match_score, attendance, attendance_total, completed_topics, position, worksheets,
     outstanding_assignments, completed_assignments, assignment_total, now, recent_completion_days, outstanding_ids=(), max_print_batch=100 #}
 <Page title={{ "Learner Profile - " ~ (learner.name or learner.username) }} styles="admin">
@@ -210,8 +210,8 @@
             {%- for ws in worksheets[:4] %}
             <span class="text-xs font-semibold text-amber-800 px-2.5 py-1 rounded-full bg-amber-50 border-[1.5px] border-amber-200">{{ ws.title }}</span>
             {%- endfor %}
-            {%- if worksheets|length > 4 %}
-            <span class="text-xs font-semibold text-amber-600 px-2.5 py-1">{{ t('teacher.learner_detail.recommended_more', count=worksheets|length - 4) }}</span>
+            {%- if worksheets|len > 4 %}
+            <span class="text-xs font-semibold text-amber-600 px-2.5 py-1">{{ t('teacher.learner_detail.recommended_more', count=worksheets|len - 4) }}</span>
             {%- endif %}
           </div>
           {%- else %}
@@ -229,10 +229,10 @@
           <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
             <h3 class="display-font text-lg font-bold text-sky-900">{{ t('teacher.learner_detail.section_worksheets') }} ({{ assignment_total }})</h3>
             <div class="flex flex-wrap items-center gap-2">
-              {%- if outstanding_ids and outstanding_ids|length <= max_print_batch %}
+              {%- if outstanding_ids and outstanding_ids|len <= max_print_batch %}
               <Button variant="sky" flat icon="printer" target="_blank" data-print-all
                 href={{ url_for('teacher.teacher_print_assignments', ids=outstanding_ids, source='learner_page') }}>
-                {{- t('teacher.learner_detail.btn_print_outstanding', count=outstanding_ids|length) -}}
+                {{- t('teacher.learner_detail.btn_print_outstanding', count=outstanding_ids|len) -}}
               </Button>
               {%- endif %}
               {%- if assignment_total %}

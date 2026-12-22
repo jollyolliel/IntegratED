@@ -1,11 +1,11 @@
 {#- One public News article: a link back to the News index, then a card with a centred masthead
     (title, byline; book art when there's no hero), the framed hero image (if the article has
     one) and the rendered markdown. -#}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@components/base/icon.jx" as Icon #}
-{#import "@components/shell/main.jx" as Main #}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/base/icon.jx" as Icon #}
+{#import "components/shell/main.jx" as Main #}
 {#def article #}
-{%- set head %}
+{%- macro head() %}
 <style>
   .article-card-body { padding: clamp(28px, 5vw, 48px); }
   .article-masthead { text-align: center; margin-bottom: 28px; }
@@ -22,8 +22,8 @@
   .article-body h2::after, .article-body h3::after { content: ""; position: absolute; inset-inline: 0; bottom: 0; height: 0.28em; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10 C6.5 4 13.5 4 20 10 S33.5 16 40 10' fill='none' stroke='%23fbbf24' stroke-width='4.5' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); background-repeat: repeat-x; background-size: 0.8em 100%; }
   .article-body a { color: var(--color-primary-dark); text-decoration: underline; text-underline-offset: 4px; }
 </style>
-{%- endset %}
-<Page title={{ article.title ~ " - IntegratED" }} styles="learning-nav" head={{ head }}>
+{%- endmacro %}
+<Page title={{ article.title ~ " - IntegratED" }} styles="learning-nav" head={{ head() }}>
   <Main width="3xl">
     <div class="mb-6">
       <a href="{{ url_for('base.articles_list') }}" class="article-back-link">

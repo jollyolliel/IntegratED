@@ -63,7 +63,7 @@ def dashboard():
     ).all()
 
     return render_template(
-        "@pages/school_admin/dashboard.jx",
+        "pages/school_admin/dashboard.jx",
         school=school,
         learner_count=learner_count,
         volunteer_count=volunteer_count,
@@ -121,8 +121,8 @@ def people():
         "common_args": common_args,
     }
     if wants_fragment():
-        return render_template("@page_components/school_admin/people_results.jx", **ctx)
-    return render_template("@pages/school_admin/people.jx", **ctx)
+        return render_template("page_components/school_admin/people_results.jx", **ctx)
+    return render_template("pages/school_admin/people.jx", **ctx)
 
 @school_admin_bp.route("/people/teachers/<int:teacher_id>")
 def teacher_detail(teacher_id):
@@ -148,7 +148,7 @@ def teacher_detail(teacher_id):
         attendance_stmt.order_by(Attendance.date.desc()).limit(_PREVIEW_SIZE)
     ).all()
     return render_template(
-        "@pages/school_admin/teacher_detail.jx",
+        "pages/school_admin/teacher_detail.jx",
         school=school,
         teacher=teacher,
         attendance_records=attendance_records,
@@ -175,7 +175,7 @@ def volunteer_detail(volunteer_id):
         attendance_stmt.order_by(Attendance.date.desc()).limit(_PREVIEW_SIZE)
     ).all()
     return render_template(
-        "@pages/school_admin/volunteer_detail.jx",
+        "pages/school_admin/volunteer_detail.jx",
         school=school,
         volunteer=volunteer,
         attendance_records=attendance_records,
@@ -206,7 +206,7 @@ def learner_detail(learner_id):
         assignment_stmt.order_by(WorksheetAssignment.assigned_at.desc()).limit(_PREVIEW_SIZE)
     ).all()
     return render_template(
-        "@pages/school_admin/learner_detail.jx",
+        "pages/school_admin/learner_detail.jx",
         school=school,
         learner=learner,
         attendance_records=attendance_records,
@@ -287,8 +287,8 @@ def donations():
         "page_count": page_count,
     }
     if wants_fragment():
-        return render_template("@page_components/school_admin/donations_results.jx", **ctx)
-    return render_template("@pages/school_admin/donations.jx", **ctx)
+        return render_template("page_components/school_admin/donations_results.jx", **ctx)
+    return render_template("pages/school_admin/donations.jx", **ctx)
 
 @school_admin_bp.route("/settings", methods=["GET", "POST"])
 def settings():
@@ -304,7 +304,7 @@ def settings():
             )
         ):
             flash("Volunteer domain already claimed by another school.", "error")
-            return render_template("@pages/school_admin/settings.jx", school=school)
+            return render_template("pages/school_admin/settings.jx", school=school)
 
         if tch_domain and db.session.scalar(
             db.select(School).where(
@@ -312,7 +312,7 @@ def settings():
             )
         ):
             flash("Teacher domain already claimed by another school.", "error")
-            return render_template("@pages/school_admin/settings.jx", school=school)
+            return render_template("pages/school_admin/settings.jx", school=school)
 
         school.mission_statement = mission or None
         school.volunteer_domain = vol_domain
@@ -321,7 +321,7 @@ def settings():
         flash("Settings saved.", "success")
         return redirect(url_for("school_admin.settings"))
 
-    return render_template("@pages/school_admin/settings.jx", school=school)
+    return render_template("pages/school_admin/settings.jx", school=school)
 
 @school_admin_bp.route("/attendance")
 def attendance():
@@ -370,5 +370,5 @@ def attendance():
         },
     }
     if wants_fragment():
-        return render_template("@page_components/school_admin/attendance_results.jx", **ctx)
-    return render_template("@pages/school_admin/attendance.jx", **ctx)
+        return render_template("page_components/school_admin/attendance_results.jx", **ctx)
+    return render_template("pages/school_admin/attendance.jx", **ctx)
