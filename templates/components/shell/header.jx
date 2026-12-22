@@ -79,7 +79,7 @@ t('lang.ar')), ('tr', t('lang.tr')), ('es', t('lang.es')), ('fr', t('lang.fr')),
 t('lang.so')), ('rhg', t('lang.rhg')), ('ti', t('lang.ti')), ('sw',
 t('lang.sw'))] %} {% endif %}
 <header
-  class="border-b border-sky-100 sticky top-0 z-50 bg-white/95 backdrop-blur-sm"
+  class="site-header border-b border-sky-100 sticky top-0 z-50"
 >
   <div class="container mx-auto px-4">
     <nav class="flex items-center justify-between h-16">
@@ -708,7 +708,7 @@ t('lang.sw'))] %} {% endif %}
         if (!el) return;
         if (calm) return el.remove();
         el.style.pointerEvents = "none";
-        el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: "ease-out", fill: "forwards" }).onfinish = () => el.remove();
+        el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 130, easing: "ease-out", fill: "forwards" }).onfinish = () => el.remove();
       };
       window.bindDynamicForms = function (root = document) {
         root.querySelectorAll("form[data-confirm]").forEach((form) => {
@@ -818,7 +818,7 @@ t('lang.sw'))] %} {% endif %}
           region.replaceWith(parsed.content);
           if (swapped) {
             window.bindDynamicForms(swapped);
-            if (!calm) swapped.animate([{ opacity: 0.55 }, { opacity: 1 }], { duration: 180, easing: "ease-out" });
+            if (!calm) swapped.animate([{ opacity: 0.55 }, { opacity: 1 }], { duration: 120, easing: "ease-out" });
           }
           // replaceState: a paging hop gets no back-button stop of its own.
           window.history.replaceState({}, "", link.href);

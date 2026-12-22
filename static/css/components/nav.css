@@ -1,4 +1,14 @@
 /* Header nav (header.html) — logo, nav links, nav buttons, mobile menu, overflow "More" menu */
+/* The blur is strong enough that text scrolling under the bar turns to soft colour and never
+   competes with the links. */
+/* .site-header: The sticky bar — frosted glass in the page's own colour */
+.site-header {
+  background: rgb(var(--color-surface-page-rgb) / 0.8);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .site-header { background: var(--color-surface-page); }
+}
 /* .nav-logo-font: Baloo 2 for the header wordmark */
 .nav-logo-font {
   font-family: "Baloo 2", system-ui, sans-serif;
@@ -83,7 +93,7 @@
   border: 1.5px solid var(--color-sky-200);
 }
 .nav-link-inactive {
-  color: var(--color-ink-muted);
+  color: var(--color-ink-body);
   padding: 7px 14px;
   border-radius: 10px;
   border: 1.5px solid transparent;
@@ -151,11 +161,11 @@
   visibility: hidden; /* closed: its links are out of the tab order */
   transform: translateY(-6px);
   transition:
-    visibility 280ms,
-    max-height 280ms ease,
-    opacity 200ms ease,
-    transform 200ms ease,
-    border-color 200ms ease;
+    visibility 180ms,
+    max-height 180ms ease,
+    opacity 130ms ease,
+    transform 130ms ease,
+    border-color 130ms ease;
   background: white;
   border-top: 2px solid transparent;
   box-shadow: 0 12px 24px -8px rgb(var(--color-primary-rgb) / 0.18);
@@ -222,7 +232,7 @@ header[data-nav-compact] .nav-mobile-bar { display: flex !important; }
 header[data-nav-compact] .nav-mobile-menu { display: block !important; }
 
 /* Header menus drop in from their button; toggled with `hidden`, so opening replays it. */
-#lang-menu, #lang-menu-mobile, .nav-more-menu { animation: nav-menu-in 150ms cubic-bezier(0.22, 1, 0.36, 1); }
+#lang-menu, #lang-menu-mobile, .nav-more-menu { animation: nav-menu-in 100ms cubic-bezier(0.22, 1, 0.36, 1); }
 @keyframes nav-menu-in { from { opacity: 0; transform: translateY(-6px); } }
 @media (prefers-reduced-motion: reduce) {
   #lang-menu, #lang-menu-mobile, .nav-more-menu { animation: none; }

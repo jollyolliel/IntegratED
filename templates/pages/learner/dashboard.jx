@@ -62,7 +62,7 @@
             </div>
           </div>
         </Card>
-        <Card tone="amber" class="dash-in" style="animation-delay:80ms">
+        <Card tone="amber" class="dash-in" style="animation-delay:40ms">
           <div class="dash-lvl-head">
             <IconBox icon="trophy" tone="amber" />
             {%- if at_top %}

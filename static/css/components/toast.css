@@ -1,8 +1,8 @@
 /* Toast notifications (window.showToast — defined in header.html) */
 /* .toast-animate-in: Toast enter animation */
-.toast-animate-in { animation: toast-slide-in 0.4s cubic-bezier(0.16,1,0.3,1); }
+.toast-animate-in { animation: toast-slide-in 0.25s cubic-bezier(0.16,1,0.3,1); }
 /* .toast-animate-out: Toast exit animation */
-.toast-animate-out { animation: toast-slide-out 0.4s cubic-bezier(0.16,1,0.3,1) forwards; }
+.toast-animate-out { animation: toast-slide-out 0.2s cubic-bezier(0.16,1,0.3,1) forwards; }
 @keyframes toast-slide-in { from { transform: translateX(110%) scale(0.95); opacity: 0; } to { transform: translateX(0) scale(1); opacity: 1; } }
 @keyframes toast-slide-out { from { transform: translateX(0) scale(1); opacity: 1; } to { transform: translateX(110%) scale(0.95); opacity: 0; } }
 /* RTL: the container sits at the inline end (the left), so toasts slide from there. */

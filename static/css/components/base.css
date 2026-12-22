@@ -70,6 +70,7 @@ input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible {
    cross-document view transitions just navigates. The opt-in itself is inline in theme.jx. */
 @media (prefers-reduced-motion: no-preference) {
   body > header { view-transition-name: site-header; }
-  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 160ms; animation-timing-function: ease-out; }
-  ::view-transition-group(site-header) { animation-duration: 0s; }
+  /* All three parts: the group's own 250ms default would hold the page after the fade is over. */
+  ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 90ms; animation-timing-function: ease-out; }
+  ::view-transition-group(site-header), ::view-transition-old(site-header), ::view-transition-new(site-header) { animation-duration: 0s; }
 }

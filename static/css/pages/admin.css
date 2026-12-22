@@ -140,7 +140,7 @@
 .att-radio-absent[aria-pressed="true"] { border-color: var(--color-rose-600); background: var(--color-rose-100); }
 .att-radio-absent[aria-pressed="true"] .att-radio-dot { background: var(--color-rose-600); }
 @media (prefers-reduced-motion: no-preference) {
-  .att-radio[aria-pressed="true"] .att-radio-dot { animation: motion-tick 220ms ease-out; } /* motion.css */
+  .att-radio[aria-pressed="true"] .att-radio-dot { animation: motion-tick 160ms ease-out; } /* motion.css */
 }
 /* History repeats the same two columns read-only, so a recorded session looks
    identical to the sheet that recorded it. The row's data-status paints them —
