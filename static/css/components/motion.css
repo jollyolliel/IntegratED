@@ -1,0 +1,37 @@
+/* Small answers to what someone just did: a tick lands, a tab's panel settles, a bar fills, the
+   speaking button shows it is speaking. Feedback only (docs/ui-design/visual-language.md, Motion);
+   the whole file is off under reduced motion, bar the still ring on a speaking button.
+   A press's own lift and shadow live with its component. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes motion-tick { 0% { scale: 0.6; } 60% { scale: 1.15; } 100% { scale: 1; } }
+  @keyframes motion-settle { from { opacity: 0; translate: 0 6px; } }
+  @keyframes motion-fill { from { width: 0; } }
+  @keyframes motion-speak { 50% { scale: 1.18; } }
+
+  /* Chosen: the tick pops into place (admin.css gives the attendance dot the same). */
+  .choice-label input:checked { animation: motion-tick 220ms ease-out; }
+  /* A toast's icon lands just after the toast does. */
+  .toast-animate-in .toast-icon-circle { animation: motion-tick 280ms 160ms ease-out backwards; }
+
+  /* A tab's panel settles in each time it is shown. */
+  [role="tabpanel"] { animation: motion-settle 200ms ease-out; }
+  /* Progress fills from empty when the page opens, so the amount is seen as well as read. */
+  [role="progressbar"] > div { animation: motion-fill 700ms cubic-bezier(0.22, 1, 0.36, 1); }
+
+  /* .icon-nudge: A button's trailing arrow, which leans the way it points on hover (set by Button) */
+  .icon-nudge { transition: translate 150ms ease-out; }
+  .quick-action-card > svg:last-child, .quick-action-card-green > svg:last-child { transition: translate 150ms ease-out; }
+  .btn-clay:hover .icon-nudge, .quick-action-card:hover > svg:last-child, .quick-action-card-green:hover > svg:last-child { translate: 3px 0; }
+  [dir="rtl"] :is(.btn-clay:hover .icon-nudge, .quick-action-card:hover > svg:last-child, .quick-action-card-green:hover > svg:last-child) { translate: -3px 0; }
+
+  /* The menu button's three lines cross into a close mark while the menu is open. */
+  #mobile-menu-btn path { transform-origin: 12px 12px; transition: transform 200ms ease-out, opacity 120ms; }
+  [data-speaking] :is(svg, i) { animation: motion-speak 700ms ease-in-out infinite; }
+}
+#mobile-menu-btn[aria-expanded="true"] path:nth-child(1) { transform: rotate(45deg) translateY(6px); }
+#mobile-menu-btn[aria-expanded="true"] path:nth-child(2) { opacity: 0; }
+#mobile-menu-btn[aria-expanded="true"] path:nth-child(3) { transform: rotate(-45deg) translateY(-6px); }
+#mobile-menu-btn path { transform-origin: 12px 12px; }
+
+/* The button whose words are being read aloud (read_aloud.jx sets data-speaking). */
+[data-speaking] { outline: 3px solid var(--color-sky-300); outline-offset: 3px; }

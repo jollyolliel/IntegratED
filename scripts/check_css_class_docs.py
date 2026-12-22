@@ -33,6 +33,7 @@ FILE_ORDER = [
     "base.css", "buttons.css", "cards.css", "badges.css", "forms.css",
     "tables.css", "worksheet.css", "misc.css", "nav.css", "toast.css",
     "modal.css", "announcement.css", "assistant.css", "journey.css",
+    "motion.css",
 ]
 
 CLASS_RE = re.compile(r"\.(-?[A-Za-z_][\w-]*)")

@@ -148,8 +148,10 @@
   max-height: 0;
   opacity: 0;
   overflow: hidden;
+  visibility: hidden; /* closed: its links are out of the tab order */
   transform: translateY(-6px);
   transition:
+    visibility 280ms,
     max-height 280ms ease,
     opacity 200ms ease,
     transform 200ms ease,
@@ -162,6 +164,7 @@
 .mobile-menu.open {
   max-height: 85vh;
   opacity: 1;
+  visibility: visible;
   transform: translateY(0);
   overflow-y: auto;
   border-top-color: var(--color-sky-100);

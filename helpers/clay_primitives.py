@@ -124,7 +124,7 @@ COMPONENTS: dict[str, Spec] = {
                 "flat": {"md": ""},
             }),
         },
-        classes=frozenset({"btn-clay", "btn-flat"}),
+        classes=frozenset({"btn-clay", "btn-flat", "icon-nudge"}),
         restyle_rule="no-restyle-button",
     ),
     "Card": Spec(

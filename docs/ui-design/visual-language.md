@@ -98,7 +98,8 @@ re-pointing a role there re-themes the whole app.
   one; new work includes it.
 - Motion is feedback, not decoration: a press, a correct answer flying to
   where it counts, a progress tick turning green. Games use GSAP for this
-  (loaded by `<GamePage>`).
+  (loaded by `<GamePage>`); every other page's small answers — a tick landing,
+  a tab settling, a bar filling — are in `static/css/components/motion.css`.
 
 ## Type
 

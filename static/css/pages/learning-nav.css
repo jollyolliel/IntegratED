@@ -71,6 +71,11 @@
 .topic-icon-completed { background: var(--color-emerald-50); border-color: var(--color-emerald-200); color: var(--color-accent); }
 .arrow-circle { width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: var(--color-sky-50); border: 2px solid var(--color-sky-200); color: var(--color-primary); transition: background 200ms, border-color 200ms; }
 .topic-card:hover .arrow-circle { background: var(--color-primary); border-color: var(--color-primary-dark); color: white; }
+@media (prefers-reduced-motion: no-preference) {
+  .arrow-circle svg { transition: translate 150ms ease-out; }
+  .topic-card:hover .arrow-circle svg { translate: 3px 0; }
+  [dir="rtl"] .topic-card:hover .arrow-circle svg { translate: -3px 0; }
+}
 /* Green arrow on a finished topic. Must come after the two rules above: its
    :hover ties .topic-card:hover .arrow-circle on specificity, so source order decides. */
 .topic-card-completed .arrow-circle { background: var(--color-emerald-50); border-color: var(--color-emerald-200); color: var(--color-accent); }
