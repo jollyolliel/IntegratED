@@ -6,32 +6,15 @@
     what the script draws. -#}
 {#import "@components/shell/game_page.jx" as GamePage #}
 {#import "@components/audio_button.jx" as AudioButton #}
+{#import "@components/game_hud.jx" as GameHud #}
 {#import "@components/base/button.jx" as Button #}
 {#def lesson, already_completed=False #}
-<GamePage title={{ t('learner.match_up.title') ~ ' — ' ~ lesson.title ~ ' - IntegratED' }} lesson={{ lesson }} styles="game-match-up">
-  <main class="mu-layout" id="page-content">
-
-    <div class="mu-topbar">
-      <div class="flex items-center gap-2">
-        <span class="mu-title-badge" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 15V8a3 3 0 0 1 3-3h7v10Z" fill="currentColor"/><path d="M14 9h4l2 3v3h-6Z" fill="currentColor" opacity=".7"/><circle cx="8" cy="17" r="2.2" fill="currentColor"/><circle cx="16.5" cy="17" r="2.2" fill="currentColor"/></svg>
-        </span>
-        <h1 class="display-font font-bold text-sm text-sky-700 uppercase tracking-widest">{{ t('learner.match_up.title') }}</h1>
-      </div>
-      <div class="mu-progress">
-        <div class="mu-progress-labels">
-          <span id="progressLabel" class="text-xs font-bold text-ink-muted font-mono">—</span>
-          <span id="streakNote" class="mu-streak" hidden></span>
-        </div>
-        <div class="progress-track"><div id="progressFill" class="progress-fill" style="width:0%"></div></div>
-      </div>
-    </div>
-
-    {% if already_completed %}
-    <div class="rounded-2xl px-4 py-2.5 text-sm font-semibold bg-amber-100 border-2 border-amber-300 text-amber-800">
-      {{ t('learner.match_up.already_completed') }} {{ t('learner.match_up.replay_no_xp') }}
-    </div>
-    {% endif %}
+<GamePage title={{ t('learner.match_up.title') ~ ' — ' ~ lesson.title ~ ' - IntegratED' }} lesson={{ lesson }} styles="game-match-up"
+  body_class="min-h-screen flex flex-col game-tone-sky">
+  <main class="game-layout is-stacked is-natural mu-layout" id="page-content">
+    {% set badge %}<svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 15V8a3 3 0 0 1 3-3h7v10Z" fill="currentColor"/><path d="M14 9h4l2 3v3h-6Z" fill="currentColor" opacity=".7"/><circle cx="8" cy="17" r="2.2" fill="currentColor"/><circle cx="16.5" cy="17" r="2.2" fill="currentColor"/></svg>{% endset %}
+    <GameHud title={{ t('learner.match_up.title') }} lesson={{ lesson }} badge={{ badge }}
+      notice={{ (t('learner.match_up.already_completed') ~ ' ' ~ t('learner.match_up.replay_no_xp')) if already_completed else '' }} />
 
     <div id="errorState" class="hidden py-10 text-center rounded-2xl p-6 bg-red-50 border-2 border-red-200">
       <p class="text-danger font-bold mb-4">{{ t('learner.match_up.load_failed') }}</p>
@@ -39,6 +22,7 @@
     </div>
 
     <!-- ═══ The valley and the train ═══ -->
+    <div class="game-frame">
     <section class="mu-scene" id="muScene">
       <div class="mu-world" aria-hidden="true">
         {#- One of three scenes, picked by lesson id so a lesson always shows the same one:
@@ -100,12 +84,13 @@
       </svg>
       <p id="sceneStatus" class="sr-only" aria-live="polite"></p>
     </section>
+    </div>
 
     <!-- ═══ The board ═══ -->
     <section class="mu-board" id="muBoard" hidden>
-      <div class="mu-instruct">
+      <div class="game-question">
         <AudioButton id="speakerBtn" label={{ t('learner.match_up.read_aloud') }} />
-        <p class="display-font">{{ t('learner.match_up.instruction') }}</p>
+        <p class="game-question-text">{{ t('learner.match_up.instruction') }}</p>
       </div>
       <div class="mu-columns">
         <div class="mu-col" id="muLeft"></div>
@@ -275,7 +260,8 @@ function tile(word, side, idx) {
   b.type = "button";
   b.className = "quick-action-card mu-tile mu-tile-" + side;
   b.dataset.idx = idx;
-  b.innerHTML = `<span class="mu-tile-word"></span><span class="mu-tile-mark" aria-hidden="true"></span>`;
+  b.innerHTML = `<span class="mu-tile-word"></span><span class="mu-tile-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span>`;
+  if (!/[\p{L}\p{N}]/u.test(word)) b.classList.add("is-picture");
   b.querySelector(".mu-tile-word").textContent = word;
   b.setAttribute("aria-pressed", "false");
   b.addEventListener("click", () => onTile(b, side, idx));
@@ -298,7 +284,7 @@ function updateProgress() {
   const n = lefts.length;
   GameKit.progress({
     label: matched >= n ? T.allMatched : T.progress.replace("{done}", matched).replace("{total}", n),
-    fraction: matched / n,
+    done: matched, total: n, current: false,
     streak, streakText: T.streak.replace("{n}", streak),
   });
   document.getElementById("sceneStatus").textContent = T.sceneStatus.replace("{done}", matched).replace("{total}", n);

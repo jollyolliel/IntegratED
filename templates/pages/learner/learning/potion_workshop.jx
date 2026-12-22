@@ -6,44 +6,20 @@
     cauldron in front of it are what the script drives. -#}
 {#import "@components/shell/game_page.jx" as GamePage #}
 {#import "@components/audio_button.jx" as AudioButton #}
+{#import "@components/game_hud.jx" as GameHud #}
 {#import "@components/base/button.jx" as Button #}
 {#def lesson, already_completed=False #}
-<GamePage title={{ t('learner.potion_workshop.title') ~ ' — ' ~ lesson.title ~ ' - IntegratED' }} lesson={{ lesson }} styles="game-potion-workshop">
-    <main class="flex-1 container mx-auto px-4 py-3 max-w-6xl w-full" id="page-content">
-
-      <!-- Header row: title, streak note, progress -->
-      <div class="flex items-center justify-between mb-3 gap-3 flex-wrap">
-        <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-xl flex items-center justify-center bg-violet-100 border-2 border-violet-300">
-            <svg class="w-4 h-4 text-violet-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+<GamePage title={{ t('learner.potion_workshop.title') ~ ' — ' ~ lesson.title ~ ' - IntegratED' }} lesson={{ lesson }} styles="game-potion-workshop"
+  body_class="min-h-screen flex flex-col game-tone-amber">
+    <main class="game-layout is-natural pw-layout" id="page-content">
+      {% set badge %}<svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
-            </svg>
-          </div>
-          <h1 class="display-font font-bold text-sm text-sky-700 uppercase tracking-widest">{{ t('learner.potion_workshop.title') }}</h1>
-        </div>
-        <div class="flex items-center gap-3 flex-1 min-w-[190px] max-w-[320px]">
-          <span id="streakNote" class="pw-streak" hidden></span>
-          <span id="progressLabel" class="text-xs font-bold text-ink-muted whitespace-nowrap font-mono">—</span>
-          <div class="progress-track flex-1"><div id="progressFill" class="progress-fill" style="width:0%"></div></div>
-        </div>
-      </div>
-
-      {% if already_completed %}
-      <div class="rounded-2xl px-4 py-2.5 mb-3 text-sm font-semibold bg-amber-100 border-2 border-amber-300 text-amber-800">
-        {{ t('learner.potion_workshop.already_completed') }} {{ t('learner.potion_workshop.replay_no_xp') }}
-      </div>
-      {% endif %}
-
-      <!-- Error -->
-      <div id="errorState" class="hidden py-12 text-center rounded-2xl p-6 mb-3 bg-red-50 border-2 border-red-200">
-        <p class="text-danger font-bold mb-4">{{ t('learner.potion_workshop.load_failed') }}</p>
-        <Button variant="danger" onclick="location.reload()">{{ t('learner.potion_workshop.reload') }}</Button>
-      </div>
-
-      <div class="pw-layout">
+            </svg>{% endset %}
+      <GameHud title={{ t('learner.potion_workshop.title') }} lesson={{ lesson }} badge={{ badge }}
+        notice={{ (t('learner.potion_workshop.already_completed') ~ ' ' ~ t('learner.potion_workshop.replay_no_xp')) if already_completed else '' }} />
 
         <!-- ── The workshop scene (phones: on top) ── -->
-        <div class="pw-scene-card">
+        <div class="game-frame pw-frame">
           <div class="pw-scene" id="workshop">
             <div class="pw-backdrop" aria-hidden="true">
               <img class="pw-backdrop-room" src="{{ url_for('static', filename='svg/games/potion_workshop/cottage.svg') }}" alt="">
@@ -116,46 +92,51 @@
         </div>
 
         <!-- ── The working panel ── -->
-        <div class="pw-panel">
+        <div class="game-panel">
+      <!-- Error -->
+      <div id="errorState" class="hidden py-12 text-center rounded-2xl p-6 bg-red-50 border-2 border-red-200">
+        <p class="text-danger font-bold mb-4">{{ t('learner.potion_workshop.load_failed') }}</p>
+        <Button variant="danger" onclick="location.reload()">{{ t('learner.potion_workshop.reload') }}</Button>
+      </div>
 
           <!-- SCREEN A: RECIPE SCROLLS (the choice) -->
-          <section id="bookScreen" style="display:none;">
-            <div class="rounded-[22px] bg-white px-[18px] py-3 mb-4 flex items-center gap-4 border-[2.5px] border-primary-light shadow-[4px_4px_0_var(--color-sky-100)]">
+          <section id="bookScreen" class="game-ask" hidden>
+            <div class="game-question">
               <AudioButton id="bookSpeaker" label={{ t('learner.potion_workshop.read_aloud') }} />
               <div>
-                <p class="text-[11px] font-bold uppercase tracking-wider text-primary mb-0.5">{{ t('learner.potion_workshop.recipe_book') }}</p>
-                <p id="bookTitle" class="display-font text-xl md:text-2xl font-bold leading-snug text-sky-950"></p>
+                <p class="game-question-prompt">{{ t('learner.potion_workshop.recipe_book') }}</p>
+                <p id="bookTitle" class="game-question-text"></p>
               </div>
             </div>
             <div class="pw-scroll-grid" id="recipeGrid"></div>
           </section>
 
           <!-- SCREEN B: BREWING -->
-          <section id="brewScreen" style="display:none;">
-            <div class="pw-brewing-strip mb-3">
+          <section id="brewScreen" class="game-ask" hidden>
+            <div class="pw-brewing-strip">
               <span id="recipeFlask" class="pw-brewing-flask" aria-hidden="true"></span>
               <div class="min-w-0">
-                <p class="text-[11px] font-bold uppercase tracking-wider text-violet-500 leading-none mb-1">{{ t('learner.potion_workshop.now_brewing') }}</p>
+                <p class="game-question-prompt">{{ t('learner.potion_workshop.now_brewing') }}</p>
                 <p id="recipeName" class="display-font text-lg font-bold leading-none text-sky-950"></p>
               </div>
               <div class="flex items-center gap-1.5 ms-auto" id="ingHeaderSlots"></div>
             </div>
 
-            <div class="rounded-[22px] bg-white px-[18px] py-3 flex items-center gap-4 mb-3 border-[2.5px] border-primary-light shadow-[4px_4px_0_var(--color-sky-100)]" id="questionCard">
+            <div class="game-question" id="questionCard">
               <AudioButton id="speakerBtn" label={{ t('learner.potion_workshop.read_aloud') }} />
               <div>
-                <p class="text-[11px] font-bold uppercase tracking-wider text-primary mb-0.5" id="stepLabel"></p>
-                <p id="questionText" class="display-font text-xl md:text-2xl font-bold leading-snug text-sky-950"></p>
+                <p class="game-question-prompt" id="stepLabel"></p>
+                <p id="questionText" class="game-question-text"></p>
               </div>
             </div>
 
-            <div id="bottleWrap">
-              <p class="text-xs font-bold uppercase tracking-wider text-ink-muted mb-2 text-center">{{ t('learner.potion_workshop.tap_bottle') }}</p>
+            <div id="bottleWrap" class="game-ask">
+              <p class="game-tap-hint">{{ t('learner.potion_workshop.tap_bottle') }}</p>
               <div id="bottleRow" class="pw-bottle-row"></div>
             </div>
 
-            <div class="text-center" id="stirWrap" style="display:none;">
-              <p class="display-font text-lg font-bold text-violet-700 mb-3">{{ t('learner.potion_workshop.stir_prompt') }}</p>
+            <div class="pw-stir" id="stirWrap" hidden>
+              <p class="game-question-text">{{ t('learner.potion_workshop.stir_prompt') }}</p>
               <button type="button" class="pw-stir-btn" id="stirBtn" aria-label="{{ t('learner.potion_workshop.stir') }}">
                 <svg class="pw-stir-spoon" viewBox="0 0 32 32" aria-hidden="true">
                   <ellipse cx="9" cy="23" rx="6.5" ry="4.5" fill="currentColor" transform="rotate(-45 9 23)"/>
@@ -167,8 +148,6 @@
             </div>
           </section>
         </div>
-      </div>
-
     </main>
 
     <!-- Try-again hint -->
@@ -334,24 +313,16 @@ async function loadQuestions() {
 function showError() { document.getElementById("errorState").classList.remove("hidden"); }
 
 function updateProgress() {
-  const total = recipes.reduce((n, r) => n + r.steps.length, 0);
-  const answered = recipes.reduce((n, r) => n + r.answered.size, 0);
   GameKit.progress({
     label: T.brewedOf.replace("{brewed}", brewed).replace("{total}", recipes.length),
-    fraction: total ? answered / total : 0,
+    done: brewed, total: recipes.length, current: false,
   });
   document.getElementById("sceneStatus").textContent =
     T.sceneStatus.replace("{brewed}", brewed).replace("{total}", recipes.length);
 }
 
 function updateStreak() {
-  const note = document.getElementById("streakNote");
-  if (streak >= 2) {
-    note.textContent = T.inARow.replace("{n}", streak);
-    if (note.hidden) { note.hidden = false; if (!REDUCED) gsap.from(note, { scale: 0.6, opacity: 0, duration: 0.35, ease: "back.out(2)" }); }
-  } else {
-    note.hidden = true;
-  }
+  GameKit.progress({ streak, streakText: T.inARow.replace("{n}", streak) });
 }
 
 // ── The mantel shelf ────────────────────────────────────────────────────
@@ -404,8 +375,8 @@ function scrollArt(r) {
 }
 function renderBook() {
   current = null;
-  document.getElementById("bookScreen").style.display = "block";
-  document.getElementById("brewScreen").style.display = "none";
+  document.getElementById("bookScreen").hidden = false;
+  document.getElementById("brewScreen").hidden = true;
   document.getElementById("bookTitle").textContent = brewed === 0 ? T.bookFirst : T.bookNext;
   setBrew(WATER, 0.4);
   const grid = document.getElementById("recipeGrid");
@@ -438,8 +409,8 @@ function startRecipe(i) {
   firstTryRecipe = true;
   stirsLeft = 3;
   GameKit.track('potion_recipe_started', { recipe: i });
-  document.getElementById("bookScreen").style.display = "none";
-  document.getElementById("brewScreen").style.display = "block";
+  document.getElementById("bookScreen").hidden = true;
+  document.getElementById("brewScreen").hidden = false;
   document.getElementById("recipeName").textContent = current.name;
   document.getElementById("recipeFlask").innerHTML = flaskSVG(current.shape, current.color);
   setBrew(brewColour(), 0.5);
@@ -487,9 +458,9 @@ function renderStep() {
   busy = false;
   firstTryStep = true;
   const step = current.steps[stepIdx];
-  document.getElementById("questionCard").style.display = "flex";
-  document.getElementById("bottleWrap").style.display = "block";
-  document.getElementById("stirWrap").style.display = "none";
+  document.getElementById("questionCard").hidden = false;
+  document.getElementById("bottleWrap").hidden = false;
+  document.getElementById("stirWrap").hidden = true;
   document.getElementById("stepLabel").textContent =
     T.ingredientOf.replace("{current}", stepIdx + 1).replace("{total}", current.steps.length);
   document.getElementById("questionText").textContent = step.question_text || step.question_prompt || "";
@@ -766,10 +737,10 @@ function renderPips() {
 }
 function enterStirPhase() {
   busy = false;
-  document.getElementById("questionCard").style.display = "none";
-  document.getElementById("bottleWrap").style.display = "none";
+  document.getElementById("questionCard").hidden = true;
+  document.getElementById("bottleWrap").hidden = true;
   const wrap = document.getElementById("stirWrap");
-  wrap.style.display = "block";
+  wrap.hidden = false;
   if (!REDUCED) gsap.from(wrap, { y: -10, opacity: 0, duration: 0.3 });
   gsap.to("#spoon", { opacity: 1, duration: REDUCED ? 0 : 0.3 });
   setBrew(current.color, 0.4);
@@ -863,8 +834,8 @@ function showHint(text) {
 
 // ── Finish ──────────────────────────────────────────────────────────────
 async function finishGame() {
-  document.getElementById("bookScreen").style.display = "none";
-  document.getElementById("brewScreen").style.display = "none";
+  document.getElementById("bookScreen").hidden = true;
+  document.getElementById("brewScreen").hidden = true;
   if (!REDUCED) {
     const potions = document.querySelectorAll(".pw-shelf-slot svg");
     gsap.to(potions, { y: -10, yoyo: true, repeat: 1, stagger: 0.12, duration: 0.22, ease: "power2.out" });

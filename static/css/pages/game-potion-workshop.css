@@ -3,29 +3,13 @@
    the scene sits on top. The scene stacks: backdrop room (z 0) → mantel shelf + cauldron (z 2)
    → the backdrop's dark foreground framing (z 3). Flying bits live on <body>, z 29–35. */
 
-.pw-layout {
-  display: grid; gap: 16px; align-items: start;
-  grid-template-columns: minmax(0, 1fr);
-}
-@media (min-width: 900px) {
-  .pw-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 24px; }
-  .pw-scene-card { grid-column: 2; grid-row: 1; position: sticky; top: 80px; }
-  .pw-panel { grid-column: 1; grid-row: 1; align-self: center; }
-}
-
-/* ── Scene ─────────────────────────────────────────────────────────── */
-/* A static illustration, so a static clay frame: pale shadow one step under its border.
-   On phones the width is capped so the 4:3 scene never takes more than ~44% of the screen. */
-.pw-scene-card {
-  border-radius: 24px; padding: 6px; background: var(--color-surface);
-  border: 2.5px solid var(--color-card-purple-border);
-  box-shadow: 4px 4px 0 var(--color-card-purple-shadow);
-  width: min(100%, calc(44vh * 4 / 3)); margin-inline: auto;
-}
-@media (min-width: 900px) { .pw-scene-card { width: 100%; } }
+/* The overlays are placed on a 4:3 picture, so the frame keeps that shape and the height sets its width. */
+.pw-frame { width: min(100%, calc(32dvh * 4 / 3)); margin-inline: auto; }
+@media (min-width: 900px) { .pw-layout.game-layout { grid-template-columns: minmax(340px, 4fr) minmax(0, 7fr); } }
+@media (min-width: 900px) { .pw-frame { width: min(100%, calc((100dvh - 200px) * 4 / 3)); align-self: start; } }
 .pw-scene {
   position: relative; isolation: isolate; overflow: hidden;
-  aspect-ratio: 4 / 3; border-radius: 18px;
+  aspect-ratio: 4 / 3;
   background: var(--color-amber-900);
 }
 /* The backdrop is a positioned box without z-index, so its two layers join the scene's
@@ -90,7 +74,13 @@
 /* ── Recipe scrolls ────────────────────────────────────────────────── */
 .pw-scroll-grid {
   display: grid; gap: 12px;
-  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+}
+@media (min-width: 900px) {
+  .pw-scroll-grid { flex: 3 1 auto; max-height: 340px; }
+  .pw-scroll-grid .pw-scroll { justify-content: center; gap: 10px; }
+  .pw-scroll-grid .pw-scroll-art { max-width: 160px; }
+  .pw-scroll-grid .pw-scroll-name { font-size: 1.15rem; }
 }
 /* Clay card (quick-action-card / clay-card-green) sized for a scroll illustration. */
 .pw-scroll {
@@ -105,6 +95,11 @@
 .pw-scroll:disabled { cursor: default; }
 
 /* ── Brewing ───────────────────────────────────────────────────────── */
+.pw-stir {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px;
+  padding: 24px; border-radius: 22px; text-align: center; background: var(--color-surface);
+  border: 2.5px solid var(--game-line); box-shadow: 4px 4px 0 var(--game-shade);
+}
 .pw-brewing-strip { display: flex; align-items: center; gap: 10px; padding-inline: 4px; }
 .pw-brewing-flask { width: 34px; height: 46px; flex-shrink: 0; }
 .pw-brewing-flask svg { width: 100%; height: 100%; display: block; }
@@ -119,8 +114,8 @@
 .pw-ing-slot.is-filled { border-color: var(--ing); background: var(--ing); color: var(--color-surface); }
 
 .pw-bottle-row {
-  display: grid; gap: 12px; justify-content: center;
-  grid-template-columns: repeat(auto-fit, minmax(96px, 132px));
+  display: grid; gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); /* three abreast on the smallest phone */
 }
 .pw-bottle-slot { position: relative; }
 /* Clay answer card sized for a bottle: letter, bottle, word. */
@@ -133,6 +128,12 @@
 .pw-word {
   display: block; font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 800;
   font-size: 1.15rem; line-height: 1.1; color: var(--color-ink-heading); overflow-wrap: anywhere;
+}
+@media (min-width: 900px) {
+  .pw-bottle-row { flex: 1 1 auto; max-height: 250px; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
+  .pw-bottle { height: 100%; justify-content: center; gap: 12px; padding-top: 40px; }
+  .pw-bottle-art { width: 84px; height: 103px; }
+  .pw-word { font-size: 1.4rem; }
 }
 .pw-letter {
   position: absolute; top: 8px; inset-inline-start: 8px;
@@ -181,13 +182,6 @@
   transition: background-color 200ms ease-out;
 }
 .pw-stir-pips i.is-done { background: var(--color-surface); }
-
-/* "3 in a row!" — a calm note beside the progress bar. */
-.pw-streak {
-  font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 800; font-size: 0.85rem;
-  color: var(--color-accent); white-space: nowrap;
-}
-.pw-streak[hidden] { display: none; }
 
 /* Sparkles thrown from the cauldron/shelf (on <body>, page coordinates). */
 .pw-sparkle { position: absolute; width: 16px; height: 16px; z-index: 36; pointer-events: none; }

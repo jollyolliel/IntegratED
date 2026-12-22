@@ -4,58 +4,40 @@
     questions, checks and completion go through GameKit (components/game_kit.jx). -#}
 {#import "@components/shell/game_page.jx" as GamePage #}
 {#import "@components/audio_button.jx" as AudioButton #}
+{#import "@components/game_hud.jx" as GameHud #}
 {#import "@components/base/button.jx" as Button #}
 {#def lesson, already_completed=False #}
-<GamePage title={{ t('learner.rocket.title') ~ ' — ' ~ lesson.title ~ ' - IntegratED' }} lesson={{ lesson }} styles="game-rocket">
-  <div class="rk-layout">
+<GamePage title={{ t('learner.rocket.title') ~ ' — ' ~ lesson.title ~ ' - IntegratED' }} lesson={{ lesson }} styles="game-rocket"
+  body_class="min-h-screen flex flex-col game-tone-violet">
+  <main class="game-layout" id="page-content">
+    {% set badge %}<svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 2c3 2.4 4.4 6 4.2 11l1.8 2.6c.3.5 0 1.1-.6 1.1H15l-.6 1.6H9.6L9 16.7H6.6c-.6 0-.9-.6-.6-1.1L7.8 13C7.6 8 9 4.4 12 2z" fill="currentColor"/><circle cx="12" cy="9.5" r="2" fill="white"/></svg>{% endset %}
+    <GameHud title={{ t('learner.rocket.title') }} lesson={{ lesson }} badge={{ badge }}
+      notice={{ (t('learner.rocket.already_completed') ~ ' ' ~ t('learner.rocket.replay_no_xp')) if already_completed else '' }} />
 
     <!-- ═══ The question side ═══ -->
-    <section class="rk-panel">
-      <div class="rk-panel-inner">
-        <div class="rk-topbar">
-          <div class="flex items-center gap-2">
-            <span class="rk-title-badge" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 2c3 2.4 4.4 6 4.2 11l1.8 2.6c.3.5 0 1.1-.6 1.1H15l-.6 1.6H9.6L9 16.7H6.6c-.6 0-.9-.6-.6-1.1L7.8 13C7.6 8 9 4.4 12 2z" fill="currentColor"/><circle cx="12" cy="9.5" r="2" fill="white"/></svg>
-            </span>
-            <h1 class="display-font font-bold text-sm text-sky-700 uppercase tracking-widest">{{ t('learner.rocket.title') }}</h1>
-          </div>
-          <div class="rk-progress">
-            <div class="rk-progress-labels">
-              <span id="progressLabel" class="text-xs font-bold text-ink-muted font-mono">—</span>
-              <span id="streakNote" class="rk-streak" hidden></span>
-            </div>
-            <div class="progress-track"><div id="progressFill" class="progress-fill" style="width:0%"></div></div>
-          </div>
-        </div>
-
-        {% if already_completed %}
-        <div class="rounded-2xl px-4 py-2.5 text-sm font-semibold bg-amber-100 border-2 border-amber-300 text-amber-800">
-          {{ t('learner.rocket.already_completed') }} {{ t('learner.rocket.replay_no_xp') }}
-        </div>
-        {% endif %}
-
+    <section class="game-panel">
         <div id="errorState" class="hidden py-10 text-center rounded-2xl p-6 bg-red-50 border-2 border-red-200">
           <p class="text-danger font-bold mb-4">{{ t('learner.rocket.load_failed') }}</p>
           <Button variant="danger" onclick="location.reload()">{{ t('learner.rocket.reload') }}</Button>
         </div>
 
-        <div id="questionBlock" class="rk-question-block">
-          <div class="rk-question-card">
+        <div id="questionBlock" class="game-ask">
+          <div class="game-question">
             <AudioButton id="speakerBtn" label={{ t('learner.rocket.read_aloud') }} />
             <div class="min-w-0">
-              <p id="questionPrompt" class="text-[11px] font-bold uppercase tracking-wider text-primary mb-0.5"></p>
-              <p id="questionText" class="rk-question-text display-font"></p>
+              <p id="questionPrompt" class="game-question-prompt"></p>
+              <p id="questionText" class="game-question-text"></p>
             </div>
           </div>
           <p id="contextText" class="rk-context" hidden></p>
           <div id="contextImage" class="rk-context-image" hidden></div>
-          <p class="rk-tap-hint">{{ t('learner.rocket.tap_answer') }}</p>
-          <div id="answerGrid" class="rk-answers"></div>
+          <p class="game-tap-hint">{{ t('learner.rocket.tap_answer') }}</p>
+          <div id="answerGrid" class="game-answers"></div>
         </div>
-      </div>
     </section>
 
     <!-- ═══ The voyage ═══ -->
+    <div class="game-frame">
     <section class="rk-scene" id="rkScene" style="--cam:0; --trip:0">
       <div class="rk-backdrop" aria-hidden="true">
         <img class="rk-sky" src="{{ url_for('static', filename='svg/games/rocket/nebula/sky.svg') }}" alt="" />
@@ -130,7 +112,8 @@
 
       <p class="sr-only" id="rkStatus" role="status"></p>
     </section>
-  </div>
+    </div>
+  </main>
 
   <!-- World pieces the script stamps out with <use>: moons, flags, the launch pad, the home planet. -->
   <svg width="0" height="0" class="absolute" aria-hidden="true">
@@ -218,16 +201,6 @@ const T = {
   statusHome:  {{ t('learner.rocket.status_home') | tojson }},
   statusOops:  {{ t('learner.rocket.status_oops') | tojson }},
 };
-const LETTERS = ["A", "B", "C", "D", "E", "F"];
-// One shape per answer slot, so a letter is never the only cue (circle, triangle, square, diamond, hexagon, star).
-const BADGE_SHAPES = [
-  '<circle cx="20" cy="20" r="18"/>',
-  '<path d="M20 2.5 L38 35.5 H2Z" stroke-linejoin="round"/>',
-  '<rect x="3" y="3" width="34" height="34" rx="7"/>',
-  '<path d="M20 1 L39 20 L20 39 L1 20Z"/>',
-  '<path d="M11 3 H29 L39 20 L29 37 H11 L1 20Z"/>',
-  '<path d="M20 1 L25 14 L39 14.5 L28 23.5 L32 38 L20 30 L8 38 L12 23.5 L1 14.5 L15 14Z"/>',
-];
 const MOON_TINTS = ["lilac", "peach", "mint", "sky", "pink"];
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -421,7 +394,7 @@ function updateProgress() {
   const n = questions.length;
   GameKit.progress({
     label: qi >= n ? T.allDone : fill(T.questionOf, { current: qi + 1, total: n }),
-    fraction: Math.min(qi, n) / n,
+    done: Math.min(qi, n), total: n,
     streak, streakText: fill(T.streak, { n: streak }),
   });
 }
@@ -430,8 +403,8 @@ function renderQuestion() {
   mode = "question";
   firstTry = true;
   const q = questions[qi];
-  document.getElementById("questionPrompt").textContent = q.question_prompt || "";
-  const text = q.question_text || "";
+  document.getElementById("questionPrompt").textContent = GameKit.prompt(q);
+  const text = q.question_text || q.question_prompt || "";
   const qText = document.getElementById("questionText");
   qText.textContent = text;
   qText.classList.toggle("is-long", text.length > 90);
@@ -448,26 +421,7 @@ function renderQuestion() {
     img.appendChild(pic);
   }
 
-  answerGrid.innerHTML = "";
-  const opts = GameKit.shuffle(q.options);
-  answerGrid.classList.toggle("is-wide", opts.some(o => String(o).length > 22));
-  opts.forEach((word, k) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "quick-action-card rk-answer";
-    btn.innerHTML = `<span class="rk-badge rk-badge-${k % BADGE_SHAPES.length}" aria-hidden="true">
-        <svg viewBox="0 0 40 40" fill="currentColor">${BADGE_SHAPES[k % BADGE_SHAPES.length]}</svg>
-        <span>${LETTERS[k] || k + 1}</span>
-      </span>
-      <span class="rk-answer-text"></span>
-      <span class="rk-mark" aria-hidden="true"></span>`;
-    btn.querySelector(".rk-answer-text").textContent = word;
-    btn.addEventListener("click", () => onAnswer(word, btn));
-    answerGrid.appendChild(btn);
-  });
-  if (!reduceMotion) {
-    gsap.from(answerGrid.children, { y: 16, opacity: 0, stagger: 0.06, duration: 0.32, ease: "back.out(1.6)", clearProps: "transform,translate,opacity" });
-  }
+  GameKit.answers(answerGrid, q.options, onAnswer);
 }
 
 async function onAnswer(word, btn) {
@@ -487,10 +441,7 @@ async function onAnswer(word, btn) {
     firstTry = false;
     streak = 0;
     updateProgress();
-    btn.classList.replace("quick-action-card", "quick-action-card-rose");
-    btn.classList.add("is-wrong");
-    btn.disabled = true;
-    if (!reduceMotion) gsap.fromTo(btn, { x: 0 }, { x: 6, duration: 0.06, repeat: 5, yoyo: true, ease: "power1.inOut", clearProps: "transform,translate" });
+    GameKit.markAnswer(btn, false);
     sputter();
     showHint(T.tryAgain);
     say(T.statusOops);
@@ -500,9 +451,7 @@ async function onAnswer(word, btn) {
 
   const gold = firstTry;
   if (gold) { streak++; } else { streak = 0; }
-  btn.classList.replace("quick-action-card", "quick-action-card-green");
-  btn.classList.add("is-correct");
-  answerGrid.querySelectorAll("button").forEach(b => { b.disabled = true; if (b !== btn) b.classList.add("is-faded"); });
+  GameKit.markAnswer(btn, true);
   GameKit.speak(word);
   mode = "flying";
   const from = qi, to = qi + 1;

@@ -39,7 +39,7 @@ def _demo() -> SimpleNamespace:
         volunteer=SimpleNamespace(name="Nikos", email="nikos@example.org"),
     )
     return SimpleNamespace(
-        lesson=SimpleNamespace(title="Shapes around us", topic_id=1),
+        lesson=SimpleNamespace(id=1, title="Shapes around us", topic_id=1),
         worksheets=[maths, english],
         pairs=[pair],
         announcement=SimpleNamespace(id=0, content={

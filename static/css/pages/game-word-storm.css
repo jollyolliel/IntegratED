@@ -3,53 +3,13 @@
    right one rises and becomes a star in a constellation that draws itself into a bird.
    No timer, no hearts: a wrong lantern dims and drifts back. */
 
-/* ── Layout: question panel beside the scene; stacked on phones ─────────── */
-.ws-wrap {
-  flex: 1 1 auto; display: flex; flex-direction: column; gap: 12px;
-  width: 100%; max-width: 1240px; margin-inline: auto; padding: 12px 16px 16px;
-}
-.ws-panel { display: flex; flex-direction: column; gap: 10px; }
-.ws-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.ws-title { display: flex; align-items: center; gap: 8px; }
-.ws-title-icon {
-  width: 34px; height: 34px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
-  background: var(--color-indigo-950); border: 2px solid var(--color-indigo-700);
-}
-.ws-progress { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 180px; max-width: 320px; }
-.ws-streak {
-  font-weight: 800; font-size: 0.8rem; color: var(--color-accent-dark); white-space: nowrap;
-}
-.ws-streak[hidden] { display: none; }
-.ws-question {
-  display: flex; align-items: center; gap: 14px; background: var(--color-surface);
-  border: 2.5px solid var(--color-primary-light); border-radius: 22px; padding: 12px 16px;
-  box-shadow: 4px 4px 0 var(--color-sky-100);
-}
-.ws-question-text { font-size: clamp(1.15rem, 3.6vw, 1.6rem); line-height: 1.25; color: var(--color-sky-950); overflow-wrap: anywhere; }
-.ws-instruction { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.85rem; color: var(--color-ink-muted); }
-
-/* The scene sits in a static white frame (same construction as Garden Grow's). */
-.ws-frame {
-  flex: 1 1 auto; display: flex; min-height: 400px; padding: 8px; background: var(--color-surface);
-  border: 2.5px solid var(--color-card-sky-border); border-radius: 26px;
-  box-shadow: 4px 4px 0 var(--color-card-sky-shadow);
-}
-.ws-stage {
-  position: relative; flex: 1 1 auto; overflow: hidden; border-radius: 18px;
-  background: var(--color-indigo-950); isolation: isolate; touch-action: manipulation;
-}
-
-@media (min-width: 900px) {
-  .ws-wrap { display: grid; grid-template-columns: minmax(300px, 380px) 1fr; gap: 20px; padding: 16px 20px 20px; }
-  .ws-panel { gap: 14px; padding-block-start: 6px; }
-  .ws-progress { max-width: none; }
-  .ws-question { flex-direction: column; align-items: flex-start; padding: 18px 20px 20px; }
-  .ws-question-text { font-size: 1.75rem; }
-  .ws-frame { min-height: 520px; }
-}
-@media (max-width: 899px) {
-  .ws-instruction { display: none; }
-}
+/* ── Layout: the question above a scene that takes the rest of the window ─ */
+.ws-layout { min-height: calc(100dvh - 65px); }
+.ws-frame { flex: 1 1 auto; min-height: 400px; }
+.ws-instruction { flex: none; font-weight: 700; font-size: 0.9rem; color: var(--color-ink-muted); }
+.ws-stage { position: relative; overflow: hidden; background: var(--color-indigo-950); isolation: isolate; touch-action: manipulation; }
+@media (min-width: 900px) { .ws-layout { min-height: 0; } }
+@media (max-width: 899px) { .ws-instruction { display: none; } }
 
 /* ── Scene backdrop (decorative; the /live variants swap this element) ───── */
 .ws-backdrop { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }

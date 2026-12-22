@@ -1,43 +1,6 @@
 /* garden-grow game: page-specific styles, linked via <GamePage styles="game-garden-grow">.
    Used by: pages/learner/learning/garden_grow.jx.
-
-   The page is a split: the question column ("play") and a living jungle
-   clearing ("stage"). Phones stack the scene on top; md+ puts the question on
-   the inline-start side and keeps the scene sticky beside it. */
-
-/* ── Layout ─────────────────────────────────────────────────────────────── */
-.gg-layout {
-  flex: 1; width: 100%; max-width: 1180px; margin-inline: auto;
-  padding: 12px 16px 32px;
-  display: flex; flex-direction: column; gap: 14px;
-}
-.gg-stage { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-/* Phones: the clearing comes first, the question under it (md+ puts them side by side). */
-.gg-stage { order: -1; }
-.gg-play  { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-
-@media (min-width: 768px) {
-  .gg-layout {
-    display: grid; align-items: start; gap: 28px 36px; padding-top: 20px;
-    grid-template-columns: minmax(0, 1fr) minmax(340px, min(46%, 620px));
-    grid-template-areas: "play stage";
-  }
-  .gg-stage { grid-area: stage; position: sticky; top: 81px; order: 0; }
-  .gg-play  { grid-area: play; padding-top: 28px; max-width: 560px; justify-self: center; width: 100%; }
-}
-
-/* ── HUD above the scene: progress, streak, drop + fruit counters ──────── */
-.gg-hud { display: flex; flex-direction: column; gap: 7px; padding: 2px 4px 0; }
-.gg-hud-row { display: flex; align-items: center; gap: 8px; min-height: 30px; }
-.gg-hud-label { font-size: 0.72rem; font-weight: 800; color: var(--color-ink-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.gg-streak {
-  margin-inline-start: auto; font-size: 0.78rem; font-weight: 800; color: var(--color-accent);
-  opacity: 0; transform: translateY(4px); transition: opacity 250ms ease-out, transform 250ms ease-out;
-  white-space: nowrap;
-}
-.gg-streak.on { opacity: 1; transform: none; }
-.gg-hud .game-stat-pill { padding: 3px 10px; }
-.gg-hud .progress-fill { background: linear-gradient(90deg, var(--color-accent), var(--color-green-400)); }
+*/
 
 /* ── The scene ─────────────────────────────────────────────────────────────
    Every layer is a 600×600 SVG drawn with preserveAspectRatio="xMidYMax
@@ -49,14 +12,8 @@
      1 .gg-plants the learner's garden                     (JS)
      2 .gg-front  framing fronds, vines, ferns              (/live session)
      3 .gg-storm-veil   4 .gg-raincloud   5 raindrops, butterflies */
-.gg-scene {
-  position: relative; overflow: hidden; isolation: isolate;
-  border-radius: 24px; height: clamp(240px, 42vh, 380px);
-  background: var(--color-green-700);
-}
-@media (min-width: 768px) {
-  .gg-scene { height: auto; aspect-ratio: 4 / 5; max-height: calc(100dvh - 190px); min-height: 360px; }
-}
+.gg-scene { position: relative; overflow: hidden; isolation: isolate; background: var(--color-green-700); }
+@media (max-width: 899px) { .gg-scene { height: clamp(200px, 34dvh, 380px); } }
 .gg-world { display: contents; }
 .gg-back, .gg-front, .gg-plants {
   position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none;
@@ -105,7 +62,9 @@
 /* The plants take the backdrop's light: warmer at golden hour, dimmer by moonlight.
    (`:not([hidden] *)` skips backdrops parked hidden in an open /live session.) */
 .gg-scene:has(#ggg-sky:not([hidden] *)) .gg-plants { filter: sepia(0.18) saturate(1.1); }
-.gg-scene:has(#ggn-sky:not([hidden] *)) .gg-plants { filter: brightness(0.6) saturate(0.8); }
+.gg-scene:has(#ggn-sky:not([hidden] *)) .gg-plants { filter: brightness(0.85) saturate(0.9); }
+/* Moonlight, not darkness: the soil and the plants must read on a dim phone screen. */
+.gg-back:has(#ggn-sky) { filter: brightness(1.45) saturate(1.05); }
 .gg-flying-packet svg { width: 100%; height: 100%; display: block; overflow: visible; }
 
 /* Plot pulse ring: shows where a seed is going. */
@@ -131,44 +90,9 @@
   pointer-events: none;
 }
 
-/* ── Question card + answers ────────────────────────────────────────────── */
-.gg-question {
-  display: flex; align-items: center; gap: 16px;
-  background: var(--color-surface); border-radius: 22px; padding: 14px 18px;
-  border: 2.5px solid var(--color-card-green-border); box-shadow: 4px 4px 0 var(--color-card-green-shadow);
-}
-.gg-step { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-accent); margin-bottom: 2px; }
-.gg-qtext { font-family: 'Baloo 2', system-ui, sans-serif; font-size: 1.35rem; font-weight: 700; line-height: 1.25; color: var(--color-ink-heading); }
-@media (min-width: 768px) { .gg-qtext { font-size: 1.6rem; } }
-
-.gg-answers { display: flex; flex-direction: column; gap: 12px; }
-/* Answer button = the shared clickable clay card (.quick-action-card owns the
-   border, shadow and press motion); this only lays out its inside. */
-.gg-answer {
-  display: flex; align-items: center; gap: 14px; width: 100%;
-  min-height: 64px; padding: 10px 18px; text-align: start;
-}
-.gg-answer-word { font-family: 'Baloo 2', system-ui, sans-serif; font-size: 1.3rem; font-weight: 700; color: var(--color-ink-heading); line-height: 1.2; }
-.gg-letter { flex: 0 0 auto; width: 38px; height: 38px; }
-.gg-letter svg { width: 100%; height: 100%; display: block; overflow: visible; }
-.gg-letter text { font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 800; font-size: 17px; fill: var(--color-surface); }
-.gg-letter-0 .gg-shape { fill: var(--color-sky-500); }
-.gg-letter-1 .gg-shape { fill: var(--color-amber-500); }
-.gg-letter-2 .gg-shape { fill: var(--color-rose-500); }
-.gg-letter-3 .gg-shape { fill: var(--color-violet-500); }
-.gg-letter-4 .gg-shape { fill: var(--color-emerald-500); }
-.gg-letter-5 .gg-shape { fill: var(--color-orange-500); }
-.gg-answer.is-correct { --qa-border: var(--color-emerald-400); --qa-hover: var(--color-emerald-400); background: var(--color-emerald-50); }
-.gg-answer.is-correct .gg-shape { fill: var(--color-accent); }
-.gg-answer.is-wrong { opacity: 0.4; }
-
 /* ── Spending the drop ──────────────────────────────────────────────────── */
-.gg-choice-banner {
-  display: flex; align-items: center; gap: 12px;
-  background: var(--color-surface); border: 2.5px solid var(--color-sky-200); border-radius: 18px;
-  box-shadow: 4px 4px 0 var(--color-sky-100); padding: 12px 16px;
-}
-.gg-choice-banner svg { flex: 0 0 auto; width: 34px; height: 34px; color: var(--color-sky-500); }
+.gg-choice-drop { flex: 0 0 auto; width: 44px; height: 44px; color: var(--color-sky-500); }
+.gg-choice-hint { font-size: 0.9rem; font-weight: 600; color: var(--color-ink-muted); }
 .gg-spend-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .gg-spend {
   display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
@@ -176,13 +100,19 @@
 }
 .gg-spend-icon { width: 76px; height: 84px; display: flex; align-items: flex-end; justify-content: center; }
 .gg-spend-icon svg { width: 100%; height: 100%; display: block; overflow: visible; }
-.gg-action-label { display: block; font-weight: 800; font-size: 1rem; line-height: 1.2; color: var(--color-ink-heading); margin-top: 6px; }
-.gg-action-hint  { display: block; font-weight: 700; font-size: 0.72rem; line-height: 1.3; color: var(--color-ink-muted); }
+.gg-action-label { display: block; font-weight: 800; font-size: 1.15rem; line-height: 1.2; color: var(--color-ink-heading); margin-top: 6px; }
+.gg-action-hint  { display: block; font-weight: 700; font-size: 0.85rem; line-height: 1.3; color: var(--color-ink-muted); }
 .gg-full-note { font-size: 0.8rem; font-weight: 700; color: var(--color-ink-muted); text-align: center; }
 @media (max-width: 380px) {
   .gg-spend-row { gap: 8px; }
   .gg-spend-icon { width: 60px; height: 70px; }
   .gg-action-label { font-size: 0.9rem; }
+}
+@media (min-width: 900px) {
+  .gg-spend-row { flex: 3 1 auto; max-height: 320px; }
+  .gg-spend { justify-content: center; }
+  .gg-spend-icon { width: 116px; height: 128px; }
+  .gg-action-label { font-size: 1.4rem; }
 }
 /* Drops falling from the "make it rain" icon. */
 .gg-btn-drop { animation: ggBtnDrop 1.5s ease-in infinite; }
@@ -194,11 +124,11 @@
   100% { transform: translateY(11px); opacity: 0; }
 }
 
-.gg-saved-note { font-size: 11px; font-weight: 700; color: var(--color-ink-faint); padding-inline: 4px; }
+.gg-saved-note { font-size: 0.8rem; font-weight: 600; color: var(--color-ink-muted); text-align: center; }
 
 @media (prefers-reduced-motion: reduce) {
   .gg-world .gg-sway, .gg-world .gg-drift, .gg-world .gg-twinkle, .gg-world .gg-firefly,
   .gg-btn-drop, .gg-plot.targeted .gg-target, .gg-plants .gg-sway { animation: none; }
   .gg-plants .gg-grow, .gg-plants .gg-part { transition: none; }
-  .gg-raincloud, .gg-streak { transition: none; }
+  .gg-raincloud { transition: none; }
 }

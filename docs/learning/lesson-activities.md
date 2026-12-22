@@ -98,7 +98,8 @@ back to the quiz somewhere:
    page route (endpoint `learner_<type>`), the overview's start button and the
    lesson list's badge.
 3. `templates/pages/learner/learning/<type>.jx` on `<GamePage styles="game-<slug>">`,
-   calling `GameKit.init({lessonId, game})`, with its `.<prefix>-*` rules in
+   with `body_class="min-h-screen flex flex-col game-tone-<tone>"`, `<GameHud>` and the shared
+   `.game-layout`, calling `GameKit.init({lessonId, game})`, with its `.<prefix>-*` rules in
    `static/css/pages/game-<slug>.css`.
 4. A `.game-badge-<type>` colour in `learning-nav.css`.
 5. `learner.<type>.*` translation keys.
@@ -119,7 +120,7 @@ What a game page already has to hand (read `garden_grow.jx` for a calm game
 using all of it): `GameKit` (`components/game_kit.jx`) — `questions()`,
 `check()` / `checkPair()` (true, false, or null when the request failed: say
 "try again", never count it wrong), `finish(bonus, {after})`, `progress()`
-for the HUD, an unbiased `shuffle()`, `speak()` / `speakQuestion()` and
+for the steps of `<GameHud>`, `answers()` / `markAnswer()` for the answer buttons, an unbiased `shuffle()`, `speak()` / `speakQuestion()` and
 `track('game_answer', {first_try})` — plus a `pageRect()` function for flying
 elements (each game page carries its own copy), `<AudioButton>` and GSAP.
 
@@ -127,7 +128,7 @@ elements (each game page carries its own copy), `<AudioButton>` and GSAP.
 
 - Flying elements live on `<body>` in page coordinates
   ([../ui-design/designing-for-learners.md](../ui-design/designing-for-learners.md)).
-- Answer buttons are the shared clickable card (`<Card clickable>`, or the
-  `quick-action-card` class when built in script), sized per instance.
+- Plain answer buttons come from `GameKit.answers()`; answers that are objects in the scene
+  (lanterns, bottles) are the game's own, built on the shared clickable card.
 - Speech: `GameKit.speak` / `speakQuestion` go through `window.ReadAloud`: the
   pre-generated AI clip, else `speechSynthesis` when it is missing or fails.

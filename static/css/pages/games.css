@@ -50,10 +50,6 @@
 }
 @media (prefers-reduced-motion: reduce) { .quiz-hint-btn { transition: none; } }
 
-/* Continuous fill bar — the five games. quiz.jx uses the tick strip below instead. */
-.progress-track { background: var(--color-sky-100); border-radius: 999px; height: 10px; overflow: hidden; }
-.progress-fill { background: linear-gradient(90deg, var(--color-primary), var(--color-sky-500)); border-radius: 999px; height: 100%; transition: width 400ms ease-out; }
-
 /* quiz.jx progress — one tick per question, in question order, so the strip
    is a direct map of the quiz rather than an abstract fill: a learner who can't
    read the label can still count how many boxes are left. Same shape/colour
@@ -187,16 +183,150 @@
    once these two games needed the identical button and had each grown
    their own near-duplicate instead). */
 
+/* Under the site header, over the game's top bar: the one spot where it never covers an answer. */
 .game-hint-toast {
-  position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%);
+  position: fixed; left: 50%; top: 76px; width: max-content; max-width: calc(100vw - 2rem); text-align: center; transform: translateX(-50%);
   background: var(--color-surface); border: 2px solid var(--color-rose-200); border-radius: 14px;
   padding: 10px 20px; font-weight: 700; color: var(--color-rose-700);
   box-shadow: 0 2px 10px rgb(var(--color-ink-heading-rgb) / 0.07); opacity: 0; pointer-events: none; z-index: 40;
 }
 .game-stat-pill {
-  display: inline-flex; align-items: center; gap: 5px;
+  display: inline-flex; align-items: center; gap: 5px; flex: none;
   background: var(--color-surface); border: 2px solid var(--color-amber-200); border-radius: 9999px;
   padding: 4px 12px; font-weight: 800; font-size: 0.85rem; color: var(--color-amber-800);
   box-shadow: 0 2px 10px rgb(var(--color-ink-heading-rgb) / 0.07);
 }
 .game-stat-pill.sky { border-color: var(--color-sky-200); color: var(--color-primary-dark); }
+
+/* ── The minigame frame ─────────────────────────────────────────────
+   What the five minigames share around their own scene. The page's body_class picks a tone,
+   which tints the page, the question card and the scene's frame; everything below reads it. */
+.game-tone-violet { --game-tint: var(--color-violet-50); --game-line: var(--color-card-purple-border); --game-shade: var(--color-card-purple-shadow); --game-ink: var(--color-violet-600); }
+.game-tone-indigo { --game-tint: var(--color-indigo-50); --game-line: var(--color-indigo-200); --game-shade: var(--color-indigo-100); --game-ink: var(--color-indigo-700); }
+.game-tone-sky    { --game-tint: var(--color-sky-50); --game-line: var(--color-card-sky-border); --game-shade: var(--color-card-sky-shadow); --game-ink: var(--color-primary-dark); }
+.game-tone-green  { --game-tint: var(--color-green-50); --game-line: var(--color-card-green-border); --game-shade: var(--color-card-green-shadow); --game-ink: var(--color-accent-dark); }
+.game-tone-amber  { --game-tint: var(--color-amber-50); --game-line: var(--color-card-amber-border); --game-shade: var(--color-card-amber-shadow); --game-ink: var(--color-amber-800); }
+[class*="game-tone-"] { background-color: var(--game-tint); }
+
+/* Phones: bar, scene, then the question, in one column. From 900px: the bar across the top, the
+   question panel on the inline-start side and the scene beside it, filling the window's height.
+   .is-stacked keeps one column; .is-natural takes its height from its content. */
+.game-layout {
+  display: flex; flex-direction: column; gap: 12px;
+  width: 100%; max-width: 1320px; margin-inline: auto; padding: 12px 14px 20px;
+}
+.game-layout:not(.is-stacked) > .game-frame { order: 1; }
+.game-layout:not(.is-stacked) > .game-panel { order: 2; }
+.game-panel { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+@media (min-width: 900px) {
+  .game-layout { gap: 16px 24px; padding: 16px 24px 24px; }
+  .game-layout:not(.is-natural) { height: min(calc(100dvh - 65px), 900px); min-height: 560px; }
+  .game-layout:not(.is-stacked) {
+    display: grid; grid-template-columns: minmax(340px, 5fr) minmax(0, 7fr); grid-template-rows: auto minmax(0, 1fr);
+  }
+  .game-layout:not(.is-stacked) > .game-top { grid-column: 1 / -1; }
+  .game-layout:not(.is-stacked) > .game-panel { grid-column: 1; grid-row: 2; }
+  .game-layout:not(.is-stacked) > .game-frame { grid-column: 2; grid-row: 2; }
+  /* The padding gives a card's lift and shadow room inside the scroll box, which clips them. */
+  .game-layout:not(.is-natural) > .game-panel { overflow-y: auto; padding: 4px 8px 8px 4px; margin: -4px -8px -8px -4px; }
+}
+
+/* Top bar (<GameHud>) */
+.game-hud { display: flex; align-items: center; gap: 12px; }
+.game-exit { flex: none; width: 48px; height: 48px; padding: 0; justify-content: center; }
+.game-hud-badge {
+  flex: none; width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+  background: var(--color-surface); border: 2.5px solid var(--game-line); color: var(--game-ink);
+}
+.game-hud-badge:empty { display: none; }
+.game-hud-badge svg { width: 26px; height: 26px; }
+.game-hud-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.game-hud-row { display: flex; align-items: center; gap: 12px; min-height: 24px; }
+.game-hud-title { font-size: 1.15rem; font-weight: 800; line-height: 1.2; color: var(--game-ink, var(--color-ink-heading)); white-space: nowrap; }
+.game-hud-label { font-size: 0.85rem; font-weight: 700; color: var(--color-ink-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.game-streak {
+  margin-inline-start: auto; padding: 2px 10px; border-radius: 999px; white-space: nowrap;
+  font-size: 0.8rem; font-weight: 800; color: var(--color-amber-800);
+  background: var(--color-amber-100); border: 2px solid var(--color-amber-300);
+}
+.game-ticks { display: flex; gap: 5px; }
+.game-tick {
+  flex: 1 1 0; min-width: 0; height: 14px; border-radius: 7px;
+  background: var(--color-surface); border: 2px solid color-mix(in srgb, var(--game-ink, var(--color-primary)) 40%, white);
+  transition: background-color 300ms ease-out, border-color 300ms ease-out;
+}
+.game-tick.is-done { background: var(--color-accent); border-color: var(--color-accent-dark); }
+.game-tick.is-current { border-color: var(--color-primary); border-width: 3px; background: var(--color-sky-100); }
+.game-note {
+  margin-top: 10px; padding: 6px 14px; border-radius: 12px; font-size: 0.85rem; font-weight: 600;
+  color: var(--color-amber-800); background: var(--color-amber-100); border: 2px solid var(--color-amber-300);
+}
+@media (max-width: 639px) {
+  .game-hud { gap: 10px; }
+  .game-hud-badge { display: none; }
+  .game-hud .game-stat-pill { gap: 3px; padding: 3px 8px; font-size: 0.8rem; margin-inline-start: -4px; }
+  /* Beside counters there is room for one note, not two: the streak wins while it lasts. */
+  .game-hud:has(.game-stat-pill) .game-hud-row:has(.game-streak:not([hidden])) .game-hud-label { display: none; }
+  .game-note { font-size: 0.78rem; padding: 5px 12px; }
+  /* The name gives its room to the steps; screen readers still get it. */
+  .game-hud-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+
+/* The scene's mat: static, so its shadow is one step paler than its border. */
+.game-frame {
+  display: flex; min-width: 0; min-height: 0; padding: 6px; border-radius: 26px; background: var(--color-surface);
+  border: 2.5px solid var(--game-line); box-shadow: 4px 4px 0 var(--game-shade);
+}
+.game-frame > * { flex: 1; min-width: 0; border-radius: 18px; }
+
+/* The question */
+.game-ask { flex: 1; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.game-question {
+  display: flex; align-items: center; gap: 16px; padding: 14px 18px; border-radius: 22px;
+  background: var(--color-surface); border: 2.5px solid var(--game-line); box-shadow: 4px 4px 0 var(--game-shade);
+}
+.game-question-prompt { font-size: 0.8rem; font-weight: 700; line-height: 1.3; color: var(--game-ink); margin-bottom: 2px; }
+.game-question-prompt:empty { display: none; }
+.game-question-text {
+  font-family: 'Baloo 2', system-ui, sans-serif; font-size: 1.4rem; font-weight: 800; line-height: 1.25;
+  color: var(--color-ink-heading); overflow-wrap: anywhere;
+}
+.game-tap-hint { font-size: 0.85rem; font-weight: 700; color: var(--color-ink-muted); text-align: center; }
+
+/* The answers (GameKit.answers): the shared clickable card owns border, shadow and press; this
+   lays out its inside and its verdict. Rows share the panel's spare height up to a limit. */
+.game-answers { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(64px, 1fr); gap: 12px; }
+.game-answers.is-paired { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.game-answer {
+  display: flex; align-items: center; gap: 14px; width: 100%; padding: 8px 16px; text-align: start;
+  font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 800; font-size: 1.3rem; line-height: 1.2;
+  color: var(--color-ink-heading);
+}
+.game-answer-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.game-answer.is-picture .game-answer-text { font-size: 2.2rem; line-height: 1.1; }
+.game-answer-badge { position: relative; flex: none; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; }
+.game-answer-badge svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.game-answer-badge span { position: relative; font-size: 1rem; line-height: 1; color: var(--color-surface); }
+.game-answer-0 .game-answer-badge { color: var(--color-sky-600); }
+.game-answer-1 .game-answer-badge { color: var(--color-amber-600); }
+.game-answer-1 .game-answer-badge span { padding-top: 11px; }
+.game-answer-2 .game-answer-badge { color: var(--color-rose-500); }
+.game-answer-3 .game-answer-badge { color: var(--color-violet-500); }
+.game-answer-4 .game-answer-badge { color: var(--color-emerald-600); }
+.game-answer-5 .game-answer-badge { color: var(--color-orange-600); }
+.game-answer-mark { flex: none; display: none; width: 32px; height: 32px; padding: 6px; border-radius: 50%; color: var(--color-surface); }
+.game-answer.is-correct { --qa-border: var(--color-emerald-400); --qa-hover: var(--color-emerald-400); background: var(--color-emerald-50); }
+.game-answer.is-correct:disabled { opacity: 1; }
+.game-answer.is-correct .game-answer-mark { display: block; background: var(--color-accent); }
+.game-answer.is-wrong { --qa-border: var(--color-rose-300); background: var(--color-rose-50); }
+.game-answer.is-wrong .game-answer-mark { display: block; background: var(--color-rose-500); }
+@media (min-width: 900px) {
+  .game-panel .game-question { flex: 2 1 auto; max-height: 180px; padding: 18px 22px; }
+  .game-panel .game-question-text { font-size: 2rem; }
+  .game-panel .game-question-text.is-long { font-size: 1.35rem; }
+  .game-answers { flex: 3 1 auto; max-height: calc(var(--rows, 3) * 136px); }
+  .game-answer { font-size: 1.5rem; padding-inline: 20px; }
+}
+/* Phones: the buttons say it themselves, and the room goes to them. */
+@media (max-width: 899px) { .game-question-text.is-long { font-size: 1.15rem; } .game-tap-hint { display: none; } }
+@media (prefers-reduced-motion: reduce) { .game-tick { transition: none; } }
