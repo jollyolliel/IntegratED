@@ -35,13 +35,13 @@
         </p>
       </div>
       <Card class="px-5 py-4 min-w-[160px] text-center">
-        <p class="text-[10px] uppercase tracking-widest text-sky-400 font-bold">{{ t('teacher.packet.pairs_count') }}</p>
+        <p class="text-[10px] uppercase tracking-widest text-primary font-bold">{{ t('teacher.packet.pairs_count') }}</p>
         <p class="display-font text-3xl font-extrabold text-sky-900 mt-1">{{ matched_pairs|length }}</p>
       </Card>
     </div>
 
     {%- if matched_pairs %}
-    <form method="post" id="worksheet-packet-form" class="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_300px] gap-5">
+    <form method="post" id="worksheet-packet-form" data-download class="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_300px] gap-5">
       <Card tag="section">
         {%- for pair in matched_pairs %}
         <article data-pair-step="{{ loop.index0 }}" data-learner-id="{{ pair.learner.id }}" class="{% if not loop.first %}hidden{% endif %}">
@@ -49,7 +49,7 @@
 
           <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4 mb-6">
             <div>
-              <p class="text-[10px] uppercase tracking-widest text-sky-400 font-bold">{{ t('teacher.packet.pair_of', current=loop.index, total=matched_pairs|length) }}</p>
+              <p class="text-[10px] uppercase tracking-widest text-primary font-bold">{{ t('teacher.packet.pair_of', current=loop.index, total=matched_pairs|length) }}</p>
               <h2 class="display-font text-xl md:text-2xl font-extrabold text-sky-950 mt-1">
                 {{ pair.learner.name or pair.learner.username }} &amp; {{ pair.volunteer.short_name }}
               </h2>
@@ -58,7 +58,7 @@
               </p>
             </div>
             <div class="rounded-xl px-4 py-3 bg-surface-card border-2 border-primary-soft min-w-[180px]">
-              <p class="text-[10px] uppercase tracking-widest text-sky-400 font-bold">{{ t('teacher.packet.current_selection') }}</p>
+              <p class="text-[10px] uppercase tracking-widest text-primary font-bold">{{ t('teacher.packet.current_selection') }}</p>
               <p class="text-sm font-semibold text-primary-dark mt-1" data-selection-label>{{ t('teacher.packet.skipped') }}</p>
             </div>
           </div>
@@ -80,7 +80,7 @@
                       data-value="{{ ws.id }}"
                       data-label="{{ ws.title|e }}"
                       class="ws-select-btn">
-                <p class="text-[10px] uppercase tracking-widest text-sky-500 font-bold">{{ ws.subject }}</p>
+                <p class="text-[10px] uppercase tracking-widest text-primary font-bold">{{ ws.subject }}</p>
                 <h4 class="display-font text-base font-bold text-sky-900 mt-0.5">{{ ws.title }}</h4>
                 <p class="text-sm text-ink-faint mt-0.5">{{ ws.topic or t('teacher.packet.general_practice') }}</p>
               </button>
@@ -134,7 +134,7 @@
           {%- for pair in matched_pairs %}
           <div class="progress-item">
             <p class="text-sm font-semibold text-sky-900">{{ pair.learner.name or pair.learner.username }} &amp; {{ pair.volunteer.short_name }}</p>
-            <p class="text-[10px] text-sky-400 font-bold uppercase tracking-wider mt-0.5">{{ pair.subject }}</p>
+            <p class="text-[10px] text-primary font-bold uppercase tracking-wider mt-0.5">{{ pair.subject }}</p>
             <p class="text-sm text-ink-muted mt-1 font-medium" data-summary-label>{{ t('teacher.packet.skipped') }}</p>
           </div>
           {%- endfor %}

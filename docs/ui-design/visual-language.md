@@ -104,7 +104,8 @@ re-pointing a role there re-themes the whole app.
 
 - Headings `h1`–`h4` are Baloo 2 automatically (`base.css`); `display-font`
   gives Baloo 2 to non-headings such as big numbers and the logo.
-- Body is the system font stack.
+- Body is Nunito; scripts it lacks (Arabic, Greek, Tigrinya…) fall to the
+  device's own font. Both faces are self-hosted in `static/fonts/`.
 - Fluid `clamp()` type belongs to the public pages, where it is set large.
 
 ## Icons

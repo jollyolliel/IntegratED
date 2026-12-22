@@ -1,4 +1,4 @@
-{#- The whole document for a page: <html lang dir>, the <head> (title, Baloo 2, <Theme>, a <link>
+{#- The whole document for a page: <html lang dir>, the <head> (title, font preloads, <Theme>, a <link>
     per `styles` sheet from static/css/pages/, then `head`), and a body with the header,
     the page's content and the footer. The page writes its own <main>.
     - `styles`: space-separated sheet names, e.g. "admin matching". Linked after <Theme>'s
@@ -18,9 +18,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{{ title }}</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet" />
+  <meta name="theme-color" content="white" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ url_for('static', filename='fonts/baloo-2-latin.woff2') }}" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ url_for('static', filename='fonts/nunito-latin.woff2') }}" />
   <Theme />
   {%- for name in styles.split() %}
   {%- set name = clay_check("Page", "styles", name, style_partials, none) %}

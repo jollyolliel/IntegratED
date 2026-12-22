@@ -13,7 +13,8 @@
   border: 2px solid var(--color-sky-200); border-radius: 12px;
   font-size: 0.9rem; transition: border-color 150ms, box-shadow 150ms;
 }
-.clay-input:focus { border-color: var(--color-primary); outline: none; }
+.clay-input:focus { border-color: var(--color-primary); box-shadow: 0 0 0 3px rgb(var(--color-primary-rgb) / 0.16); outline: none; }
+.clay-input::placeholder { color: var(--color-ink-faint); }
 /* .clay-input-lg: The larger 1rem field of the sign-in card (`<Input size="lg">`) */
 .clay-input-lg { padding: 12px 16px; font-size: 1rem; }
 /* .password-field: The wrapper `<Input type="password">` puts round its field and show/hide button */
@@ -46,9 +47,9 @@ select:where(:not([multiple])) {
   width: 100%; padding: 10px 14px;
   background: var(--color-surface-card); color: var(--color-ink-heading);
   border: 2px solid var(--color-sky-200); border-radius: 12px;
-  font-size: 0.9rem; outline: none; transition: border-color 150ms;
+  font-size: 0.9rem; outline: none; transition: border-color 150ms, box-shadow 150ms;
 }
-select:where(:not([multiple])):focus { border-color: var(--color-primary); }
+select:where(:not([multiple])):focus { border-color: var(--color-primary); box-shadow: 0 0 0 3px rgb(var(--color-primary-rgb) / 0.16); }
 
 /* ---- Customizable select (Chromium 135+) ----
    Opt in to base appearance so the closed button, the picker panel and every
@@ -66,7 +67,7 @@ select:where(:not([multiple])):focus { border-color: var(--color-primary); }
   select:where(:not([multiple])) {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
     text-align: start; font-family: inherit; line-height: 1.4;
-    cursor: pointer; transition: border-color 150ms, background 150ms;
+    cursor: pointer; transition: border-color 150ms, background 150ms, box-shadow 150ms;
   }
   select:where(:not([multiple])):hover:not(:disabled) { background: var(--color-sky-50); border-color: var(--color-sky-300); }
   select:where(:not([multiple])):open { border-color: var(--color-primary); background: var(--color-sky-50); }
@@ -194,7 +195,8 @@ select:where(:not([multiple])):focus { border-color: var(--color-primary); }
   font-size: 0.9rem; transition: border-color 150ms, box-shadow 150ms;
   resize: vertical; outline: none;
 }
-.clay-textarea:focus { border-color: var(--color-primary); }
+.clay-textarea:focus { border-color: var(--color-primary); box-shadow: 0 0 0 3px rgb(var(--color-primary-rgb) / 0.16); }
+.clay-textarea::placeholder { color: var(--color-ink-faint); }
 
 /* Inline validation error */
 /* .error-msg: Field validation message */

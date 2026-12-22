@@ -43,11 +43,13 @@ class PairLearningSnapshot(TypedDict):
 
 
 class CurrentTopicProgress(TypedDict):
-    """Lessons finished in the topic the learner is on now; `topic` is None when there isn't one."""
+    """Lessons finished in the topic the learner is on now; `topic` and `next_lesson_id` are None
+    when there isn't one."""
     topic: str | None
     done: int
     total: int
     progress: int
+    next_lesson_id: int | None
 
 
 class LearnerProgressPosition(TypedDict):
@@ -265,23 +267,29 @@ def get_current_topic_progress(learner: Learner, context: SnapshotContext | None
         context (SnapshotContext | None): Shared lookups from `_build_snapshot_context()`.
 
     Returns:
-        CurrentTopicProgress: The topic title, lessons done and total, and the percentage.
+        CurrentTopicProgress: The topic title, lessons done and total, the percentage and the next lesson.
             `topic` is None when the learner hasn't started or has finished the subject.
     """
     ctx = context or _build_snapshot_context()
     completed_lesson_ids = set(learner.completed_lesson_ids or [])
     if not completed_lesson_ids and not (learner.subject_levels or {}):
-        return {"topic": None, "done": 0, "total": 0, "progress": 0}
-    _subject, topic, _lesson = _first_unfinished(learner, ctx)
-    return _topic_progress(topic, completed_lesson_ids)
+        return _topic_progress(None, None, completed_lesson_ids)
+    _subject, topic, lesson = _first_unfinished(learner, ctx)
+    return _topic_progress(topic, lesson, completed_lesson_ids)
 
 
-def _topic_progress(topic: Topic | None, completed_lesson_ids: set[int]) -> CurrentTopicProgress:
-    if topic is None:
-        return {"topic": None, "done": 0, "total": 0, "progress": 0}
+def _topic_progress(
+    topic: Topic | None, next_lesson: Lesson | None, completed_lesson_ids: set[int]
+) -> CurrentTopicProgress:
+    if topic is None or next_lesson is None:
+        return {"topic": None, "done": 0, "total": 0, "progress": 0, "next_lesson_id": None}
     total = len(topic.lessons)
     done = sum(1 for lesson in topic.lessons if lesson.id in completed_lesson_ids)
-    return {"topic": topic.title, "done": done, "total": total, "progress": int(done / total * 100) if total else 0}
+    return {
+        "topic": topic.title, "done": done, "total": total,
+        "progress": int(done / total * 100) if total else 0,
+        "next_lesson_id": next_lesson.id,
+    }
 
 
 def get_recommended_start(learner: Learner, context: SnapshotContext | None = None) -> RecommendedStart | None:

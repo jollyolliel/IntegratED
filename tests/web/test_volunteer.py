@@ -82,6 +82,15 @@ def test_the_dashboard_links_each_partner_and_the_partner_page(client, db_sessio
     assert "Your Learning Partner" in body
 
 
+def test_the_dashboard_says_when_a_partner_has_no_level_yet(client, db_session, partnered):
+    partnered["learner"].subject_levels = {}
+    db_session.commit()
+
+    body = assert_success(client.get("/volunteer/")).get_data(as_text=True)
+
+    assert body.count("Not assessed yet") == 2  # the stat tile and the partner card
+
+
 def test_the_partner_page_offers_a_switcher_for_several_partners(client, db_session, partnered):
     volunteer = partnered["volunteer"]
     volunteer.match_capacity = 2

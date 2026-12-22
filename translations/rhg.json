@@ -387,7 +387,9 @@
       "start_here": "Ekhan theke shuru",
       "in_progress": "Cholche",
       "topics_heading": "{subject} Topics",
-      "lessons_heading": "{topic} Lessons"
+      "lessons_heading": "{topic} Lessons",
+      "no_topics": "No topics here yet",
+      "no_topics_hint": "New topics are on their way. Pick another subject for now."
     },
     "worksheet_view": {
       "back_to_dashboard": "Dashboard-ot firo",
@@ -431,7 +433,8 @@
       "unlock_one": "Level {level}-e 1-ta notun jinish khola hobe",
       "unlock_many": "Level {level}-e {count}-ta notun jinish khola hobe",
       "recommended_start_course_hint": "{course} · Tomar placement test onushare — shuru korte tap koro.",
-      "top_level": "You've reached the top level!"
+      "top_level": "You've reached the top level!",
+      "continue_learning": "Continue learning"
     },
     "map_intro": {
       "title": "MAP Assessment - IntegratED",

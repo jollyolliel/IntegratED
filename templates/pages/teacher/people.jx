@@ -178,7 +178,7 @@
                       method="post"
                       action="{{ url_for('teacher.teacher_set_volunteer_capacity', volunteer_id=volunteer.id) }}"
                       class="js-ajax-form capacity-form hidden flex items-center gap-2">
-                  <label class="text-xs font-bold text-sky-400 uppercase tracking-wider" for="capacity-select-{{ volunteer.id }}">
+                  <label class="text-xs font-bold text-primary uppercase tracking-wider" for="capacity-select-{{ volunteer.id }}">
                     {{ t('teacher.people.learner_limit_label') }}
                   </label>
                   <select id="capacity-select-{{ volunteer.id }}" name="capacity" class="flex-1">

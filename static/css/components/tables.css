@@ -4,13 +4,20 @@
 /* .clay-table-wrap: Table outer card — scrolls itself on x */
 .clay-table-wrap { background: white; border-radius: 16px; border: 2px solid var(--color-sky-200); box-shadow: 4px 4px 0 var(--color-sky-100); overflow-x: auto; overflow-y: hidden; }
 /* .clay-table: Every data table */
-.clay-table { width: 100%; border-collapse: collapse; }
+.clay-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .clay-table thead tr { background: var(--color-sky-50); }
-.clay-table thead th { color: var(--color-sky-700); font-weight: 600; padding: 12px 16px; text-align: left; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.clay-table thead th { color: var(--color-sky-700); font-weight: 600; padding: 12px 16px; text-align: left; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
 .clay-table thead th.text-right { text-align: right; }
 .clay-table tbody tr { border-bottom: 1px solid var(--color-sky-100); }
+.clay-table tbody tr:last-child { border-bottom: 0; }
 .clay-table tbody tr:hover { background: var(--color-surface-card); }
-.clay-table tbody td { padding: 12px 16px; color: var(--color-ink-body); font-size: 0.88rem; max-width: 320px; overflow-wrap: anywhere; word-break: break-word; }
+.clay-table tbody td { padding: 12px 16px; color: var(--color-ink-body); font-size: 0.88rem; max-width: 320px; overflow-wrap: break-word; }
+/* On a phone the card scrolls sideways. Without this, columns squeeze to one word (or letter) a line. */
+@media (max-width: 767px) { .clay-table tbody td { min-width: 6.5rem; } }
+
+/* A region being re-fetched (pager, filters) dims until its new rows arrive. */
+[data-swap-region] { transition: opacity 150ms ease-out; }
+[data-swap-region][aria-busy="true"] { opacity: 0.55; pointer-events: none; }
 
 /* ---- Pagination ---- */
 /* Every paged table uses this control (macros/ui.html -> ui.pagination):

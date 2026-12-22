@@ -1,4 +1,35 @@
-/* Base — body defaults + display font (overrides theme.html dark defaults for staff/admin pages) */
+/* Base — typefaces, body defaults, focus, page transitions */
+
+/* Both typefaces are self-hosted variable fonts (static/fonts/, SIL OFL), so no page waits on a
+   third party; page.jx preloads the Latin files. URLs are relative to the built tailwind.css. The
+   browser fetches a file only when the page uses a character in its range; Greek, Arabic and Tigrinya
+   text stays on the device's own font. The files are cached for a year: a new version needs a new name. */
+@font-face {
+  font-family: 'Baloo 2'; font-weight: 600 800; font-style: normal; font-display: swap;
+  src: url('../fonts/baloo-2-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'Baloo 2'; font-weight: 600 800; font-style: normal; font-display: swap;
+  src: url('../fonts/baloo-2-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Nunito'; font-weight: 400 900; font-style: normal; font-display: swap;
+  src: url('../fonts/nunito-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'Nunito'; font-weight: 400 900; font-style: normal; font-display: swap;
+  src: url('../fonts/nunito-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Nunito'; font-weight: 400 900; font-style: normal; font-display: swap;
+  src: url('../fonts/nunito-cyrillic.woff2') format('woff2');
+  unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;
+}
+
 html {
   scrollbar-gutter: stable;
 }
@@ -6,8 +37,14 @@ html {
 body {
   background-color: var(--color-surface-page);
   color: var(--color-ink-heading);
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* Every control has its own press state; the browser's gray tap flash would sit on top of it. */
+  -webkit-tap-highlight-color: transparent;
 }
+
+::selection { background-color: var(--color-primary-light); color: var(--color-ink-heading); }
 
 /* Preflight's `[hidden]` is no more specific than a component class and loads before them, so
    `.btn-clay { display: inline-flex }` would keep a `hidden` button on screen. */
@@ -15,7 +52,24 @@ body {
 
 /* Every heading is in the display typeface; a heading that wants the body font says so with a
    `font-sans` utility. */
-h1, h2, h3, h4 { font-family: 'Baloo 2', system-ui, sans-serif; }
+h1, h2, h3, h4 { font-family: 'Baloo 2', system-ui, sans-serif; text-wrap: balance; }
 
 /* .display-font: Baloo 2 for a non-heading — the logo, big numbers. Free for any template. */
 .display-font { font-family: 'Baloo 2', system-ui, sans-serif; }
+
+/* Keyboard focus, the same ring on everything pressable. `:where` keeps it below any component's
+   own focus style; the checkbox and radio rule must outrank theme.jx's `input:focus`. */
+:where(a, button, summary, [role="button"], [role="tab"], [tabindex]):focus-visible {
+  outline: 3px solid var(--color-primary); outline-offset: 2px;
+}
+input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible {
+  outline: 3px solid var(--color-primary); outline-offset: 2px;
+}
+
+/* Moving between pages cross-fades the content under a header that stays put. A browser without
+   cross-document view transitions just navigates. The opt-in itself is inline in theme.jx. */
+@media (prefers-reduced-motion: no-preference) {
+  body > header { view-transition-name: site-header; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 160ms; animation-timing-function: ease-out; }
+  ::view-transition-group(site-header) { animation-duration: 0s; }
+}

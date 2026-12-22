@@ -12,6 +12,8 @@ from tests.support.factories import (
     make_feature_announcement,
     make_learner,
     make_learning_content,
+    make_lesson,
+    make_subject,
     make_teacher,
     make_worksheet,
     make_worksheet_assignment,
@@ -100,6 +102,40 @@ def test_the_dashboard_drops_the_recommended_start_once_a_lesson_is_finished(cli
 
     assert "Recommended start" not in body
     assert "map_recommendation_clicked" not in body
+
+
+def test_the_dashboard_continues_at_the_next_unfinished_lesson(client, db_session, authenticated_learner):
+    subject, topic, lesson, _question = make_learning_content(db_session)
+    following = make_lesson(db_session, topic, title="Second lesson")
+    authenticated_learner.subject_levels = {subject.name: topic.level}
+    authenticated_learner.completed_lesson_ids = [lesson.id]
+    db_session.commit()
+
+    root = parse(assert_success(client.get("/learner/")).get_data(as_text=True))
+
+    link = root.find("a", "btn-accent")
+    assert link.attrs["href"] == f"/learner/learn/overview/{following.id}"
+    assert link.attrs["data-cta"] == "continue_learning"
+
+
+def test_the_dashboard_points_a_learner_with_no_current_lesson_at_the_courses(
+    client, db_session, authenticated_learner
+):
+    authenticated_learner.subject_levels = {}
+    db_session.commit()
+
+    root = parse(assert_success(client.get("/learner/")).get_data(as_text=True))
+
+    assert root.find("a", "btn-accent").attrs["href"] == "/learner/learn/subjects"
+
+
+def test_the_dashboard_keeps_the_placement_test_as_the_one_primary_action(client, db_session, school):
+    learner = make_learner(db_session, school, make_teacher(db_session, school), map_test_deferred=True)
+    login_as(client, learner)
+
+    root = parse(assert_success(client.get("/learner/")).get_data(as_text=True))
+
+    assert [a.attrs["href"] for a in root.find_all("a") if "btn-accent" in a.classes] == ["/learner/map-intro"]
 
 
 def test_the_dashboard_shows_a_pending_feature_announcement(client, db_session, authenticated_learner):
@@ -397,6 +433,15 @@ def test_the_topic_list_renders_for_a_subject(client, db_session, authenticated_
     ).get_data(as_text=True)
 
     assert topic.title in body
+
+
+def test_a_subject_with_no_topics_says_so(client, db_session, authenticated_learner):
+    subject = make_subject(db_session, name="Coming soon")
+    db_session.commit()
+
+    root = parse(assert_success(client.get(f"/learner/learn/subjects/{subject.id}/topics")).get_data(as_text=True))
+
+    assert root.find("div", "empty-state") is not None
 
 
 def test_an_unknown_subject_is_a_404(client, db_session, authenticated_learner):

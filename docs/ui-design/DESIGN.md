@@ -23,10 +23,10 @@ colors:
   ink-heading: "#1e1b4b"
   ink-title: "#082f49"
   ink-navy: "#0c2d48"
-  ink-body: "#374151"
-  ink-muted: "#6b7280"
-  ink-faint: "#9ca3af"
-  line: "#e5e7eb"
+  ink-body: "#334155"
+  ink-muted: "#64748b"
+  ink-faint: "#74839b"
+  line: "#e2e8f0"
   card-sky-border: "#bae6fd"
   card-sky-shadow: "#e0f2fe"
   card-green-border: "#a7f3d0"
@@ -56,17 +56,17 @@ typography:
     fontWeight: 700
     lineHeight: 1.3
   body:
-    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+    fontFamily: "'Nunito', system-ui, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.5
   button:
-    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+    fontFamily: "'Nunito', system-ui, sans-serif"
     fontSize: "0.9rem"
     fontWeight: 700
     lineHeight: 1.25
   label:
-    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+    fontFamily: "'Nunito', system-ui, sans-serif"
     fontSize: "0.7rem"
     fontWeight: 700
     letterSpacing: "0.06em"
@@ -172,7 +172,7 @@ The same world serves every role. Learner screens are the loudest: big targets, 
 - Hard, zero-blur offset shadows; the shadow colour tells you whether a thing responds.
 - 2–2.5px borders everywhere, never a 1px hairline on a clay surface.
 - One green primary action per screen; sky is the app's own identity colour.
-- Baloo 2 headings over the system font stack.
+- Baloo 2 headings over Nunito body text.
 - Icons, colour and shape on every meaningful element, so a non-reader can follow.
 - Presses translate into the shadow; nothing scales on press.
 
@@ -214,16 +214,16 @@ A clear sky-blue identity on cool near-white paper, with a small set of signal c
 ## Typography
 
 **Display Font:** Baloo 2 (with system-ui, sans-serif), weights 700 and 800
-**Body Font:** the system stack: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif
+**Body Font:** Nunito (with the system stack behind it)
 
-**Character:** Baloo 2 is round, heavy and warm, the typographic version of clay, and it renders every heading. The body stays on the device's own font so it loads instantly on a slow phone and covers Arabic, Farsi, Pashto and every other interface script natively.
+**Character:** Baloo 2 is round, heavy and warm, the typographic version of clay, and it renders every heading. Nunito shares its round terminals at a reading weight. Both are served from `static/fonts/` and swap in, so text shows at once on a slow phone; scripts they lack (Arabic, Farsi, Pashto, Greek, Tigrinya) use the device's own font.
 
 ### Hierarchy
 - **Display** (800, Baloo 2, large and fluid with `clamp()` on public pages; `text-3xl` for stat-tile numbers): big numbers, the logo wordmark, public-page hero headings.
 - **Headline** (800, 1.5rem rising to 1.875rem at `md`, Baloo 2): the page `h1` in `PageHeader`, in Title Navy.
 - **Title** (700, around 1.25rem, Baloo 2): section and card headings, `h2`–`h4`.
-- **Body** (400, 1rem, 1.5 line height, system stack): paragraphs and table cells. Staff subtitles step down to 0.875rem at Heading Ink 60% opacity.
-- **Button** (700, 0.9rem, system stack): every clay button label.
+- **Body** (400, 1rem, 1.5 line height, Nunito): paragraphs and table cells. Staff subtitles step down to 0.875rem at Heading Ink 60% opacity.
+- **Button** (700, 0.9rem, Nunito): every clay button label.
 - **Label** (700, 0.7rem, 0.06em tracking, uppercase): section badges above major headings and flat table-row chips (0.7rem, 0.05em).
 
 ### Named Rules
@@ -284,6 +284,7 @@ Tactile and unmistakable: a raised clay tile that visibly pushes in.
 - **Large:** 16px 32px padding, for public-page calls to action.
 - **Flat chip:** dense table-row actions. A tinted face (the 50 shade), 2px border, 8px radius, 0.7rem uppercase bold label, no shadow; only the background shifts on hover.
 - **Disabled:** 55% opacity, keeps its rest shadow, no motion, `not-allowed` cursor; a disabled link also drops its `href`.
+- **Busy:** a submitted form's button shows a spinner (`aria-busy`) until the next page or the reply arrives.
 
 ### Chips and Badges
 - **Style:** fully round pill, 1px tinted border, 0.75rem bold label, padding 2px 10px, in sky (neutral), green (positive / matched), amber (pending / review) or red (alert, PDF).
@@ -299,7 +300,7 @@ Tactile and unmistakable: a raised clay tile that visibly pushes in.
 
 ### Inputs / Fields
 - **Style:** Field Paper background, 2px Sky Wash border, 12px radius, padding 10px 14px, 0.9rem text. No offset shadow.
-- **Focus:** the border turns Classroom Sky.
+- **Focus:** the border turns Classroom Sky inside a soft 3px ring.
 - **Select:** styled from the element itself with the same box; where the browser supports customizable selects, the picker is a static clay panel (pale 4px shadow) with rounded option rows and a masked chevron and check.
 - **Disabled:** 55% opacity on a light gray fill.
 

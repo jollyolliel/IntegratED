@@ -19,7 +19,7 @@
           >
             {{ t('learner.subjects.heading') }}
           </h1>
-          <p class="text-sky-400 text-lg font-medium">
+          <p class="text-ink-muted text-lg font-medium">
             {{ t('learner.subjects.subheading') }}
           </p>
         </div>
@@ -60,7 +60,7 @@
             >
               {{ subject.name }}
             </h3>
-            <p class="text-sky-400 text-sm leading-relaxed mb-5">
+            <p class="text-ink-muted text-sm leading-relaxed mb-5">
               {{ subject.description }}
             </p>
 
@@ -108,7 +108,7 @@
               />
             </svg>
           </div>
-          <p class="text-sky-300 font-semibold">
+          <p class="text-ink-muted font-semibold">
             {{ t('learner.subjects.no_subjects') }}
           </p>
         </div>

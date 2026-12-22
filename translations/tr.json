@@ -388,7 +388,9 @@
       "start_here": "Buradan Başla",
       "in_progress": "Devam ediyor",
       "topics_heading": "{subject} Topics",
-      "lessons_heading": "{topic} Lessons"
+      "lessons_heading": "{topic} Lessons",
+      "no_topics": "No topics here yet",
+      "no_topics_hint": "New topics are on their way. Pick another subject for now."
     },
     "worksheet_view": {
       "back_to_dashboard": "Panele Dön",
@@ -432,7 +434,8 @@
       "unlock_one": "1 yeni öğe Seviye {level}'de açılır",
       "unlock_many": "{count} yeni öğe Seviye {level}'de açılır",
       "recommended_start_course_hint": "{course} · Yerleştirme testine göre — başlamak için dokun.",
-      "top_level": "You've reached the top level!"
+      "top_level": "You've reached the top level!",
+      "continue_learning": "Continue learning"
     },
     "overview": {
       "breadcrumb_label": "Gezinti",

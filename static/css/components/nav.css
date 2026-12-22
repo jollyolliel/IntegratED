@@ -1,5 +1,4 @@
 /* Header nav (header.html) — logo, nav links, nav buttons, mobile menu, overflow "More" menu */
-@import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&display=swap");
 /* .nav-logo-font: Baloo 2 for the header wordmark */
 .nav-logo-font {
   font-family: "Baloo 2", system-ui, sans-serif;
@@ -182,7 +181,7 @@
   background: white;
   border: 2px solid var(--color-sky-200);
   border-radius: 14px;
-  box-shadow: 4px 4px 0 var(--color-sky-200);
+  box-shadow: 4px 4px 0 var(--color-card-sky-shadow);
   overflow: hidden;
   padding: 6px;
 }
@@ -212,6 +211,18 @@
 
 /* Compact nav: header.jx sets [data-nav-compact] on <header> when even one link plus
    "More" overflows the bar, and swaps the desktop bar for the mobile bar and menu. */
+/* .nav-desktop: The full bar of links and buttons */
 header[data-nav-compact] .nav-desktop { display: none !important; }
+/* .nav-mobile-bar: The short bar: language and menu button */
 header[data-nav-compact] .nav-mobile-bar { display: flex !important; }
+/* .nav-mobile-menu: The drop-down menu under the short bar */
 header[data-nav-compact] .nav-mobile-menu { display: block !important; }
+
+/* Header menus drop in from their button; toggled with `hidden`, so opening replays it. */
+#lang-menu, #lang-menu-mobile, .nav-more-menu { animation: nav-menu-in 150ms cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes nav-menu-in { from { opacity: 0; transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) {
+  #lang-menu, #lang-menu-mobile, .nav-more-menu { animation: none; }
+  .mobile-menu { transition: none; }
+  .learn-pulse-dot { animation: none; }
+}
