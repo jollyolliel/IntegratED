@@ -28,8 +28,9 @@
 
 /* Underlined tabs: one rule, exactly one tab selected — not two raised buttons. */
 .dash-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.25rem; border-bottom: 2.5px solid var(--color-sky-100); }
-.dash-tab { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.6rem 1.1rem; margin-bottom: -2.5px; border-bottom: 3px solid transparent; font-size: 0.9rem; font-weight: 700; color: var(--color-ink-muted); background: transparent; cursor: pointer; transition: background 0.15s, color 0.15s; }
-.dash-tab:hover:not(.active) { color: var(--color-primary); background: var(--color-sky-50); }
+.dash-tab { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.6rem 1.1rem; margin-bottom: -2.5px; border-bottom: 3px solid transparent; font-size: 0.9rem; font-weight: 700; color: var(--color-ink-muted); background: transparent; cursor: pointer; transition: color 0.15s ease-out, border-color 0.15s ease-out; }
+/* Hover tints the tab's stretch of the rule; a background here would sit on top of the rule and hide it. */
+.dash-tab:hover:not(.active) { color: var(--color-primary); border-bottom-color: var(--color-sky-300); }
 .dash-tab.active { color: var(--color-primary); border-bottom-color: var(--color-primary); cursor: default; }
 .dash-tab:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
 

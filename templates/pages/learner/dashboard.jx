@@ -161,7 +161,7 @@
         {%- set art = url_for('static', filename='svg/avatar/') %}
         {%- set sp = face_equipped.get('species') or 'face_species_cat' %}
         {%- set required = ['species', 'top', 'bottom', 'shoes', 'colour'] %}
-        {%- set crop = {'species': '16 6 168 168', 'hair': '8 0 184 184', 'extra': '8 0 184 184', 'eyes': '58 62 84 84', 'mouth': '70 100 60 60', 'top': '38 138 124 124', 'bottom': '50 196 100 100', 'shoes': '56 228 88 88', 'colour': '38 138 124 124'} %}
+        {%- set crop = {'species': '16 2 168 168', 'hair': '8 0 184 184', 'extra': '8 0 184 184', 'eyes': '58 62 84 84', 'mouth': '70 100 60 60', 'top': '38 138 124 124', 'bottom': '50 196 100 100', 'shoes': '56 228 88 88', 'colour': '38 138 124 124'} %}
         {%- set slot_names = {'species': t('learner.character.slot_species'), 'eyes': t('learner.character.slot_eyes'), 'mouth': t('learner.character.slot_mouth'), 'hair': t('learner.character.slot_hair'), 'extra': t('learner.character.slot_extra'), 'top': t('learner.character.slot_top'), 'bottom': t('learner.character.slot_bottom'), 'shoes': t('learner.character.slot_shoes'), 'colour': t('learner.character.slot_colour')} %}
         <div class="av wardrobe" data-av data-art="{{ art }}" data-colour="{{ face_equipped.get('colour') or '' }}" data-required="{{ required | join(',') }}">
           <Card class="av-stage !p-0 overflow-hidden">
