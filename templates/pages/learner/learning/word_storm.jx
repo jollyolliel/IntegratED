@@ -535,6 +535,7 @@ function showError() {
 function renderQuestion() {
   const q = questions[qi];
   firstTry = true;
+  GameKit.showSpeaker(q);
   document.getElementById('questionPrompt').textContent = GameKit.prompt(q);
   const textEl = document.getElementById('questionText');
   textEl.textContent = q.question_text || q.question_prompt || '';
@@ -552,7 +553,7 @@ async function onLantern(b) {
   if (mode !== 'question' || b.flying) return;
   const q = questions[qi];
   mode = 'busy';
-  GameKit.speak(b.word);
+  GameKit.speakWord(q, b.word);
   const isCorrect = await GameKit.check(q.id, b.word);
   if (isCorrect === null) {
     // The check never reached the server: not a wrong lantern, just ask again.

@@ -50,15 +50,16 @@ def api_map_question():
     _capture_answer(user_id, graded)
     # A listening question's words are hidden on the page, which keeps them to show if the audio
     # cannot play. It is only one when there is sound to listen to.
+    sound_on = question.question_sound is not False
     return jsonify({
         "id": question.id,
         "content_type": question.content_type,
-        "audio_only": bool(question.audio_only and question.question_sound),
+        "audio_only": bool(question.audio_only and sound_on),
         "question_prompt": question.question_prompt,
         "question_text": question.question_text,
         "options": question.options if question.content_type == "multiple_choice" else [],
-        "question_sound": question.question_sound,
-        "question_sound_url": audio_url(question.question_text),
+        "question_sound": sound_on,
+        "question_sound_url": audio_url(question.question_text) if sound_on else None,
         "count": session.count,
     })
 

@@ -157,10 +157,10 @@
       el.append(text.slice(last));
     }
 
-    // Every question can be heard: the AI voice, else the browser's. A listening question swaps the
-    // small speaker row for one big speaker.
+    // A question with audio can be heard: the AI voice, else the browser's. A listening question swaps
+    // the small speaker row for one big speaker.
     function showAudioControls(question, listening) {
-      const canHear = ReadAloud.available(question.question_sound_url);
+      const canHear = question.question_sound && ReadAloud.available(question.question_sound_url);
       document.getElementById("listen-card").classList.toggle("hidden", !listening);
       document.getElementById("audio-container").classList.toggle("hidden", listening || !canHear);
     }

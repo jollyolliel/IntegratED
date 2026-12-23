@@ -145,12 +145,11 @@ questions per level (see below), and real lessons in place of `"…"`.
 
 - `subject_name` (the scale), `level` (whole number from 1), `content_type`,
   `question_prompt`, `question_text`, `answer`, and `options` for multiple
-  choice. Every question is read aloud (see "Audio"); `question_sound: true`
-  only matters for `audio_only` below.
+  choice. `question_sound: false` turns a question's audio off (see "Audio").
 - `audio_only: true` makes a listening question: the learner gets a big
   speaker and the options but none of the question's words (`question_text`
-  is what the voice says, e.g. "Select the word book."). It needs
-  `question_sound: true` and `multiple_choice`. Every level 1 and 2 question
+  is what the voice says, e.g. "Select the word book."). It must be
+  `multiple_choice` and cannot have `question_sound: false`. Every level 1 and 2 question
   is one, since those learners cannot read the prompt; higher levels mix them
   in as listening checks. If its audio cannot be played,
   the page shows the written question instead, so a learner is never left
@@ -206,9 +205,9 @@ What the grader actually distinguishes (`grade` in
 Every type but `match` also needs `question_text`. `question_subtext` adds a
 second instruction line. **`text_group`** is import-only: it wraps several
 questions (never another `text_group`) under one shared `context_text` /
-`context_image`, which is copied onto each of them. Every question, option,
-word-bank word and Match Up item is read aloud (see "Audio"); the
-`question_sound` and `option_sound` flags no longer change that.
+`context_image`, which is copied onto each of them. `question_sound: false`
+turns a question's audio off (see "Audio"); inside a `text_group` it goes on
+each question, not on the group.
 
 ## Writing for the games
 
@@ -234,6 +233,8 @@ content_type 'fill_gap'`). `flask import-questions` exits 1. It refuses:
   retired `gamified` flag (use `"game_type": "rocket"`), a `text_group` inside
   a `text_group`, a choice question whose `answer` isn't among its `options`,
   and a type missing its required fields;
+- a `question_sound` that is not `true` or `false`, and `question_sound: false`
+  on a question that is there to be heard (`audio_only`, `vocabulary_audio`);
 - a placement question of a type other than `multiple_choice` /
   `open_answer`, and a scale with a level that has no questions
   (levels must run 1, 2, … with no gap);
@@ -260,6 +261,20 @@ content_type 'fill_gap'`). `flask import-questions` exits 1. It refuses:
 
 ## Audio
 
+**`question_sound` says whether a question has audio, and it is on unless the
+file says `false`.** A question that says nothing keeps its speaker, so a
+learner who can't read never loses it by omission. To turn one off, add the
+line to its entry:
+
+```json
+"question_sound": false
+```
+
+It covers everything read from that question: the speaker button, and its
+options, word bank and Match Up items when tapped. No audio is generated for
+it. `question_sound: true` is allowed and means the same as leaving it out.
+The older `option_sound` flag is still accepted but changes nothing.
+
 Every read-aloud plays pre-generated ElevenLabs audio (`helpers/audio_cache.py`).
 A file is named by its words: `/audio/<md5 of "text:voice">.mp3` (`audio_url`), in
 the bucket's `audio/` folder (`instance/bucket/audio/` in dev, GCS in
@@ -268,8 +283,8 @@ ElevenLabs. On a 404 the page uses the browser's `speechSynthesis` (or, for a
 listening question, shows its written words).
 
 The files are made in one batch for every text the app can read aloud
-(`spoken_texts`): question text, options, word banks and Match Up items,
-placement questions and options, the landing demo, and the game lines in
+(`spoken_texts`): the text, options, word banks and Match Up items of lesson
+and placement questions with audio, the landing demo, and the game lines in
 `SPOKEN_UI_KEYS` in every language. Text is voiced in its spoken form: markup
 dropped, a blank (`___`, `{input}`) said as "blank". The batch runs at the end
 of every `flask release` when that job has `TTS_ENABLED=true` and
@@ -278,7 +293,8 @@ files that exist, gives up after three failures in a row, and never fails a
 deploy. New or edited words use the browser's voice until it runs; so does a
 new `ELEVEN_VOICE_ID`, which changes every name.
 
-The API sends `question_sound_url` for each question; a page that only has
+The API sends `question_sound` and `question_sound_url` for each question (the
+URL is null when its audio is off); a page that only has
 the words (a tapped option, a tile, a game line) asks
 `/audio/speak?text=…`, which redirects to that file. The browser side is one
 helper, `window.ReadAloud` (`components/read_aloud.jx`).
