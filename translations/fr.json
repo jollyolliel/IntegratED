@@ -387,7 +387,9 @@
       "start_here": "Commencez ici",
       "in_progress": "En cours",
       "topics_heading": "{subject} Topics",
-      "lessons_heading": "{topic} Lessons"
+      "lessons_heading": "{topic} Lessons",
+      "no_topics": "No topics here yet",
+      "no_topics_hint": "New topics are on their way. Pick another subject for now."
     },
     "worksheet_view": {
       "back_to_dashboard": "Retour au tableau de bord",
@@ -431,7 +433,8 @@
       "unlock_one": "1 nouvel élément se débloque au niveau {level}",
       "unlock_many": "{count} nouveaux éléments se débloquent au niveau {level}",
       "recommended_start_course_hint": "{course} · D'après votre test de niveau — appuyez pour commencer.",
-      "top_level": "You've reached the top level!"
+      "top_level": "You've reached the top level!",
+      "continue_learning": "Continue learning"
     },
     "map_intro": {
       "title": "MAP Assessment - IntegratED",

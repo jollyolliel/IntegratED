@@ -387,7 +387,9 @@
       "start_here": "Почніть тут",
       "in_progress": "Триває",
       "topics_heading": "{subject} Topics",
-      "lessons_heading": "{topic} Lessons"
+      "lessons_heading": "{topic} Lessons",
+      "no_topics": "No topics here yet",
+      "no_topics_hint": "New topics are on their way. Pick another subject for now."
     },
     "worksheet_view": {
       "back_to_dashboard": "Назад на панель",
@@ -431,7 +433,8 @@
       "unlock_one": "1 новий предмет відкриється на рівні {level}",
       "unlock_many": "{count} нових предметів відкриються на рівні {level}",
       "recommended_start_course_hint": "{course} · На основі твого тесту розміщення — натисни, щоб почати.",
-      "top_level": "You've reached the top level!"
+      "top_level": "You've reached the top level!",
+      "continue_learning": "Continue learning"
     },
     "map_intro": {
       "title": "MAP Assessment - IntegratED",

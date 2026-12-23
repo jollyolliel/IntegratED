@@ -58,11 +58,11 @@
             <img src="{{ url_for('static', filename='svg/garden-pot.svg') }}" alt="" aria-hidden="true" class="dash-garden dash-art" />
             <div class="min-w-0">
               <h1 class="display-font text-2xl md:text-3xl font-extrabold text-sky-950">{{ t('learner.dashboard.welcome', name=current_user.name) }}</h1>
-              <p class="text-sky-600 font-medium text-sm md:text-base">{{ t('learner.dashboard.subtitle') }}</p>
+              <p class="text-ink-muted font-medium text-sm md:text-base">{{ t('learner.dashboard.subtitle') }}</p>
             </div>
           </div>
         </Card>
-        <Card tone="amber" class="dash-in" style="animation-delay:80ms">
+        <Card tone="amber" class="dash-in" style="animation-delay:40ms">
           <div class="dash-lvl-head">
             <IconBox icon="trophy" tone="amber" />
             {%- if at_top %}
@@ -117,6 +117,16 @@
               <p class="text-sm font-semibold text-primary-dark mt-3 flex items-center gap-1.5"><Icon name="sparkles" size="4" class="text-amber-500" />{{ t('learner.overview.lessons_done', done=topic_progress.done, total=topic_progress.total) }}</p>
               {%- else %}
               <ProgressBar value={{ topic_progress.progress }} />
+              {%- endif %}
+              {#- The way back in. The recommended first topic, when there is one, already is; the
+                  placement-test reminder keeps the green when it shows. #}
+              {%- if not recommended_start %}
+              {%- set next_lesson = topic_progress.next_lesson_id %}
+              <Button size="lg" variant={{ "accent" if map_done else "sky" }} icon="play" class="mt-5 w-full sm:w-auto"
+                href={{ url_for('learner.learner_overview', lesson_id=next_lesson) if next_lesson else url_for('learner.learner_subjects') }}
+                data-cta={{ "continue_learning" if next_lesson else "choose_course" }} data-cta-location="learner_dashboard">
+                {{- t('learner.dashboard.continue_learning') if next_lesson else t('learner.subjects.heading') -}}
+              </Button>
               {%- endif %}
             </Card>
             {%- if assigned_worksheets %}

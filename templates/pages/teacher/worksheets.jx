@@ -60,7 +60,7 @@
   </Card>
   {%- endif %}
 
-  <section class="grid grid-cols-3 gap-4 mb-8">
+  <section class="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-8">
     <StatTile label={{ t('teacher.worksheets.stat_total') }} value={{ total_value }}
       sub={{ subjects|length ~ (" subject" if subjects|length == 1 else " subjects") }} />
     <StatTile tone="green" label={{ t('teacher.worksheets.stat_pairs') }} value={{ matched_pairs|length }} sub={{ t('teacher.worksheets.stat_pairs_sub') }} />

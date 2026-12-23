@@ -321,7 +321,8 @@ def test_volunteer_worksheet_card_has_one_full_width_action(render_jx):
     card = parse(html).find("article")
     (only,) = card.find_all("a")
 
-    assert {"btn-accent", "w-full"} <= set(only.classes)
+    # A grid of cards repeats this button: green would give the page many primaries.
+    assert {"btn-sky", "w-full"} <= set(only.classes)
     assert card.find("span", "text-sky-700").all_text == "Markdown"
 
 

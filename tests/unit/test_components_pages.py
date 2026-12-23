@@ -22,7 +22,10 @@ def test_page_is_a_full_document_with_header_main_and_footer(render_jx):
     assert html.lstrip().lower().startswith("<!doctype html>")
     assert root.find("title").all_text == "People"
     hrefs = [link.attrs.get("href") or "" for link in root.find_all("link")]
-    assert any("Baloo+2" in href for href in hrefs)
+    preloads = [link.attrs for link in root.find_all("link") if link.attrs.get("rel") == "preload"]
+    assert [p["href"] for p in preloads] == ["/static/fonts/baloo-2-latin.woff2", "/static/fonts/nunito-latin.woff2"]
+    assert all(p["as"] == "font" and "crossorigin" in p for p in preloads)
+    assert not any("googleapis" in href for href in hrefs)
     assert any("tailwind.css" in href for href in hrefs)
     body = root.find("body")
     assert body.classes == ["min-h-screen", "flex", "flex-col"]

@@ -18,6 +18,10 @@ const PALETTE_FAMILIES = [
   "pink", "purple", "violet", "indigo", "blue", "gray", "slate",
 ];
 
+// The neutrals are slate, not Tailwind's gray: a faint blue cast sits with the sky and indigo
+// around it. `gray` stays as the family name (`text-gray-600`, `--color-gray-200`).
+const NEUTRAL = colors.slate;
+
 // What a colour is FOR. Components and templates ask for a role, not a shade,
 // so re-pointing a role here re-themes everything that uses it.
 const ROLES = {
@@ -35,10 +39,11 @@ const ROLES = {
   "surface-card": "#f8f9ff",
   "ink-heading": colors.indigo[950],
   "ink-navy": "#0c2d48",
-  "ink-body": colors.gray[700],
-  "ink-muted": colors.gray[500],
-  "ink-faint": colors.gray[400],
-  line: colors.gray[200],
+  "ink-body": NEUTRAL[700],
+  "ink-muted": NEUTRAL[500],
+  // Between slate 400 and 500: the lightest ink that still reads as text on white (3.8:1).
+  "ink-faint": "#74839b",
+  line: NEUTRAL[200],
   // "Happening now" indicator — the pulsing dot on the active learning link.
   live: colors.blue[500],
   // Reward gold — coins, equipped avatar items, the rocket game.
@@ -89,7 +94,7 @@ function rgbChannels(hex) {
 function rootVariables() {
   const vars = {};
   for (const family of PALETTE_FAMILIES) {
-    for (const [shade, hex] of Object.entries(colors[family])) {
+    for (const [shade, hex] of Object.entries(family === "gray" ? NEUTRAL : colors[family])) {
       vars[`--color-${family}-${shade}`] = hex;
     }
   }
@@ -111,7 +116,7 @@ module.exports = {
   ],
   theme: {
     extend: {
-      colors: ROLES,
+      colors: { ...ROLES, gray: NEUTRAL },
       borderRadius: {
         input: GEOMETRY["--radius-input"],
         btn: GEOMETRY["--radius-btn"],

@@ -43,7 +43,7 @@
       </span>
       {% endif %}
     </div>
-    <p class="text-sm {{ 'text-accent' if is_completed else 'text-sky-400' }} leading-relaxed">{{ topic.description }}</p>
+    <p class="text-sm {{ 'text-accent' if is_completed else 'text-ink-muted' }} leading-relaxed">{{ topic.description }}</p>
   </div>
 
   <!-- Right indicator -->
