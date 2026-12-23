@@ -121,7 +121,7 @@
     function renderQuestion(animate) {
       const q = DEMO[qi];
       firstTry = true;
-      $("demoSpeak").hidden = !q.question_sound;
+      $("demoSpeak").hidden = !q.question_sound_url;
       $("demoPrompt").textContent = q.question_prompt;
       $("demoQuestion").textContent = q.question_text;
       $("demoCount").textContent = qi + 1 + " / " + DEMO.length;
@@ -226,7 +226,7 @@
     });
 
     $("demoSpeak").addEventListener("click", function () {
-      window.ReadAloud.play(DEMO[qi].question_text);
+      window.ReadAloud.play(DEMO[qi].question_sound_url, { onMissing: () => { $("demoSpeak").hidden = true; } });
       track("landing_demo_audio_played", { question: qi + 1 });
     });
 

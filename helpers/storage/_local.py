@@ -33,6 +33,11 @@ class LocalBucket:
         """Whether a stored file exists."""
         return os.path.isfile(self.local_path(key))
 
+    def names(self, prefix: str) -> set[str]:
+        """The files directly in the folder `prefix`; none when there is no such folder."""
+        folder = self.local_path(prefix)
+        return set(os.listdir(folder)) if os.path.isdir(folder) else set()
+
     def read_text(self, key: str) -> str:
         """A stored file as UTF-8 text."""
         with open(self.local_path(key), encoding="utf-8") as f:

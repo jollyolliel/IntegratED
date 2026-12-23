@@ -117,21 +117,21 @@
       recommendCourse: {{ t('learner.map.recommend_course') | tojson }},
     };
 
-    // The AI voice, else the browser's. `auto` is the play on arrival, which the browser may block
-    // until a tap: say nothing then. A listening question whose clip cannot play shows its words, so
-    // the learner is never left with a question they can neither hear nor read.
+    // `auto` is the play on arrival, which the browser may block until a tap. The server only offers a
+    // clip that exists, so one that will not load is most likely a dropped connection. A listening
+    // question then shows its words, so the learner is never left with a question they can neither hear
+    // nor read, and keeps the small speaker for one more try. A speaker that fails beside words is hidden.
     function playQuestionAudio(auto = false) {
       const question = currentQuestion;
       if (!question) return;
-      const listening = !!(question.audio_only && question.question_sound_url);
-      ReadAloud.play(question.question_text || question.question_prompt, {
-        url: question.question_sound_url,
+      const listening = !document.getElementById("listen-card").classList.contains("hidden");
+      ReadAloud.play(question.question_sound_url, {
         auto: auto,
-        onError: listening
-          ? () => {
-              if (currentQuestion === question) showQuestionWords(question, false);
-            }
-          : null,
+        onMissing: () => {
+          if (currentQuestion !== question) return;
+          if (listening) showQuestionWords(question, false);
+          else document.getElementById("audio-container").classList.add("hidden");
+        },
       });
     }
 
@@ -157,12 +157,11 @@
       el.append(text.slice(last));
     }
 
-    // A question with audio can be heard: the AI voice, else the browser's. A listening question swaps
-    // the small speaker row for one big speaker.
+    // A question with a clip can be heard. A listening question swaps the small speaker row for one
+    // big speaker.
     function showAudioControls(question, listening) {
-      const canHear = question.question_sound && ReadAloud.available(question.question_sound_url);
       document.getElementById("listen-card").classList.toggle("hidden", !listening);
-      document.getElementById("audio-container").classList.toggle("hidden", listening || !canHear);
+      document.getElementById("audio-container").classList.toggle("hidden", listening || !question.question_sound_url);
     }
 
     // Show the question's words, or, for a listening question, only a generic "listen" title.
@@ -194,11 +193,10 @@
     function renderQuestion(question) {
       const nextButton = document.getElementById("next-button");
       document.getElementById("open-answer-input").value = "";
-      const audioOnly = !!(question.audio_only && question.question_sound_url);
-      showQuestionWords(question, audioOnly);
+      showQuestionWords(question, question.audio_only);
 
       ReadAloud.stop();
-      if (audioOnly) playQuestionAudio(true); // may be blocked until a tap; the big button replays
+      if (question.audio_only) playQuestionAudio(true); // may be blocked until a tap; the big button replays
 
       const optionsContainer = document.getElementById("options-container");
       const openAnswerContainer = document.getElementById(

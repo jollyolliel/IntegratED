@@ -259,15 +259,57 @@ def test_lesson_questions_are_returned_for_a_learner(client, db_session, authent
     assert payload["progress"]["correct_ids"] == []
 
 
-def test_a_quiz_question_has_audio_unless_it_is_turned_off(client, db_session, authenticated_learner):
+def test_a_quiz_question_has_audio_unless_it_is_turned_off(client, db_session, authenticated_learner, clips):
     from helpers import audio_cache
 
     _subject, _topic, lesson, question = make_learning_content(db_session)
+    clips(question.question_text)
 
     payload = assert_success(client.get(f"/api/quiz/{lesson.id}/questions")).get_json()
 
     assert payload["questions"][0]["question_sound"] is True
     assert payload["questions"][0]["question_sound_url"] == audio_cache.audio_url(question.question_text)
+
+
+def test_a_question_with_no_clip_has_nothing_to_play_and_is_reported(
+    client, db_session, authenticated_learner, clips, monkeypatch
+):
+    from routes.api import lessons
+
+    events = []
+    monkeypatch.setattr(lessons, "capture_event", lambda user, name, properties=None: events.append((name, properties)))
+    _subject, _topic, lesson, question = make_learning_content(db_session)
+
+    payload = assert_success(client.get(f"/api/quiz/{lesson.id}/questions")).get_json()
+
+    assert payload["questions"][0]["question_sound_url"] is None
+    assert ("question_audio_missing", {"lesson_id": lesson.id, "question_ids": [question.id]}) in events
+
+
+def test_a_question_with_no_text_is_read_from_its_prompt(client, db_session, authenticated_learner, clips):
+    from helpers import audio_cache
+
+    _subject, _topic, lesson, question = make_learning_content(db_session)
+    question.question_text, question.question_prompt = "", "What word matches?"
+    db_session.commit()
+    clips("What word matches?")
+
+    payload = assert_success(client.get(f"/api/quiz/{lesson.id}/questions")).get_json()
+
+    assert payload["questions"][0]["question_sound_url"] == audio_cache.audio_url("What word matches?")
+
+
+def test_a_game_is_told_which_of_its_words_can_be_heard(client, db_session, authenticated_learner, clips):
+    from helpers import audio_cache
+
+    _subject, _topic, lesson, question = make_learning_content(db_session, game_type="rocket")
+    question.options, question.answer = ["cat", "dog"], "cat"
+    db_session.commit()
+    clips("cat")
+
+    payload = assert_success(client.get(f"/api/quiz/{lesson.id}/questions")).get_json()
+
+    assert payload["questions"][0]["word_sounds"] == {"cat": audio_cache.audio_url("cat")}
 
 
 def test_a_quiz_question_with_its_audio_off_has_nothing_to_play(client, db_session, authenticated_learner):
@@ -283,7 +325,7 @@ def test_a_quiz_question_with_its_audio_off_has_nothing_to_play(client, db_sessi
 
 def test_a_quiz_question_with_no_text_has_no_audio_url(client, db_session, authenticated_learner):
     _subject, _topic, lesson, question = make_learning_content(db_session)
-    question.question_text = ""
+    question.question_text = question.question_prompt = ""
     db_session.commit()
 
     payload = assert_success(client.get(f"/api/quiz/{lesson.id}/questions")).get_json()

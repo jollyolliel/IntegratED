@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import logging
 import os
 from functools import cached_property
 from io import BytesIO
+from time import monotonic
 from typing import TYPE_CHECKING
 
 from flask import Response, send_file
@@ -12,6 +14,13 @@ from helpers.storage._keys import WORKSHEET_PREFIX
 
 if TYPE_CHECKING:
     from google.cloud import storage as gcs
+
+logger = logging.getLogger(__name__)
+#: How long `GCSBucket.names` reuses a listing. A release writes new audio before its revision starts,
+#: so only a batch run by hand waits this long to be noticed.
+LISTING_TTL_SECONDS = 600
+#: A learner's request waits on the listing, so a slow one is given up rather than retried.
+LISTING_TIMEOUT_SECONDS = 5
 
 
 class GCSBucket:
@@ -24,6 +33,8 @@ class GCSBucket:
             bucket_name (str): Name of the GCS bucket to use.
         """
         self._bucket_name = bucket_name
+        #: prefix -> (when it was listed, the names)
+        self._listings: dict[str, tuple[float, set[str]]] = {}
 
     # Built on first use, not in __init__: that runs at app import, before
     # gunicorn opens its port, and building a client loads ~150 modules and
@@ -45,6 +56,28 @@ class GCSBucket:
     def exists(self, key: str) -> bool:
         """Whether a blob exists."""
         return self._bucket.blob(key).exists()
+
+    def names(self, prefix: str) -> set[str]:
+        """The blobs under `prefix`, by the rest of their name, listed at most every `LISTING_TTL_SECONDS`.
+
+        A failed listing keeps the previous one for another period; the first one raises.
+        """
+        listed = self._listings.get(prefix)
+        if listed and monotonic() - listed[0] < LISTING_TTL_SECONDS:
+            return listed[1]
+        try:
+            blobs = self._client.list_blobs(
+                self._bucket, prefix=prefix, fields="items(name),nextPageToken",
+                timeout=LISTING_TIMEOUT_SECONDS, retry=None,
+            )
+            names = {blob.name[len(prefix):] for blob in blobs}
+        except Exception:
+            if listed is None:
+                raise
+            logger.exception("Could not list %s; reusing the last listing", prefix)
+            names = listed[1]
+        self._listings[prefix] = (monotonic(), names)
+        return names
 
     def read_text(self, key: str) -> str:
         """A blob as UTF-8 text."""

@@ -124,7 +124,7 @@ What a game page already has to hand (read `garden_grow.jx` for a calm game
 using all of it): `GameKit` (`components/game_kit.jx`) — `questions()`,
 `check()` / `checkPair()` (true, false, or null when the request failed: say
 "try again", never count it wrong), `finish(bonus, {after})`, `progress()`
-for the steps of `<GameHud>`, `answers()` / `markAnswer()` for the answer buttons, an unbiased `shuffle()`, `speak()` / `speakQuestion()` / `speakWord()` and
+for the steps of `<GameHud>`, `answers()` / `markAnswer()` for the answer buttons, an unbiased `shuffle()`, `showSpeaker()` / `speakQuestion()` / `speakWord()` and
 `track('game_answer', {first_try})` — plus a `pageRect()` function for flying
 elements (each game page carries its own copy), `<AudioButton>` and GSAP.
 
@@ -134,7 +134,6 @@ elements (each game page carries its own copy), `<AudioButton>` and GSAP.
   ([../ui-design/designing-for-learners.md](../ui-design/designing-for-learners.md)).
 - Plain answer buttons come from `GameKit.answers()`; answers that are objects in the scene
   (lanterns, bottles) are the game's own, built on the shared clickable card.
-- Speech: `GameKit.speak` / `speakQuestion` go through `window.ReadAloud`: the
-  pre-generated AI clip, else `speechSynthesis` when it is missing or fails.
-  `showSpeaker(q)`, `speakQuestion(q)` and `speakWord(q, word)` show and say
-  nothing for a question whose audio is off (`question_sound`, content.md).
+- Speech: `showSpeaker(q)`, `speakQuestion(q)` and `speakWord(q, word)` play
+  pre-generated clips through `window.ReadAloud`. Without a clip, or with the
+  question's audio off, they show and say nothing (content.md, "Audio").

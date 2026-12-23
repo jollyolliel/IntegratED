@@ -24,8 +24,8 @@ it, and an `sr-only` sentence stating it. The lesson list's game badge is
 icon + colour with the game's name in `title` and `aria-label`.
 
 **Anything to read can be heard.** Questions carry a read-aloud
-`<AudioButton>` (unless the content turns that question's audio off) wired to `window.ReadAloud` (`components/read_aloud.jx`): the
-AI voice, else the browser's `speechSynthesis`. Word chips speak themselves
+`<AudioButton>` (unless the content turns that question's audio off) wired to `window.ReadAloud` (`components/read_aloud.jx`): a
+pre-generated AI clip, and no button when there is none. Word chips speak themselves
 when tapped. New learner screens with instructions offer the same; a spoken
 interface line also goes in `SPOKEN_UI_KEYS` (`helpers/audio_cache.py`) so it
 gets the AI voice.

@@ -54,3 +54,51 @@ def test_the_first_use_builds_one_client_and_later_uses_share_it(monkeypatch):
     assert storage.exists("audio/b.mp3")
 
     assert len(built) == 1
+
+
+def _listing(monkeypatch, *answers):
+    """A bucket whose listings give `answers` in turn (an exception is raised), and a clock to move."""
+    from helpers.storage import _gcs
+
+    clock = types.SimpleNamespace(now=1000.0)
+    monkeypatch.setattr(_gcs, "monotonic", lambda: clock.now)
+    remaining = list(answers)
+
+    class _Client:
+        def bucket(self, _name):
+            return _Bucket()
+
+        def list_blobs(self, _bucket, prefix, **_kwargs):
+            answer = remaining.pop(0)
+            if isinstance(answer, Exception):
+                raise answer
+            return [types.SimpleNamespace(name=prefix + name) for name in answer]
+
+    monkeypatch.setattr(GCSBucket, "_client", _Client())
+    storage = GCSBucket("bucket")
+    return storage, clock, remaining
+
+
+def test_a_listing_is_reused_until_it_is_too_old(monkeypatch):
+    storage, clock, _remaining = _listing(monkeypatch, ["a.mp3"], ["a.mp3", "b.mp3"])
+
+    assert storage.names("audio/") == {"a.mp3"}
+    clock.now += 60
+    assert storage.names("audio/") == {"a.mp3"}
+    clock.now += 600
+    assert storage.names("audio/") == {"a.mp3", "b.mp3"}
+
+
+def test_a_failed_listing_keeps_the_last_one(monkeypatch):
+    storage, clock, _remaining = _listing(monkeypatch, ["a.mp3"], RuntimeError("down"))
+    storage.names("audio/")
+    clock.now += 600
+
+    assert storage.names("audio/") == {"a.mp3"}
+
+
+def test_a_first_listing_that_fails_says_so(monkeypatch):
+    storage, _clock, _remaining = _listing(monkeypatch, RuntimeError("down"))
+
+    with pytest.raises(RuntimeError):
+        storage.names("audio/")

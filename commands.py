@@ -8,7 +8,7 @@ from flask.cli import with_appcontext
 from sqlalchemy.exc import SQLAlchemyError
 
 from extensions import db
-from helpers.audio_cache import generate_spoken_audio
+from helpers.audio_cache import generate_spoken_audio, missing_clips
 from helpers.content import (
     ContentError,
     ImportResult,
@@ -76,18 +76,37 @@ def _generate_audio() -> None:
 
 def _release_audio() -> None:
     """Generate the audio new content needs, as the last step of a release. Off without
-    `TTS_ENABLED`, and never fails the deploy: a missing clip only means the browser's voice."""
+    `TTS_ENABLED`, and never fails the deploy: a missing clip only hides its speaker. Always ends by
+    listing the clips that are still missing."""
     from settings import get_settings
 
-    if not get_settings().tts_enabled:
-        click.echo("Audio: skipped (TTS_ENABLED is off).")
-        return
+    settings = get_settings()
     try:
-        ready, total = generate_spoken_audio()
+        if not settings.tts_enabled:
+            click.echo("Audio: skipped (TTS_ENABLED is off).")
+        elif not settings.eleven_api_key:
+            click.echo("Audio: skipped (ELEVEN_API_KEY is not set).")
+        else:
+            ready, total = generate_spoken_audio()
+            click.echo(f"Audio: ready for {ready} of {total} spoken texts.")
+        _echo_missing_clips(limit=20)
     except Exception as error:  # noqa: BLE001 - the content is already live; audio is optional
-        click.echo(f"Audio: skipped ({error}).")
+        click.echo(f"Audio: failed ({error}).")
+
+
+def _echo_missing_clips(limit: int | None = None) -> None:
+    """Print the texts a button should read but cannot, `limit` of them at most."""
+    missing, total = missing_clips()
+    if not missing:
+        click.echo(f"Audio: all {total} spoken texts have a clip.")
         return
-    click.echo(f"Audio: ready for {ready} of {total} spoken texts.")
+    click.echo(f"Audio: {len(missing)} of {total} spoken texts have no clip, so their speaker is hidden.")
+    if listening := sum(item.listening for item in missing):
+        click.echo(f"  {listening} listening question(s) among them: learners see the words instead.")
+    for item in missing[:limit]:
+        click.echo(f"  {item.where}: {item.text!r}")
+    if limit is not None and len(missing) > limit:
+        click.echo(f"  … and {len(missing) - limit} more: run `flask check-audio` for the full list.")
 
 
 def _echo_import(result: ImportResult) -> None:
@@ -137,6 +156,13 @@ def import_questions_command(sound, prune, apply_prune):
             click.echo(f"  {line}")
     if sound:
         _generate_audio()
+
+
+@click.command("check-audio")
+@with_appcontext
+def check_audio_command():
+    """List every text with audio on that has no clip yet. Reports only: generates nothing, exits 0."""
+    _echo_missing_clips()
 
 
 @click.command("backup-db")
@@ -367,7 +393,7 @@ def release_command():
 
     Order: stage and validate the content, take a forced backup, migrate,
     import questions with pruning, sync the worksheet manifest, then generate
-    any missing audio (`_release_audio`). Nothing is written
+    any missing audio and list what still has none (`_release_audio`). Nothing is written
     until the content has passed validation, and the backup is taken before the
     migration or the prune can change anything. Any failure exits non-zero.
     """
@@ -402,6 +428,7 @@ def register_commands(app: Flask) -> None:
     app.cli.add_command(MigrateCommands(app))
     app.cli.add_command(init_db_command)
     app.cli.add_command(import_questions_command)
+    app.cli.add_command(check_audio_command)
     app.cli.add_command(backup_db_command)
     app.cli.add_command(diagnose_teacher_command)
     app.cli.add_command(fix_teacher_assignments_command)

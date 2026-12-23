@@ -8,7 +8,7 @@
 {#import "components/audio_button.jx" as AudioButton #}
 {#import "components/game_hud.jx" as GameHud #}
 {#import "components/base/button.jx" as Button #}
-{#def lesson, already_completed=False #}
+{#def lesson, clip_url, already_completed=False #}
 <GamePage title={{ t('learner.potion_workshop.title') ~ ' — ' ~ lesson.title ~ ' - IntegratED' }} lesson={{ lesson }} styles="game-potion-workshop"
   body_class="min-h-screen flex flex-col game-tone-amber">
     <main class="game-layout is-natural pw-layout" id="page-content">
@@ -168,6 +168,9 @@ GameKit.init({ lessonId, game: 'potion_workshop' });
 const T = {
   bookFirst:  {{ t('learner.potion_workshop.book_title_first') | tojson }},
   bookNext:   {{ t('learner.potion_workshop.book_title_next') | tojson }},
+  // The clips of the two lines above; null hides the book's speaker.
+  bookFirstSound: {{ clip_url(t('learner.potion_workshop.book_title_first')) | tojson }},
+  bookNextSound:  {{ clip_url(t('learner.potion_workshop.book_title_next')) | tojson }},
   ingredientOf: {{ t('learner.potion_workshop.ingredient_of') | tojson }},
   ingredientsCount: {{ t('learner.potion_workshop.ingredients_count') | tojson }},
   brewedOf:   {{ t('learner.potion_workshop.brewed_of') | tojson }},
@@ -209,7 +212,9 @@ let brewed = 0;
 let streak = 0;
 let busy = false;
 
-document.getElementById("bookSpeaker").addEventListener("click", () => GameKit.speak(document.getElementById("bookTitle").textContent));
+const bookSpeaker = document.getElementById("bookSpeaker");
+const bookSound = () => brewed === 0 ? T.bookFirstSound : T.bookNextSound;
+bookSpeaker.addEventListener("click", () => ReadAloud.play(bookSound(), { onMissing: () => { bookSpeaker.hidden = true; } }));
 document.getElementById("speakerBtn").addEventListener("click", () => { if (current) GameKit.speakQuestion(current.steps[stepIdx]); });
 
 // ── Colour helpers ──────────────────────────────────────────────────────
@@ -391,6 +396,7 @@ function renderBook() {
   document.getElementById("bookScreen").hidden = false;
   document.getElementById("brewScreen").hidden = true;
   document.getElementById("bookTitle").textContent = brewed === 0 ? T.bookFirst : T.bookNext;
+  bookSpeaker.hidden = !bookSound();
   setBrew(WATER, 0.4);
   const grid = document.getElementById("recipeGrid");
   grid.innerHTML = "";
@@ -503,8 +509,8 @@ function renderStep() {
     hear.className = "pw-hear";
     hear.setAttribute("aria-label", T.hearWord.replace("{word}", word));
     hear.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 5 6 9H3v6h3l5 4V5z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>`;
-    hear.hidden = !step.question_sound;
-    hear.addEventListener("click", () => GameKit.speakWord(step, word));
+    hear.hidden = !step.word_sounds[word];
+    hear.addEventListener("click", () => GameKit.speakWord(step, word, () => { hear.hidden = true; }));
 
     slot.appendChild(btn);
     slot.appendChild(hear);

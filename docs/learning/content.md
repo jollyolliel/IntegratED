@@ -151,8 +151,8 @@ questions per level (see below), and real lessons in place of `"…"`.
   is what the voice says, e.g. "Select the word book."). It must be
   `multiple_choice` and cannot have `question_sound: false`. Every level 1 and 2 question
   is one, since those learners cannot read the prompt; higher levels mix them
-  in as listening checks. If its audio cannot be played,
-  the page shows the written question instead, so a learner is never left
+  in as listening checks. If its audio has not been generated or cannot be
+  played, the page shows the written question instead, so a learner is never left
   with a question they can neither hear nor read.
 - An emoji inside `question_text` is drawn large on the placement page.
 - Only **`multiple_choice`** and **`open_answer`** work here: the placement
@@ -270,34 +270,50 @@ line to its entry:
 "question_sound": false
 ```
 
-It covers everything read from that question: the speaker button, and its
-options, word bank and Match Up items when tapped. No audio is generated for
+It covers everything read from that question: the speaker button, and the
+words that speak when tapped. No audio is generated for
 it. `question_sound: true` is allowed and means the same as leaving it out.
 The older `option_sound` flag is still accepted but changes nothing.
 
-Every read-aloud plays pre-generated ElevenLabs audio (`helpers/audio_cache.py`).
-A file is named by its words: `/audio/<md5 of "text:voice">.mp3` (`audio_url`), in
-the bucket's `audio/` folder (`instance/bucket/audio/` in dev, GCS in
-production). A request serves the stored file or is a 404; it never calls
-ElevenLabs. On a 404 the page uses the browser's `speechSynthesis` (or, for a
-listening question, shows its written words).
+Every read-aloud plays pre-generated ElevenLabs audio (`helpers/audio_cache.py`),
+and no other voice stands in for it. A file is named by its words:
+`/audio/<md5 of "text:voice">.mp3` (`audio_url`), in the bucket's `audio/`
+folder (`instance/bucket/audio/` in dev, GCS in production). A request serves
+the stored file or is a 404; it never calls ElevenLabs.
 
-The files are made in one batch for every text the app can read aloud
-(`spoken_texts`): the text, options, word banks and Match Up items of lesson
-and placement questions with audio, the landing demo, and the game lines in
-`SPOKEN_UI_KEYS` in every language. Text is voiced in its spoken form: markup
-dropped, a blank (`___`, `{input}`) said as "blank". The batch runs at the end
+**No clip, no button.** The API sends only clips that exist:
+`question_sound_url` for the question, and `word_sounds` (word → URL) for the
+words that speak when tapped. It learns which exist from one listing of the
+folder, which production reuses for ten minutes (`GCSBucket.names`). A question
+with audio on but no clip shows no speaker, a listening question shows its
+words instead, and `question_audio_missing` goes to PostHog. The browser side
+is one helper, `window.ReadAloud` (`components/read_aloud.jx`); it reports a
+clip that then fails to load as `read_aloud_missing`.
+
+What a button can read is decided in one place (`read_text`, `tapped_words`),
+for the API and the batch alike:
+
+- a question's text, or its prompt when it has no text;
+- a game's options, the words of `vocabulary_audio`, and Match Up's items. The
+  quiz and the placement test never read out their options, so those get no
+  clip;
+- the landing demo, and the game lines in `SPOKEN_UI_KEYS` in every language.
+
+Text is voiced in its spoken form: markup dropped, a blank (`___`, `{input}`)
+said as "blank". A text with no letter or digit, such as an emoji answer, has
+nothing to say and no speaker.
+
+The files are made in one batch, listening questions first. It runs at the end
 of every `flask release` when that job has `TTS_ENABLED=true` and
 `ELEVEN_API_KEY`, or by hand with `flask import-questions --sound`. It skips
 files that exist, gives up after three failures in a row, and never fails a
-deploy. New or edited words use the browser's voice until it runs; so does a
-new `ELEVEN_VOICE_ID`, which changes every name.
+deploy. New or edited words have no speaker until it runs; a new
+`ELEVEN_VOICE_ID` changes every name, so nothing does.
 
-The API sends `question_sound` and `question_sound_url` for each question (the
-URL is null when its audio is off); a page that only has
-the words (a tapped option, a tile, a game line) asks
-`/audio/speak?text=…`, which redirects to that file. The browser side is one
-helper, `window.ReadAloud` (`components/read_aloud.jx`).
+**`flask check-audio`** lists every text with audio on that has no clip, and
+where it is. `flask release` ends with the same check, cut to 20 lines. Both
+only report. Development and previews start with no clips, so no speakers: to
+see one, save any mp3 under the name `audio_url` gives.
 
 ## Retiring old content — `--prune`
 

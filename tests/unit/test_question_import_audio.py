@@ -174,7 +174,7 @@ def test_generating_ahead_makes_every_spoken_text(db_session, content_file, monk
     import_questions(db, content_file.path)
 
     listed = spoken_texts()
-    assert {"Which is the cat?", "cat", "dog", "Tap the cat"} <= listed
+    assert {"Which is the cat?", "Tap the cat"} <= set(listed)
     assert "Silent question" not in listed
     assert generate_spoken_audio() == (len(listed), len(listed))
     assert set(storage.under("audio/")) == {_name(text) for text in listed}

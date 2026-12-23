@@ -1,9 +1,8 @@
 """`/audio/<file>`: pre-generated ElevenLabs audio, served by the hash of its words.
 
-A stored file is served as it is. A missing one is a 404 and never reaches ElevenLabs: the page
-falls back to the browser's voice. The files are made ahead, in one batch, for every text the app
-can read aloud (`spoken_texts`): question text, options, word banks, Match Up pairs, placement
-questions, the landing demo and a few spoken game lines.
+A stored file is served as it is. A missing one is a 404 and never reaches ElevenLabs; pages are told
+which clips exist (`Clips`), so they show no button for one that doesn't. The files are made ahead, in
+one batch, for every text a button can read (`spoken_texts`), and `missing_clips` lists the gaps.
 """
 
 from __future__ import annotations
@@ -84,33 +83,41 @@ def test_a_name_that_is_not_an_audio_hash_is_refused(client, db_session, storage
     assert client.get(path).status_code == 404
 
 
-# ── looking a clip up by its words ───────────────────────────────────────────
+# ── which clips a page may offer ─────────────────────────────────────────────
 
 
-def test_speak_points_a_text_at_its_audio_file(client, db_session, storage, no_api):
-    response = client.get("/audio/speak", query_string={"text": "Which is the cat?"})
+def test_a_page_is_told_only_about_clips_that_exist(client, db_session, storage):
+    storage.write_key("audio/" + eleven_labs.audio_filename("cat"), b"ID3")
 
-    assert response.status_code == 302
-    assert response.headers["Location"].endswith(audio_cache.audio_url("Which is the cat?"))
+    clips = audio_cache.Clips()
 
-
-def test_speak_ends_in_the_stored_file(client, db_session, storage, no_api):
-    storage.write_key("audio/" + eleven_labs.audio_filename("cat"), b"ID3cat")
-
-    response = client.get("/audio/speak", query_string={"text": "cat"}, follow_redirects=True)
-
-    assert response.data == b"ID3cat"
+    assert clips.url("<b>cat</b>") == audio_cache.audio_url("cat")
+    assert clips.url("dog") is None
+    assert clips.url("") is None
 
 
-def test_speak_with_nothing_to_say_is_a_404(client, db_session, storage, no_api):
-    assert client.get("/audio/speak").status_code == 404
-    assert client.get("/audio/speak", query_string={"text": "  "}).status_code == 404
+def test_the_bucket_is_listed_once_however_many_clips_a_page_asks_about(app, storage, monkeypatch):
+    listings = []
+    monkeypatch.setattr(storage, "names", lambda prefix: listings.append(prefix) or set())
+
+    with app.app_context():
+        clips = audio_cache.Clips()
+        for word in ("cat", "dog", "sun"):
+            clips.url(word)
+
+    assert listings == ["audio/"]
 
 
-def test_speak_for_words_that_were_never_generated_ends_in_a_404(client, db_session, storage, no_api):
-    response = client.get("/audio/speak", query_string={"text": "Say something else"}, follow_redirects=True)
+def test_an_unreachable_bucket_does_not_take_every_speaker_away(app, storage, monkeypatch):
+    """The page finds out by playing; losing a non-reader's audio over one failed listing is worse."""
 
-    assert response.status_code == 404
+    def broken(prefix):
+        raise RuntimeError("bucket unreachable")
+
+    monkeypatch.setattr(storage, "names", broken)
+
+    with app.app_context():
+        assert audio_cache.Clips().url("cat") == audio_cache.audio_url("cat")
 
 
 # ── the words as spoken ──────────────────────────────────────────────────────
@@ -132,13 +139,7 @@ def test_a_run_of_unclosed_brackets_is_read_in_linear_time(app):
     assert time.perf_counter() - started < 0.5
 
 
-def test_speak_refuses_text_longer_than_any_read_aloud(client, db_session, storage, no_api):
-    response = client.get("/audio/speak", query_string={"text": "a" * (audio_cache.MAX_SPOKEN_CHARS + 1)})
-
-    assert response.status_code == 404
-
-
-@pytest.mark.parametrize("text", ["", "   ", "<p></p>", None])
+@pytest.mark.parametrize("text", ["", "   ", "<p></p>", None, "🐱", "⭐⭐", "!"])
 def test_text_with_nothing_to_say_has_no_audio_url(app, text):
     assert audio_cache.audio_url(text) is None
 
@@ -146,38 +147,87 @@ def test_text_with_nothing_to_say_has_no_audio_url(app, text):
 # ── what the batch voices ────────────────────────────────────────────────────
 
 
-def test_only_a_question_with_audio_is_spoken_with_its_options(db_session):
-    _question(db_session, "On?", options=["cat", "dog"], question_sound=True)
-    _question(db_session, "Never set?", options=["cow", "hen"], question_sound=None)
-    _question(db_session, "Off?", options=["fish", "bird"], question_sound=False)
+def test_only_a_question_with_audio_is_spoken_with_its_words(db_session):
+    _question(db_session, "On?", content_type="vocabulary_audio", word_bank=["cat"], question_sound=True)
+    _question(db_session, "Never set?", content_type="vocabulary_audio", word_bank=["cow"], question_sound=None)
+    _question(db_session, "Off?", content_type="vocabulary_audio", word_bank=["fish"], question_sound=False)
 
-    texts = audio_cache.spoken_texts()
+    texts = set(audio_cache.spoken_texts())
 
-    assert {"On?", "cat", "dog", "Never set?", "cow", "hen"} <= texts
-    assert not {"Off?", "fish", "bird"} & texts
+    assert {"On?", "cat", "Never set?", "cow"} <= texts
+    assert not {"Off?", "fish"} & texts
 
 
-def test_word_bank_words_and_match_up_pairs_are_spoken(db_session):
-    _question(db_session, "Tap a word", content_type="vocabulary_audio", options=None, word_bank=["sun", "moon"])
+def test_a_question_with_no_text_is_spoken_from_its_prompt(db_session):
+    _question(db_session, "", question_prompt="What word matches?")
+    _question(db_session, "Has text", question_prompt="Never read")
+
+    texts = set(audio_cache.spoken_texts())
+
+    assert {"What word matches?", "Has text"} <= texts
+    assert "Never read" not in texts
+
+
+@pytest.mark.parametrize(("game_type", "read"), [(None, False), ("rocket", True), ("potion_workshop", True)])
+def test_options_are_spoken_only_where_tapping_one_says_it(db_session, game_type, read):
+    subject, topic, lesson, _first = make_learning_content(db_session, game_type=game_type)
+    make_question(db_session, subject, topic, lesson, question_text="Pick", options=["zebra"], answer="zebra")
+
+    assert ("zebra" in audio_cache.spoken_texts()) is read
+
+
+def test_match_up_pairs_are_spoken_but_not_the_stand_in_for_its_text(db_session):
     _question(
-        db_session, "", content_type="match", options=None,
+        db_session, "cat,dog", content_type="match", options=None,
         match_pairs=[{"left": "cat", "right": "kitten"}, {"left": "dog", "right": "puppy"}],
     )
 
-    assert {"sun", "moon", "cat", "kitten", "dog", "puppy"} <= audio_cache.spoken_texts()
+    texts = set(audio_cache.spoken_texts())
+
+    assert {"cat", "kitten", "dog", "puppy"} <= texts
+    assert "cat,dog" not in texts
 
 
-def test_placement_questions_with_audio_are_spoken_with_their_options(db_session):
+def test_a_run_of_pictures_does_not_stop_the_batch(db_session, monkeypatch):
+    """A picture tile has no words to voice, and three refusals in a row would end every batch there."""
+    pictures = ["🐱", "🐶", "🐟", "🐦"]
+    _question(db_session, "", content_type="match", options=None,
+              match_pairs=[{"left": f"animal {n}", "right": picture} for n, picture in enumerate(pictures)])
+    asked = []
+    monkeypatch.setattr(eleven_labs, "generate_audio", lambda text: asked.append(text) or "url")
+
+    ready, total = audio_cache.generate_spoken_audio()
+
+    assert ready == total
+    assert "animal 3" in asked
+    assert not set(pictures) & set(asked)
+
+
+def test_words_to_drag_into_a_gap_are_not_spoken(db_session):
+    _question(db_session, "I {input} here", content_type="text_comprehension_drag_drop", options=None, word_bank=["dragged"])
+
+    assert "dragged" not in audio_cache.spoken_texts()
+
+
+def test_placement_questions_with_audio_are_spoken_without_their_options(db_session):
     subject = make_subject(db_session)
     make_map_question(db_session, subject, question_text="Which word is a colour?", options=["green", "dog"])
-    make_map_question(
-        db_session, subject, question_text="Silent?", options=["quiet", "still"], question_sound=False,
-    )
+    make_map_question(db_session, subject, question_text="Silent?", question_sound=False)
 
-    texts = audio_cache.spoken_texts()
+    texts = set(audio_cache.spoken_texts())
 
-    assert {"Which word is a colour?", "green", "dog"} <= texts
-    assert not {"Silent?", "quiet", "still"} & texts
+    assert "Which word is a colour?" in texts
+    assert not {"Silent?", "green", "dog"} & texts
+
+
+def test_listening_questions_are_voiced_first(db_session):
+    """The batch can stop part way (credits, an outage): what only audio can ask comes first."""
+    _question(db_session, "Lesson question")
+    subject = make_subject(db_session, name="Scale")
+    make_map_question(db_session, subject, question_text="Written")
+    make_map_question(db_session, subject, question_text="Heard", audio_only=True)
+
+    assert audio_cache.spoken_texts()[:2] == ["Heard", "Written"]
 
 
 def test_the_landing_demo_questions_are_spoken(db_session):
@@ -185,7 +235,7 @@ def test_the_landing_demo_questions_are_spoken(db_session):
 
     demo_texts = {audio_cache.spoken_form(str(q["question_text"])) for q in LANDING_DEMO_QUESTIONS}
 
-    assert demo_texts <= audio_cache.spoken_texts()
+    assert demo_texts <= set(audio_cache.spoken_texts())
 
 
 def test_a_landing_demo_question_with_its_audio_off_is_not_spoken(db_session, monkeypatch):
@@ -211,3 +261,32 @@ def test_texts_are_listed_in_their_spoken_form(db_session):
     assert "The cat is blank the box." in texts
     assert "The cat is ___ the box." not in texts
     assert "" not in texts
+
+
+# ── what is missing ──────────────────────────────────────────────────────────
+
+
+def _store_all_but(storage, *missing):
+    for text in audio_cache.spoken_texts():
+        if text not in missing:
+            storage.write_key("audio/" + eleven_labs.audio_filename(text), b"ID3")
+
+
+def test_missing_clips_names_each_text_without_one_and_where_it_is(client, db_session, storage):
+    _question(db_session, "Which is the cat?")
+    make_map_question(db_session, make_subject(db_session, name="Scale"), question_text="Heard", level=2, audio_only=True)
+    _store_all_but(storage, "Which is the cat?", "Heard")
+
+    missing, total = audio_cache.missing_clips()
+
+    assert total == len(audio_cache.spoken_texts())
+    assert [(m.text, m.listening) for m in missing] == [("Heard", True), ("Which is the cat?", False)]
+    assert missing[0].where == "Map Test > Scale level 2"
+    assert missing[1].where.count(" > ") == 2
+
+
+def test_nothing_is_missing_once_every_clip_is_stored(client, db_session, storage):
+    _question(db_session)
+    _store_all_but(storage)
+
+    assert audio_cache.missing_clips()[0] == []

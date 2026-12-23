@@ -5,6 +5,7 @@ from flask import abort, redirect, request, send_from_directory, url_for
 
 from extensions import db
 from helpers.analytics import capture_event
+from helpers.audio_cache import Clips
 from helpers.images import IMAGE_FILENAME_RE, image_key, image_mimetype
 from helpers.programme_stats import programme_stats
 from helpers.public_content import about_content
@@ -66,11 +67,15 @@ def home():
         db.select(Article).order_by(Article.created_at.desc()).limit(3)
     ).all()
 
+    clips = Clips()
     return render_template(
         "pages/index.jx",
         stats=programme_stats(),
         latest_articles=latest_articles,
-        demo_questions=LANDING_DEMO_QUESTIONS,
+        demo_questions=[
+            {**demo, "question_sound_url": clips.url(demo["question_text"]) if demo["question_sound"] else None}
+            for demo in LANDING_DEMO_QUESTIONS
+        ],
     )
 
 
