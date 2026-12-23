@@ -18,7 +18,7 @@
       tag_max_length=40 #}
 {%- macro head() %}
   <style>
-    .clay-modal { background: white; border-radius: 24px; border: 2px solid var(--color-sky-200); box-shadow: 6px 6px 0 var(--color-sky-100); width: 100%; max-width: 460px; }
+    .clay-modal { background: white; border-radius: 24px; border: 2px solid var(--color-sky-200); box-shadow: 6px 6px 0 var(--color-sky-100); width: 100%; max-width: 460px; display: flex; flex-direction: column; max-height: calc(100dvh - 2rem); }
   </style>
 {%- endmacro %}
 {#- The id lets the library's script update the total after a search. #}
@@ -84,57 +84,61 @@
         </button>
       </div>
 
-      <form method="post" action="{{ url_for('teacher.teacher_upload_worksheet') }}" enctype="multipart/form-data" class="p-6 space-y-4">
-        <Field label={{ file_label() }}>
-          <div id="drop-area"
-               class="relative flex flex-col items-center justify-center gap-2 rounded-xl p-6 cursor-pointer text-center transition-colors border-2 border-dashed border-primary-light bg-surface-card"
-               onclick="document.getElementById('file-input').click()">
-            <Icon name="arrow-up-tray" size="8" class="text-sky-300" aria-hidden="true" />
-            <p id="drop-label" class="text-sm text-ink-muted font-medium">{{ t('teacher.worksheets.modal_click_to_choose') }}</p>
-            <p class="text-xs text-ink-faint">{{ t('teacher.worksheets.modal_file_size') }}</p>
-            <input id="file-input" name="file" type="file" accept=".pdf,.md" required class="hidden"
-                   onchange="document.getElementById('drop-label').textContent = this.files[0]?.name || 'Click to choose a file'" />
-          </div>
-        </Field>
+      <form method="post" action="{{ url_for('teacher.teacher_upload_worksheet') }}" enctype="multipart/form-data" class="flex flex-col min-h-0">
+        {#- The fields scroll inside the dialog; the title and the buttons stay in view. -#}
+        <div class="clay-scroll overflow-y-auto overscroll-contain p-6 space-y-4">
+          <Field label={{ file_label() }}>
+            <div id="drop-area"
+                 class="relative flex flex-col items-center justify-center gap-2 rounded-xl p-6 cursor-pointer text-center transition-colors border-2 border-dashed border-primary-light bg-surface-card"
+                 onclick="document.getElementById('file-input').click()">
+              <Icon name="arrow-up-tray" size="8" class="text-sky-300" aria-hidden="true" />
+              <p id="drop-label" class="text-sm text-ink-muted font-medium">{{ t('teacher.worksheets.modal_click_to_choose') }}</p>
+              <p class="text-xs text-ink-faint">{{ t('teacher.worksheets.modal_file_size') }}</p>
+              <input id="file-input" name="file" type="file" accept=".pdf,.md" required class="hidden"
+                     onchange="document.getElementById('drop-label').textContent = this.files[0]?.name || 'Click to choose a file'" />
+            </div>
+          </Field>
 
-        <Field label={{ t('teacher.worksheets.modal_title_label') }} for_id="ws-upload-title">
-          <Input id="ws-upload-title" name="title" required placeholder={{ t('teacher.worksheets.new_title_placeholder') }} />
-        </Field>
+          <Field label={{ t('teacher.worksheets.modal_title_label') }} for_id="ws-upload-title">
+            <Input id="ws-upload-title" name="title" required placeholder={{ t('teacher.worksheets.new_title_placeholder') }} />
+          </Field>
 
-        <Field label={{ t('teacher.worksheets.modal_subject_label') }} for_id="ws-upload-subject">
-          <select id="ws-upload-subject" name="subject" required>
-            <button><selectedcontent></selectedcontent></button>
-            <option value="" selected disabled>{{ t('teacher.worksheets.modal_subject_placeholder') }}</option>
-            {%- for subject_name in upload_curriculum %}
-            <option value="{{ subject_name }}">{{ subject_name }}</option>
-            {%- endfor %}
-          </select>
-        </Field>
-
-        <Field label={{ topic_label() }} for_id="ws-upload-topic">
-          <select id="ws-upload-topic" name="topic">
-            <button><selectedcontent></selectedcontent></button>
-            <option value="" selected>{{ t('teacher.worksheets.modal_topic_none') }}</option>
-          </select>
-        </Field>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Field label={{ level_label() }} for_id="ws-upload-level">
-            <select id="ws-upload-level" name="level">
+          <Field label={{ t('teacher.worksheets.modal_subject_label') }} for_id="ws-upload-subject">
+            <select id="ws-upload-subject" name="subject" required>
               <button><selectedcontent></selectedcontent></button>
-              <option value="" selected>{{ t('teacher.worksheets.modal_level_none') }}</option>
-              {%- for level in upload_levels %}
-              <option value="{{ level }}">{{ t('components.worksheet_card.level', level=level) }}</option>
+              <option value="" selected disabled>{{ t('teacher.worksheets.modal_subject_placeholder') }}</option>
+              {%- for subject_name in upload_curriculum %}
+              <option value="{{ subject_name }}">{{ subject_name }}</option>
               {%- endfor %}
             </select>
           </Field>
 
-          <Field label={{ tags_label() }} for_id="ws-upload-tags">
-            <Input id="ws-upload-tags" name="tags" placeholder={{ t('teacher.worksheets.modal_tags_placeholder') }} maxlength={{ tag_max_length * 10 }} />
+          <Field label={{ topic_label() }} for_id="ws-upload-topic">
+            <select id="ws-upload-topic" name="topic">
+              <button><selectedcontent></selectedcontent></button>
+              <option value="" selected>{{ t('teacher.worksheets.modal_topic_none') }}</option>
+            </select>
           </Field>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Field label={{ level_label() }} for_id="ws-upload-level">
+              <select id="ws-upload-level" name="level">
+                <button><selectedcontent></selectedcontent></button>
+                <option value="" selected>{{ t('teacher.worksheets.modal_level_none') }}</option>
+                {%- for level in upload_levels %}
+                <option value="{{ level }}">{{ t('components.worksheet_card.level', level=level) }}</option>
+                {%- endfor %}
+              </select>
+            </Field>
+
+            <Field label={{ tags_label() }} for_id="ws-upload-tags">
+              <Input id="ws-upload-tags" name="tags" placeholder={{ t('teacher.worksheets.modal_tags_placeholder') }} maxlength={{ tag_max_length * 10 }} />
+            </Field>
+          </div>
+
         </div>
 
-        <div class="flex gap-3 pt-2">
+        <div class="flex gap-3 px-6 py-4 border-t-2 border-primary-soft">
           <Button variant="gray" class="flex-1" onclick="document.getElementById('upload-modal').classList.add('hidden')">{{ t('teacher.worksheets.modal_cancel_btn') }}</Button>
           <Button type="submit" class="flex-1">{{ t('teacher.worksheets.modal_upload_btn') }}</Button>
         </div>

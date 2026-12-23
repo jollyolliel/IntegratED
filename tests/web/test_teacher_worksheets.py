@@ -16,6 +16,7 @@ from tests.support.factories import (
     make_worksheet,
     make_worksheet_assignment,
 )
+from tests.support.html import parse
 
 pytestmark = pytest.mark.web
 
@@ -29,6 +30,20 @@ def test_the_worksheet_library_lists_worksheets(client, db_session, authenticate
     body = assert_success(client.get("/teacher/worksheets")).get_data(as_text=True)
 
     assert "Grammar Basics" in body
+
+
+def test_the_upload_dialog_scrolls_its_fields_and_keeps_its_buttons_in_view(client, db_session, authenticated_teacher):
+    page = parse(assert_success(client.get("/teacher/worksheets")).get_data(as_text=True))
+    dialog = next(el for el in page.find_all("div") if el.attrs.get("id") == "upload-modal")
+    form = dialog.find("form")
+    fields = form.find("div", "overflow-y-auto")
+
+    def named(element):
+        return {el.attrs["name"] for el in element.find_all() if el.tag in ("input", "select") and "name" in el.attrs}
+
+    assert named(fields) == {"file", "title", "subject", "topic", "level", "tags"}
+    assert not fields.find_all("button", "btn-clay")
+    assert [button.attrs["type"] for button in form.find_all("button", "btn-clay")] == ["button", "submit"]
 
 
 def test_the_worksheet_library_load_more_batches_at_twenty_four_with_no_overlap(client, db_session, authenticated_teacher):
