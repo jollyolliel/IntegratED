@@ -1,4 +1,5 @@
 import os
+from typing import Any
 
 from flask import abort, redirect, request, send_from_directory, url_for
 
@@ -20,13 +21,14 @@ _ARTICLES_PAGE_SIZE = 25
 # demo is the real content a learner meets, not marketing copy. English on
 # purpose: English is the subject being taught. `picture` picks the
 # illustration pages/index.jx shows beside the question.
-LANDING_DEMO_QUESTIONS = [
+LANDING_DEMO_QUESTIONS: list[dict[str, Any]] = [
     {
         "picture": "sun",
         "question_prompt": "Choose the greeting",
         "question_text": "You meet someone in the morning. What do you say?",
         "options": ["Good night", "Good morning", "Goodbye", "See you later"],
         "answer": "Good morning",
+        "question_sound": True,
     },
     {
         "picture": "letters",
@@ -34,6 +36,7 @@ LANDING_DEMO_QUESTIONS = [
         "question_text": "Which one is a vowel?",
         "options": ["B", "C", "E", "G"],
         "answer": "E",
+        "question_sound": True,
     },
     {
         "picture": "book_on_table",
@@ -41,6 +44,7 @@ LANDING_DEMO_QUESTIONS = [
         "question_text": "The book is ___ the table. (The book is touching the top of the table.)",
         "options": ["in", "under", "on", "behind"],
         "answer": "on",
+        "question_sound": True,
     },
 ]
 

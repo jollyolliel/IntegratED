@@ -476,6 +476,7 @@ function renderStep() {
   document.getElementById("stirWrap").hidden = true;
   document.getElementById("stepLabel").textContent =
     T.ingredientOf.replace("{current}", stepIdx + 1).replace("{total}", current.steps.length);
+  GameKit.showSpeaker(step);
   document.getElementById("questionText").textContent = step.question_text || step.question_prompt || "";
 
   const row = document.getElementById("bottleRow");
@@ -502,7 +503,8 @@ function renderStep() {
     hear.className = "pw-hear";
     hear.setAttribute("aria-label", T.hearWord.replace("{word}", word));
     hear.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 5 6 9H3v6h3l5 4V5z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>`;
-    hear.addEventListener("click", () => GameKit.speak(word));
+    hear.hidden = !step.question_sound;
+    hear.addEventListener("click", () => GameKit.speakWord(step, word));
 
     slot.appendChild(btn);
     slot.appendChild(hear);
@@ -524,7 +526,7 @@ async function onBottle(word, btn) {
     return;
   }
   GameKit.track('game_answer', { question_id: step.id, is_correct: isCorrect, first_try: firstTryStep });
-  GameKit.speak(word);
+  GameKit.speakWord(step, word);
 
   if (!isCorrect) {
     firstTryStep = false;

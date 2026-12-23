@@ -381,6 +381,7 @@ function renderQuestion() {
   const Q = questions[qi];
   document.getElementById("questionWrap").hidden = false;
   document.getElementById("spendWrap").hidden = true;
+  GameKit.showSpeaker(Q);
   document.getElementById("questionText").textContent = Q.question_text || Q.question_prompt || "";
   updateProgress();
 
@@ -412,7 +413,7 @@ async function onAnswer(word, btn) {
   if (firstTry) { streak++; } else { streak = 0; }
   updateProgress();
   GameKit.markAnswer(btn, true);
-  GameKit.speak(word);
+  GameKit.speakWord(Q, word);
   earnDrop(btn);
 }
 

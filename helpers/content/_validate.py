@@ -43,6 +43,14 @@ def _missing(entry: dict[str, Any], keys: Iterable[str]) -> list[str]:
     return [key for key in keys if key not in entry]
 
 
+def _check_sound(q: dict[str, Any], path: str, problems: list[str], *, heard: str | None) -> None:
+    """Validate a question's audio setting; `heard` names what makes it one that must be heard."""
+    if not isinstance(q.get("question_sound", True), bool):
+        problems.append(f"{path}: question_sound must be true or false")
+    elif heard and not q.get("question_sound", True):
+        problems.append(f"{path}: {heard} cannot have question_sound: false, or there is nothing to hear")
+
+
 def _check_question(q: Any, path: str, problems: list[str], *, in_group: bool = False) -> list[dict[str, Any]]:
     """Validate one lesson question (or a text_group of them).
 
@@ -68,6 +76,7 @@ def _check_question(q: Any, path: str, problems: list[str], *, in_group: bool = 
     if ct not in CONTENT_TYPES:
         problems.append(f"{path}: unknown content_type {ct!r}")
         return []
+    _check_sound(q, path, problems, heard=ct if ct == "vocabulary_audio" else None)
 
     if ct == "match":
         pairs = q.get("match_pairs")
@@ -190,11 +199,9 @@ def _check_placement_entry(entry: dict[str, Any], levels_by_scale: dict[str, set
                 problems.append(f"{path}: a multiple_choice question needs a non-empty 'options' list")
             elif not any(_same(option, q.get("answer")) for option in options):
                 problems.append(f"{path}: answer {q.get('answer')!r} is not one of its options")
-        if q.get("audio_only"):
-            if ct != "multiple_choice":
-                problems.append(f"{path}: audio_only only works on multiple_choice questions")
-            if not q.get("question_sound"):
-                problems.append(f"{path}: audio_only needs question_sound: true, or there is nothing to hear")
+        _check_sound(q, path, problems, heard="audio_only" if q.get("audio_only") else None)
+        if q.get("audio_only") and ct != "multiple_choice":
+            problems.append(f"{path}: audio_only only works on multiple_choice questions")
 
 
 def _check_bands(courses: dict[str, dict[str, Any]], levels_by_scale: dict[str, set[int]], problems: list[str]) -> None:

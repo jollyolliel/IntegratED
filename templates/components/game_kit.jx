@@ -17,7 +17,10 @@
                                             a tap calls onPick(word, button)
     GameKit.markAnswer(button, isCorrect) → shows the verdict on a button from answers()
     GameKit.shuffle(items)                → an unbiased shuffled copy (Fisher–Yates)
-    GameKit.speak(text) / speakQuestion(q) → the AI voice, else the browser's (ReadAloud, read_aloud.jx)
+    GameKit.speak(text)                   → the AI voice, else the browser's (ReadAloud, read_aloud.jx)
+    GameKit.speakQuestion(q) / speakWord(q, word) → the same for a question and one of its words;
+                                            silent when the question has no audio (`question_sound`)
+    GameKit.showSpeaker(q)                → shows the page's #speakerBtn only if the question has audio
     GameKit.track(name, props)            → a PostHog event tagged with the game and lesson -#}
 <div id="gameSaveError" class="game-save-error" role="alert" hidden>
   <p>{{ t('learner.game.save_failed') }}</p>
@@ -242,8 +245,16 @@ window.GameKit = (function () {
     },
 
     speakQuestion(q) {
-      if (!q) return;
+      if (!q || !q.question_sound) return;
       window.ReadAloud.play(q.question_text || q.question_prompt, { url: q.question_text ? q.question_sound_url : null });
+    },
+
+    speakWord(q, word) {
+      if (q.question_sound) this.speak(word);
+    },
+
+    showSpeaker(q) {
+      document.getElementById('speakerBtn').hidden = !q.question_sound;
     },
   };
 })();
