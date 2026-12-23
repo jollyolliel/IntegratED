@@ -53,7 +53,7 @@ def test_page_links_its_page_stylesheets_after_tailwind_and_then_its_head(render
     sheets = [link.attrs.get("href") or "" for link in head.find_all("link") if link.attrs.get("rel") == "stylesheet"]
     style = " ".join(s.all_text for s in head.find_all("style"))
 
-    assert [s for s in sheets if "/static/css/" in s] == [
+    assert [s.partition("?")[0] for s in sheets if "/static/css/" in s] == [
         "/static/css/tailwind.css", "/static/css/pages/legal.css", "/static/css/pages/matching.css",
     ]
     assert ".legal-prose" not in style
@@ -102,7 +102,9 @@ def test_game_page_is_full_bleed_with_both_game_overlays(render_jx):
     assert not root.find_all("footer")
     assert root.find("body").classes == ["h-screen"]
     assert any("gsap" in (s.attrs.get("src") or "") for s in root.find_all("script"))
-    assert "/static/css/pages/games.css" in [link.attrs.get("href") for link in root.find("head").find_all("link")]
+    assert "/static/css/pages/games.css" in [
+        (link.attrs.get("href") or "").partition("?")[0] for link in root.find("head").find_all("link")
+    ]
     assert {"levelUpModal", "completionScreen"} <= ids
 
 

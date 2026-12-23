@@ -10,7 +10,6 @@
 {#import "components/base/button.jx" as Button #}
 {#import "components/icon_box.jx" as IconBox #}
 {#import "components/section_badge.jx" as SectionBadge #}
-{%- set art = url_for('static', filename='svg/') %}
 {%- set sparkle_d = "M12 0C12 7 17 12 24 12C17 12 12 17 12 24C12 17 7 12 0 12C7 12 12 7 12 0Z" %}
 <div id="levelUpModal" class="hidden fixed inset-0 z-[60] flex p-4 overflow-y-auto bg-primary/[0.3] backdrop-blur-[10px]">
   <Card tone="amber" id="levelUpContent" class="!p-0 relative overflow-hidden m-auto w-full max-w-sm text-center opacity-0" role="dialog" aria-modal="true" aria-labelledby="levelUpTitle">
@@ -22,7 +21,7 @@
       <svg class="level-up-sparkle level-up-sparkle-c" viewBox="0 0 24 24"><path d="{{ sparkle_d }}" /></svg>
       <div class="level-up-badge-bob">
         <div class="level-up-badge" id="levelUpBadge">
-          <img src="{{ art }}level-badge.svg" alt="" width="200" height="200" />
+          <img src="{{ url_for('static', filename='svg/level-badge.svg') }}" alt="" width="200" height="200" />
           <span id="levelUpNumber" class="display-font">1</span>
         </div>
       </div>

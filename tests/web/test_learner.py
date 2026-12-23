@@ -485,7 +485,7 @@ def test_the_quiz_page_renders(client, db_session, authenticated_learner):
 
 def page_css(client, body):
     """The page's own markup plus every static/css/pages sheet it links — the CSS it ends up with."""
-    sheets = re.findall(r'href="(/static/css/pages/[\w-]+\.css)"', body)
+    sheets = re.findall(r'href="(/static/css/pages/[\w-]+\.css)\?v=\w+"', body)
     return body + "".join(assert_success(client.get(sheet)).get_data(as_text=True) for sheet in sheets)
 
 

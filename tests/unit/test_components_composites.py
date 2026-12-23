@@ -397,7 +397,7 @@ def test_level_up_modal_sets_the_level_number_inside_the_badge_art(render_jx):
     badge = stage.find("div", "level-up-badge")
 
     assert stage.attrs["aria-hidden"] == "true"
-    assert badge.find("img").attrs["src"] == "/static/svg/level-badge.svg"
+    assert str(badge.find("img").attrs["src"]).startswith("/static/svg/level-badge.svg?v=")
     assert badge.find("span").attrs["id"] == "levelUpNumber"
 
 
@@ -436,8 +436,9 @@ def test_completion_overlay_stages_the_celebration_art_and_swaps_in_the_trophy_f
 
     assert stage.attrs["aria-hidden"] == "true"
     assert art.attrs["alt"] == ""
-    assert art.attrs["src"] == art.attrs["data-lesson-art"] == "/static/svg/celebrate.svg"
-    assert art.attrs["data-topic-art"] == "/static/svg/trophy.svg"
+    assert art.attrs["src"] == art.attrs["data-lesson-art"]
+    assert art.attrs["src"].startswith("/static/svg/celebrate.svg?v=")
+    assert art.attrs["data-topic-art"].startswith("/static/svg/trophy.svg?v=")
 
 
 def test_completion_overlay_shows_xp_as_a_gold_sticker_and_the_score_as_a_green_one(render_jx):
