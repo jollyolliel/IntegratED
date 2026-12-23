@@ -4,6 +4,11 @@ from extensions import db
 from helpers.analytics import capture_event
 from helpers.announcements import get_pending_announcement
 from helpers.auth_utils import match_required
+from helpers.certificates import (
+    certificate_page,
+    holder_certificate,
+    valid_certificates,
+)
 from helpers.current_user import current_learner as current_user
 from helpers.gamification import (
     FACE_CATEGORIES,
@@ -41,6 +46,7 @@ def learner_dashboard():
         topic_progress=journey["topic_progress"],
         recommended_start=journey["first_step"],
         assigned_worksheets=assigned_worksheets,
+        certificates=valid_certificates(current_user),
         face_equipped=face_equipped,
         face_items=FACE_ITEMS,
         face_categories=FACE_CATEGORIES,
@@ -53,6 +59,13 @@ def learner_dashboard():
         next_unlock_count=len(items_unlocked_between(current_level, current_level + 1)),
         pending_announcement=get_pending_announcement(current_user),
     )
+
+
+@learner_bp.route("/certificates/<int:certificate_id>")
+def learner_certificate(certificate_id):
+    certificate = holder_certificate(current_user, certificate_id)
+    capture_event(str(current_user.id), "page_viewed", properties={"page": "certificate"})
+    return certificate_page(certificate, url_for("learner.learner_dashboard"))
 
 
 @learner_bp.route("/survey", methods=["GET", "POST"])

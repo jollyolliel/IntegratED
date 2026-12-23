@@ -5,6 +5,7 @@ Layout:
   attendance.py  marking, history, CRUD
   worksheets.py  browse/assign/upload/print
   worksheet_assignments.py  the assigned-worksheets tracker, batch print/complete
+  certificates.py  end-of-year certificates: issue, open, revoke
   matching.py    pair/unmatch/capacity
 
 `teacher_bp` is created here first; each submodule does
@@ -33,6 +34,7 @@ def limit_to_teachers():
 # decorators run and register against the already-created `teacher_bp`.
 from routes.teacher import (  # noqa: F401
     attendance,
+    certificates,
     dashboard,
     matching,
     worksheet_assignments,

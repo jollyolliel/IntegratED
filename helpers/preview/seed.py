@@ -180,8 +180,9 @@ def _create_personas():
 
 
 def _give_the_pair_a_history(teacher, volunteer, learner) -> None:
+    from helpers.certificates import school_years
     from helpers.utils import utcnow_naive
-    from models import Attendance, Worksheet, WorksheetAssignment
+    from models import Attendance, Certificate, Worksheet, WorksheetAssignment
 
     sheets = db.session.scalars(db.select(Worksheet).order_by(Worksheet.id).limit(2)).all()
     for index, sheet in enumerate(sheets):
@@ -196,6 +197,12 @@ def _give_the_pair_a_history(teacher, volunteer, learner) -> None:
                 date=utcnow_naive() - timedelta(weeks=week), duration=1.0, is_present=True,
                 teacher_id=teacher.id, user_id=person.id, partner_id=partner.id,
             ))
+    # Fixed codes, so a PR can link /verify/PRVW-PRVW-PRVW.
+    for person, code in ((volunteer, "PRVW" * 3), (learner, "PRVX" * 3)):
+        db.session.add(Certificate(
+            code=code, holder_id=person.id, role=person.user_type, name=person.name,
+            school_name=SCHOOL_NAME, school_year=school_years()[1],
+        ))
 
 
 def seed_preview(size: str = "small") -> list[str]:

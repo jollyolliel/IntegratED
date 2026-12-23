@@ -9,7 +9,7 @@
 {#import "components/base/button.jx" as Button #}
 {#import "components/base/progress_bar.jx" as ProgressBar #}
 {#import "components/shell/main.jx" as Main #}
-{#def volunteer, partners, matched_learner, pending_announcement=None #}
+{#def volunteer, partners, matched_learner, certificates=(), pending_announcement=None #}
 {%- macro head() %}
   <style>
     .info-row { display: flex; align-items: baseline; gap: 6px; margin-bottom: 6px; font-size: 0.87rem; }
@@ -55,6 +55,12 @@
       <StatTile tone="rose" icon="clipboard-document-check" label={{ t('volunteer.dashboard.topics_completed') }}
         value={{ partners|sum(attribute='completed_count') if partners else '—' }} />
     </div>
+
+    {%- for certificate in certificates %}
+    <QuickAction layout="row" tone="green" class="mb-8" icon="academic-cap"
+      href={{ url_for('volunteer.volunteer_certificate', certificate_id=certificate.id) }}
+      title={{ t('certificate.yours') }} description={{ certificate.school_year_label }} />
+    {%- endfor %}
 
     <div class="mb-2">
       <SectionBadge>{{ t('volunteer.dashboard.quick_actions') }}</SectionBadge>

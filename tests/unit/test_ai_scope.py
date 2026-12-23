@@ -55,6 +55,10 @@ def test_policy_denied_models_are_not_readable(scope, name):
     assert name not in scope.readable_models()
 
 
+def test_certificates_are_not_readable(scope):
+    assert "Certificate" not in scope.readable_models()
+
+
 def test_learner_and_volunteer_resolve_directly_to_the_teacher(scope):
     rules = scope.classify_all()
 

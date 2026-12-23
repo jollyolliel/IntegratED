@@ -3,13 +3,14 @@ import re
 from datetime import UTC, date, datetime, timedelta
 from urllib.parse import urlsplit
 
-from flask import request
+from flask import current_app, request, url_for
 lazy import markdown  # loaded on the first page that renders Markdown, not at app start
 
 from extensions import db
 from models import Learner, Volunteer
 
 __all__ = [
+    "absolute_url",
     "clamp_page",
     "day_bounds",
     "get_pair_display_name",
@@ -57,6 +58,12 @@ def safe_local_path(value: str | None) -> str | None:
         return None
     # Rebuilt behind a constant "/" so the result is a path by construction, not just by the checks above.
     return "/" + value[1:]
+
+def absolute_url(endpoint: str, **values) -> str:
+    """An absolute URL. Cloud Run's proxy is trusted only for the client
+    address, so outside development the scheme is set to https by hand."""
+    scheme = "http" if current_app.config["SETTINGS"].is_development else "https"
+    return url_for(endpoint, _external=True, _scheme=scheme, **values)
 
 def same_site_referrer_path() -> str | None:
     """The path + query of the request's Referer when it is this site, else None."""

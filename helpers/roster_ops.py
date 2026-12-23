@@ -23,6 +23,7 @@ from models import (
     AssistantConversation,
     AssistantMessage,
     Attendance,
+    Certificate,
     Learner,
     LearningSession,
     SchoolAdmin,
@@ -39,8 +40,14 @@ class LastAdministratorError(ValueError):
     """Deleting this administrator would leave none; nothing was changed."""
 
 
+def _clear_certificates(holder: Learner | Volunteer) -> None:
+    # Their name goes with the account, so a deleted person's code then reads "not found".
+    db.session.execute(db.delete(Certificate).where(Certificate.holder_id == holder.id))
+
+
 def _clear_learner(learner: Learner) -> None:
     learner.unmatch()
+    _clear_certificates(learner)
     db.session.execute(db.delete(Attendance).where(Attendance.user_id == learner.id))
     # A volunteer's own row that named this learner as partner survives,
     # partner_id nulled so it no longer points at a row about to be gone.
@@ -58,6 +65,7 @@ def _clear_learner(learner: Learner) -> None:
 
 def _clear_volunteer(volunteer: Volunteer) -> None:
     volunteer.release_learners()
+    _clear_certificates(volunteer)
     db.session.execute(db.delete(Attendance).where(Attendance.user_id == volunteer.id))
     # A learner's own row that named this volunteer as partner survives, partner_id nulled.
     db.session.execute(

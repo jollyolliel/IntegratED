@@ -13,7 +13,7 @@
 {#import "components/shell/main.jx" as Main #}
 {#def snapshot, topic_progress, recommended_start, assigned_worksheets, face_equipped, face_items, face_categories,
     face_layer_order, face_unlock_level, current_level, current_level_name, level_names, level, next_unlock_count,
-    pending_announcement=None #}
+    certificates=(), pending_announcement=None #}
 <Page title={{ t('learner.dashboard.title') }} styles="dashboard" announcement={{ pending_announcement }}>
   <Main class="dash-root">
       {#- level_progress (helpers/gamification/_xp.py) owns the formula; past the last level the
@@ -101,6 +101,11 @@
           description={{ t('learner.dashboard.recommended_start_course_hint', course=recommended_start.subject) }}
           onclick={{ "window.analytics?.trackEvent?.('map_recommendation_clicked', {topic_id: " ~ recommended_start.topic_id ~ ", topic_level: " ~ recommended_start.topic_level ~ ", course_id: " ~ recommended_start.subject_id ~ ", source: 'dashboard'});" }} />
         {%- endif %}
+        {%- for certificate in certificates %}
+        <QuickAction layout="row" tone="amber" class="mb-5" icon="academic-cap"
+          href={{ url_for('learner.learner_certificate', certificate_id=certificate.id) }}
+          title={{ t('certificate.yours') }} description={{ certificate.school_year_label }} />
+        {%- endfor %}
         <div class="dash-cols">
           <div class="dash-col">
             <Card>

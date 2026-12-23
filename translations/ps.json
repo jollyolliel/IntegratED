@@ -893,7 +893,8 @@
       "active_pairs": "د فعالو جوړو لنډیز",
       "percent_complete": "% بشپړ شوی",
       "no_pairs": "تراوسه فعالې جوړې نشته.",
-      "no_school": "No school assigned to your account. Contact an administrator to link your account to a school before invite codes can be generated."
+      "no_school": "No school assigned to your account. Contact an administrator to link your account to a school before invite codes can be generated.",
+      "certificates_desc": "Give your volunteers and learners a certificate for the school year."
     },
     "people": {
       "title": "خلک او جوړې - IntegratED",
@@ -1409,6 +1410,28 @@
       "progress": "Packet Progress",
       "empty_title": "There are no active pairs to assign right now.",
       "empty_hint": "Create matches first, then come back to build worksheet packets."
+    },
+    "certificates": {
+      "title": "Certificates - IntegratED",
+      "heading": "Certificates",
+      "subheading": "Issue end-of-year certificates to the people on your roster. Each has a code anyone can check.",
+      "btn_show": "Show",
+      "btn_issue": "Issue to selected",
+      "btn_open": "Open",
+      "btn_revoke": "Revoke",
+      "select_all": "Select everyone",
+      "select_person": "Select {name}",
+      "col_name": "Name",
+      "col_role": "Role",
+      "col_certificate": "Certificate",
+      "col_actions": "Actions",
+      "status_issued": "Issued {date}",
+      "status_revoked": "Revoked {date}",
+      "status_none": "Not issued",
+      "needs_name": "No name yet",
+      "needs_school": "No school yet",
+      "empty_title": "No one on your roster yet",
+      "empty": "Volunteers and learners appear here once they join with your school's invite code."
     }
   },
   "administrator": {
@@ -1856,7 +1879,8 @@
     "confirm": "ړنگول",
     "delete_attendance": "Delete this attendance record? The hours it holds will be removed from the learner's and volunteer's totals.",
     "retire_announcement": "Retire this announcement? Nobody will see it again, and it can't be undone.",
-    "delete_announcement": "Delete this announcement? It has never been shown, and it can't be undone."
+    "delete_announcement": "Delete this announcement? It has never been shown, and it can't be undone.",
+    "revoke_certificate": "Revoke {name}'s certificate? Its code will show as revoked, and this cannot be undone."
   },
   "assistant": {
     "title": "مرستیال",
@@ -1964,5 +1988,34 @@
     "cta_heading": "د {name} د ښوونې دوام کې مرسته وکړئ",
     "cta_body": "هره مرسته د دې ښوونځي د زده کوونکو لپاره کتابونه، کاري پاڼې او ناستې روانې ساتي.",
     "cta_donate": "مرسته وکړئ"
+  },
+  "certificate": {
+    "page_title": "Certificate - IntegratED",
+    "back": "Back",
+    "btn_print": "Print or save as PDF",
+    "heading": "Certificate of Participation",
+    "certifies": "This certifies that",
+    "took_part_volunteer": "took part in the Youth-to-Youth (Y2Y) learning programme as a volunteer tutor.",
+    "took_part_learner": "took part in the Youth-to-Youth (Y2Y) learning programme as a learner.",
+    "name": "Name",
+    "role": "Role",
+    "school": "School",
+    "school_year": "School year",
+    "issued": "Issued",
+    "code": "Certificate code",
+    "role_volunteer": "Volunteer",
+    "role_learner": "Learner",
+    "verify_at": "Check this certificate at",
+    "yours": "Your certificate",
+    "verify_title": "Check a certificate - IntegratED",
+    "verify_heading": "Check a certificate",
+    "verify_intro": "Enter the code printed on an IntegratED certificate.",
+    "btn_verify": "Check",
+    "result_valid": "Valid certificate",
+    "result_valid_desc": "IntegratED issued this certificate. To protect the holder, only part of their name is shown.",
+    "result_revoked": "Revoked certificate",
+    "result_revoked_desc": "This certificate was withdrawn and is no longer valid.",
+    "result_not_found": "Certificate not found",
+    "result_not_found_desc": "No certificate has this code. Check it and try again."
   }
 }

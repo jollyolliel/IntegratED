@@ -1,0 +1,35 @@
+{#- One certificate as a landscape A4 sheet, printed (or saved as a PDF) by the browser. Opened by its
+    holder or their teacher. It says the person took part and nothing the app cannot back up: no
+    signature, hours or grade. -#}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/back_link.jx" as BackLink #}
+{#import "components/base/button.jx" as Button #}
+{#def certificate, verify_url, back_url #}
+<Page title={{ t('certificate.page_title') }} styles="certificate">
+  <main class="cert-main flex-1 container mx-auto px-4 py-6 md:py-8">
+    <div class="cert-toolbar flex flex-wrap items-center justify-between gap-3 mb-6">
+      <BackLink href={{ back_url }} class="!mb-0">{{ t('certificate.back') }}</BackLink>
+      <Button icon="printer" onclick="window.print()" data-cta="certificate_print" data-cta-location="certificate">{{ t('certificate.btn_print') }}</Button>
+    </div>
+
+    <article class="cert-sheet {{ 'is-long' if certificate.name|len > 40 or certificate.school_name|len > 60 }}">
+      <div class="cert-frame">
+        <p class="cert-brand">
+          <img src="{{ url_for('static', filename='svg/star.svg') }}" alt="" />
+          IntegratED
+        </p>
+        <h1 class="cert-title">{{ t('certificate.heading') }}</h1>
+        <p class="cert-text">{{ t('certificate.certifies') }}</p>
+        <p class="cert-name" dir="auto">{{ certificate.name }}</p>
+        <p class="cert-text">{{ t('certificate.took_part_' ~ certificate.role) }}</p>
+        <dl class="cert-facts">
+          <div><dt>{{ t('certificate.school') }}</dt><dd dir="auto">{{ certificate.school_name }}</dd></div>
+          <div><dt>{{ t('certificate.school_year') }}</dt><dd>{{ certificate.school_year_label }}</dd></div>
+          <div><dt>{{ t('certificate.issued') }}</dt><dd dir="ltr">{{ certificate.issued_at.strftime('%d %b %Y') }}</dd></div>
+          <div><dt>{{ t('certificate.code') }}</dt><dd class="cert-code" dir="ltr">{{ certificate.display_code }}</dd></div>
+        </dl>
+        <p class="cert-verify">{{ t('certificate.verify_at') }} <a href="{{ verify_url }}" dir="ltr">{{ verify_url }}</a></p>
+      </div>
+    </article>
+  </main>
+</Page>

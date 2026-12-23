@@ -64,6 +64,20 @@ def test_deleting_a_learner_removes_their_own_records(db_session, pair):
     assert db_session.scalar(select(func.count()).select_from(WorksheetAssignment).filter_by(learner_id=learner_id)) == 0
 
 
+@pytest.mark.parametrize("role", ["learner", "volunteer"])
+def test_deleting_a_person_deletes_their_certificates(db_session, pair, role):
+    from helpers import roster_ops
+    from models import Certificate
+    from tests.support.factories import make_certificate
+
+    make_certificate(db_session, pair[role])
+    make_certificate(db_session, pair[role], revoked=True)
+
+    roster_ops.delete_user(pair[role])
+
+    assert db_session.query(Certificate).count() == 0
+
+
 def test_deleting_a_learner_keeps_the_partners_own_record(db_session, pair):
     """The volunteer's row survives with `partner_id` nulled, not orphaned."""
 
