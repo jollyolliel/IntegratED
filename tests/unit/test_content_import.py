@@ -534,3 +534,21 @@ def test_the_cli_reports_validation_problems_and_exits_non_zero(app, db_session,
 
     assert result.exit_code == 1
     assert "unknown game_type 'race_car'" in result.output
+
+
+def test_a_line_break_in_question_text_is_imported_and_voiced_as_a_space(db_session, content_file):
+    from helpers.audio_cache import audio_url, spoken_form
+    from helpers.content import import_questions
+    from models import MapQuestion, Question
+
+    text = "Do you like tea?\nYes, I do."
+    data = _curriculum()
+    data[0]["questions"][0]["question_text"] = text
+    data[1]["topics"][0]["lessons"][0]["questions"] = [_mc(text)]
+    content_file(data)
+    import_questions(db, content_file.path)
+
+    assert db_session.scalar(select(Question).filter_by(question_text=text))
+    assert db_session.scalar(select(MapQuestion).filter_by(question_text=text))
+    assert spoken_form(text) == "Do you like tea? Yes, I do."
+    assert audio_url(text) == audio_url(text.replace("\n", " "))

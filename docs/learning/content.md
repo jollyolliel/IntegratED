@@ -203,7 +203,9 @@ What the grader actually distinguishes (`grade` in
 | `open_answer` | free text | `answer` |
 | `match` | pairs left with right (Match Up) | `match_pairs: [{left, right}]` |
 
-Every type but `match` also needs `question_text`. `question_subtext` adds a
+Every type but `match` also needs `question_text`. A `\n` in it starts a new
+line wherever the question is shown (for example, one line per turn of a short
+conversation); it is read aloud as a space. `question_subtext` adds a
 second instruction line. **`text_group`** is import-only: it wraps several
 questions (never another `text_group`) under one shared `context_text` /
 `context_image`, which is copied onto each of them. Every question, option,

@@ -35,10 +35,11 @@
               <AudioButton label={{ t('learner.map.play_audio') }} onclick="playQuestionAudio()" />
             </div>
           </div>
-          <h1 class="display-font text-2xl md:text-3xl font-extrabold text-sky-950 leading-tight" id="question-text-title">
-            {{ t('learner.map.loading_question') }}
+          <h1 class="display-font text-2xl md:text-3xl font-extrabold text-sky-950 leading-tight whitespace-pre-line" id="question-text-title">
+            {#- No space around the text: pre-line would draw the indentation as blank lines. -#}
+            {{- t('learner.map.loading_question') -}}
           </h1>
-          <div id="question-text" class="text-lg text-primary hidden leading-relaxed mt-3"></div>
+          <div id="question-text" class="text-lg text-primary hidden leading-relaxed mt-3 whitespace-pre-line"></div>
           {#- A listening question: the speaker is the question, so it sits big in the middle of the card. -#}
           <div id="listen-card" class="hidden mt-6">
             <div class="flex justify-center">

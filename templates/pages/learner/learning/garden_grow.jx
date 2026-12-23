@@ -42,7 +42,7 @@
           <AudioButton id="speakerBtn" label={{ t('learner.garden_grow.read_aloud') }} />
           <div class="min-w-0">
             <p class="game-question-prompt">{{ t('learner.garden_grow.earn_prompt') }}</p>
-            <p id="questionText" class="game-question-text"></p>
+            <p id="questionText" class="game-question-text whitespace-pre-line"></p>
           </div>
         </div>
         <p class="game-tap-hint">{{ t('learner.garden_grow.tap_answer') }}</p>

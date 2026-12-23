@@ -128,7 +128,7 @@
               <AudioButton id="speakerBtn" label={{ t('learner.potion_workshop.read_aloud') }} />
               <div>
                 <p class="game-question-prompt" id="stepLabel"></p>
-                <p id="questionText" class="game-question-text"></p>
+                <p id="questionText" class="game-question-text whitespace-pre-line"></p>
               </div>
             </div>
 

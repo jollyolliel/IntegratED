@@ -889,7 +889,7 @@
               {
                 "content_type": "multiple_choice",
                 "question_prompt": "Choose the reply",
-                "question_text": "Someone says: How are you?",
+                "question_text": "Hi! My name is Sara.\nHi, Sara! How are you?",
                 "options": [
                   "I am fine, thanks.",
                   "It is a table.",

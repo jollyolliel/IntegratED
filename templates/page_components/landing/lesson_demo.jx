@@ -41,7 +41,7 @@
               <p class="lp-demo-prompt mb-3" id="demoPrompt">{{ demo_questions[0].question_prompt }}</p>
               <div class="flex items-start gap-4 mb-6">
                 <AudioButton id="demoSpeak" label={{ t('learner.garden_grow.read_aloud') }} />
-                <p class="lp-h3 display-font font-bold text-ink-heading" id="demoQuestion">{{ demo_questions[0].question_text }}</p>
+                <p class="lp-h3 display-font font-bold text-ink-heading whitespace-pre-line" id="demoQuestion">{{ demo_questions[0].question_text }}</p>
               </div>
               <div class="lp-demo-options" id="demoOptions"></div>
             </div>

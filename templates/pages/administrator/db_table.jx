@@ -80,16 +80,22 @@
     }
 
     function startEdit(td) {
-      if (td.querySelector('input')) return; // already editing
+      if (td.querySelector('.cell-edit-input')) return; // already editing
       const display = td.querySelector('.cell-display');
       const rawVal = display.textContent.trim();
       const val = rawVal === 'NULL' ? '' : rawVal;
-      const input = document.createElement('input');
-      input.type = 'text';
+      // A one-line <input> drops newlines, so text that has them, and question text, which may
+      // need one, is edited in a textarea (Shift+Enter for a new line).
+      const multiline = val.includes('\n') || td.dataset.col === 'question_text';
+      const input = multiline ? document.createElement('textarea') : document.createElement('input');
+      if (multiline) input.rows = 3;
       input.value = val;
       input.className = 'cell-edit-input';
       input.addEventListener('keydown', e => {
-        if (e.key === 'Enter') saveRow(td.closest('tr'));
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          saveRow(td.closest('tr'));
+        }
         if (e.key === 'Escape') cancelEdit(td.closest('tr'));
       });
       display.classList.add('hidden');
@@ -103,7 +109,7 @@
 
     function cancelEdit(row) {
       row.querySelectorAll('td[data-col]').forEach(td => {
-        const input = td.querySelector('input');
+        const input = td.querySelector('.cell-edit-input');
         if (input) {
           td.querySelector('.cell-display').classList.remove('hidden');
           input.remove();
@@ -119,7 +125,7 @@
       row.querySelectorAll('td[data-col]').forEach(td => {
         const col = td.dataset.col;
         if (PK_COLS.includes(col)) return;
-        const input = td.querySelector('input');
+        const input = td.querySelector('.cell-edit-input');
         if (input) updates[col] = input.value;
       });
       if (Object.keys(updates).length === 0) { cancelEdit(row); return; }
@@ -132,12 +138,12 @@
       const data = await res.json();
       if (data.ok) {
         row.querySelectorAll('td[data-col]').forEach(td => {
-          const input = td.querySelector('input');
+          const input = td.querySelector('.cell-edit-input');
           if (input) {
             const display = td.querySelector('.cell-display');
             const newVal = input.value;
             display.textContent = newVal === '' ? 'NULL' : newVal;
-            display.className = 'cell-display' + (newVal === '' ? ' null-val' : '');
+            display.classList.toggle('null-val', newVal === '');
             display.classList.remove('hidden');
             input.remove();
           }
