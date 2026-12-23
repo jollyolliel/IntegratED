@@ -23,8 +23,8 @@ _CACHE_CONTROL = "public, max-age=3600"
 
 
 def _absolute(endpoint: str, **values) -> str:
-    """An absolute URL. Cloud Run's proxy is trusted only for the client
-    address, so outside development the scheme is set to https by hand."""
+    """An absolute URL, https outside development whatever the request says: these are the
+    public addresses crawlers index."""
     scheme = "http" if current_app.config["SETTINGS"].is_development else "https"
     return url_for(endpoint, _external=True, _scheme=scheme, **values)
 

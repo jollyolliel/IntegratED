@@ -100,9 +100,12 @@ def create_app(config_class=None):
     # The test suite swaps in a throwaway one (conftest.py).
     if not settings.is_development:
         # Cloud Run's front end appends the client's address to X-Forwarded-For; without this,
-        # remote_addr is the proxy's, and every visitor shares one rate-limit bucket.
+        # remote_addr is the proxy's, and every visitor shares one rate-limit bucket. It ends TLS
+        # there too: X-Forwarded-Proto is what makes url_for(_external=True) say https (Google's
+        # redirect URI, Stripe's return URLs). X-Forwarded-Host stays untrusted: Cloud Run sends
+        # the real Host, and a client can forge the other.
         from werkzeug.middleware.proxy_fix import ProxyFix
-        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1)
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)
     if settings.is_production:
         from helpers.storage import GCSBucket
         app.config["BUCKET"] = GCSBucket(settings.gcs_bucket_name)

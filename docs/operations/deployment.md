@@ -109,6 +109,13 @@ Locally all of these come from `.env` (OS variables win). Only the variables
 marked required stop startup when missing; an optional key left empty degrades
 its one feature instead of breaking boot — keep new integrations that way.
 
+Google sign-in sends `https://<host>/authorize` as its redirect URI, where
+`<host>` is the one the browser is on. The OAuth client behind
+`GOOGLE_CLIENT_ID` must list that exact URI for every domain people sign in on
+(Google Cloud console → APIs & Services → Credentials → the client →
+*Authorized redirect URIs*), or Google rejects the request with
+`redirect_uri_mismatch`. A new domain needs a new entry there.
+
 ## Logs
 
 In production, logs are JSON lines with a `severity` field; anything printed
