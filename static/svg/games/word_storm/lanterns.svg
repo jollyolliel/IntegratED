@@ -1,83 +1,51 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" aria-hidden="true">
-  <!-- Lantern Sky: the four answer lanterns, A–D. Each is a different silhouette (shape is the
-       second cue beside the letter and colour). Colours come from the <use> element through
-       the lan-body, lan-shade, lan-line and lan-hi custom properties (set per tone in game-word-storm.css),
-       so the same art serves every tone. Flat tonal facets only: no gradients, filters or
-       clip paths, which external <use> renders unreliably. -->
+  <!-- Lantern Sky: the four answer lanterns, A–D: globe, fish, star, lotus. The silhouette is the
+       second cue beside the letter and colour. Colours come from the <use> element through the
+       lan-body, lan-shade, lan-line and lan-hi custom properties (set per tone in
+       game-word-storm.css), so the same art serves every tone. No gradients, filters or clip
+       paths: external <use> renders those unreliably. -->
 
-  <!-- A · round paper globe -->
+  <!-- A · pumpkin-ribbed globe -->
   <symbol id="lantern-a" viewBox="0 0 120 150">
-    <path d="M60 128 V146" style="stroke:var(--lan-line);stroke-width:3;stroke-linecap:round"/>
-    <rect x="42" y="7" width="36" height="13" rx="5" style="fill:var(--lan-line)"/>
-    <ellipse cx="60" cy="72" rx="52" ry="54" style="fill:var(--lan-body)"/>
-    <path d="M60 18 A52 54 0 0 1 60 126 A30 54 0 0 0 60 18 Z" style="fill:var(--lan-shade)"/>
-    <ellipse cx="54" cy="72" rx="30" ry="40" style="fill:var(--lan-hi);opacity:.5"/>
-    <g style="fill:none;stroke:var(--lan-line);stroke-width:2.5;opacity:.4">
-      <ellipse cx="60" cy="72" rx="27" ry="54"/>
-      <path d="M60 18 V126"/>
-    </g>
-    <ellipse cx="60" cy="72" rx="52" ry="54" style="fill:none;stroke:var(--lan-line);stroke-width:3.5"/>
-    <path d="M24 46 Q30 30 46 23" style="fill:none;stroke:#fff;stroke-width:4.5;stroke-linecap:round;opacity:.7"/>
-    <rect x="44" y="121" width="32" height="11" rx="4.5" style="fill:var(--lan-line)"/>
+    <path d="M60 2V14" style="stroke:var(--lan-line);stroke-width:4;stroke-linecap:round"/>
+    <path d="M40 12H80L76 24H44Z" style="fill:var(--lan-line)"/><path d="M42 122H78L74 134H46Z" style="fill:var(--lan-line)"/>
+    <path d="M60 20C18 20 2 46 2 73S18 126 60 126S118 100 118 73S102 20 60 20Z" style="fill:var(--lan-body)"/>
+    <path d="M60 20C102 20 118 46 118 73S102 126 60 126C88 112 98 94 98 73S88 34 60 20Z" style="fill:var(--lan-shade)"/>
+    <path d="M60 22C36 34 28 54 28 73S36 112 60 124S92 92 92 73S84 34 60 22Z" style="fill:var(--lan-hi);opacity:.55"/>
+    <path d="M60 22C26 38 16 54 16 73S26 108 60 124M60 22C94 38 104 54 104 73S94 108 60 124M60 22C46 38 42 54 42 73S46 108 60 124M60 22C74 38 78 54 78 73S74 108 60 124" style="fill:none;stroke:var(--lan-line);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:.45"/>
+    <path d="M12 58C16 44 24 36 36 31" style="fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;opacity:.75"/>
   </symbol>
 
-  <!-- B · tall ribbed paper lantern -->
+  <!-- B · paper fish -->
   <symbol id="lantern-b" viewBox="0 0 120 150">
-    <path d="M60 130 V146" style="stroke:var(--lan-line);stroke-width:3;stroke-linecap:round"/>
-    <path d="M32 18 C9 40 9 108 32 128 H88 C111 108 111 40 88 18 Z" style="fill:var(--lan-body)"/>
-    <path d="M88 18 C111 40 111 108 88 128 C99 104 99 44 88 18 Z" style="fill:var(--lan-shade)"/>
-    <path d="M40 22 C24 44 24 104 40 124 H74 C88 104 88 44 74 22 Z" style="fill:var(--lan-hi);opacity:.45"/>
-    <g style="fill:none;stroke:var(--lan-line);stroke-width:2.4;stroke-linecap:round;opacity:.42">
-      <path d="M21 34 Q60 39 99 34"/>
-      <path d="M17 50 Q60 55 103 50"/>
-      <path d="M15.5 66 Q60 71 104.5 66"/>
-      <path d="M15.5 82 Q60 87 104.5 82"/>
-      <path d="M17 98 Q60 103 103 98"/>
-      <path d="M21 114 Q60 119 99 114"/>
-    </g>
-    <path d="M32 18 C9 40 9 108 32 128 H88 C111 108 111 40 88 18 Z" style="fill:none;stroke:var(--lan-line);stroke-width:3.5;stroke-linejoin:round"/>
-    <path d="M25 42 C20 62 20 86 25 104" style="fill:none;stroke:#fff;stroke-width:4.5;stroke-linecap:round;opacity:.6"/>
-    <rect x="28" y="9" width="64" height="12" rx="5" style="fill:var(--lan-line)"/>
-    <rect x="28" y="124" width="64" height="11" rx="5" style="fill:var(--lan-line)"/>
+    <path d="M58 4V26" style="stroke:var(--lan-line);stroke-width:4;stroke-linecap:round"/>
+    <path d="M94 76C104 50 112 40 119 36C117 54 116 66 113 76C116 86 118 100 119 116C110 112 102 100 94 76Z" style="fill:var(--lan-shade)"/>
+    <path d="M40 34C48 14 70 12 88 22C82 30 80 36 78 44Z" style="fill:var(--lan-shade)"/><path d="M42 114C46 130 58 138 74 138C70 130 70 122 72 112Z" style="fill:var(--lan-shade)"/>
+    <path d="M1 78C10 44 34 28 60 28S98 48 106 76C96 104 78 124 54 124S12 108 1 78Z" style="fill:var(--lan-body)"/>
+    <path d="M1 78C12 108 30 124 54 124S96 104 106 76C90 98 70 108 48 108S12 96 1 78Z" style="fill:var(--lan-shade)"/>
+    <path d="M10 76C20 52 38 40 58 40S88 54 96 74C84 92 70 100 50 100S20 92 10 76Z" style="fill:var(--lan-hi);opacity:.5"/>
+    <path d="M36 34C46 58 46 96 36 118M58 34Q66 40 58 48M74 38Q82 46 74 54M58 104Q66 110 58 118M76 98Q84 104 76 112M102 60L114 54M102 92L114 98" style="fill:none;stroke:var(--lan-line);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:.45"/>
+    <circle cx="22" cy="60" r="8" fill="#fff"/><circle cx="20.500" cy="60.500" r="4.600" style="fill:var(--lan-line)"/><circle cx="19" cy="58.600" r="1.700" fill="#fff"/>
+    <path d="M44 35C52 31 62 30 70 33" style="fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;opacity:.75"/>
   </symbol>
 
-  <!-- C · faceted lantern with a little dome -->
+  <!-- C · star -->
   <symbol id="lantern-c" viewBox="0 0 120 150">
-    <path d="M60 138 V147" style="stroke:var(--lan-line);stroke-width:3;stroke-linecap:round"/>
-    <circle cx="60" cy="5" r="3.5" style="fill:var(--lan-line)"/>
-    <path d="M44 22 Q46 8 60 6 Q74 8 76 22 Z" style="fill:var(--lan-line)"/>
-    <path d="M60 18 L103 40 V106 L60 132 L17 106 V40 Z" style="fill:var(--lan-body)"/>
-    <path d="M80 30 L103 40 V106 L80 119 Z" style="fill:var(--lan-shade)"/>
-    <path d="M60 18 L80 30 V119 L60 132 L40 119 V30 Z" style="fill:var(--lan-hi);opacity:.5"/>
-    <g style="fill:none;stroke:var(--lan-line);stroke-width:2.4;opacity:.42">
-      <path d="M40 30 V119 M80 30 V119"/>
-      <path d="M17 40 L60 58 L103 40 M17 106 L60 90 L103 106"/>
-    </g>
-    <g style="fill:var(--lan-line);opacity:.5">
-      <path d="M28.5 66 l3 5 -3 5 -3 -5 Z"/>
-      <path d="M28.5 82 l3 5 -3 5 -3 -5 Z"/>
-      <path d="M91.5 66 l3 5 -3 5 -3 -5 Z"/>
-      <path d="M91.5 82 l3 5 -3 5 -3 -5 Z"/>
-    </g>
-    <path d="M60 18 L103 40 V106 L60 132 L17 106 V40 Z" style="fill:none;stroke:var(--lan-line);stroke-width:3.5;stroke-linejoin:round"/>
-    <path d="M24 50 V94" style="fill:none;stroke:#fff;stroke-width:4.5;stroke-linecap:round;opacity:.6"/>
-    <path d="M50 128 L60 140 L70 128 Z" style="fill:var(--lan-line)"/>
+    <path d="M60 2V16" style="stroke:var(--lan-line);stroke-width:4;stroke-linecap:round"/>
+    <path d="M60.0 20.0L81.2 48.9L115.2 60.1L94.2 89.1L94.1 124.9L60.0 114.0L25.9 124.9L25.8 89.1L4.8 60.1L38.8 48.9Z" style="fill:var(--lan-shade);stroke:var(--lan-shade);stroke-width:14;stroke-linejoin:round"/>
+    <path d="M58.0 21.0L78.0 47.5L109.4 58.3L90.3 85.5L89.7 118.7L58.0 109.0L26.3 118.7L25.7 85.5L6.6 58.3L38.0 47.5Z" style="fill:var(--lan-body);stroke:var(--lan-body);stroke-width:12;stroke-linejoin:round"/>
+    <path d="M58.0 36.0L73.9 54.2L96.0 63.6L83.7 84.3L81.5 108.4L58.0 103.0L34.5 108.4L32.3 84.3L20.0 63.6L42.1 54.2Z" style="fill:var(--lan-hi);stroke:var(--lan-hi);stroke-width:10;stroke-linejoin:round;opacity:.55"/>
+    <path d="M59 76L60 22M59 76L112 60M59 76L93 122M59 76L26 122M59 76L6 60" style="fill:none;stroke:var(--lan-line);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:.45"/>
+    <path d="M12 58L38 55L50 32" style="fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;opacity:.75"/>
   </symbol>
 
-  <!-- D · sky lantern, open at the bottom with its little flame -->
+  <!-- D · lotus -->
   <symbol id="lantern-d" viewBox="0 0 120 150">
-    <path d="M60 128 C53 135 54 143 60 147 C66 143 67 135 60 128 Z" style="fill:#FDE68A"/>
-    <path d="M60 134 C57 138 57 142 60 144 C63 142 63 138 60 134 Z" style="fill:#F59E0B"/>
-    <path d="M15 22 Q60 5 105 22 L89 120 Q60 129 31 120 Z" style="fill:var(--lan-body)"/>
-    <path d="M82 13 Q96 16 105 22 L89 120 Q81 123 73 124 Z" style="fill:var(--lan-shade)"/>
-    <path d="M38 13 Q60 9 82 13 L73 124 Q60 126 47 124 Z" style="fill:var(--lan-hi);opacity:.45"/>
-    <g style="fill:none;stroke:var(--lan-line);stroke-width:2.4;stroke-linecap:round;opacity:.42">
-      <path d="M38 13 L47 124"/>
-      <path d="M82 13 L73 124"/>
-      <path d="M19 46 Q60 54 101 46"/>
-    </g>
-    <path d="M15 22 Q60 5 105 22 L89 120 Q60 129 31 120 Z" style="fill:none;stroke:var(--lan-line);stroke-width:3.5;stroke-linejoin:round"/>
-    <path d="M24 34 Q24 70 34 104" style="fill:none;stroke:#fff;stroke-width:4.5;stroke-linecap:round;opacity:.6"/>
-    <ellipse cx="60" cy="122" rx="30" ry="6.5" style="fill:var(--lan-line)"/>
+    <path d="M60 2V20" style="stroke:var(--lan-line);stroke-width:4;stroke-linecap:round"/>
+    <path d="M60 112C36 82 41 59 60 46C79 59 84 82 60 112Z" transform="rotate(-66 60 112)" style="fill:var(--lan-shade)"/><path d="M60 112C36 82 41 59 60 46C79 59 84 82 60 112Z" transform="rotate(66 60 112)" style="fill:var(--lan-shade)"/><path d="M60 112C33 73 38 43 60 26C82 43 87 73 60 112Z" transform="rotate(-40 60 112)" style="fill:var(--lan-body)"/><path d="M60 112C33 73 38 43 60 26C82 43 87 73 60 112Z" transform="rotate(40 60 112)" style="fill:var(--lan-body)"/>
+    <path d="M60 112C36 69 41 35 60 16C79 35 84 69 60 112Z" transform="rotate(-20 60 112)" style="fill:var(--lan-shade)"/><path d="M60 112C36 69 41 35 60 16C79 35 84 69 60 112Z" transform="rotate(20 60 112)" style="fill:var(--lan-shade)"/><path d="M60 112C30 68 36 34 60 14C84 34 90 68 60 112Z" transform="rotate(0 60 112)" style="fill:var(--lan-body)"/><path d="M60 112C40 74 44 45 60 28C76 45 80 74 60 112Z" transform="rotate(0 60 112)" style="fill:var(--lan-hi);opacity:.7"/>
+    <path d="M60 108V44M44 104L22 56M76 104L98 56" style="fill:none;stroke:var(--lan-line);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:.45"/>
+    <path d="M22 104C24 124 40 134 60 134S96 124 98 104C86 114 34 114 22 104Z" style="fill:var(--lan-line)"/>
+    <path d="M38 60C40 48 46 38 53 30" style="fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;opacity:.75"/>
   </symbol>
 </svg>

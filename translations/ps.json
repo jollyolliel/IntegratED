@@ -387,7 +387,9 @@
       "start_here": "دلته پیل کړئ",
       "in_progress": "روان دی",
       "topics_heading": "{subject} Topics",
-      "lessons_heading": "{topic} Lessons"
+      "lessons_heading": "{topic} Lessons",
+      "no_topics": "No topics here yet",
+      "no_topics_hint": "New topics are on their way. Pick another subject for now."
     },
     "worksheet_view": {
       "back_to_dashboard": "ډشبورډ ته بیرته",
@@ -431,7 +433,8 @@
       "unlock_one": "1 نوی توکی د {level} کچې پر مهال خلاصیږي",
       "unlock_many": "{count} نوي توکي د {level} کچې پر مهال خلاصیږي",
       "recommended_start_course_hint": "{course} · ستاسو د ټاکنې ازموینې پر بنسټ — د پیلولو لپاره ټک وکړئ.",
-      "top_level": "You've reached the top level!"
+      "top_level": "You've reached the top level!",
+      "continue_learning": "Continue learning"
     },
     "map_intro": {
       "title": "MAP Assessment - IntegratED",
@@ -713,7 +716,8 @@
     "game": {
       "save_failed": "Your progress didn't save. Check your connection and try again.",
       "save_retry": "Try again",
-      "check_failed": "Couldn't check that — try again."
+      "check_failed": "Couldn't check that — try again.",
+      "exit": "Leave the game"
     }
   },
   "volunteer": {

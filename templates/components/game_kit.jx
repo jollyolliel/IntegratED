@@ -9,8 +9,13 @@
                                             the completion overlay with the server's score (no sooner
                                             than `after` ms, so the game's own finale can play) and
                                             resolves the response; a failure shows a retry bar instead
-    GameKit.progress({label, fraction, streak, streakText})  updates the HUD (#progressLabel,
-                                            #progressFill, #streakNote)
+    GameKit.progress({label, done, total, current, streak, streakText})  updates <GameHud>: one step
+                                            per unit, `done` of them green, the next one ringed unless
+                                            `current` is false (a game played in any order)
+    GameKit.prompt(q)                     → the small line above a question, "" when it only repeats it
+    GameKit.answers(grid, options, onPick) → fills a .game-answers grid with shuffled answer buttons;
+                                            a tap calls onPick(word, button)
+    GameKit.markAnswer(button, isCorrect) → shows the verdict on a button from answers()
     GameKit.shuffle(items)                → an unbiased shuffled copy (Fisher–Yates)
     GameKit.speak(text) / speakQuestion(q) → the AI voice, else the browser's (ReadAloud, read_aloud.jx)
     GameKit.track(name, props)            → a PostHog event tagged with the game and lesson -#}
@@ -37,6 +42,17 @@
 window.GameKit = (function () {
   let lessonId = null;
   let game = null;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+  // One shape per answer slot, so a letter is never the only cue.
+  const ANSWER_SHAPES = [
+    '<circle cx="20" cy="20" r="18"/>',
+    '<path d="M20 2.5 L38 35.5 H2Z" stroke-linejoin="round"/>',
+    '<rect x="3" y="3" width="34" height="34" rx="7"/>',
+    '<path d="M20 1 L39 20 L20 39 L1 20Z"/>',
+    '<path d="M11 3 H29 L39 20 L29 37 H11 L1 20Z"/>',
+    '<path d="M20 1 L25 14 L39 14.5 L28 23.5 L32 38 L20 30 L8 38 L12 23.5 L1 14.5 L15 14Z"/>',
+  ];
 
   function meta(extra) {
     return Object.assign({ game: game, lesson_id: lessonId }, extra || {});
@@ -144,15 +160,71 @@ window.GameKit = (function () {
 
     progress(opts) {
       const label = document.getElementById('progressLabel');
-      const fill = document.getElementById('progressFill');
+      const ticks = document.getElementById('gameTicks');
       const note = document.getElementById('streakNote');
-      if (label && opts.label !== undefined) label.textContent = opts.label;
-      if (fill && opts.fraction !== undefined) {
-        fill.style.width = (Math.max(0, Math.min(1, opts.fraction)) * 100) + '%';
+      if (opts.label !== undefined) {
+        label.textContent = opts.label;
+        ticks.setAttribute('aria-label', opts.label);
       }
-      if (note && opts.streak !== undefined) {
+      if (opts.total !== undefined) {
+        while (ticks.children.length > opts.total) ticks.lastElementChild.remove();
+        while (ticks.children.length < opts.total) {
+          ticks.appendChild(document.createElement('span')).className = 'game-tick';
+        }
+        Array.from(ticks.children).forEach((tick, i) => {
+          tick.classList.toggle('is-done', i < opts.done);
+          tick.classList.toggle('is-current', opts.current !== false && i === opts.done);
+        });
+      }
+      if (opts.streak !== undefined) {
         note.hidden = opts.streak < 2;
-        if (opts.streakText) note.textContent = opts.streakText;
+        note.textContent = note.hidden ? '' : opts.streakText;
+      }
+    },
+
+    prompt(q) {
+      const same = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+      return !q.question_text || same(q.question_prompt, q.question_text) ? '' : q.question_prompt || '';
+    },
+
+    answers(grid, options, onPick) {
+      const words = this.shuffle(options).map(String);
+      // Two columns only when they fill every row; an odd answer would sit alone beside a gap.
+      const paired = words.length >= 4 && words.length % 2 === 0 && words.every((w) => w.length <= 12);
+      grid.classList.toggle('is-paired', paired);
+      grid.style.setProperty('--rows', paired ? words.length / 2 : words.length);
+      grid.replaceChildren(...words.map((word, k) => {
+        const slot = k % ANSWER_SHAPES.length;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'quick-action-card game-answer game-answer-' + slot;
+        // An answer drawn only with emoji is the picture to find, so it is shown big.
+        if (!/[\p{L}\p{N}]/u.test(word)) btn.classList.add('is-picture');
+        btn.setAttribute('aria-label', LETTERS[slot] + ': ' + word);
+        btn.innerHTML = `<span class="game-answer-badge" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="currentColor">${ANSWER_SHAPES[slot]}</svg><span>${LETTERS[slot]}</span>
+          </span>
+          <span class="game-answer-text"></span>
+          <span class="game-answer-mark" aria-hidden="true"></span>`;
+        btn.querySelector('.game-answer-text').textContent = word;
+        btn.addEventListener('click', () => onPick(word, btn));
+        return btn;
+      }));
+      if (!reduceMotion) {
+        gsap.from(grid.children, { y: 16, opacity: 0, stagger: 0.06, duration: 0.32, ease: 'back.out(1.6)', clearProps: 'transform,translate,opacity' });
+      }
+    },
+
+    markAnswer(btn, isCorrect) {
+      const mark = isCorrect ? 'M5 13l4 4L19 7' : 'M6 6l12 12M18 6L6 18';
+      btn.querySelector('.game-answer-mark').innerHTML =
+        `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="${mark}"/></svg>`;
+      btn.classList.add(isCorrect ? 'is-correct' : 'is-wrong');
+      btn.disabled = true;
+      if (isCorrect) {
+        Array.from(btn.parentElement.children).forEach((other) => { other.disabled = true; });
+      } else if (!reduceMotion) {
+        gsap.fromTo(btn, { x: 0 }, { x: 6, duration: 0.06, repeat: 5, yoyo: true, ease: 'power1.inOut', clearProps: 'transform,translate' });
       }
     },
 

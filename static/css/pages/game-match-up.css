@@ -1,52 +1,58 @@
 /* match-up game: page-specific styles, linked via <GamePage styles="game-match-up">.
-   The train builder: a wide scene on top (valley, dunes or night, picked by lesson id) with the
+   The train builder: a wide scene on top (coast, canyon or snow, picked by lesson id) with the
    train on its rail, and the two-column board of word tiles under it. The scene is one stacking
    context: the scene's back SVG, the train layer, then its front SVG (.mu-world is display:contents). */
 
 /* ── Layout ─────────────────────────────────────────────────────────── */
-.mu-layout {
-  width: 100%; max-width: 980px; margin-inline: auto; padding: 14px 16px 32px;
-  display: flex; flex-direction: column; gap: 14px;
-}
-.mu-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.mu-title-badge {
-  width: 32px; height: 32px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
-  background: var(--color-sky-100); border: 2px solid var(--color-sky-300); color: var(--color-primary);
-}
-.mu-progress { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 170px; max-width: 280px; }
-.mu-progress-labels { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.mu-streak {
-  font-size: 0.7rem; font-weight: 800; color: var(--color-accent-dark); white-space: nowrap;
-  background: var(--color-green-50); border: 1.5px solid var(--color-green-200); border-radius: 999px; padding: 1px 8px;
-}
+.mu-layout { max-width: 1040px; }
 
 /* ── Scene ──────────────────────────────────────────────────────────── */
 .mu-scene {
-  position: relative; overflow: hidden; isolation: isolate; border-radius: 24px;
-  aspect-ratio: 3.3 / 1; min-height: 168px;
-  border: 3px solid var(--color-card-sky-border); box-shadow: 0 6px 0 var(--color-card-sky-shadow);
+  position: relative; overflow: hidden; isolation: isolate;
+  aspect-ratio: 3.3 / 1; min-height: 160px;
   background: var(--color-sky-200);
 }
 @media (max-width: 640px) { .mu-scene { aspect-ratio: 2.2 / 1; } }
+/* Desktop: the height comes from the window, so the train and every tile fit without scrolling. */
+@media (min-width: 900px) { .mu-scene { aspect-ratio: auto; height: clamp(160px, 27dvh, 300px); } }
 .mu-world { display: contents; }
 .mu-back, .mu-front, .mu-train-layer { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
 .mu-back { z-index: 0; }
 .mu-train-layer { z-index: 1; overflow: visible; }
 .mu-front { z-index: 2; }
 
-.mu-world .mu-drift { animation: muDrift var(--dr, 80s) ease-in-out infinite alternate; }
-@keyframes muDrift { from { translate: -30px 0; } to { translate: 40px 0; } }
-.mu-world .mu-twinkle { animation: muTwinkle var(--tw, 3s) ease-in-out var(--tw-d, 0s) infinite alternate; }
-@keyframes muTwinkle { from { opacity: 1; } to { opacity: 0.2; } }
+.mu-layer { will-change: transform; }
+.mu-world .mu-twinkle { animation: muTwinkle var(--tw, 3s) ease-in-out infinite alternate; }
 .mu-world .mu-sway { transform-box: fill-box; transform-origin: 50% 100%; animation: muSway var(--sw, 4s) ease-in-out infinite alternate; }
-@keyframes muSway { from { rotate: -4deg; } to { rotate: 4deg; } }
+.mu-world .mu-bob { animation: muBob var(--sw, 4s) ease-in-out infinite alternate; }
+.mu-world .mu-aurora { animation: muAurora 9s ease-in-out infinite alternate; }
+.mu-world .mu-aurora-b { animation-duration: 13s; animation-direction: alternate-reverse; }
+.mu-world .mu-snow { animation: muSnow 11s linear infinite; }
+.mu-world .mu-snow-slow { animation-duration: 18s; }
+@keyframes muTwinkle { from { opacity: 1; } to { opacity: 0.35; } }
+@keyframes muSway { from { rotate: -2.5deg; } to { rotate: 3deg; } }
+@keyframes muBob { from { transform: translateY(-3px) rotate(-2deg); } to { transform: translateY(5px) rotate(2deg); } }
+@keyframes muAurora { from { transform: translateX(-26px) scaleY(0.88); opacity: 0.6; } to { transform: translateX(26px) scaleY(1.1); opacity: 1; } }
+@keyframes muSnow { to { transform: translate(-40px, 400px); } }
 
 /* Train pieces. SVG wheels spin about their own centre (fill-box). */
 .mu-slot { fill: rgb(var(--color-surface-rgb) / 0.18); stroke: rgb(var(--color-surface-rgb) / 0.85); stroke-width: 2.5; stroke-dasharray: 7 6; transition: opacity 0.3s ease-out; }
 .mu-slot.is-filled { opacity: 0; }
 .mu-car-text { font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 800; fill: var(--color-ink-heading); }
 .mu-spokes { transform-box: fill-box; transform-origin: center; }
-.mu-scene.is-moving .mu-spokes { animation: muSpin 0.45s linear infinite; }
+.mu-scene.is-moving .mu-spokes { animation: muSpin 0.7s linear infinite; }
+.mu-scene.is-moving .mu-rod { animation: muRod 0.7s linear infinite; }
+.mu-loco-body, .mu-car-inner { transform-box: fill-box; }
+.mu-loco-body { animation: muChug 0.9s ease-in-out infinite alternate; }
+.mu-scene.is-moving .mu-loco-body { animation-duration: 0.17s; }
+.mu-beam { opacity: 0.5; }
+.mu-passenger { translate: 0 46px; scale: 0.7; transition: translate 0.5s cubic-bezier(.34, 1.8, .5, 1) var(--d), scale 0.5s ease var(--d); }
+.is-boarded .mu-passenger { translate: 0 0; scale: 1; animation: muPeek 1.9s ease-in-out calc(0.6s + var(--d) * 3) infinite alternate; }
+.mu-scene.is-moving .is-boarded .mu-passenger { animation-duration: 0.3s; }
+.mu-confetti { position: absolute; top: 0; width: clamp(5px, 1.1%, 9px); aspect-ratio: 9 / 14; border-radius: 2px; z-index: 3; pointer-events: none; }
+@keyframes muRod { 0% { transform: translate(6px, 0); } 25% { transform: translate(0, 6px); } 50% { transform: translate(-6px, 0); } 75% { transform: translate(0, -6px); } 100% { transform: translate(6px, 0); } }
+@keyframes muChug { from { translate: 0 0; } to { translate: 0 -1.6px; } }
+@keyframes muPeek { from { translate: 0 0; rotate: -2deg; } to { translate: 0 -3px; rotate: 3deg; } }
 @keyframes muSpin { to { rotate: 360deg; } }
 .mu-puff { fill: var(--color-surface); opacity: 0.85; }
 .mu-arm { transform-box: fill-box; transform-origin: 0% 100%; }
@@ -57,11 +63,6 @@
 /* ── Board ──────────────────────────────────────────────────────────── */
 .mu-board[hidden] { display: none; }
 .mu-board { display: flex; flex-direction: column; gap: 12px; }
-.mu-instruct {
-  display: flex; align-items: center; gap: 14px; padding: 10px 16px; border-radius: 20px;
-  background: var(--color-surface); border: 2.5px solid var(--color-primary-light); box-shadow: 4px 4px 0 var(--color-sky-100);
-}
-.mu-instruct p { font-size: 1.2rem; font-weight: 800; line-height: 1.25; color: var(--color-sky-950); }
 /* One grid for both columns (the .mu-col wrappers are display:contents), so a row's two
    tiles always share a height. The script puts each tile on its row with grid-row; a
    matched right tile moves onto its left partner's row. */
@@ -76,11 +77,13 @@
    inline-start edge, so the two sides read as halves that fit together. */
 .mu-tile {
   position: relative; display: flex; align-items: center; justify-content: center; gap: 8px;
-  min-height: 54px; padding: 6px 14px; text-align: center;
-  font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 800; font-size: 1.2rem; line-height: 1.15;
+  min-height: 60px; padding: 4px 16px; text-align: center;
+  font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 800; font-size: 1.35rem; line-height: 1.15;
   color: var(--color-ink-heading);
 }
 .mu-tile-word { min-width: 0; overflow-wrap: break-word; }
+/* An emoji on its own is the picture to match, so it is drawn big. */
+.mu-tile.is-picture .mu-tile-word { font-size: 2rem; line-height: 1.1; }
 .mu-tile::after {
   content: ""; position: absolute; top: 50%; width: 14px; height: 14px; border-radius: 50%; translate: 0 -50%;
   background: var(--color-sky-200); border: 2px solid var(--color-surface);
@@ -106,12 +109,10 @@
 }
 [dir="rtl"] .mu-tile-left.is-joined::before { transform-origin: 100% 50%; }
 @keyframes muBridge { from { scale: 0 1; } to { scale: 1 1; } }
-.mu-tile-mark { display: none; width: 22px; height: 22px; border-radius: 50%; flex: none; align-items: center; justify-content: center; color: var(--color-surface); font-size: 0.8rem; }
+.mu-tile-mark { display: none; width: 22px; height: 22px; border-radius: 50%; flex: none; align-items: center; justify-content: center; color: var(--color-surface); padding: 4px; }
 .mu-tile.is-matched .mu-tile-mark { display: flex; background: var(--pc); }
-.mu-tile.is-matched .mu-tile-mark::after { content: "✓"; }
 .mu-flying { box-shadow: 0 10px 24px rgb(var(--color-ink-heading-rgb) / 0.25); }
 
 @media (prefers-reduced-motion: reduce) {
-  .mu-world .mu-drift, .mu-world .mu-twinkle, .mu-world .mu-sway, .mu-scene.is-moving .mu-spokes, .mu-scene.is-done .mu-arm,
-  .mu-tile-left.is-joined::before { animation: none; }
+  .mu-scene *, .mu-tile-left.is-joined::before { animation: none !important; transition: none !important; }
 }

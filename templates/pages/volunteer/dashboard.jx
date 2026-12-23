@@ -42,6 +42,8 @@
         {%- if matched_learner %}
           {%- for subject, level in matched_learner.subject_levels.items() %}
           <div class="text-base">{{ subject }}: {{ level }}</div>
+          {%- else %}
+          <div class="text-base">{{ t('learner.dashboard.no_levels') }}</div>
           {%- endfor %}
           {%- if partners|len > 1 %}
           <div class="text-[11px] text-ink-faint font-semibold">{{ t('volunteer.dashboard.plus_more_partners', count=partners|len - 1) }}</div>
@@ -92,7 +94,7 @@
             <div class="info-row">
               <span class="info-label">{{ t('volunteer.dashboard.levels_label') }}</span>
               <span class="info-value">
-                {% for subject, level in partner.learner.subject_levels.items() %}{{ subject }}: {{ level }}{% if not loop.last %}, {% endif %}{% endfor %}
+                {% for subject, level in partner.learner.subject_levels.items() %}{{ subject }}: {{ level }}{% if not loop.last %}, {% endif %}{% else %}{{ t('learner.dashboard.no_levels') }}{% endfor %}
               </span>
             </div>
           </div>

@@ -29,7 +29,7 @@
     </div>
 
     <Card class="mb-6">
-      <form method="GET" class="flex flex-wrap gap-3 items-center">
+      <form method="GET" class="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-3 items-center">
         <select name="type">
           <button><selectedcontent></selectedcontent></button>
           {%- for value, key in type_options %}

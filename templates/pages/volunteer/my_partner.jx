@@ -14,8 +14,8 @@
 {%- macro head() %}
   <style>
     .topic-row:hover { border-color: var(--color-sky-200); }
-    .badge-complete { display: inline-flex; align-items: center; gap: 4px; background: var(--color-green-50); color: var(--color-accent-dark); font-size: 0.75rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--color-emerald-200); }
-    .badge-progress { display: inline-flex; align-items: center; gap: 4px; background: var(--color-sky-50); color: var(--color-sky-500); font-size: 0.75rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--color-sky-200); }
+    .badge-complete { white-space: nowrap; flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px; background: var(--color-green-50); color: var(--color-accent-dark); font-size: 0.75rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--color-emerald-200); }
+    .badge-progress { white-space: nowrap; flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px; background: var(--color-sky-50); color: var(--color-sky-500); font-size: 0.75rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--color-sky-200); }
     .avatar-circle { width: 96px; height: 96px; border-radius: 50%; background: var(--color-sky-50); border: 3px solid var(--color-sky-200); box-shadow: 3px 3px 0 var(--color-sky-200); display: flex; align-items: center; justify-content: center; overflow: hidden; margin: 0 auto 12px; }
     .avatar-img { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; border: 3px solid var(--color-emerald-200); box-shadow: 3px 3px 0 var(--color-emerald-200); }
   </style>
@@ -36,7 +36,7 @@
 
     {%- if partners and partners|len > 1 %}
     <div class="flex flex-wrap items-center gap-2 mb-6">
-      <span class="text-xs font-bold uppercase tracking-wider text-sky-400">{{ t('volunteer.my_partner.switch_partner') }}</span>
+      <span class="text-xs font-bold uppercase tracking-wider text-primary">{{ t('volunteer.my_partner.switch_partner') }}</span>
       {%- for p in partners %}
       <Button flat variant={{ 'accent' if p.id == learner.id else 'sky' }} href={{ url_for('volunteer.volunteer_my_partner', learner=p.id) }}>
         {{ p.name or p.username }}
@@ -64,10 +64,12 @@
               <p class="text-xs text-accent uppercase tracking-wider font-bold mb-0.5">{{ subject }} {{ t('volunteer.my_partner.subject_level') }}</p>
               <div class="display-font text-2xl font-extrabold text-accent-dark">{{ level }}</div>
             </div>
+            {%- else %}
+            <p class="text-sm text-ink-muted">{{ t('learner.dashboard.no_levels') }}</p>
             {%- endfor %}
 
             <div class="stat-mini">
-              <p class="text-xs text-sky-400 uppercase tracking-wider font-bold mb-0.5">{{ t('volunteer.my_partner.hours_learned') }}</p>
+              <p class="text-xs text-primary uppercase tracking-wider font-bold mb-0.5">{{ t('volunteer.my_partner.hours_learned') }}</p>
               <div class="display-font text-2xl font-extrabold text-sky-700">{{ "%.1f"|format(learner.hours_learned) }}</div>
             </div>
           </div>
@@ -84,11 +86,11 @@
 
           <div class="grid grid-cols-2 gap-4 mb-5">
             <div class="stat-mini text-center">
-              <p class="text-xs text-sky-400 uppercase tracking-wider font-bold mb-1">{{ t('volunteer.my_partner.total_topics_completed') }}</p>
+              <p class="text-xs text-primary uppercase tracking-wider font-bold mb-1">{{ t('volunteer.my_partner.total_topics_completed') }}</p>
               <div class="display-font text-3xl font-extrabold text-primary">{{ completed_topics|len }}</div>
             </div>
             <div class="stat-mini text-center">
-              <p class="text-xs text-sky-400 uppercase tracking-wider font-bold mb-1">{{ t('volunteer.my_partner.lessons_completed') }}</p>
+              <p class="text-xs text-primary uppercase tracking-wider font-bold mb-1">{{ t('volunteer.my_partner.lessons_completed') }}</p>
               <div class="display-font text-3xl font-extrabold text-primary">{{ completed_lessons|len }}</div>
             </div>
           </div>
@@ -119,7 +121,7 @@
             <div class="topic-row">
               <div class="flex items-center gap-3">
                 <div class="w-8 h-8 rounded-xl bg-sky-50 flex items-center justify-center flex-shrink-0 border-[1.5px] border-primary-light">
-                  <i class="{{ topic.icon or 'fas fa-book' }} text-sky-400 text-xs" aria-hidden="true"></i>
+                  <Icon name="book-open" class="text-primary" />
                 </div>
                 <span class="text-sm font-semibold text-sky-900">{{ topic.title }}</span>
               </div>
@@ -167,7 +169,7 @@
             <div class="topic-row">
               <div class="flex items-center gap-3 min-w-0">
                 <div class="w-8 h-8 rounded-xl bg-amber-50 flex items-center justify-center flex-shrink-0 border-[1.5px] border-card-amber-border">
-                  <i class="fas fa-file-alt text-amber-500 text-xs" aria-hidden="true"></i>
+                  <Icon name="document-text" class="text-amber-500" />
                 </div>
                 <div class="min-w-0">
                   <p class="text-sm font-semibold text-sky-900 truncate">{{ assignment.worksheet.title }}</p>

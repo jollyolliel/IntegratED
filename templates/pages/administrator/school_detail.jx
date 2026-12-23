@@ -3,7 +3,6 @@
 {#import "components/shell/page.jx" as Page #}
 {#import "components/back_link.jx" as BackLink #}
 {#import "components/stat_tile.jx" as StatTile #}
-{#import "components/section_badge.jx" as SectionBadge #}
 {#import "components/base/card.jx" as Card #}
 {#import "components/base/table.jx" as Table #}
 {#import "components/base/button.jx" as Button #}
@@ -77,10 +76,7 @@
     ] %}
     {%- if people_list %}
     <section class="mb-8">
-      <div class="flex items-center gap-3 mb-4">
-        <SectionBadge>{{ label }}</SectionBadge>
-        <h2 class="display-font text-lg font-bold text-sky-900">{{ label }} ({{ count }})</h2>
-      </div>
+      <h2 class="display-font text-lg font-bold text-sky-900 mb-4">{{ label }} ({{ count }})</h2>
       <Table>
         <thead>
           <tr>
@@ -115,10 +111,7 @@
     {%- endfor %}
 
     {%- if donations %}
-    <div class="flex items-center gap-3 mb-4">
-      <SectionBadge>Donations</SectionBadge>
-      <h2 class="display-font text-lg font-bold text-sky-900">Donations ({{ donation_count }})</h2>
-    </div>
+    <h2 class="display-font text-lg font-bold text-sky-900 mb-4">Donations ({{ donation_count }})</h2>
     <Table>
       <thead>
         <tr>

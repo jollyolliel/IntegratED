@@ -22,7 +22,7 @@
 
       <div class="mb-6">
         <h1 class="display-font text-3xl font-extrabold text-sky-950 mb-2">{{ t('learner.map_intro.heading') }}</h1>
-        <p class="text-sky-400 text-base leading-relaxed">
+        <p class="text-ink-muted text-base leading-relaxed">
           {{ t('learner.map_intro.subheading') }}
         </p>
       </div>
@@ -35,7 +35,7 @@
           </div>
           <div>
             <p class="text-sm font-semibold text-primary-dark">{{ t('learner.map_intro.' ~ key ~ '_title') }} <strong>{{ t('learner.map_intro.' ~ key ~ '_bold') }}</strong></p>
-            <p class="text-xs text-sky-400 mt-0.5">{{ t('learner.map_intro.' ~ key ~ '_sub') }}</p>
+            <p class="text-xs text-ink-muted mt-0.5">{{ t('learner.map_intro.' ~ key ~ '_sub') }}</p>
           </div>
         </div>
         {%- endfor %}

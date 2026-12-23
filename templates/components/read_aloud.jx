@@ -9,11 +9,27 @@
         marks a play nobody tapped for: the browser may block it, and then nothing is said.
     ReadAloud.speak(text)        → the browser's voice only
     ReadAloud.available(url)     → false only when there is no clip and no browser voice: hide the button
-    ReadAloud.stop()             → stops whatever is being said -#}
+    ReadAloud.stop()             → stops whatever is being said
+    The button that was tapped carries `data-speaking` while its words are said (motion.css); for an
+    `auto` play it is the page's own read-aloud button. -#}
 <script>
 window.ReadAloud = window.ReadAloud || (function () {
   const player = new Audio();
   let turn = 0;
+
+  // Which button the sound comes from. `tapped` lasts for the tap that calls play().
+  let tapped = null;
+  let speaker = null;
+  document.addEventListener('click', (e) => {
+    tapped = e.target.closest('button');
+    setTimeout(() => { tapped = null; }, 0);
+  }, true);
+  function speaking(on) {
+    document.querySelectorAll('[data-speaking]').forEach((b) => b.removeAttribute('data-speaking'));
+    if (on && speaker) speaker.setAttribute('data-speaking', '');
+  }
+  player.addEventListener('playing', () => speaking(true));
+  ['pause', 'ended', 'error'].forEach((name) => player.addEventListener(name, () => speaking(false)));
 
   // The words as said: no markup, a blank said as "blank". DOMParser runs no script or handler.
   function plain(text) {
@@ -32,6 +48,9 @@ window.ReadAloud = window.ReadAloud || (function () {
     const u = new SpeechSynthesisUtterance(words);
     u.lang = 'en-US';
     u.rate = 0.85;
+    const mine = turn;
+    u.onstart = () => { if (mine === turn) speaking(true); };
+    u.onend = u.onerror = () => { if (mine === turn) speaking(false); };
     window.speechSynthesis.speak(u);
   }
 
@@ -39,6 +58,7 @@ window.ReadAloud = window.ReadAloud || (function () {
     turn++;
     player.onerror = null;
     player.pause();
+    speaking(false);
     if (hasVoice()) window.speechSynthesis.cancel();
   }
 
@@ -51,6 +71,7 @@ window.ReadAloud = window.ReadAloud || (function () {
     opts = opts || {};
     stop();
     const mine = turn;
+    speaker = tapped || (opts.auto ? document.querySelector('.audio-play-btn') : null);
     const src = opts.url || urlFor(text);
     if (!src) {
       if (!opts.auto) speak(text);

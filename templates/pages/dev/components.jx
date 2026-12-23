@@ -4,6 +4,7 @@
     frames each one. `?lang=ar` flips it to RTL. -#}
 {#import "components/shell/page.jx" as Page #}
 {#import "components/shell/game_page.jx" as GamePage #}
+{#import "components/game_hud.jx" as GameHud #}
 {#import "components/shell/legal_page.jx" as LegalPage #}
 {#import "components/shell/worksheet_library.jx" as WorksheetLibrary #}
 {#import "components/shell/nav_link.jx" as NavLink #}
@@ -52,6 +53,8 @@
 {#- ── Page shells, one per request, framed by the gallery below ── #}
 {%- if shell == "game" %}
 <GamePage title="GamePage" lesson={{ demo.lesson }}>
+  <div class="px-4 pt-4"><GameHud title="Game name" lesson={{ demo.lesson }} notice="Already completed: replay without earning more XP." /></div>
+  <script>GameKit.progress({ label: "Question 3 of 6", done: 2, total: 6, streak: 2, streakText: "2 in a row!" });</script>
   <Main width="3xl" class="space-y-4">
     <PageHeader badge="GamePage" title="Game shell" subtitle="No footer; games styles, GSAP and GameKit loaded; both overlays below." />
     <div class="flex flex-wrap gap-3">
@@ -106,7 +109,7 @@
     ["IconBox", "StatTile", "QuickAction", "EmptyState", "PageHeader", "SectionTitle", "SectionBadge", "CountPill",
      "StatusPill", "FileTypeBadge", "MatchScoreChip", "GoogleButton", "LangButton", "AudioButton", "FormHeading",
      "LanguageRow", "StepIndicator", "JourneyScene", "JourneyLoader", "BackLink", "Pagination", "WorksheetCard", "TopicCard", "WorksheetViewer", "WorksheetProse",
-     "WorksheetMeta", "McOptions", "LevelUpModal", "GameKit", "ReadAloud", "FeatureAnnouncement", "AssistantPanel"]),
+     "WorksheetMeta", "McOptions", "LevelUpModal", "GameHud", "GameKit", "ReadAloud", "FeatureAnnouncement", "AssistantPanel"]),
   ("shell", "Shell", "templates/components/shell/ — whole pages and the header / footer chrome.",
     ["NavLink", "NavButton", "Header", "GamePage", "LegalPage", "WorksheetLibrary"]),
 ] -%}
@@ -565,10 +568,11 @@
 
           <section id="LevelUpModal" data-component="LevelUpModal" class="scroll-mt-24 space-y-2">
             <span id="CompletionOverlay" data-component="CompletionOverlay"></span>
+            <span id="GameHud" data-component="GameHud"></span>
             <span id="GameKit" data-component="GameKit"></span>
             <span id="ReadAloud" data-component="ReadAloud"></span>
-            <h3 class="{{ heading }}">LevelUpModal, CompletionOverlay, GameKit, ReadAloud <span class="{{ label }}">Card + StatTile look + Button</span></h3>
-            <p class="text-sm text-ink-muted">Every game page carries all four (GameKit is the games' shared script and its save-failed bar; ReadAloud is the script behind every read-aloud button, also on the placement test and the landing demo): open them with the buttons in the <a class="underline" href="#GamePage">GamePage</a> frame below.</p>
+            <h3 class="{{ heading }}">LevelUpModal, CompletionOverlay, GameHud, GameKit, ReadAloud <span class="{{ label }}">Card + StatTile look + Button</span></h3>
+            <p class="text-sm text-ink-muted">Every game page carries all five (GameHud is the minigames' top bar; GameKit is the games' shared script and its save-failed bar; ReadAloud is the script behind every read-aloud button, also on the placement test and the landing demo): open them with the buttons in the <a class="underline" href="#GamePage">GamePage</a> frame below.</p>
           </section>
 
           {%- for name, shell_name, height in [("FeatureAnnouncement", "announcement", "h-[32rem]"), ("AssistantPanel", "assistant", "h-[36rem]")] %}

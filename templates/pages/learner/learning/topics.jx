@@ -6,6 +6,7 @@
 {#import "components/shell/main.jx" as Main #}
 {#import "components/topic_card.jx" as TopicCard #}
 {#import "components/base/button.jx" as Button #}
+{#import "components/empty_state.jx" as EmptyState #}
 {#def is_lesson, subject=None, topics=None, topic_states=None, lessons=None, completed_lesson_ids=None, lesson_badge=None #}
 {%- macro head() %}
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css" />
@@ -28,6 +29,10 @@
           {% for topic in topics %}
           <TopicCard topic={{ topic }} state={{ topic_states[topic.id] }}
             href={{ url_for('learner.learner_topic_lessons', topic_id=topic.id) }} />
+          {% else %}
+          <EmptyState icon="book-open" title={{ t('learner.topics.no_topics') }} message={{ t('learner.topics.no_topics_hint') }}>
+            <Button href={{ url_for('learner.learner_subjects') }} class="mt-5">{{ t('learner.subjects.heading') }}</Button>
+          </EmptyState>
           {% endfor %}
         </div>
 
@@ -82,7 +87,7 @@
                   </span>
                   {% endif %}
                 </div>
-                <p class="text-sm {{ 'text-accent' if is_completed else 'text-sky-400' }} leading-relaxed">{{ lesson.description }}</p>
+                <p class="text-sm {{ 'text-accent' if is_completed else 'text-ink-muted' }} leading-relaxed">{{ lesson.description }}</p>
               </div>
 
               <!-- Right indicator -->

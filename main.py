@@ -230,6 +230,9 @@ def create_app(config_class=None):
             # the full page live at the same URL — without Vary, a shared/CDN
             # cache primed by one would serve it back for the other.
             response.headers["Vary"] = "X-Fragment"
+        elif endpoint == "static" and response.status_code == 200 and request.path.startswith("/static/fonts/"):
+            # Revalidating a font on every page would flash the fallback face each time.
+            response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
         elif response.status_code == 200 and request.method == "GET":
             response.headers.setdefault("Cache-Control", "no-store")
         return response

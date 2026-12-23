@@ -387,7 +387,9 @@
       "redo": "Redo",
       "start_here": "Start Here",
       "topics_heading": "{subject} Topics",
-      "lessons_heading": "{topic} Lessons"
+      "lessons_heading": "{topic} Lessons",
+      "no_topics": "No topics here yet",
+      "no_topics_hint": "New topics are on their way. Pick another subject for now."
     },
     "worksheet_view": {
       "back_to_dashboard": "Back to Dashboard",
@@ -522,7 +524,8 @@
       "unlock_one": "1 new item unlocks at Level {level}",
       "unlock_many": "{count} new items unlock at Level {level}",
       "recommended_start_course_hint": "{course} · Based on your placement test — tap to begin.",
-      "top_level": "You've reached the top level!"
+      "top_level": "You've reached the top level!",
+      "continue_learning": "Continue learning"
     },
     "quiz": {
       "title": "Quiz",
@@ -713,7 +716,8 @@
     "game": {
       "save_failed": "Your progress didn't save. Check your connection and try again.",
       "save_retry": "Try again",
-      "check_failed": "Couldn't check that — try again."
+      "check_failed": "Couldn't check that — try again.",
+      "exit": "Leave the game"
     }
   },
   "volunteer": {

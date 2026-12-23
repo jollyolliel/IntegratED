@@ -46,7 +46,7 @@
       <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 mb-4" id="addRowFields">
         {%- for col in col_names if col not in pk_cols %}
         <label class="flex flex-col gap-1">
-          <span class="text-xs text-sky-500 font-mono font-semibold">{{ col }}</span>
+          <span class="text-xs text-primary font-mono font-semibold">{{ col }}</span>
           <input type="text" data-col="{{ col }}" placeholder="{{ t('administrator.null_placeholder') }}" class="add-row-input cell-edit-input" />
         </label>
         {%- endfor %}

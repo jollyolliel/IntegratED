@@ -128,7 +128,9 @@ def test_current_topic_progress_counts_only_lessons_in_the_topic_being_worked_on
 
     progress = get_current_topic_progress(learner)
 
-    assert progress == {"topic": "Verbs", "done": 1, "total": 4, "progress": 25}
+    assert progress == {
+        "topic": "Verbs", "done": 1, "total": 4, "progress": 25, "next_lesson_id": verb_lessons[1].id,
+    }
 
 
 def test_current_topic_progress_is_empty_for_a_learner_who_has_not_started(db_session):

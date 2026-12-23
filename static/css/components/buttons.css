@@ -88,10 +88,22 @@
    markup must also drop its href so Tab + Enter can't follow it. */
 .btn-clay:disabled, .btn-clay[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; transform: none; pointer-events: none; }
 
+/* A submitted form's button (header.jx sets aria-busy): its label gives way to a spinner at the same
+   width, so nothing around it moves. */
+.btn-clay[aria-busy="true"] { position: relative; color: transparent; pointer-events: none; }
+.btn-clay[aria-busy="true"] > * { visibility: hidden; }
+.btn-clay[aria-busy="true"]::after {
+  content: ""; position: absolute; inset: 0; margin: auto; width: 1.15em; height: 1.15em;
+  border: 2.5px solid var(--btn-fg); border-inline-end-color: transparent; border-radius: 50%;
+  animation: btn-spin 700ms linear infinite;
+}
+@keyframes btn-spin { to { transform: rotate(360deg); } }
+
 /* Reduced motion: the lift and press stay put; colour still answers the pointer. */
 @media (prefers-reduced-motion: reduce) {
   .btn-clay { transition: background 150ms, border-color 150ms, color 150ms; }
   .btn-clay:hover, .btn-clay:active { transform: none; }
+  .btn-clay[aria-busy="true"]::after { animation-duration: 2.4s; }
 }
 
 /* .btn-google: Google OAuth sign-in / sign-up */

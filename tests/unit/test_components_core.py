@@ -129,6 +129,13 @@ def test_button_passes_form_attributes_through_and_merges_class(render_jx):
     assert button.classes == ["btn-clay", "btn-accent", "flex-1"]
 
 
+@pytest.mark.parametrize(("icon_end", "nudges"), [("arrow-right", True), ("chevron-right", True), ("check", False)])
+def test_only_a_trailing_arrow_leans_forward_on_hover(render_jx, icon_end, nudges):
+    html = render_jx(_imports("Button") + f'<Button icon_end="{icon_end}">Next</Button>')
+
+    assert ("icon-nudge" in parse(html).find("svg").classes) is nudges
+
+
 def test_button_icons_sit_before_and_after_the_label(render_jx):
     html = render_jx(_imports("Button") + '<Button icon="check" icon_end="chevron-right">Next</Button>')
     button = parse(html).find("button")

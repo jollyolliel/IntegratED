@@ -44,13 +44,13 @@
 
             {%- if volunteer.learner_matches %}
             <div class="pt-2 space-y-2">
-              <p class="text-[10px] uppercase tracking-widest font-bold text-sky-400 mb-3">{{ t('teacher.volunteer_detail.current_learners') }}</p>
+              <p class="text-[10px] uppercase tracking-widest font-bold text-primary mb-3">{{ t('teacher.volunteer_detail.current_learners') }}</p>
               {%- for l in volunteer.learner_matches %}
               <a href="{{ url_for('teacher.teacher_learner_detail', learner_id=l.id) }}" class="flex items-center gap-3 group">
                 <div class="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 bg-sky-50 text-sky-700 border-2 border-primary-light">
                   {{ l.name[:2]|upper if l.name else l.username[:2]|upper }}
                 </div>
-                <span class="text-sm font-bold text-sky-700 group-hover:text-sky-500 transition-colors">{{ l.name or l.username }}</span>
+                <span class="text-sm font-bold text-sky-700 group-hover:text-primary transition-colors">{{ l.name or l.username }}</span>
                 <MatchScoreChip match={{ match_scores.get(l.id) }} />
               </a>
               {%- endfor %}
@@ -91,12 +91,12 @@
           <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
             {%- if volunteer.survey_data.get('age') %}
             <div>
-              <p class="text-[10px] uppercase tracking-widest font-bold text-sky-400 mb-1">{{ t('teacher.volunteer_detail.label_age') }}</p>
+              <p class="text-[10px] uppercase tracking-widest font-bold text-primary mb-1">{{ t('teacher.volunteer_detail.label_age') }}</p>
               <p class="text-sm font-semibold text-ink-body">{{ volunteer.survey_data.get('age') }}</p>
             </div>
             {%- endif %}
             <div>
-              <p class="text-[10px] uppercase tracking-widest font-bold text-sky-400 mb-1">Teaching Languages</p>
+              <p class="text-[10px] uppercase tracking-widest font-bold text-primary mb-1">Teaching Languages</p>
               <ul class="text-sm space-y-1">
                 {%- for lang in volunteer.survey_data.get('languages', []) %}
                 <li class="text-ink-body">&bull; <span class="font-semibold">{{ lang.language }}</span> (Proficiency: {{ lang.level }})</li>
@@ -106,7 +106,7 @@
               </ul>
             </div>
             <div>
-              <p class="text-[10px] uppercase tracking-widest font-bold text-sky-400 mb-2">Hobbies &amp; Interests</p>
+              <p class="text-[10px] uppercase tracking-widest font-bold text-primary mb-2">Hobbies &amp; Interests</p>
               <div class="flex flex-wrap gap-1.5">
                 {%- for hobby in volunteer.survey_data.get('hobbies', []) %}
                 <span class="tag-chip">{{ hobby }}</span>
@@ -118,7 +118,7 @@
             </div>
             {%- if volunteer.survey_data.get('personality') or volunteer.survey_data.get('traits') %}
             <div>
-              <p class="text-[10px] uppercase tracking-widest font-bold text-sky-400 mb-2">{{ t('teacher.volunteer_detail.label_personality') }}</p>
+              <p class="text-[10px] uppercase tracking-widest font-bold text-primary mb-2">{{ t('teacher.volunteer_detail.label_personality') }}</p>
               <div class="flex flex-wrap gap-1.5">
                 {%- if volunteer.survey_data.get('personality') %}
                 <span class="tag-chip tag-chip-green">{{ volunteer.survey_data.get('personality') }}</span>
@@ -130,7 +130,7 @@
             </div>
             {%- endif %}
             <div class="md:col-span-2">
-              <p class="text-[10px] uppercase tracking-widest font-bold text-sky-400 mb-2">Match Motivations &amp; Activities</p>
+              <p class="text-[10px] uppercase tracking-widest font-bold text-primary mb-2">Match Motivations &amp; Activities</p>
               <div class="flex flex-wrap gap-1.5">
                 {%- for motivation in volunteer.survey_data.get('motivation', []) %}
                 <span class="tag-chip tag-chip-orange">{{ motivation }}</span>
@@ -161,7 +161,7 @@
             <tbody>
               {%- for log in attendance %}
               <tr>
-                <td class="font-semibold text-sky-900">{{ log.date.strftime('%Y-%m-%d') }}</td>
+                <td class="font-semibold text-sky-900 whitespace-nowrap">{{ log.date.strftime('%Y-%m-%d') }}</td>
                 <td>
                   {%- if log.is_present %}
                   <span class="att-pill-present">{{ t('teacher.attendance.status_present') }}</span>

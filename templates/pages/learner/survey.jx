@@ -30,14 +30,14 @@
 
     <header class="mb-10">
       <h1 class="display-font text-3xl font-extrabold text-sky-950 mb-2">{{ t('learner.survey.heading') }}</h1>
-      <p class="text-sky-400 leading-relaxed">
+      <p class="text-ink-muted leading-relaxed">
         {{ t('learner.survey.subheading') }}
       </p>
     </header>
     {%- else %}
     <header class="mb-10">
       <h1 class="display-font text-3xl font-extrabold text-sky-950 mb-2">{{ t('learner.survey.heading_completed') }}</h1>
-      <p class="text-sky-400 leading-relaxed">
+      <p class="text-ink-muted leading-relaxed">
         {{ t('learner.survey.subheading_completed') }}
       </p>
     </header>

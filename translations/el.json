@@ -387,7 +387,9 @@
       "start_here": "Ξεκινήστε εδώ",
       "in_progress": "Σε εξέλιξη",
       "topics_heading": "{subject} Topics",
-      "lessons_heading": "{topic} Lessons"
+      "lessons_heading": "{topic} Lessons",
+      "no_topics": "No topics here yet",
+      "no_topics_hint": "New topics are on their way. Pick another subject for now."
     },
     "worksheet_view": {
       "back_to_dashboard": "Επιστροφή στον πίνακα ελέγχου",
@@ -522,7 +524,8 @@
       "unlock_one": "1 νέο στοιχείο ξεκλειδώνει στο Επίπεδο {level}",
       "unlock_many": "{count} νέα στοιχεία ξεκλειδώνουν στο Επίπεδο {level}",
       "recommended_start_course_hint": "{course} · Με βάση το τεστ επιπέδου σου — πάτα για να ξεκινήσεις.",
-      "top_level": "You've reached the top level!"
+      "top_level": "You've reached the top level!",
+      "continue_learning": "Continue learning"
     },
     "quiz": {
       "answer_placeholder": "Type your answer here...",
@@ -713,7 +716,8 @@
     "game": {
       "save_failed": "Your progress didn't save. Check your connection and try again.",
       "save_retry": "Try again",
-      "check_failed": "Couldn't check that — try again."
+      "check_failed": "Couldn't check that — try again.",
+      "exit": "Leave the game"
     }
   },
   "volunteer": {

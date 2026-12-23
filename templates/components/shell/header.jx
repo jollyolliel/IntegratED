@@ -79,7 +79,7 @@ t('lang.ar')), ('tr', t('lang.tr')), ('es', t('lang.es')), ('fr', t('lang.fr')),
 t('lang.so')), ('rhg', t('lang.rhg')), ('ti', t('lang.ti')), ('sw',
 t('lang.sw'))] %} {% endif %}
 <header
-  class="border-b border-sky-100 sticky top-0 z-50 bg-white/96 backdrop-blur-sm"
+  class="site-header border-b border-sky-100 sticky top-0 z-50"
 >
   <div class="container mx-auto px-4">
     <nav class="flex items-center justify-between h-16">
@@ -270,6 +270,8 @@ t('lang.sw'))] %} {% endif %}
             id="lang-btn-mobile"
             type="button"
             class="flex items-center gap-1 px-2 py-1.5 rounded-lg hover:bg-sky-50 transition-colors text-xs text-sky-600 font-semibold border border-sky-100"
+            aria-haspopup="true"
+            aria-expanded="false"
           >
             <svg
               class="w-3.5 h-3.5"
@@ -310,6 +312,8 @@ t('lang.sw'))] %} {% endif %}
           id="mobile-menu-btn"
           class="p-2 hover:bg-sky-50 rounded-xl transition-colors border border-transparent hover:border-sky-100"
           aria-label="{{ t('nav.toggle_menu') }}"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
         >
           <svg
             class="w-6 h-6 text-sky-700"
@@ -318,12 +322,9 @@ t('lang.sw'))] %} {% endif %}
             viewBox="0 0 24 24"
             aria-hidden="true"
           >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M4 6h16M4 12h16M4 18h16"
-            />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 12h16" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 18h16" />
           </svg>
         </button>
       </div>
@@ -470,6 +471,16 @@ t('lang.sw'))] %} {% endif %}
       document.querySelectorAll("#mobile-menu a").forEach((link) => {
         link.addEventListener("click", () => {
           if (mobileMenu) mobileMenu.classList.remove("open");
+          mobileBtn?.setAttribute("aria-expanded", "false");
+        });
+      });
+      // Escape closes whichever header menu is open and hands focus back to its button.
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return;
+        document.querySelectorAll("header [aria-expanded='true']").forEach((btn) => {
+          if (btn.hasAttribute("data-assist-toggle")) return; // the assistant closes itself
+          btn.click();
+          btn.focus();
         });
       });
 
@@ -595,6 +606,9 @@ t('lang.sw'))] %} {% endif %}
         document
           .querySelectorAll("#lang-menu, #lang-menu-mobile")
           .forEach((m) => m.classList.add("hidden"));
+        document
+          .querySelectorAll("#lang-btn, #lang-btn-mobile")
+          .forEach((b) => b.setAttribute("aria-expanded", "false"));
       });
       document
         .querySelectorAll("#lang-menu, #lang-menu-mobile")
@@ -634,9 +648,14 @@ t('lang.sw'))] %} {% endif %}
         return new Promise((resolve) => {
           confirmMessageEl.textContent = message;
           confirmSkipCheckbox.checked = false;
+          const opener = document.activeElement;
           confirmOverlay.classList.remove("hidden");
+          // The safe answer has the focus, so a stray Enter never deletes anything.
+          confirmCancelBtn.focus();
           const cleanup = (result) => {
             confirmOverlay.classList.add("hidden");
+            document.removeEventListener("keydown", onKeydown, true);
+            opener?.focus?.();
             confirmCancelBtn.removeEventListener("click", onCancel);
             confirmConfirmBtn.removeEventListener("click", onConfirm);
             confirmOverlay.removeEventListener("click", onOverlayClick);
@@ -652,6 +671,19 @@ t('lang.sw'))] %} {% endif %}
           const onOverlayClick = (e) => {
             if (e.target === confirmOverlay) cleanup(false);
           };
+          const onKeydown = (e) => {
+            if (e.key === "Escape") {
+              e.stopPropagation();
+              cleanup(false);
+            } else if (e.key === "Tab") {
+              // Tab stays inside the dialog.
+              const stops = [confirmSkipCheckbox, confirmCancelBtn, confirmConfirmBtn];
+              const step = e.shiftKey ? stops.length - 1 : 1;
+              e.preventDefault();
+              stops[(stops.indexOf(document.activeElement) + step) % stops.length].focus();
+            }
+          };
+          document.addEventListener("keydown", onKeydown, true);
           confirmCancelBtn.addEventListener("click", onCancel);
           confirmConfirmBtn.addEventListener("click", onConfirm);
           confirmOverlay.addEventListener("click", onOverlayClick);
@@ -670,6 +702,14 @@ t('lang.sw'))] %} {% endif %}
       // Exposed as window.bindDynamicForms(root) so pages that swap in fresh HTML
       // (e.g. after an AJAX action re-renders a section) can re-bind the new forms
       // without a full page reload — call it on the new root after inserting it.
+      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      // A deleted row fades out before it goes, so it is clear which one went.
+      const leave = (el) => {
+        if (!el) return;
+        if (calm) return el.remove();
+        el.style.pointerEvents = "none";
+        el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 130, easing: "ease-out", fill: "forwards" }).onfinish = () => el.remove();
+      };
       window.bindDynamicForms = function (root = document) {
         root.querySelectorAll("form[data-confirm]").forEach((form) => {
           if (form.dataset.confirmBound === "1") return;
@@ -698,6 +738,7 @@ t('lang.sw'))] %} {% endif %}
             e.preventDefault();
             const submitBtn = form.querySelector('button[type="submit"]');
             if (submitBtn) submitBtn.disabled = true;
+            submitBtn?.setAttribute("aria-busy", "true");
             try {
               const res = await fetch(form.action, {
                 method: (form.method || "POST").toUpperCase(),
@@ -715,7 +756,7 @@ t('lang.sw'))] %} {% endif %}
               if (data.message) window.showToast(data.message, "success");
               const removeSelector = form.dataset.removeSelector;
               if (removeSelector) {
-                form.closest(removeSelector)?.remove();
+                leave(form.closest(removeSelector));
               }
               form.dispatchEvent(
                 new CustomEvent("ajaxform:success", {
@@ -730,12 +771,28 @@ t('lang.sw'))] %} {% endif %}
               });
             } finally {
               if (submitBtn) submitBtn.disabled = false;
+              submitBtn?.removeAttribute("aria-busy");
             }
           });
         });
       };
 
       window.bindDynamicForms(document);
+
+      // A form that leaves the page shows the wait on its button until the next page arrives. On
+      // window, so a page script that handles the submit itself has already cancelled it. A form
+      // that opens another tab, or is marked data-download, leaves this page as it is.
+      window.addEventListener("submit", (e) => {
+        const btn = e.submitter;
+        if (e.defaultPrevented || !btn || btn.formTarget || e.target.target) return;
+        if (e.target.hasAttribute("data-download")) return;
+        btn.setAttribute("aria-busy", "true");
+      });
+      // Back returns this page from the browser's cache exactly as it was left: busy.
+      window.addEventListener("pageshow", (e) => {
+        if (!e.persisted) return;
+        document.querySelectorAll("button[aria-busy]").forEach((b) => b.removeAttribute("aria-busy"));
+      });
 
       // A pager (the Pagination component) inside a [data-swap-region] — a results component's root — fetches
       // its page as a fragment (the same component, alone) and swaps the region for it. Delegated
@@ -759,7 +816,10 @@ t('lang.sw'))] %} {% endif %}
           parsed.innerHTML = await res.text();
           const swapped = parsed.content.firstElementChild;
           region.replaceWith(parsed.content);
-          if (swapped) window.bindDynamicForms(swapped);
+          if (swapped) {
+            window.bindDynamicForms(swapped);
+            if (!calm) swapped.animate([{ opacity: 0.55 }, { opacity: 1 }], { duration: 120, easing: "ease-out" });
+          }
           // replaceState: a paging hop gets no back-button stop of its own.
           window.history.replaceState({}, "", link.href);
         } catch (err) {

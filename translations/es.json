@@ -387,7 +387,9 @@
       "start_here": "Comience aquí",
       "in_progress": "En curso",
       "topics_heading": "{subject} Topics",
-      "lessons_heading": "{topic} Lessons"
+      "lessons_heading": "{topic} Lessons",
+      "no_topics": "No topics here yet",
+      "no_topics_hint": "New topics are on their way. Pick another subject for now."
     },
     "worksheet_view": {
       "back_to_dashboard": "Volver al Panel",
@@ -431,7 +433,8 @@
       "unlock_one": "1 elemento nuevo se desbloquea en el nivel {level}",
       "unlock_many": "{count} elementos nuevos se desbloquean en el nivel {level}",
       "recommended_start_course_hint": "{course} · Según tu prueba de nivel: toca para empezar.",
-      "top_level": "You've reached the top level!"
+      "top_level": "You've reached the top level!",
+      "continue_learning": "Continue learning"
     },
     "map_intro": {
       "title": "MAP Assessment - IntegratED",
@@ -713,7 +716,8 @@
     "game": {
       "save_failed": "Your progress didn't save. Check your connection and try again.",
       "save_retry": "Try again",
-      "check_failed": "Couldn't check that — try again."
+      "check_failed": "Couldn't check that — try again.",
+      "exit": "Leave the game"
     }
   },
   "volunteer": {

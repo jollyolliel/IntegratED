@@ -40,6 +40,9 @@ setting) is a normal form with `class="js-ajax-form"`:
   closest matching ancestor, and the form fires a bubbling `ajaxform:success`
   event whose `detail` is the JSON — listen for it to update the page.
 - `data-skip-ajax` on a submit button opts that button out.
+- Its button shows a spinner while it waits. So does any plain form's, until
+  the next page arrives; put `data-download` on a form whose answer is a file,
+  or it would spin for ever.
 - An `abort(4xx)` inside the route comes back as JSON (`error`, `message`)
   because the main error handler keys on the same header.
 

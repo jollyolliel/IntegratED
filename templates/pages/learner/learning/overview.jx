@@ -48,7 +48,7 @@
             <h1 class="display-font text-3xl md:text-4xl font-extrabold text-sky-950 leading-tight mb-3">
               Understanding {{ lesson.title }}
             </h1>
-            <div class="flex items-center gap-2 text-sm text-sky-400 font-medium">
+            <div class="flex items-center gap-2 text-sm text-ink-muted font-medium">
               <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
               </svg>
@@ -73,8 +73,8 @@
           {%- endif %}
 
           <!-- Action button row -->
-          <div class="flex justify-between items-center pt-2">
-            <a href="{{ url_for('learner.learner_topic_lessons', topic_id=lesson.topic.id) }}" class="inline-flex items-center gap-2 text-sky-500 font-semibold text-sm hover:text-sky-700 transition-colors">
+          <div class="flex flex-col-reverse sm:flex-row justify-between items-center gap-4 pt-2">
+            <a href="{{ url_for('learner.learner_topic_lessons', topic_id=lesson.topic.id) }}" class="inline-flex items-center gap-2 text-primary font-semibold text-sm hover:text-sky-700 transition-colors">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
               </svg>
@@ -120,7 +120,7 @@
             </nav>
 
             <div class="mt-6 pt-5 border-t-2 border-sky-50">
-              <p class="text-xs text-sky-400 uppercase tracking-widest font-bold mb-3">{{ t('learner.overview.your_progress') }}</p>
+              <p class="text-xs text-ink-muted uppercase tracking-widest font-bold mb-3">{{ t('learner.overview.your_progress') }}</p>
               <!-- One tick per lesson, in the same order as the list above -->
               <div
                 class="progress-ticks"

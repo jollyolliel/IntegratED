@@ -139,12 +139,12 @@
           <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
             {%- if learner.survey_data.get('age') %}
             <div>
-              <p class="text-[10px] uppercase tracking-widest font-bold text-sky-400 mb-1">{{ t('teacher.learner_detail.label_age') }}</p>
+              <p class="text-[10px] uppercase tracking-widest font-bold text-primary mb-1">{{ t('teacher.learner_detail.label_age') }}</p>
               <p class="text-sm font-semibold text-ink-body">{{ learner.survey_data.get('age') }}</p>
             </div>
             {%- endif %}
             <div>
-              <p class="text-[10px] uppercase tracking-widest font-bold text-sky-400 mb-1">Languages</p>
+              <p class="text-[10px] uppercase tracking-widest font-bold text-primary mb-1">Languages</p>
               <ul class="text-sm space-y-1">
                 {%- for lang in learner.survey_data.get('languages', []) %}
                 <li class="text-ink-body">&bull; {{ lang.language }} ({{ lang.level }})</li>
@@ -154,7 +154,7 @@
               </ul>
             </div>
             <div>
-              <p class="text-[10px] uppercase tracking-widest font-bold text-sky-400 mb-2">Hobbies &amp; Interests</p>
+              <p class="text-[10px] uppercase tracking-widest font-bold text-primary mb-2">Hobbies &amp; Interests</p>
               <div class="flex flex-wrap gap-1.5">
                 {%- for hobby in learner.survey_data.get('hobbies', []) %}
                 <span class="tag-chip">{{ hobby }}</span>
@@ -166,7 +166,7 @@
             </div>
             {%- if learner.survey_data.get('personality') or learner.survey_data.get('traits') %}
             <div>
-              <p class="text-[10px] uppercase tracking-widest font-bold text-sky-400 mb-2">{{ t('teacher.learner_detail.label_personality') }}</p>
+              <p class="text-[10px] uppercase tracking-widest font-bold text-primary mb-2">{{ t('teacher.learner_detail.label_personality') }}</p>
               <div class="flex flex-wrap gap-1.5">
                 {%- if learner.survey_data.get('personality') %}
                 <span class="tag-chip tag-chip-green">{{ learner.survey_data.get('personality') }}</span>
@@ -178,7 +178,7 @@
             </div>
             {%- endif %}
             <div class="md:col-span-2">
-              <p class="text-[10px] uppercase tracking-widest font-bold text-sky-400 mb-2">Preferred Practice Methods</p>
+              <p class="text-[10px] uppercase tracking-widest font-bold text-primary mb-2">Preferred Practice Methods</p>
               <div class="flex flex-wrap gap-1.5">
                 {%- for method in learner.survey_data.get('practice_method', []) %}
                 <span class="tag-chip tag-chip-orange">{{ method }}</span>
@@ -249,7 +249,7 @@
             <div class="assigned-card js-assigned-card">
               <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
                 <div>
-                  <p class="text-[10px] uppercase tracking-widest font-bold text-sky-400">{{ assignment.worksheet.subject }}</p>
+                  <p class="text-[10px] uppercase tracking-widest font-bold text-primary">{{ assignment.worksheet.subject }}</p>
                   <h4 class="font-bold text-sky-900 mt-0.5">{{ assignment.worksheet.title }}</h4>
                   <p class="text-xs text-ink-faint mt-0.5">{{ t('teacher.learner_detail.assigned_on', date=assignment.assigned_at.strftime('%Y-%m-%d')) }}</p>
                 </div>
@@ -269,7 +269,7 @@
             <div class="{{ 'assigned-card-fresh' if is_fresh else 'assigned-card-stale' }} js-assigned-card">
               <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
                 <div>
-                  <p class="text-[10px] uppercase tracking-widest font-bold text-sky-400">{{ assignment.worksheet.subject }}</p>
+                  <p class="text-[10px] uppercase tracking-widest font-bold text-primary">{{ assignment.worksheet.subject }}</p>
                   <h4 class="font-bold text-sky-900 mt-0.5">{{ assignment.worksheet.title }}</h4>
                   {%- if is_fresh %}
                   <span class="att-pill-present mt-1">
@@ -315,7 +315,7 @@
             <tbody>
               {%- for log in attendance %}
               <tr>
-                <td class="font-semibold text-sky-900">{{ log.date.strftime('%Y-%m-%d') }}</td>
+                <td class="font-semibold text-sky-900 whitespace-nowrap">{{ log.date.strftime('%Y-%m-%d') }}</td>
                 <td>
                   {%- if log.is_present %}
                   <span class="att-pill-present">{{ t('teacher.attendance.status_present') }}</span>

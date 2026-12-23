@@ -6,109 +6,87 @@
     cauldron in front of it are what the script drives. -#}
 {#import "components/shell/game_page.jx" as GamePage #}
 {#import "components/audio_button.jx" as AudioButton #}
+{#import "components/game_hud.jx" as GameHud #}
 {#import "components/base/button.jx" as Button #}
 {#def lesson, already_completed=False #}
-<GamePage title={{ t('learner.potion_workshop.title') ~ ' — ' ~ lesson.title ~ ' - IntegratED' }} lesson={{ lesson }} styles="game-potion-workshop">
-    <main class="flex-1 container mx-auto px-4 py-3 max-w-6xl w-full" id="page-content">
-
-      <!-- Header row: title, streak note, progress -->
-      <div class="flex items-center justify-between mb-3 gap-3 flex-wrap">
-        <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-xl flex items-center justify-center bg-violet-100 border-2 border-violet-300">
-            <svg class="w-4 h-4 text-violet-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+<GamePage title={{ t('learner.potion_workshop.title') ~ ' — ' ~ lesson.title ~ ' - IntegratED' }} lesson={{ lesson }} styles="game-potion-workshop"
+  body_class="min-h-screen flex flex-col game-tone-amber">
+    <main class="game-layout is-natural pw-layout" id="page-content">
+      {% macro badge() %}<svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
-            </svg>
-          </div>
-          <h1 class="display-font font-bold text-sm text-sky-700 uppercase tracking-widest">{{ t('learner.potion_workshop.title') }}</h1>
-        </div>
-        <div class="flex items-center gap-3 flex-1 min-w-[190px] max-w-[320px]">
-          <span id="streakNote" class="pw-streak" hidden></span>
-          <span id="progressLabel" class="text-xs font-bold text-ink-muted whitespace-nowrap font-mono">—</span>
-          <div class="progress-track flex-1"><div id="progressFill" class="progress-fill" style="width:0%"></div></div>
-        </div>
-      </div>
-
-      {% if already_completed %}
-      <div class="rounded-2xl px-4 py-2.5 mb-3 text-sm font-semibold bg-amber-100 border-2 border-amber-300 text-amber-800">
-        {{ t('learner.potion_workshop.already_completed') }} {{ t('learner.potion_workshop.replay_no_xp') }}
-      </div>
-      {% endif %}
-
-      <!-- Error -->
-      <div id="errorState" class="hidden py-12 text-center rounded-2xl p-6 mb-3 bg-red-50 border-2 border-red-200">
-        <p class="text-danger font-bold mb-4">{{ t('learner.potion_workshop.load_failed') }}</p>
-        <Button variant="danger" onclick="location.reload()">{{ t('learner.potion_workshop.reload') }}</Button>
-      </div>
-
-      <div class="pw-layout">
+            </svg>{% endmacro %}
+      <GameHud title={{ t('learner.potion_workshop.title') }} lesson={{ lesson }} badge={{ badge() }}
+        notice={{ (t('learner.potion_workshop.already_completed') ~ ' ' ~ t('learner.potion_workshop.replay_no_xp')) if already_completed else '' }} />
 
         <!-- ── The workshop scene (phones: on top) ── -->
-        <div class="pw-scene-card">
+        <div class="game-frame pw-frame">
           <div class="pw-scene" id="workshop">
-            <div class="pw-backdrop" aria-hidden="true">
-              <img class="pw-backdrop-room" src="{{ url_for('static', filename='svg/games/potion_workshop/cottage.svg') }}" alt="">
-              <img class="pw-backdrop-front" src="{{ url_for('static', filename='svg/games/potion_workshop/cottage-front.svg') }}" alt="">
-            </div>
+            <img class="pw-room" src="{{ url_for('static', filename='svg/games/potion_workshop/tower.svg') }}" alt="">
+            <!-- The part of the room that reacts: star lamps (one more lit per potion), the owl and the cat -->
+            <svg class="pw-life" viewBox="0 0 800 600" aria-hidden="true">
+              <path d="M140 34Q400 112 660 34" fill="none" stroke="#C9A98A" stroke-width="2.600"/>
+              <g transform="translate(170 39)"><path d="M0 0V9" stroke="#C9A98A" stroke-width="2"/><g class="pw-lamp" data-lit="0"><circle class="pw-lamp-glow" cy="22" r="26" fill="#FFD66B" opacity=".28"/><path class="pw-lamp-off" d="M0.0 -14.0L4.1 -5.7L13.3 -4.3L6.7 2.2L8.2 11.3L0.0 7.0L-8.2 11.3L-6.7 2.2L-13.3 -4.3L-4.1 -5.7Z" transform="translate(0 22)" fill="#7A6AB5" stroke="#7A6AB5" stroke-width="4" stroke-linejoin="round"/><path class="pw-lamp-on" d="M0.0 -14.0L4.1 -5.7L13.3 -4.3L6.7 2.2L8.2 11.3L0.0 7.0L-8.2 11.3L-6.7 2.2L-13.3 -4.3L-4.1 -5.7Z" transform="translate(0 22)" fill="#FFD66B" stroke="#FFD66B" stroke-width="4" stroke-linejoin="round"/></g></g><g transform="translate(228 52)"><path d="M0 0V14" stroke="#C9A98A" stroke-width="2"/><g class="pw-lamp" data-lit="4"><circle class="pw-lamp-glow" cy="27" r="26" fill="#FFD66B" opacity=".28"/><path class="pw-lamp-off" d="M0.0 -14.0L4.1 -5.7L13.3 -4.3L6.7 2.2L8.2 11.3L0.0 7.0L-8.2 11.3L-6.7 2.2L-13.3 -4.3L-4.1 -5.7Z" transform="translate(0 27)" fill="#7A6AB5" stroke="#7A6AB5" stroke-width="4" stroke-linejoin="round"/><path class="pw-lamp-on" d="M0.0 -14.0L4.1 -5.7L13.3 -4.3L6.7 2.2L8.2 11.3L0.0 7.0L-8.2 11.3L-6.7 2.2L-13.3 -4.3L-4.1 -5.7Z" transform="translate(0 27)" fill="#FFD66B" stroke="#FFD66B" stroke-width="4" stroke-linejoin="round"/></g></g><g transform="translate(285 61)"><path d="M0 0V19" stroke="#C9A98A" stroke-width="2"/><g class="pw-lamp" data-lit="8"><circle class="pw-lamp-glow" cy="32" r="26" fill="#FFD66B" opacity=".28"/><path class="pw-lamp-off" d="M0.0 -14.0L4.1 -5.7L13.3 -4.3L6.7 2.2L8.2 11.3L0.0 7.0L-8.2 11.3L-6.7 2.2L-13.3 -4.3L-4.1 -5.7Z" transform="translate(0 32)" fill="#7A6AB5" stroke="#7A6AB5" stroke-width="4" stroke-linejoin="round"/><path class="pw-lamp-on" d="M0.0 -14.0L4.1 -5.7L13.3 -4.3L6.7 2.2L8.2 11.3L0.0 7.0L-8.2 11.3L-6.7 2.2L-13.3 -4.3L-4.1 -5.7Z" transform="translate(0 32)" fill="#FFD66B" stroke="#FFD66B" stroke-width="4" stroke-linejoin="round"/></g></g><g transform="translate(342 67)"><path d="M0 0V9" stroke="#C9A98A" stroke-width="2"/><g class="pw-lamp" data-lit="3"><circle class="pw-lamp-glow" cy="22" r="26" fill="#FFD66B" opacity=".28"/><path class="pw-lamp-off" d="M0.0 -14.0L4.1 -5.7L13.3 -4.3L6.7 2.2L8.2 11.3L0.0 7.0L-8.2 11.3L-6.7 2.2L-13.3 -4.3L-4.1 -5.7Z" transform="translate(0 22)" fill="#7A6AB5" stroke="#7A6AB5" stroke-width="4" stroke-linejoin="round"/><path class="pw-lamp-on" d="M0.0 -14.0L4.1 -5.7L13.3 -4.3L6.7 2.2L8.2 11.3L0.0 7.0L-8.2 11.3L-6.7 2.2L-13.3 -4.3L-4.1 -5.7Z" transform="translate(0 22)" fill="#FFD66B" stroke="#FFD66B" stroke-width="4" stroke-linejoin="round"/></g></g><g transform="translate(400 68)"><path d="M0 0V14" stroke="#C9A98A" stroke-width="2"/><g class="pw-lamp" data-lit="7"><circle class="pw-lamp-glow" cy="27" r="26" fill="#FFD66B" opacity=".28"/><path class="pw-lamp-off" d="M0.0 -14.0L4.1 -5.7L13.3 -4.3L6.7 2.2L8.2 11.3L0.0 7.0L-8.2 11.3L-6.7 2.2L-13.3 -4.3L-4.1 -5.7Z" transform="translate(0 27)" fill="#7A6AB5" stroke="#7A6AB5" stroke-width="4" stroke-linejoin="round"/><path class="pw-lamp-on" d="M0.0 -14.0L4.1 -5.7L13.3 -4.3L6.7 2.2L8.2 11.3L0.0 7.0L-8.2 11.3L-6.7 2.2L-13.3 -4.3L-4.1 -5.7Z" transform="translate(0 27)" fill="#FFD66B" stroke="#FFD66B" stroke-width="4" stroke-linejoin="round"/></g></g><g transform="translate(458 67)"><path d="M0 0V19" stroke="#C9A98A" stroke-width="2"/><g class="pw-lamp" data-lit="2"><circle class="pw-lamp-glow" cy="32" r="26" fill="#FFD66B" opacity=".28"/><path class="pw-lamp-off" d="M0.0 -14.0L4.1 -5.7L13.3 -4.3L6.7 2.2L8.2 11.3L0.0 7.0L-8.2 11.3L-6.7 2.2L-13.3 -4.3L-4.1 -5.7Z" transform="translate(0 32)" fill="#7A6AB5" stroke="#7A6AB5" stroke-width="4" stroke-linejoin="round"/><path class="pw-lamp-on" d="M0.0 -14.0L4.1 -5.7L13.3 -4.3L6.7 2.2L8.2 11.3L0.0 7.0L-8.2 11.3L-6.7 2.2L-13.3 -4.3L-4.1 -5.7Z" transform="translate(0 32)" fill="#FFD66B" stroke="#FFD66B" stroke-width="4" stroke-linejoin="round"/></g></g><g transform="translate(515 61)"><path d="M0 0V9" stroke="#C9A98A" stroke-width="2"/><g class="pw-lamp" data-lit="6"><circle class="pw-lamp-glow" cy="22" r="26" fill="#FFD66B" opacity=".28"/><path class="pw-lamp-off" d="M0.0 -14.0L4.1 -5.7L13.3 -4.3L6.7 2.2L8.2 11.3L0.0 7.0L-8.2 11.3L-6.7 2.2L-13.3 -4.3L-4.1 -5.7Z" transform="translate(0 22)" fill="#7A6AB5" stroke="#7A6AB5" stroke-width="4" stroke-linejoin="round"/><path class="pw-lamp-on" d="M0.0 -14.0L4.1 -5.7L13.3 -4.3L6.7 2.2L8.2 11.3L0.0 7.0L-8.2 11.3L-6.7 2.2L-13.3 -4.3L-4.1 -5.7Z" transform="translate(0 22)" fill="#FFD66B" stroke="#FFD66B" stroke-width="4" stroke-linejoin="round"/></g></g><g transform="translate(572 52)"><path d="M0 0V14" stroke="#C9A98A" stroke-width="2"/><g class="pw-lamp" data-lit="1"><circle class="pw-lamp-glow" cy="27" r="26" fill="#FFD66B" opacity=".28"/><path class="pw-lamp-off" d="M0.0 -14.0L4.1 -5.7L13.3 -4.3L6.7 2.2L8.2 11.3L0.0 7.0L-8.2 11.3L-6.7 2.2L-13.3 -4.3L-4.1 -5.7Z" transform="translate(0 27)" fill="#7A6AB5" stroke="#7A6AB5" stroke-width="4" stroke-linejoin="round"/><path class="pw-lamp-on" d="M0.0 -14.0L4.1 -5.7L13.3 -4.3L6.7 2.2L8.2 11.3L0.0 7.0L-8.2 11.3L-6.7 2.2L-13.3 -4.3L-4.1 -5.7Z" transform="translate(0 27)" fill="#FFD66B" stroke="#FFD66B" stroke-width="4" stroke-linejoin="round"/></g></g><g transform="translate(630 39)"><path d="M0 0V19" stroke="#C9A98A" stroke-width="2"/><g class="pw-lamp" data-lit="5"><circle class="pw-lamp-glow" cy="32" r="26" fill="#FFD66B" opacity=".28"/><path class="pw-lamp-off" d="M0.0 -14.0L4.1 -5.7L13.3 -4.3L6.7 2.2L8.2 11.3L0.0 7.0L-8.2 11.3L-6.7 2.2L-13.3 -4.3L-4.1 -5.7Z" transform="translate(0 32)" fill="#7A6AB5" stroke="#7A6AB5" stroke-width="4" stroke-linejoin="round"/><path class="pw-lamp-on" d="M0.0 -14.0L4.1 -5.7L13.3 -4.3L6.7 2.2L8.2 11.3L0.0 7.0L-8.2 11.3L-6.7 2.2L-13.3 -4.3L-4.1 -5.7Z" transform="translate(0 32)" fill="#FFD66B" stroke="#FFD66B" stroke-width="4" stroke-linejoin="round"/></g></g>
+              <g transform="translate(722 250)"><g class="pw-owl" id="owl">
+                <path d="M-12 0V-6M12 0V-6" stroke="#FFB13D" stroke-width="7" stroke-linecap="round"/>
+                <path d="M-30 -34C-30 -72 30 -72 30 -34C30 -8 18 -2 0 -2C-18 -2 -30 -8 -30 -34Z" fill="#B0785C"/><path d="M-17 -26C-17 -44 17 -44 17 -26C17 -10 10 -6 0 -6C-10 -6 -17 -10 -17 -26Z" fill="#F2D3AE"/><path d="M-9 -26q4 5 8 0M2 -26q4 5 8 0M-4 -17q4 5 8 0" stroke="#B0785C" stroke-width="2.600" stroke-linecap="round" fill="none"/>
+                <path class="pw-owl-wing is-left" d="M-27 -44C-40 -30 -38 -12 -24 -6C-18 -18 -20 -34 -27 -44Z" fill="#87573F"/><path class="pw-owl-wing is-right" d="M27 -44C40 -30 38 -12 24 -6C18 -18 20 -34 27 -44Z" fill="#87573F"/>
+                <g class="pw-owl-head"><path d="M-30 -84L-26 -56H26L30 -84L12 -74H-12Z" fill="#B0785C"/><path d="M-32 -58C-32 -80 32 -80 32 -58C32 -38 -32 -38 -32 -58Z" fill="#B0785C"/><circle cx="-13" cy="-58" r="13" fill="#FFF3DF"/><circle cx="13" cy="-58" r="13" fill="#FFF3DF"/><g class="pw-blink"><circle cx="-12" cy="-58" r="6.500" fill="#2A2350"/><circle cx="12" cy="-58" r="6.500" fill="#2A2350"/><circle cx="-14" cy="-60.500" r="2.200" fill="#fff"/><circle cx="10" cy="-60.500" r="2.200" fill="#fff"/></g><path d="M-5 -51H5L0 -42Z" fill="#FFB13D"/></g>
+              </g></g>
+              <g transform="translate(150 580)"><g class="pw-cat" id="cat">
+                <ellipse cy="0" rx="58" ry="8" fill="#2A1838" opacity=".35"/>
+                <path class="pw-cat-tail" d="M30 -8C66 -4 74 -34 56 -56" stroke="#2C2552" stroke-width="13" stroke-linecap="round" fill="none"/>
+                <path d="M-34 0C-40 -46 -20 -70 4 -68C34 -66 44 -32 38 0Z" fill="#2C2552"/><path d="M12 -67C36 -60 44 -30 38 0H18C26 -26 24 -52 12 -67Z" fill="#1F1A3E"/><ellipse cx="-20" cy="-2" rx="13" ry="7" fill="#3C3468"/><ellipse cx="8" cy="-2" rx="13" ry="7" fill="#3C3468"/>
+                <g class="pw-cat-head"><path d="M-44 -84L-42 -118L-22 -104H4L24 -118L26 -84Z" fill="#2C2552"/><path d="M-38 -96L-37 -109L-28 -102ZM20 -96L19 -109L10 -102Z" fill="#F27BA5"/><ellipse cx="-9" cy="-80" rx="37" ry="29" fill="#2C2552"/><g class="pw-blink"><ellipse cx="-22" cy="-83" rx="8.500" ry="9.500" fill="#A8F06A"/><ellipse cx="6" cy="-83" rx="8.500" ry="9.500" fill="#A8F06A"/><ellipse cx="-20" cy="-83" rx="3.400" ry="7.500" fill="#1A1638"/><ellipse cx="8" cy="-83" rx="3.400" ry="7.500" fill="#1A1638"/></g><path d="M-12 -72H-4L-8 -67Z" fill="#F27BA5"/><path d="M-8 -67Q-12 -61 -17 -64M-8 -67Q-4 -61 1 -64" stroke="#7F74B8" stroke-width="2.200" stroke-linecap="round" fill="none"/><path d="M-32 -70L-50 -74M-32 -66L-49 -63M16 -70L34 -74M16 -66L33 -63" stroke="#7F74B8" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M-34 -106Q-8 -120 18 -106L2 -152Q-2 -164 -18 -160Q-10 -154 -14 -146Z" fill="#7C6BE8"/><path d="M0 -113Q12 -110 18 -106L2 -152Q-2 -164 -10 -162Q0 -140 0 -113Z" fill="#5D4CC8"/><ellipse cx="-8" cy="-105" rx="36" ry="8" fill="#5D4CC8"/><path d="M-32 -110Q-8 -120 16 -110L14 -116Q-8 -126 -29 -117Z" fill="#FFC93D"/></g>
+                <path d="M-30 -56Q-8 -46 16 -56" stroke="#FF7A59" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M0.0 -8.0L2.4 -3.2L7.6 -2.5L3.8 1.2L4.7 6.5L0.0 4.0L-4.7 6.5L-3.8 1.2L-7.6 -2.5L-2.4 -3.2Z" transform="translate(-8 -47)" fill="#FFC93D"/>
+              </g></g>
+            </svg>
 
             <!-- Mantel shelf: one slot per recipe, filled as potions are brewed -->
             <div class="pw-shelf" aria-hidden="true">
               <div class="pw-shelf-row" id="collectionRow"></div>
               <svg class="pw-shelf-plank" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true">
-                <rect x="0" y="0" width="400" height="12" rx="3" fill="#6B4430"/>
-                <rect x="0" y="0" width="400" height="4" rx="2" fill="#93644A"/>
-                <rect x="0" y="10" width="400" height="2" fill="#4A2E20"/>
-                <path d="M30 12 h22 l-22 12 Z M370 12 h-22 l22 12 Z" fill="#4E3223"/>
+                <path d="M34 10h24l-24 14ZM366 10h-24l24 14Z" fill="#7E4848"/>
+                <rect width="400" height="13" rx="3" fill="#A8694F"/><rect width="400" height="4.500" rx="2" fill="#D99A6E"/><rect y="10" width="400" height="3" rx="1.500" fill="#7E4848"/>
               </svg>
             </div>
 
             <svg id="cauldronSvg" class="pw-cauldron" viewBox="0 0 260 230" aria-hidden="true">
               <!-- Steam rises above the pot; tinted by the brew -->
               <g id="steam">
-                <circle class="pw-steam" cx="100" cy="66" r="16" fill="#FFFFFF"/>
+                <circle class="pw-steam" cx="96" cy="66" r="16" fill="#FFFFFF"/>
                 <circle class="pw-steam b" cx="132" cy="58" r="20" fill="#FFFFFF"/>
-                <circle class="pw-steam c" cx="162" cy="68" r="14" fill="#FFFFFF"/>
-                <circle class="pw-steam d" cx="118" cy="70" r="12" fill="#FFFFFF"/>
+                <circle class="pw-steam c" cx="166" cy="68" r="14" fill="#FFFFFF"/>
+                <circle class="pw-steam d" cx="116" cy="70" r="12" fill="#FFFFFF"/>
               </g>
-              <!-- Fire under the pot -->
-              <ellipse cx="130" cy="216" rx="96" ry="14" fill="#FFB25B" opacity="0.35"/>
-              <g id="fire">
-                <path class="pw-flame" d="M84 214 C70 196 78 176 92 166 C90 182 102 186 100 200 C106 192 106 184 104 176 C118 188 120 206 108 216 Z" fill="#F97316"/>
-                <path class="pw-flame b" d="M152 216 C140 204 144 184 158 172 C158 186 168 190 168 202 C174 194 172 186 170 180 C184 192 184 208 172 218 Z" fill="#F97316"/>
-                <path class="pw-flame c" d="M112 218 C102 200 112 178 130 168 C128 186 142 192 140 206 C148 198 146 190 146 184 C158 196 156 212 146 220 Z" fill="#FBBF24"/>
-              </g>
-              <g>
-                <rect x="70" y="210" width="120" height="13" rx="6.5" fill="#6B3F26" transform="rotate(-7 130 216)"/>
-                <rect x="70" y="210" width="120" height="13" rx="6.5" fill="#7E4D30" transform="rotate(7 130 216)"/>
-                <circle cx="72" cy="208" r="6" fill="#A06A44"/><circle cx="188" cy="208" r="6" fill="#A06A44"/>
-              </g>
-              <!-- Legs -->
-              <path d="M62 178 l-10 40 h14 l8 -34 Z" fill="#1F1C2B"/>
-              <path d="M198 178 l10 40 h-14 l-8 -34 Z" fill="#1F1C2B"/>
+              <ellipse cx="130" cy="218" rx="104" ry="13" fill="#FFB25B" opacity="0.4"/>
+              <path d="M70 178L56 220H76L88 184ZM190 178L204 220H184L172 184Z" fill="#17606E"/>
               <g id="cauldronBowl">
-                <!-- Iron body: a lit left facet and a shadowed right one, no outline -->
-                <path d="M26 92 C10 150 48 202 130 202 C212 202 250 150 234 92 Z" fill="#34304A"/>
-                <path d="M130 92 H234 C250 150 212 202 130 202 C186 196 210 150 200 92 Z" fill="#25223A"/>
-                <path d="M40 104 C34 140 56 178 96 192 C66 170 54 140 56 104 Z" fill="#4C4768"/>
-                <path d="M44 112 C42 132 50 152 64 168" fill="none" stroke="#6E6894" stroke-width="4" stroke-linecap="round"/>
-                <!-- Ring handles -->
-                <circle cx="22" cy="118" r="11" fill="none" stroke="#25223A" stroke-width="6"/>
-                <circle cx="238" cy="118" r="11" fill="none" stroke="#1B1929" stroke-width="6"/>
-                <!-- Rim, mouth, brew -->
-                <ellipse cx="130" cy="92" rx="108" ry="24" fill="#433E5E"/>
-                <ellipse cx="130" cy="94" rx="96" ry="18" fill="#17151F"/>
-                <ellipse id="brewGlow" cx="130" cy="84" rx="96" ry="30" fill="#A8A3C8" opacity="0.25"/>
-                <ellipse id="liquid" cx="130" cy="97" rx="90" ry="14" fill="#8E89B0"/>
-                <ellipse id="liquidShine" cx="108" cy="94" rx="40" ry="5" fill="#FFFFFF" opacity="0.22"/>
+                <circle cx="17" cy="126" r="12" fill="none" stroke="#E8A32B" stroke-width="6"/><circle cx="243" cy="126" r="12" fill="none" stroke="#C9852A" stroke-width="6"/>
+                <path d="M26 92C4 146 38 204 130 204C222 204 256 146 234 92Z" fill="#1F8C96"/>
+                <path d="M190 92H234C256 146 222 204 130 204C196 194 216 146 190 92Z" fill="#17707F"/>
+                <path d="M40 116C34 146 48 172 76 186" fill="none" stroke="#6FD6D2" stroke-width="7" stroke-linecap="round"/><circle cx="90" cy="192" r="3.600" fill="#6FD6D2"/>
+                <!-- Brass band with stars -->
+                <path d="M17 122Q130 158 243 122L245 138Q130 176 15 138Z" fill="#FFC93D"/><path d="M200 135Q224 130 243 122L245 138Q226 146 203 151Z" fill="#E8A32B"/>
+                <g fill="#1F8C96"><path d="M0.0 -8.0L2.4 -3.2L7.6 -2.5L3.8 1.2L4.7 6.5L0.0 4.0L-4.7 6.5L-3.8 1.2L-7.6 -2.5L-2.4 -3.2Z" transform="translate(58 142)"/><path d="M0.0 -8.0L2.4 -3.2L7.6 -2.5L3.8 1.2L4.7 6.5L0.0 4.0L-4.7 6.5L-3.8 1.2L-7.6 -2.5L-2.4 -3.2Z" transform="translate(94 149)"/><path d="M0.0 -8.0L2.4 -3.2L7.6 -2.5L3.8 1.2L4.7 6.5L0.0 4.0L-4.7 6.5L-3.8 1.2L-7.6 -2.5L-2.4 -3.2Z" transform="translate(166 149)"/><path d="M0.0 -8.0L2.4 -3.2L7.6 -2.5L3.8 1.2L4.7 6.5L0.0 4.0L-4.7 6.5L-3.8 1.2L-7.6 -2.5L-2.4 -3.2Z" transform="translate(202 142)"/></g>
+                <circle cx="130" cy="156" r="21" fill="#FFE59A"/><circle cx="130" cy="156" r="17" fill="#2A2350"/><path d="M137 144A13 13 0 1 0 143 160A11 11 0 0 1 137 144Z" fill="#FFE59A"/>
+                <ellipse cx="130" cy="92" rx="110" ry="25" fill="#2FA9AE"/>
+                <ellipse cx="130" cy="94" rx="97" ry="19" fill="#123E50"/>
+                <ellipse id="brewGlow" cx="130" cy="84" rx="100" ry="34" fill="#A8A3C8" opacity="0.28"/>
+                <ellipse id="liquid" cx="130" cy="97" rx="91" ry="15" fill="#8E89B0"/>
+                <g transform="translate(130 97) scale(1 .165)"><g id="swirl" fill="none" stroke="#FFFFFF" stroke-linecap="round" opacity=".5"><path d="M70 0A70 70 0 0 1 -20 67" stroke-width="7"/><path d="M-70 0A70 70 0 0 1 20 -67" stroke-width="7"/><path d="M0 42A42 42 0 0 1 -40 -12" stroke-width="6"/><path d="M0 -42A42 42 0 0 1 40 12" stroke-width="6"/><path d="M-16 0A16 16 0 0 1 14 -9" stroke-width="6"/></g></g>
+                <ellipse id="liquidShine" cx="108" cy="93" rx="34" ry="3.600" fill="#FFFFFF" opacity="0.4"/>
                 <g id="bubbles"></g>
                 <g id="splash"></g>
                 <g id="spoon" opacity="0">
-                  <rect x="150" y="10" width="10" height="84" rx="5" fill="#9A6A43" transform="rotate(18 155 94)"/>
-                  <rect x="150" y="10" width="4" height="84" rx="2" fill="#C08A5C" transform="rotate(18 155 94)"/>
+                  <g transform="rotate(18 155 94)"><rect x="150" y="6" width="11" height="90" rx="5.500" fill="#B5764A"/><rect x="150" y="6" width="5" height="90" rx="2.500" fill="#E0A874"/><circle cx="155.500" cy="8" r="9" fill="#FFC93D"/><circle cx="153" cy="5.500" r="3" fill="#FFF3CF"/></g>
                 </g>
                 <!-- Front lip drawn last so the spoon dips behind it -->
-                <path d="M22 92 A108 24 0 0 0 238 92 A108 30 0 0 1 22 92 Z" fill="#5A547C"/>
-                <path d="M40 104 A100 20 0 0 0 110 116" fill="none" stroke="#8781AE" stroke-width="3" stroke-linecap="round"/>
+                <path d="M20 92A110 25 0 0 0 240 92A110 33 0 0 1 20 92Z" fill="#3CC0BF"/>
+                <path d="M38 107A104 22 0 0 0 108 119" fill="none" stroke="#B4F2EC" stroke-width="3.400" stroke-linecap="round"/>
               </g>
+              <g id="fire"><path class="pw-flame" d="M72 168C80 186 91 194 86 210C82 222 62 222 58 210C53 196 66 189 72 168Z" fill="#F4553F"/><path class="pw-flame b" d="M188 168C196 186 207 194 202 210C198 222 178 222 174 210C169 196 182 189 188 168Z" fill="#F4553F"/><path class="pw-flame c" d="M102 168C110 186 121 194 116 210C112 222 92 222 88 210C83 196 96 189 102 168Z" fill="#FF7A3D"/><path class="pw-flame" d="M158 168C166 186 177 194 172 210C168 222 148 222 144 210C139 196 152 189 158 168Z" fill="#FF7A3D"/><path class="pw-flame b" d="M130 172C138 188 148 196 144 210C139 222 121 222 116 210C112 197 124 191 130 172Z" fill="#FFA63D"/><path class="pw-flame c" d="M88 190C96 200 99 204 96 214C93 222 83 222 80 214C77 205 82 202 88 190Z" fill="#FFD84D"/><path class="pw-flame" d="M130 190C138 200 141 204 138 214C135 222 125 222 122 214C119 205 124 202 130 190Z" fill="#FFD84D"/><path class="pw-flame b" d="M174 190C182 200 185 204 182 214C179 222 169 222 166 214C163 205 168 202 174 190Z" fill="#FFD84D"/></g>
+              <g><rect x="66" y="211" width="128" height="14" rx="7" fill="#7A4650" transform="rotate(-6 130 217)"/><rect x="66" y="211" width="128" height="14" rx="7" fill="#99604F" transform="rotate(6 130 217)"/><circle cx="68" cy="211" r="7" fill="#D9A27A"/><circle cx="68" cy="211" r="3" fill="#99604F"/><circle cx="192" cy="211" r="7" fill="#D9A27A"/><circle cx="192" cy="211" r="3" fill="#7A4650"/></g>
             </svg>
 
             <p id="sceneStatus" class="sr-only" aria-live="polite"></p>
@@ -116,46 +94,51 @@
         </div>
 
         <!-- ── The working panel ── -->
-        <div class="pw-panel">
+        <div class="game-panel">
+      <!-- Error -->
+      <div id="errorState" class="hidden py-12 text-center rounded-2xl p-6 bg-red-50 border-2 border-red-200">
+        <p class="text-danger font-bold mb-4">{{ t('learner.potion_workshop.load_failed') }}</p>
+        <Button variant="danger" onclick="location.reload()">{{ t('learner.potion_workshop.reload') }}</Button>
+      </div>
 
           <!-- SCREEN A: RECIPE SCROLLS (the choice) -->
-          <section id="bookScreen" style="display:none;">
-            <div class="rounded-[22px] bg-white px-[18px] py-3 mb-4 flex items-center gap-4 border-[2.5px] border-primary-light shadow-[4px_4px_0_var(--color-sky-100)]">
+          <section id="bookScreen" class="game-ask" hidden>
+            <div class="game-question">
               <AudioButton id="bookSpeaker" label={{ t('learner.potion_workshop.read_aloud') }} />
               <div>
-                <p class="text-[11px] font-bold uppercase tracking-wider text-primary mb-0.5">{{ t('learner.potion_workshop.recipe_book') }}</p>
-                <p id="bookTitle" class="display-font text-xl md:text-2xl font-bold leading-snug text-sky-950"></p>
+                <p class="game-question-prompt">{{ t('learner.potion_workshop.recipe_book') }}</p>
+                <p id="bookTitle" class="game-question-text"></p>
               </div>
             </div>
             <div class="pw-scroll-grid" id="recipeGrid"></div>
           </section>
 
           <!-- SCREEN B: BREWING -->
-          <section id="brewScreen" style="display:none;">
-            <div class="pw-brewing-strip mb-3">
+          <section id="brewScreen" class="game-ask" hidden>
+            <div class="pw-brewing-strip">
               <span id="recipeFlask" class="pw-brewing-flask" aria-hidden="true"></span>
               <div class="min-w-0">
-                <p class="text-[11px] font-bold uppercase tracking-wider text-violet-500 leading-none mb-1">{{ t('learner.potion_workshop.now_brewing') }}</p>
+                <p class="game-question-prompt">{{ t('learner.potion_workshop.now_brewing') }}</p>
                 <p id="recipeName" class="display-font text-lg font-bold leading-none text-sky-950"></p>
               </div>
               <div class="flex items-center gap-1.5 ms-auto" id="ingHeaderSlots"></div>
             </div>
 
-            <div class="rounded-[22px] bg-white px-[18px] py-3 flex items-center gap-4 mb-3 border-[2.5px] border-primary-light shadow-[4px_4px_0_var(--color-sky-100)]" id="questionCard">
+            <div class="game-question" id="questionCard">
               <AudioButton id="speakerBtn" label={{ t('learner.potion_workshop.read_aloud') }} />
               <div>
-                <p class="text-[11px] font-bold uppercase tracking-wider text-primary mb-0.5" id="stepLabel"></p>
-                <p id="questionText" class="display-font text-xl md:text-2xl font-bold leading-snug text-sky-950"></p>
+                <p class="game-question-prompt" id="stepLabel"></p>
+                <p id="questionText" class="game-question-text"></p>
               </div>
             </div>
 
-            <div id="bottleWrap">
-              <p class="text-xs font-bold uppercase tracking-wider text-ink-muted mb-2 text-center">{{ t('learner.potion_workshop.tap_bottle') }}</p>
+            <div id="bottleWrap" class="game-ask">
+              <p class="game-tap-hint">{{ t('learner.potion_workshop.tap_bottle') }}</p>
               <div id="bottleRow" class="pw-bottle-row"></div>
             </div>
 
-            <div class="text-center" id="stirWrap" style="display:none;">
-              <p class="display-font text-lg font-bold text-violet-700 mb-3">{{ t('learner.potion_workshop.stir_prompt') }}</p>
+            <div class="pw-stir" id="stirWrap" hidden>
+              <p class="game-question-text">{{ t('learner.potion_workshop.stir_prompt') }}</p>
               <button type="button" class="pw-stir-btn" id="stirBtn" aria-label="{{ t('learner.potion_workshop.stir') }}">
                 <svg class="pw-stir-spoon" viewBox="0 0 32 32" aria-hidden="true">
                   <ellipse cx="9" cy="23" rx="6.5" ry="4.5" fill="currentColor" transform="rotate(-45 9 23)"/>
@@ -167,8 +150,6 @@
             </div>
           </section>
         </div>
-      </div>
-
     </main>
 
     <!-- Try-again hint -->
@@ -248,54 +229,59 @@ const FLASKS = [
   { body: "M19 22 l-14 31 q-3 8 5 8 h28 q8 0 5 -8 l-14 -31 Z", neck: "M19 6 h10 v18 h-10 Z" },                   // conical flask
   { body: "M20 18 C10 30 5 38 5 45 A19 17 0 0 0 43 45 C43 38 38 30 28 18 Z", neck: "M20 6 h8 v14 h-8 Z" },       // teardrop
 ];
+let artId = 0; // every glass clips its own liquid, so each drawing needs its own id
 function flaskSVG(shape, color, opts = {}) {
-  const f = FLASKS[shape % FLASKS.length];
+  const f = FLASKS[shape % FLASKS.length], id = "pwGlass" + artId++;
   const cls = (opts.cls ? ` class="${opts.cls}"` : "") + (opts.w ? ` width="${opts.w}" height="${opts.w * 66 / 48}"` : "");
-  if (opts.empty) {
-    return `<svg viewBox="0 0 48 66"${cls} aria-hidden="true">
-      <path d="${f.neck}" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/>
-      <path d="${f.body}" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/>
-    </svg>`;
-  }
-  const deep = mix(color, "#1E1B4B", 0.35);
+  const deep = mix(color, "#2A1F55", 0.35), light = mix(color, "#FFFFFF", 0.45);
   return `<svg viewBox="0 0 48 66"${cls} aria-hidden="true">
-    ${opts.golden ? `<circle cx="24" cy="38" r="24" fill="${GOLD}" opacity="0.35"/>` : ""}
-    <path d="${f.neck}" fill="#EEF2FF" stroke="${deep}" stroke-width="2"/>
-    <path d="${f.body}" fill="${color}" stroke="${deep}" stroke-width="2"/>
-    <path d="M14 34 q-2 8 2 15" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity="0.6"/>
-    <circle cx="31" cy="36" r="2.4" fill="#fff" opacity="0.55"/>
-    <rect x="16" y="1" width="16" height="8" rx="3" fill="${opts.golden ? GOLD : "#A16A3E"}"/>
-    <rect x="16" y="1" width="16" height="3" rx="1.5" fill="${opts.golden ? "#FDE68A" : "#C38A57"}"/>
-    ${opts.golden ? `<path d="M40 4 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z" fill="#FFF7D1" class="pw-twinkle"/>` : ""}
+    <clipPath id="${id}"><path d="${f.body}"/></clipPath>
+    ${opts.golden ? `<circle cx="24" cy="38" r="26" fill="${GOLD}" opacity="0.35"/>` : ""}
+    <path d="${f.neck}" fill="#DCEBFA"/>
+    <g clip-path="url(#${id})">
+      <rect width="48" height="66" fill="#DCEBFA"/><path d="M0 31Q12 26 24 30T48 29V66H0Z" fill="${light}"/><path d="M0 35Q12 30 24 34T48 33V66H0Z" fill="${color}"/>
+      <path d="M36 12C40 34 36 54 20 66H48V12Z" fill="${deep}" opacity=".45"/>
+      <circle cx="19" cy="52" r="3" fill="${light}"/><circle cx="28" cy="44" r="2.200" fill="${light}"/><circle cx="25" cy="56" r="1.600" fill="${light}"/>
+    </g>
+    <path d="M${shape % 6 === 4 ? "15 44q-4 7 -4 11" : "11 34q-2 7 2 14"}" fill="none" stroke="#fff" stroke-width="3.400" stroke-linecap="round" opacity=".85"/>
+    <rect x="15" y="9" width="18" height="5" rx="2.500" fill="${opts.golden ? GOLD : "#FFFFFF"}"/>
+    <rect x="17" y="1" width="14" height="10" rx="3.500" fill="${opts.golden ? "#F0A92B" : "#B5764A"}"/><rect x="17" y="1" width="6" height="10" rx="3" fill="${opts.golden ? "#FFE59A" : "#E0A874"}"/>
+    ${opts.golden ? `<path d="M40 2l2.200 5.800 5.800 2.200 -5.800 2.200 -2.200 5.800 -2.200 -5.800 -5.800 -2.200 5.800 -2.200Z" fill="#FFF7D1" class="pw-twinkle"/>` : ""}
   </svg>`;
 }
 
 // ── Art: answer bottles (one silhouette + cork colour per letter) ───────
-// viewBox 0 0 64 80. Glass outline + pale liquid + cork; mouth at the top centre.
+// viewBox 0 0 64 80: the glass, how high the moonwater stands, and the cork; mouth at the top centre.
 const BOTTLES = [
   // A: round-bottomed flask with a long neck
-  { glass: "M26 6 h12 v24 C52 36 56 48 54 58 A22 20 0 0 1 10 58 C8 48 12 36 26 30 Z", liquid: "M12 52 Q32 46 52 52 C54 64 44 76 32 76 C20 76 10 64 12 52 Z", cork: [25, 0, 14, 9] },
+  { glass: "M26 6 h12 v24 C52 36 56 48 54 58 A22 20 0 0 1 10 58 C8 48 12 36 26 30 Z", level: 52, cork: [25, 0, 14, 9] },
   // B: tall square bottle
-  { glass: "M26 6 h12 v10 q12 3 12 12 v44 q0 6 -6 6 h-24 q-6 0 -6 -6 v-44 q0 -9 12 -12 Z", liquid: "M16 44 h32 v28 q0 4 -4 4 h-24 q-4 0 -4 -4 Z", cork: [25, 0, 14, 9] },
+  { glass: "M26 6 h12 v10 q12 3 12 12 v44 q0 6 -6 6 h-24 q-6 0 -6 -6 v-44 q0 -9 12 -12 Z", level: 44, cork: [25, 0, 14, 9] },
   // C: chunky jug with a handle
-  { glass: "M24 8 h16 v8 q16 6 16 24 v26 q0 10 -10 10 h-28 q-10 0 -10 -10 v-26 q0 -18 16 -24 Z M56 34 q8 2 8 12 q0 10 -8 12", liquid: "M10 46 h44 v20 q0 8 -8 8 h-28 q-8 0 -8 -8 Z", cork: [22, 1, 20, 9] },
+  { glass: "M24 8 h16 v8 q16 6 16 24 v26 q0 10 -10 10 h-28 q-10 0 -10 -10 v-26 q0 -18 16 -24 Z", handle: "M55 34q9 1 9 12t-9 12", level: 46, cork: [22, 1, 20, 9] },
   // D: fat little pot with a wide cork
-  { glass: "M18 14 h28 v6 q14 6 14 24 q0 32 -28 32 q-28 0 -28 -32 q0 -18 14 -24 Z", liquid: "M7 48 Q32 42 57 48 Q56 74 32 74 Q8 74 7 48 Z", cork: [17, 3, 30, 11] },
+  { glass: "M18 14 h28 v6 q14 6 14 24 q0 32 -28 32 q-28 0 -28 -32 q0 -18 14 -24 Z", level: 48, cork: [17, 3, 30, 11] },
   // E: tall cone
-  { glass: "M27 6 h10 v18 l20 44 q3 8 -6 8 h-38 q-9 0 -6 -8 l20 -44 Z", liquid: "M15 54 h34 l7 15 q2 5 -4 5 h-40 q-6 0 -4 -5 Z", cork: [26, 0, 12, 9] },
+  { glass: "M27 6 h10 v18 l20 44 q3 8 -6 8 h-38 q-9 0 -6 -8 l20 -44 Z", level: 54, cork: [26, 0, 12, 9] },
   // F: pear drop
-  { glass: "M27 6 h10 v14 C50 30 58 44 56 56 A24 20 0 0 1 8 56 C6 44 14 30 27 20 Z", liquid: "M9 52 Q32 46 55 52 C54 66 44 76 32 76 C20 76 10 66 9 52 Z", cork: [26, 0, 12, 9] },
+  { glass: "M27 6 h10 v14 C50 30 58 44 56 56 A24 20 0 0 1 8 56 C6 44 14 30 27 20 Z", level: 52, cork: [26, 0, 12, 9] },
 ];
 function bottleSVG(i) {
-  const b = BOTTLES[i % BOTTLES.length], cork = CORKS[i % CORKS.length];
-  const [cx, cy, cw, ch] = b.cork;
+  const b = BOTTLES[i % BOTTLES.length], cork = CORKS[i % CORKS.length], id = "pwGlass" + artId++;
+  const [cx, cy, cw, ch] = b.cork, y = b.level;
   return `<svg class="pw-bottle-art" viewBox="-2 -2 68 84" aria-hidden="true">
-    <path d="${b.glass}" fill="#F5F3FF" fill-opacity="0.9"/>
-    <path d="${b.liquid}" fill="#DDD6FE"/>
-    <path d="${b.glass}" fill="none" stroke="#3B3561" stroke-width="2.5" stroke-linejoin="round"/>
-    <path d="M17 50 q-1 8 3 14" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity="0.9"/>
-    <rect x="${cx}" y="${cy}" width="${cw}" height="${ch}" rx="3" fill="${cork}" stroke="#3B3561" stroke-width="2"/>
-    <rect x="${cx + 2}" y="${cy + 2}" width="${cw - 4}" height="2.5" rx="1.2" fill="#fff" opacity="0.55"/>
+    <clipPath id="${id}"><path d="${b.glass}"/></clipPath>
+    ${b.handle ? `<path d="${b.handle}" fill="none" stroke="#8FA6D6" stroke-width="5" stroke-linecap="round"/>` : ""}
+    <path d="${b.glass}" fill="#E6F0FF" stroke="#8FA6D6" stroke-width="3.400" stroke-linejoin="round"/>
+    <g clip-path="url(#${id})">
+      <path class="pw-moonwater" d="M-32 ${y}q8 -5 16 0t16 0 16 0 16 0 16 0 16 0V84H-32Z" fill="#C3CCF5"/><path d="M0 ${y + 14}Q30 ${y + 6} 64 ${y + 16}V84H0Z" fill="#A9B3EA"/>
+      <path d="M50 0C56 40 50 66 30 80H64V0Z" fill="#6E7CC4" opacity=".28"/>
+      <circle cx="24" cy="${y + 15}" r="3" fill="#fff" opacity=".8"/><circle cx="37" cy="${y + 9}" r="2" fill="#fff" opacity=".8"/>
+      <path d="M38 ${y + 15}l1.500 4 4 1.500 -4 1.500 -1.500 4 -1.500 -4 -4 -1.500 4 -1.500Z" fill="#fff"/>
+    </g>
+    <path d="M17 50q-1 8 3 14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+    <rect x="${cx - 1}" y="${cy + ch - 3}" width="${cw + 2}" height="5" rx="2.500" fill="#8FA6D6"/>
+    <rect x="${cx}" y="${cy - 3}" width="${cw}" height="${ch + 1}" rx="3.500" fill="${cork}"/><rect x="${cx + 2}" y="${cy - 1}" width="${Math.round(cw * .35)}" height="${ch - 3}" rx="2" fill="#fff" opacity="0.5"/>
   </svg>`;
 }
 
@@ -334,24 +320,17 @@ async function loadQuestions() {
 function showError() { document.getElementById("errorState").classList.remove("hidden"); }
 
 function updateProgress() {
-  const total = recipes.reduce((n, r) => n + r.steps.length, 0);
-  const answered = recipes.reduce((n, r) => n + r.answered.size, 0);
   GameKit.progress({
     label: T.brewedOf.replace("{brewed}", brewed).replace("{total}", recipes.length),
-    fraction: total ? answered / total : 0,
+    done: brewed, total: recipes.length, current: false,
   });
   document.getElementById("sceneStatus").textContent =
     T.sceneStatus.replace("{brewed}", brewed).replace("{total}", recipes.length);
+  document.querySelectorAll(".pw-lamp").forEach(l => l.classList.toggle("is-lit", +l.dataset.lit < 9 * brewed / recipes.length));
 }
 
 function updateStreak() {
-  const note = document.getElementById("streakNote");
-  if (streak >= 2) {
-    note.textContent = T.inARow.replace("{n}", streak);
-    if (note.hidden) { note.hidden = false; if (!REDUCED) gsap.from(note, { scale: 0.6, opacity: 0, duration: 0.35, ease: "back.out(2)" }); }
-  } else {
-    note.hidden = true;
-  }
+  GameKit.progress({ streak, streakText: T.inARow.replace("{n}", streak) });
 }
 
 // ── The mantel shelf ────────────────────────────────────────────────────
@@ -359,9 +338,7 @@ function updateStreak() {
 // so the learner sees where each potion will stand without a ghost outline.
 function slotHTML(r) {
   if (!r.done) return `<svg viewBox="0 0 48 66" aria-hidden="true">
-    <rect x="8" y="55" width="32" height="10" rx="3" fill="#B98A3E"/>
-    <rect x="8" y="55" width="32" height="3.5" rx="1.75" fill="#E2BB6C"/>
-    <circle cx="24" cy="60.5" r="3.2" fill="${r.color}"/><circle cx="23" cy="59.5" r="1" fill="#FFFFFF" opacity=".7"/>
+    <ellipse cx="24" cy="60" rx="20" ry="6" fill="#C9852A"/><ellipse cx="24" cy="58" rx="20" ry="6" fill="#FFC93D"/><ellipse cx="24" cy="57.500" rx="14" ry="3.800" fill="${r.color}"/>
   </svg>`;
   return flaskSVG(r.shape, r.color, { golden: r.golden });
 }
@@ -377,9 +354,19 @@ function buildShelf() {
   });
 }
 
+// ── The owl and the cat ─────────────────────────────────────────────────
+// They play a CSS reaction once ("is-glad", "is-startled"), then settle.
+function react(id, cls, seconds = 1.2) {
+  const el = document.getElementById(id);
+  el.classList.remove("is-glad", "is-startled");
+  void el.getBoundingClientRect();
+  el.classList.add(cls);
+  gsap.delayedCall(seconds, () => el.classList.remove(cls));
+}
+
 // ── Recipe scrolls ──────────────────────────────────────────────────────
 function scrollArt(r) {
-  // A parchment scroll with the potion drawn on it and one bottle pip per ingredient.
+  // A spell book page with the potion drawn on it and one bottle pip per ingredient.
   const pips = r.steps.map((q, k) => {
     const x = 50 - (r.steps.length - 1) * 9 + k * 18;
     const got = r.answered.has(q.id);
@@ -387,25 +374,22 @@ function scrollArt(r) {
       <path d="M4 0 h4 v3 q4 2 4 7 v5 q0 3 -3 3 h-6 q-3 0 -3 -3 v-5 q0 -5 4 -7 Z" fill="${got ? r.color : "#FFFFFF"}" fill-opacity="${got ? 1 : 0.7}" stroke="#8A6A45" stroke-width="1.6"/>
     </g>`;
   }).join("");
+  const deep = mix(r.color, "#2A1F55", 0.3);
   return `<svg class="pw-scroll-art" viewBox="0 0 100 118" aria-hidden="true">
-    <rect x="14" y="10" width="72" height="100" rx="4" fill="#FBF0D6"/>
-    <rect x="14" y="10" width="8" height="100" fill="#F1DFB6"/>
-    <path d="M24 30 h40 M24 80 h52" stroke="#E5CF9F" stroke-width="2" stroke-linecap="round"/>
-    <rect x="8" y="4" width="84" height="12" rx="6" fill="#E8D2A2"/>
-    <rect x="8" y="4" width="84" height="4" rx="2" fill="#F6E8C6"/>
-    <rect x="8" y="104" width="84" height="12" rx="6" fill="#E8D2A2"/>
-    <rect x="8" y="104" width="84" height="4" rx="2" fill="#F6E8C6"/>
-    <circle cx="8" cy="10" r="5" fill="#B8864F"/><circle cx="92" cy="10" r="5" fill="#B8864F"/>
-    <circle cx="8" cy="110" r="5" fill="#B8864F"/><circle cx="92" cy="110" r="5" fill="#B8864F"/>
-    <g transform="translate(29 20) scale(0.88)">${flaskSVG(r.shape, r.color, { golden: r.golden, w: 48 })}</g>
-    ${pips}
-    ${r.done ? `<g transform="translate(70 18)"><circle r="11" fill="#16A34A"/><path d="M-5 0 l3.5 3.5 l6.5 -7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>` : ""}
+    <rect x="7" y="5" width="88" height="110" rx="9" fill="${deep}"/><rect x="5" y="3" width="86" height="110" rx="9" fill="${r.color}"/>
+    <path d="M18 9H92V107H18Z" fill="#E8D3A8"/><path d="M18 7H88V105H18Z" fill="#FFF6DF"/><path d="M18 7H26V105H18Z" fill="#F0DFB8"/>
+    <path d="M5 12a9 9 0 0 1 9 -9h4V113h-4a9 9 0 0 1 -9 -9Z" fill="${deep}" opacity=".45"/>
+    <circle cx="54" cy="46" r="30" fill="${r.color}" opacity=".18"/><g fill="${GOLD}"><path d="M34 14l1.700 4.300 4.300 1.700 -4.300 1.700 -1.700 4.300 -1.700 -4.300 -4.300 -1.700 4.300 -1.700Z"/><path d="M80 66l1.500 3.500 3.500 1.500 -3.500 1.500 -1.500 3.500 -1.500 -3.500 -3.500 -1.500 3.500 -1.500Z"/></g>
+    <path d="M78 3H86V24L82 19L78 24Z" fill="#FF7A59"/>
+    <g transform="translate(32 14) scale(0.92)">${flaskSVG(r.shape, r.color, { golden: r.golden, w: 48 })}</g>
+    <g transform="translate(4 -5)">${pips}</g>
+    ${r.done ? `<g transform="translate(78 20)"><circle r="12" fill="#16A34A"/><path d="M-5 0 l3.5 3.5 l6.5 -7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>` : ""}
   </svg>`;
 }
 function renderBook() {
   current = null;
-  document.getElementById("bookScreen").style.display = "block";
-  document.getElementById("brewScreen").style.display = "none";
+  document.getElementById("bookScreen").hidden = false;
+  document.getElementById("brewScreen").hidden = true;
   document.getElementById("bookTitle").textContent = brewed === 0 ? T.bookFirst : T.bookNext;
   setBrew(WATER, 0.4);
   const grid = document.getElementById("recipeGrid");
@@ -438,8 +422,8 @@ function startRecipe(i) {
   firstTryRecipe = true;
   stirsLeft = 3;
   GameKit.track('potion_recipe_started', { recipe: i });
-  document.getElementById("bookScreen").style.display = "none";
-  document.getElementById("brewScreen").style.display = "block";
+  document.getElementById("bookScreen").hidden = true;
+  document.getElementById("brewScreen").hidden = false;
   document.getElementById("recipeName").textContent = current.name;
   document.getElementById("recipeFlask").innerHTML = flaskSVG(current.shape, current.color);
   setBrew(brewColour(), 0.5);
@@ -487,9 +471,9 @@ function renderStep() {
   busy = false;
   firstTryStep = true;
   const step = current.steps[stepIdx];
-  document.getElementById("questionCard").style.display = "flex";
-  document.getElementById("bottleWrap").style.display = "block";
-  document.getElementById("stirWrap").style.display = "none";
+  document.getElementById("questionCard").hidden = false;
+  document.getElementById("bottleWrap").hidden = false;
+  document.getElementById("stirWrap").hidden = true;
   document.getElementById("stepLabel").textContent =
     T.ingredientOf.replace("{current}", stepIdx + 1).replace("{total}", current.steps.length);
   document.getElementById("questionText").textContent = step.question_text || step.question_prompt || "";
@@ -633,7 +617,7 @@ function pourBottle(btn, done) {
     .to(clone, { top: targetTop + "px", y: 0, duration: 0.25, ease: "power2.in" }, "fly+=0.3")
     .to(clone, { rotation: POUR_ANGLE, duration: 0.28, ease: "power2.in" })
     .add(() => pourStream(spoutX, spoutY, surface.x, surface.y, current.color))
-    .add(() => { setBrew(brewColour(), 0.6); splashReaction(current.color); flareFire(); }, "+=0.3")
+    .add(() => { setBrew(brewColour(), 0.6); splashReaction(current.color); flareFire(); react("cat", "is-glad"); }, "+=0.3")
     .to(clone, { rotation: POUR_ANGLE - 10, duration: 0.18, ease: "sine.inOut" })
     .to(clone, { rotation: POUR_ANGLE + 4, duration: 0.18, ease: "sine.inOut" })
     .to(clone, { rotation: 0, scale: 1, duration: 0.3, ease: "back.out(1.4)" }, "+=0.15")
@@ -715,13 +699,20 @@ function bubbleBurst(color, n) {
     c.setAttribute("cx", 50 + Math.random() * 160);
     c.setAttribute("cy", 96);
     c.setAttribute("r", 2.5 + Math.random() * 4);
-    c.setAttribute("fill", mix(color, "#FFFFFF", 0.3));
+    c.setAttribute("fill", mix(color, "#FFFFFF", 0.4));
+    c.setAttribute("stroke", "#FFFFFF");
+    c.setAttribute("stroke-width", 1.2);
     g.appendChild(c);
-    gsap.to(c, { attr: { cy: 60 - Math.random() * 30 }, opacity: 0, duration: 0.8 + Math.random() * 0.6, ease: "power1.out", onComplete: () => c.remove() });
+    // Swell on the surface, wobble up, then pop wide.
+    gsap.timeline({ onComplete: () => c.remove() })
+      .from(c, { attr: { r: 0 }, duration: 0.35, ease: "back.out(2)" })
+      .to(c, { attr: { cy: 66 - Math.random() * 34, cx: "+=" + (Math.random() * 16 - 8) }, duration: 0.8 + Math.random() * 0.6, ease: "sine.out" })
+      .to(c, { attr: { r: 9 }, opacity: 0, duration: 0.16 });
   }
 }
 // Gentle idle bubbling (skipped under reduced motion and on hidden tabs).
 if (!REDUCED) {
+  gsap.to("#swirl", { rotation: "+=360", svgOrigin: "0 0", duration: 14, ease: "none", repeat: -1, repeatRefresh: true });
   setInterval(() => {
     if (!document.hidden) bubbleBurst(document.getElementById("liquid").getAttribute("fill"), 1);
   }, 650);
@@ -737,7 +728,7 @@ function rejectBottle(btn, done) {
   const hover = cauldronPoint(130, 40);
   gsap.timeline({ onComplete: () => { clone.remove(); gsap.set(svg, { opacity: 1 }); done(); } })
     .to(clone, { left: (hover.x - b.width / 2) + "px", top: (hover.y - b.height) + "px", duration: 0.45, ease: "power2.inOut" })
-    .add(smokePuff)
+    .add(() => { smokePuff(); react("cat", "is-startled"); react("owl", "is-startled"); })
     .to(clone, { rotation: 12, duration: 0.09, repeat: 5, yoyo: true, ease: "sine.inOut" })
     .to(clone, { rotation: 0, duration: 0.08 })
     .to(clone, { left: b.left + "px", top: b.top + "px", duration: 0.45, ease: "power2.inOut" }, "+=0.1");
@@ -766,10 +757,10 @@ function renderPips() {
 }
 function enterStirPhase() {
   busy = false;
-  document.getElementById("questionCard").style.display = "none";
-  document.getElementById("bottleWrap").style.display = "none";
+  document.getElementById("questionCard").hidden = true;
+  document.getElementById("bottleWrap").hidden = true;
   const wrap = document.getElementById("stirWrap");
-  wrap.style.display = "block";
+  wrap.hidden = false;
   if (!REDUCED) gsap.from(wrap, { y: -10, opacity: 0, duration: 0.3 });
   gsap.to("#spoon", { opacity: 1, duration: REDUCED ? 0 : 0.3 });
   setBrew(current.color, 0.4);
@@ -783,6 +774,7 @@ document.getElementById("stirBtn").addEventListener("click", () => {
   if (!REDUCED) {
     gsap.fromTo("#spoon", { x: 0, y: 0 }, { keyframes: [{ x: -34, y: 4, duration: 0.15 }, { x: -60, y: 0, duration: 0.15 }, { x: -30, y: -4, duration: 0.15 }, { x: 0, y: 0, duration: 0.15 }], ease: "sine.inOut" });
     gsap.fromTo("#liquidShine", { attr: { cx: 108 } }, { attr: { cx: 152 }, yoyo: true, repeat: 1, duration: 0.3, ease: "sine.inOut" });
+    gsap.to("#swirl", { rotation: "+=300", svgOrigin: "0 0", duration: 0.7, ease: "power2.out" });
     bubbleBurst(current.color, 6);
   }
   if (stirsLeft === 0) {
@@ -833,6 +825,17 @@ function completeRecipe() {
   fly.firstElementChild.style.width = "100%";
   fly.firstElementChild.style.height = "100%";
   document.body.appendChild(fly);
+  const rays = document.createElement("div");
+  rays.className = "pw-rays";
+  rays.innerHTML = `<svg viewBox="-100 -100 200 200" aria-hidden="true">${Array.from({ length: 12 }, (_, k) => `<path d="M-9 -96L0 0L9 -96Z" transform="rotate(${k * 30})" fill="${golden ? "#FFE59A" : mix(recipe.color, "#FFFFFF", 0.55)}"/>`).join("")}</svg>`;
+  const rayW = 210 * surface.scale;
+  Object.assign(rays.style, { width: rayW + "px", height: rayW + "px", left: (surface.x - rayW / 2) + "px", top: (surface.y - 78 * surface.scale - rayW / 2) + "px" });
+  document.body.appendChild(rays);
+  gsap.timeline({ onComplete: () => rays.remove() })
+    .fromTo(rays, { scale: 0, rotation: 0, opacity: 0.75 }, { scale: 1, rotation: 40, duration: 0.6, ease: "power2.out" })
+    .to(rays, { rotation: 100, opacity: 0, scale: 1.15, duration: 0.8, ease: "power1.in" });
+  react("cat", "is-glad", 2.2);
+  react("owl", "is-glad", 2.2);
   burstSparkles(surface.x, surface.y - 50 * surface.scale, golden ? GOLD : "#FFFFFF", golden ? 14 : 8);
   gsap.timeline({ onComplete: () => { fly.remove(); land(); } })
     .fromTo(fly, { scale: 0.2, y: 30, opacity: 0 }, { scale: 1.25, y: -70 * surface.scale, opacity: 1, duration: 0.6, ease: "back.out(1.6)" })
@@ -863,16 +866,20 @@ function showHint(text) {
 
 // ── Finish ──────────────────────────────────────────────────────────────
 async function finishGame() {
-  document.getElementById("bookScreen").style.display = "none";
-  document.getElementById("brewScreen").style.display = "none";
+  document.getElementById("bookScreen").hidden = true;
+  document.getElementById("brewScreen").hidden = true;
   if (!REDUCED) {
     const potions = document.querySelectorAll(".pw-shelf-slot svg");
     gsap.to(potions, { y: -10, yoyo: true, repeat: 1, stagger: 0.12, duration: 0.22, ease: "power2.out" });
     const shelf = pageRect(document.getElementById("collectionRow"));
     gsap.delayedCall(0.3, () => burstSparkles(shelf.left + shelf.width / 2, shelf.top + shelf.height / 2, GOLD, 14));
+    // The whole tower celebrates: fountains from the cauldron while the owl and the cat dance.
+    react("cat", "is-glad", 4);
+    react("owl", "is-glad", 4);
+    recipes.forEach((r, k) => gsap.delayedCall(0.4 + k * 0.45, () => { splashReaction(r.color); bubbleBurst(r.color, 10); const at = cauldronPoint(60 + k * 140 / Math.max(1, recipes.length - 1), 10); burstSparkles(at.x, at.y, r.color, 10); }));
   }
 
-  await GameKit.finish({ golden_count: goldenCount }, { after: 1600 });
+  await GameKit.finish({ golden_count: goldenCount }, { after: REDUCED ? 600 : 2800 });
 }
 
 // ── Start ───────────────────────────────────────────────────────────────

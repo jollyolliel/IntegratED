@@ -124,7 +124,7 @@ COMPONENTS: dict[str, Spec] = {
                 "flat": {"md": ""},
             }),
         },
-        classes=frozenset({"btn-clay", "btn-flat"}),
+        classes=frozenset({"btn-clay", "btn-flat", "icon-nudge"}),
         restyle_rule="no-restyle-button",
     ),
     "Card": Spec(
@@ -368,7 +368,7 @@ COMPONENTS: dict[str, Spec] = {
     "Header": Spec(
         file="templates/components/shell/header.jx",
         classes=frozenset({
-            "logo-group", "logo-icon", "nav-logo-font", "mobile-menu", "nav-more-btn", "nav-more-menu",
+            "site-header", "logo-group", "logo-icon", "nav-logo-font", "mobile-menu", "nav-more-btn", "nav-more-menu",
             "nav-desktop", "nav-mobile-bar", "nav-mobile-menu",
             # The confirm modal (window.confirmDelete).
             "confirm-modal-overlay", "confirm-modal-icon", "confirm-modal-message",

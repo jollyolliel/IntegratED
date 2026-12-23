@@ -75,7 +75,7 @@
               <div
                 class="inline-block animate-spin rounded-full h-12 w-12 mb-4 border-[3px] border-primary-soft border-t-primary"
               ></div>
-              <p class="text-sky-400 font-medium">
+              <p class="text-ink-muted font-medium">
                 {{ t('learner.quiz.preparing') }}
               </p>
             </div>
