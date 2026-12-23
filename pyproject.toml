@@ -33,7 +33,7 @@ dependencies = [
     "google-cloud-storage",
     "gunicorn",
     "pypdf",
-    "jx==0.16.0",
+    "jx==1.0.0",
     "heroicons==2.14.0",
     "fpdf2>=2.9.0",
     "uharfbuzz>=0.57.0",
@@ -46,10 +46,10 @@ dev = [
     "pytest-cov",
     "pytest-xdist",
     "coverage",
-    "ruff>=0.17.7",
-    "ty>=1.4.0",
-    "ast-grep-cli>=0.51.0",
-    "pyyaml>=6.0.3",
+    "ruff>=0.17.8",
+    "ty>=1.5.0",
+    "ast-grep-cli>=0.51.4",
+    "pyyaml>=6.0.5",
     # Reference only: tests/unit/test_assignment.py checks helpers/assignment.py
     # against scipy's solver. Production matching never imports it.
     "scipy>=1.18.1",
