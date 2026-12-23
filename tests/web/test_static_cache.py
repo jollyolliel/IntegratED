@@ -101,7 +101,10 @@ def test_every_static_file_a_page_names_is_hashed(client, db_session, learner, p
     urls = re.findall(r'="(/static/[^"#]*)', response.get_data(as_text=True))
 
     assert urls
-    assert [u for u in urls if "?v=" not in u and not u.startswith("/static/fonts/")] == []
+    unhashed = {u for u in urls if "?v=" not in u and not u.startswith("/static/fonts/")}
+    if not (ROOT / "static/css/tailwind.css").exists():
+        unhashed.discard("/static/css/tailwind.css")  # built, not committed: CI has no file to hash
+    assert unhashed == set()
 
 
 def test_no_template_builds_a_static_url_from_a_folder():
