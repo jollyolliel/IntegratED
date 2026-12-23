@@ -457,7 +457,6 @@ def _template_role(rel_path: str) -> str:
         "pages/article_detail.jx": "One article's page",
         "pages/settings.jx": "User settings page",
         "pages/error.jx": "Error page",
-        "starting_up.html": "Holding page shown while the app starts",
     }
     rel_path = "/" + rel_path.replace("\\", "/")
     for pattern, desc in mapping.items():

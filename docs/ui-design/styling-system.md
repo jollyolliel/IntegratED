@@ -111,6 +111,3 @@ physical properties in hand-written CSS. Those follow the same rules by hand.
   only some browsers support goes in its own rule — one unknown selector drops
   the whole comma list.
 - **Overriding a clickable locally**: redefine `:hover` **and** `:active`.
-- **Outside the system on purpose**: `templates/starting_up.html` (must render
-  with the database asleep — no header, no `current_user`, no shared CSS). The
-  lint ignores it.

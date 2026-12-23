@@ -128,8 +128,8 @@ sequenceDiagram
     U->>C: GET /teacher/
     C->>DB: connect (3s timeout)
     DB-->>C: timeout — Neon is waking
-    C-->>U: 503 "starting up", Retry-After
-    U->>C: GET /teacher/
+    C-->>U: 500 error page
+    U->>C: GET /teacher/ (reload)
     C->>DB: query
     DB-->>C: rows
     C-->>U: 200 page
@@ -177,8 +177,7 @@ sequenceDiagram
 8. **Built for scale-to-zero.** Both Cloud Run and Neon sleep when idle. A
    booting container only serves: migrations run at deploy and backups on a
    schedule, as Cloud Run Jobs (ADR 0015). A sleeping database fails fast
-   into a self-refreshing "starting up" page instead of hanging threads
-   (ADR 0010). Nothing at import may wait on the database.
+   instead of hanging threads (ADR 0010). Nothing at import may wait on the database.
 
 9. **Dev is SQLite, prod is Postgres.** Tests are fast because they run on
    in-memory SQLite; the gap (foreign keys, types, migration syntax) is

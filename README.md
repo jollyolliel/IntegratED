@@ -105,7 +105,7 @@ learner has at most one volunteer, and a volunteer may tutor several learners.
 3. **Rosters belong to teachers.** Access is decided by ownership, not only role or school, and a hand-written authorization test walks every URL in the app.
 4. **Never trust the browser's score.** The server clamps minigame results against what the lesson could have earned, and XP is granted only on first completion.
 5. **An assistant that proposes, never acts.** Reads are scoped and fail closed; writes are staged for review.
-6. **Built for scale-to-zero.** Cloud Run and the database sleep when idle; a sleeping database shows a self-refreshing "starting up" page instead of hanging.
+6. **Built for scale-to-zero.** Cloud Run and the database sleep when idle; a sleeping database fails fast instead of hanging.
 
 The reasoning behind the hard-to-reverse choices is recorded in [`docs/adr/`](docs/adr/).
 

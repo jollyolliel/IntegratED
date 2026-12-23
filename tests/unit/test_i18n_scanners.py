@@ -85,11 +85,11 @@ def test_jx_replacement_writes_the_expression_form():
     assert jx_i18n.replacement(by_text["Save changes"], "a.save") == "{{ t('a.save') }}"
 
 
-def test_translatable_templates_cover_jx_and_the_remaining_html():
+def test_translatable_templates_cover_jx():
     found = {str(path.relative_to(jx_i18n.TEMPLATES_DIR)).replace("\\", "/")
              for path in jx_i18n.translatable_templates()}
     assert {"pages/learner/dashboard.jx", "page_components/public/articles_results.jx",
-            "components/shell/header.jx", "components/base/button.jx", "starting_up.html"} <= found
+            "components/shell/header.jx", "components/base/button.jx"} <= found
     assert not {"components/shell/theme.jx", "pages/dev/components.jx"} & found
 
 
@@ -130,7 +130,6 @@ def test_the_report_suggests_keys_in_the_page_section(tmp_path, monkeypatch):
     ("page_components/teacher/people_list.jx", "teacher"),
     ("pages/about.jx", "about"),
     ("components/shell/header.jx", "components"),
-    ("starting_up.html", "starting_up"),
 ])
 def test_the_report_derives_the_section_from_the_jx_path(path, section):
     assert translation_audit.infer_section(Path(path)) == section

@@ -14,24 +14,14 @@ pytestmark = pytest.mark.unit
 ROOT = Path(__file__).resolve().parents[2]
 TEMPLATES = ROOT / "templates"
 
-#: Stays `.html` for good: the boot page.
-PERMANENT_EXCEPTIONS = frozenset({
-    "starting_up.html",
-})
-
-
 def _html_templates() -> set[str]:
     return {path.relative_to(TEMPLATES).as_posix() for path in TEMPLATES.rglob("*.html")}
 
 
-def test_no_html_template_remains_except_the_exceptions():
-    leftover = _html_templates() - PERMANENT_EXCEPTIONS
+def test_no_html_template_remains():
+    leftover = _html_templates()
 
     assert not leftover, f"Convert these to .jx: {sorted(leftover)}"
-
-
-def test_the_permanent_exceptions_still_exist():
-    assert PERMANENT_EXCEPTIONS <= _html_templates()
 
 
 def _module_strings(tree: ast.Module) -> dict[str, str]:
@@ -74,7 +64,7 @@ def render_template_names(source: str) -> list[tuple[int, str | None]]:
 
 
 def _renders_a_page(name: str | None) -> bool:
-    return name is not None and (name.endswith(".jx") or name in PERMANENT_EXCEPTIONS)
+    return name is not None and name.endswith(".jx")
 
 
 def test_the_route_scan_reads_literals_constants_and_attribute_calls():
@@ -94,7 +84,7 @@ def test_the_route_scan_reads_literals_constants_and_attribute_calls():
     assert [_renders_a_page(name) for _, name in render_template_names(source)] == [True, True, False, False, True, False]
 
 
-def test_every_route_renders_a_jx_page_or_a_permanent_exception():
+def test_every_route_renders_a_jx_page():
     modules = [*sorted((ROOT / "routes").rglob("*.py")), ROOT / "main.py"]
     bad = [
         f"{path.relative_to(ROOT).as_posix()}:{line}: {name!r}"

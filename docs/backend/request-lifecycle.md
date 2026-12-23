@@ -44,13 +44,9 @@ them out of the boot.
 ## A sleeping database
 
 The production engine uses `connect_timeout=3`, `pool_pre_ping` and
-`pool_recycle=280`. A connect that times out raises, and
-`handle_db_unavailable` turns any `OperationalError`/`InterfaceError` into a
-503 with `Retry-After: 3` — the "starting up" page for a browser, JSON
-`{"error": "starting_up"}` for API/AJAX callers (ADR 0010). The failed connect
-has already woken Neon, so a refresh lands on the real page.
-`starting_up.html` stays standalone — no header, no `current_user`, no shared
-CSS — because rendering anything that queries would loop.
+`pool_recycle=280`. A connect that times out raises an ordinary exception,
+and the attempt has already woken Neon, so a reload lands on the real page
+(ADR 0010).
 
 ## Errors
 
@@ -58,7 +54,9 @@ CSS — because rendering anything that queries would loop.
 rolls back, and returns JSON `{error, message}` when the path is under `/api/`
 or the request is JSON/AJAX, otherwise `pages/error.jx` — with a bare HTML
 fallback if even that fails to render. So `abort(403)` in an AJAX route
-becomes a toast-able JSON error with no extra code.
+becomes a toast-able JSON error with no extra code. An unreachable database
+takes this path too, as a 500: if the signed-in user cannot be loaded, the
+handler renders the page as for a visitor. `/health` answers 503.
 
 ## Caching
 

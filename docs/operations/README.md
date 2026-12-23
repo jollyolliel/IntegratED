@@ -11,8 +11,8 @@ when diagnosing production.
 | Running migrations in prod, backups and restores, Neon behaviour | [database.md](database.md) |
 | PR preview URLs: using them, `preview.yml`, `APP_ENV=preview`, the setup script | [previews.md](previews.md) |
 
-What happens between a container starting and a page being served ("starting
-up" page, error handlers): [../backend/request-lifecycle.md](../backend/request-lifecycle.md).
+What happens between a container starting and a page being served (boot,
+error handlers): [../backend/request-lifecycle.md](../backend/request-lifecycle.md).
 
 ## Production at a glance
 
