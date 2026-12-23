@@ -76,7 +76,7 @@ def test_the_matcher_has_work_to_do(preview_app):
 def test_the_sample_curriculum_and_worksheets_are_there(preview_app):
     from extensions import db
     from helpers.storage import get_bucket
-    from models import Question, Worksheet
+    from models import Lesson, Question, Worksheet, WorksheetCompletion
 
     with preview_app.app_context():
         seed_preview("small")
@@ -84,6 +84,10 @@ def test_the_sample_curriculum_and_worksheets_are_there(preview_app):
         worksheets = db.session.scalars(db.select(Worksheet)).all()
         assert worksheets
         assert all(w.content or get_bucket().exists(w.filepath) for w in worksheets)
+        assert db.session.scalars(db.select(Lesson).where(Lesson.worksheet_id.is_not(None))).all()
+        assert db.session.scalars(
+            db.select(WorksheetCompletion).filter_by(learner_id=find_persona("learner-matched").id)
+        ).all()
 
 
 def test_large_is_sized_for_matching():

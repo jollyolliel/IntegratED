@@ -411,7 +411,7 @@ def test_level_up_modal_builds_new_items_from_an_amber_card_template_without_emo
 
 def _completion_overlay(render_jx):
     html = render_jx(_imports("CompletionOverlay") + "{#def lesson #}<CompletionOverlay lesson={{ lesson }} />",
-                     lesson=SimpleNamespace(title="Shapes", topic_id=3))
+                     lesson=SimpleNamespace(title="Shapes", topic_id=3, worksheet=None))
     return html, parse(html)
 
 

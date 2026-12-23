@@ -3,6 +3,7 @@
 from typing import NamedTuple, TypedDict
 
 from extensions import db
+from helpers.analytics import capture_event
 from helpers.gamification import (
     UnlockedItem,
     apply_xp,
@@ -10,9 +11,20 @@ from helpers.gamification import (
     items_unlocked_between,
     level_name,
 )
-from models import Learner, Lesson
+from models import Learner, Lesson, Worksheet, WorksheetCompletion
 
-__all__ = ["CompletionPayload", "LessonCompletion", "LessonRef", "lock_learner", "record_lesson_completion"]
+__all__ = [
+    "WORKSHEET_XP",
+    "CompletionPayload",
+    "LessonCompletion",
+    "LessonRef",
+    "complete_worksheet_step",
+    "lock_learner",
+    "record_lesson_completion",
+]
+
+#: Base XP of a lesson's worksheet step: small, because the learner reports it themselves.
+WORKSHEET_XP = 20
 
 
 class LessonRef(TypedDict):
@@ -126,3 +138,31 @@ def record_lesson_completion(
         total_count=total_count,
     )
     return LessonCompletion(payload, topic_completed)
+
+
+def complete_worksheet_step(learner: Learner, lesson: Lesson, worksheet: Worksheet) -> int:
+    """Record that the learner did the worksheet attached to ``lesson``, and commit.
+
+    Once per learner and sheet, whichever lesson it was reached from: a repeat earns nothing. It is
+    outside lesson progress, so it neither completes a topic nor spends a waiting potion boost.
+
+    Returns:
+        int: The XP earned, 0 when it was already done.
+    """
+    # Checked inside the lock, so of two taps at once the second finds the first's row.
+    learner = lock_learner(learner)
+    if db.session.scalar(
+        db.select(WorksheetCompletion.id).filter_by(learner_id=learner.id, worksheet_id=worksheet.id)
+    ) is not None:
+        db.session.rollback()  # nothing written: just lets go of the lock
+        return 0
+    db.session.add(WorksheetCompletion(learner_id=learner.id, worksheet_id=worksheet.id))
+    xp_earned, _new_level = apply_xp(learner, WORKSHEET_XP)
+    db.session.commit()
+    capture_event(str(learner.id), "lesson_worksheet_completed", {
+        "lesson_id": lesson.id,
+        "worksheet_id": worksheet.id,
+        "xp_earned": xp_earned,
+        "new_level": compute_level(learner.xp or 0),
+    })
+    return xp_earned

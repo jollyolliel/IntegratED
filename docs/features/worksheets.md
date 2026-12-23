@@ -45,7 +45,7 @@ against the staged content folder (`helpers/content_source.py`).
 - A new PDF row needs the file in the bucket's `worksheets/`; until it is
   uploaded the entry is skipped with a warning. A markdown entry whose file
   isn't beside the manifest is skipped the same way.
-- It never deletes a row: assignments point at worksheets. A missing manifest
+- It never deletes a row: assignments, completions and lessons point at worksheets. A missing manifest
   changes nothing; a malformed one fails the whole sync and writes nothing.
 
 ## Assigning and printing
@@ -68,6 +68,25 @@ The learner sees outstanding assignments on their dashboard and marks them
 done; the teacher can also complete or reopen one, or several at once; the
 volunteer sees their learner's assignments read-only. Access to an assignment
 goes through its learner's teacher.
+
+## In the learning path
+
+A lesson can carry one worksheet (`Lesson.worksheet`, set by `worksheet` in
+`questions.json`, [../learning/content.md](../learning/content.md)). It is
+separate from assigning: neither one changes the other.
+
+- It shows as an indented step under its lesson in the topic's lesson list and
+  on the lesson's completion screen. It is optional: it never blocks a lesson
+  or a topic and is not in any progress percentage.
+- The learner opens it on screen or as a PDF (`/learner/learn/worksheet/<lesson_id>`,
+  without the pair's names, which only an assignment's print has) and marks it
+  done themselves. The URL names the lesson, so a learner can only open sheets
+  that are in the path or assigned to them, not the rest of the library.
+- `complete_worksheet_step` (`helpers/learning/_completion.py`) writes one
+  `WorksheetCompletion` per learner and sheet and awards `WORKSHEET_XP` with it.
+  A repeat, or the same sheet on another lesson, earns nothing, and there is no undo.
+- The teacher's learner page lists the sheets done, with dates, under the
+  completed topics. They are not in the tracker, which is assignments only.
 
 ## The tracker
 

@@ -6,6 +6,7 @@ does not have to. `upsert` reports how many question rows (lesson and placement)
 
 from __future__ import annotations
 
+import logging
 import uuid
 from dataclasses import dataclass
 from typing import Any
@@ -13,9 +14,13 @@ from typing import Any
 from flask_sqlalchemy import SQLAlchemy
 
 from helpers.content._schema import PLACEMENT_ENTRY, question_key
-from models import Lesson, MapQuestion, Question, Subject, Topic
+from helpers.storage import get_bucket
+from helpers.utils import one_line
+from models import Lesson, MapQuestion, Question, Subject, Topic, Worksheet
 
 __all__ = ["QuestionCounts", "upsert"]
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -133,6 +138,18 @@ def _upsert_lesson_question(db: SQLAlchemy, q_data: dict[str, Any], context: dic
     )
 
 
+def _worksheet_id(db: SQLAlchemy, name: str | None) -> int | None:
+    """The library row for a lesson's `worksheet`, found by the key the manifest sync gave it; None when
+    the lesson names none or its file has not been synced yet (the next import links it)."""
+    if name is None:
+        return None
+    found = db.session.scalar(db.select(Worksheet.id).filter_by(filepath=get_bucket().key_for(name)))
+    if found is None:
+        logger.warning("Content import: worksheet %s is not in the library yet, so its lesson has no worksheet step.",
+                       one_line(name))
+    return found
+
+
 def _upsert_course(db: SQLAlchemy, sub_data: dict[str, Any], subjects_by_name: dict[str, Subject],
                    counts: QuestionCounts) -> None:
     subj_name = sub_data["name"]
@@ -177,6 +194,7 @@ def _upsert_course(db: SQLAlchemy, sub_data: dict[str, Any], subjects_by_name: d
                 db.session.flush()
             else:
                 lesson.game_type = lesson_data.get("game_type")
+            lesson.worksheet_id = _worksheet_id(db, lesson_data.get("worksheet"))
 
             _upsert_lesson_questions(db, lesson_data, subject, topic, lesson, counts)
 

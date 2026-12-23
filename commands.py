@@ -128,7 +128,7 @@ def import_questions_command(sound, prune, apply_prune):
                 click.echo("Dry run: nothing changed. Re-run with --prune --apply to import and remove these.")
                 return
             result = import_content(db, data, prune=prune)
-        except ContentError as error:
+        except (ContentError, ManifestError) as error:
             raise click.ClickException(str(error)) from error
     _echo_import(result)
     if result.pruned is not None:
@@ -366,7 +366,7 @@ def release_command():
     """Bring the database in line with this image and the bucket's content.
 
     Order: stage and validate the content, take a forced backup, migrate,
-    import questions with pruning, sync the worksheet manifest, then generate
+    sync the worksheet manifest, import questions with pruning, then generate
     any missing audio (`_release_audio`). Nothing is written
     until the content has passed validation, and the backup is taken before the
     migration or the prune can change anything. Any failure exits non-zero.
@@ -393,8 +393,9 @@ def release_command():
         upgrade()
         click.echo("Migrations applied.")
 
-        _echo_import(import_content(db, content, prune=True, before_prune=_echo_prune_plan))
+        # Worksheets first: a lesson links the row of the sheet it names.
         _sync_worksheets(folder)
+        _echo_import(import_content(db, content, prune=True, before_prune=_echo_prune_plan))
     _release_audio()
 
 

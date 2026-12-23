@@ -96,7 +96,7 @@ def test_game_page_is_full_bleed_with_both_game_overlays(render_jx):
     source = _imports("GamePage") + (
         '{#def lesson #}<GamePage title="Quiz" lesson={{ lesson }} body_class="h-screen"><main>game</main></GamePage>'
     )
-    root = parse(render_jx(source, lesson=SimpleNamespace(title="Shapes", topic_id=3)))
+    root = parse(render_jx(source, lesson=SimpleNamespace(title="Shapes", topic_id=3, worksheet=None)))
     ids = {el.attrs.get("id") for el in root.find_all("div")}
 
     assert not root.find_all("footer")

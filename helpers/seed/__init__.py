@@ -58,7 +58,7 @@ def database_is_empty() -> bool:
 
 
 def seed_content(storage: Bucket) -> None:
-    """Import the bucket's sample questions and worksheets; each step skips what exists.
+    """Import the bucket's sample worksheets and questions; each step skips what exists.
 
     Best-effort: a failing step is reported and the dev server still starts.
 
@@ -72,12 +72,7 @@ def seed_content(storage: Bucket) -> None:
 
     try:
         with staged_content(storage) as folder:
-            if db.session.scalar(db.select(db.func.count()).select_from(Subject)) == 0:
-                try:
-                    import_questions(db, os.path.join(folder, "questions.json"))
-                    print(" * Questions imported.")
-                except Exception as error:  # noqa: BLE001 - dev-only best-effort seeding, any failure here must not stop the app from starting
-                    print(f" * Question import skipped: {error}")
+            # Worksheets first: a lesson links the row of the sheet it names.
             try:
                 synced = sync_worksheet_manifest(storage, os.path.join(folder, "worksheets"))
                 if synced.added or synced.updated:
@@ -85,6 +80,12 @@ def seed_content(storage: Bucket) -> None:
             except Exception as error:  # noqa: BLE001 - dev-only best-effort seeding, a bad manifest must not stop the app from starting
                 db.session.rollback()
                 print(f" * Worksheet manifest sync skipped: {error}")
+            if db.session.scalar(db.select(db.func.count()).select_from(Subject)) == 0:
+                try:
+                    import_questions(db, os.path.join(folder, "questions.json"))
+                    print(" * Questions imported.")
+                except Exception as error:  # noqa: BLE001 - dev-only best-effort seeding, any failure here must not stop the app from starting
+                    print(f" * Question import skipped: {error}")
     except ContentSourceError:
         print(" * The dev bucket has no content/: delete instance/bucket/ to refill it from seed/files/.")
 

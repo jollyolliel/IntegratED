@@ -134,9 +134,12 @@ def test_release_migrates_an_empty_database_and_ignores_an_announcements_file(tm
     with engine.connect() as connection:
         version = connection.execute(text("SELECT version_num FROM alembic_version")).scalar_one()
         landed = list(connection.execute(text("SELECT uid FROM feature_announcements")).scalars())
+        linked = connection.execute(text("SELECT COUNT(*) FROM lessons WHERE worksheet_id IS NOT NULL")).scalar_one()
     engine.dispose()
     assert version
     assert landed == []
+    # Worksheets are synced before the lessons that name them, so the first release links them.
+    assert linked > 0
 
 
 # ── content: backup, questions, worksheets ───────────────────────────────────
@@ -223,7 +226,7 @@ def test_release_validates_then_backs_up_before_migrating_and_importing(app, buc
     result = app.test_cli_runner().invoke(args=["release"])
 
     assert result.exit_code == 0, result.output
-    assert calls == [("backup", True), "upgrade", ("questions", True), "worksheets", "audio"]
+    assert calls == [("backup", True), "upgrade", "worksheets", ("questions", True), "audio"]
 
 
 def test_release_audio_is_skipped_when_tts_is_off(app, monkeypatch):

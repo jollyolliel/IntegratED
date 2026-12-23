@@ -17159,6 +17159,60 @@
         "tr",
         "uk"
       ]
+    },
+    "learner.topics.worksheet_step": {
+      "en": "Practice sheet",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "teacher.learner_detail.path_worksheets": {
+      "en": "Learning path worksheets done",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "teacher.learner_detail.path_worksheets_none": {
+      "en": "None yet.",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
     }
   }
 }

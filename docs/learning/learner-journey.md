@@ -109,5 +109,7 @@ All in `helpers/gamification/`:
 ## Worksheets
 
 Teachers assign printable worksheets to a learner; the learner sees them on
-the dashboard and marks them done. The flow is in
+the dashboard and marks them done. A lesson can also carry a worksheet as an
+optional step after it, which earns a little XP once and leaves lesson and
+topic progress alone. Both flows are in
 [../features/worksheets.md](../features/worksheets.md).

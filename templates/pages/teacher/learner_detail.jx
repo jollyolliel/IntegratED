@@ -1,5 +1,5 @@
 {#- One of the teacher's learners: where they are in the course, their match and its score, levels,
-    completed topics, account actions, survey answers, recommended and assigned worksheets, and the
+    completed topics and learning-path worksheets, account actions, survey answers, recommended and assigned worksheets, and the
     newest attendance linking out to the history page. -#}
 {#import "components/shell/page.jx" as Page #}
 {#import "components/back_link.jx" as BackLink #}
@@ -10,7 +10,7 @@
 {#import "components/base/button.jx" as Button #}
 {#import "components/base/icon.jx" as Icon #}
 {#import "components/shell/main.jx" as Main #}
-{#def learner, match_score, attendance, attendance_total, completed_topics, position, worksheets,
+{#def learner, match_score, attendance, attendance_total, completed_topics, path_worksheets, position, worksheets,
     outstanding_assignments, completed_assignments, assignment_total, now, recent_completion_days, outstanding_ids=(), max_print_batch=100 #}
 <Page title={{ "Learner Profile - " ~ (learner.name or learner.username) }} styles="admin">
   <Main>
@@ -111,6 +111,21 @@
           {%- else %}
           <p class="text-ink-faint text-sm italic">No completed topics yet.</p>
           {%- endif %}
+          <section id="pathWorksheets" class="border-t-[1.5px] border-green-200 mt-4 pt-4">
+            <h4 class="display-font font-bold text-sm text-sky-900 mb-3">{{ t('teacher.learner_detail.path_worksheets') }}</h4>
+            {%- if path_worksheets %}
+            <ul class="space-y-2 max-h-64 overflow-y-auto pe-1">
+              {%- for done in path_worksheets %}
+              <li class="flex items-start gap-2 text-sm">
+                <Icon name="check" class="text-green-500 mt-0.5 shrink-0" />
+                <span class="text-ink-body">{{ done.worksheet.title }}<span class="text-[10px] text-ink-faint block font-semibold uppercase tracking-wider">{{ t('teacher.learner_detail.completed_on', date=done.completed_at.strftime('%Y-%m-%d')) }}</span></span>
+              </li>
+              {%- endfor %}
+            </ul>
+            {%- else %}
+            <p class="text-ink-faint text-sm italic">{{ t('teacher.learner_detail.path_worksheets_none') }}</p>
+            {%- endif %}
+          </section>
         </Card>
 
         <Card tone="rose">

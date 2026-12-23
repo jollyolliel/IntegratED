@@ -1,11 +1,12 @@
 from flask import abort
+from sqlalchemy.orm import selectinload
 
 from extensions import db
 from helpers.analytics import capture_event
 from helpers.current_user import current_learner as current_user
 from helpers.learning import get_first_step
 from helpers.render import render_template
-from models import Lesson, Subject, Topic
+from models import Lesson, Subject, Topic, WorksheetCompletion
 from routes.learner import learner_bp
 from routes.learner._games import lesson_badge, lesson_start
 
@@ -68,7 +69,9 @@ def learner_subject_topics(subject_id):
 
 @learner_bp.route("/learn/topics/<int:topic_id>/lessons")
 def learner_topic_lessons(topic_id):
-    lessons = db.session.scalars(db.select(Lesson).filter_by(topic_id=topic_id).order_by(Lesson.id)).all()
+    lessons = db.session.scalars(
+        db.select(Lesson).filter_by(topic_id=topic_id).options(selectinload(Lesson.worksheet)).order_by(Lesson.id)
+    ).all()
     if not lessons: abort(404)
     completed_lesson_ids = set(current_user.completed_lesson_ids or [])
     capture_event(
@@ -82,6 +85,9 @@ def learner_topic_lessons(topic_id):
         is_lesson=True,
         completed_lesson_ids=completed_lesson_ids,
         lesson_badge=lesson_badge,
+        completed_worksheet_ids=set(db.session.scalars(
+            db.select(WorksheetCompletion.worksheet_id).filter_by(learner_id=current_user.id)
+        )),
     )
 
 

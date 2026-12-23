@@ -295,6 +295,14 @@ BROKEN = {
         lambda d: d[1]["topics"][0]["lessons"][0].update(gamified=True),
         "'gamified' is no longer read",
     ),
+    "a worksheet that is not in the manifest": (
+        lambda d: d[1]["topics"][0]["lessons"][0].update(worksheet="gone.pdf"),
+        "Sounds lesson: worksheet 'gone.pdf' is not in worksheets/manifest.json",
+    ),
+    "a worksheet that is not a file name": (
+        lambda d: d[1]["topics"][0]["lessons"][0].update(worksheet=["sounds.md"]),
+        "'worksheet' must be a file name from worksheets/manifest.json",
+    ),
 }
 
 
@@ -330,6 +338,47 @@ def test_the_shipped_questions_file_validates():
     data = json.loads((ROOT / "seed" / "files" / "content" / "questions.json").read_text(encoding="utf-8"))
 
     assert validate_content(data) == []
+
+
+# ── worksheet links ──────────────────────────────────────────────────────────
+
+
+@pytest.fixture
+def manifest(content_file):
+    """`worksheets/manifest.json` beside the content file, listing `sounds.md` and `later.pdf`."""
+    folder = content_file.source.parent / "worksheets"
+    folder.mkdir()
+    entries = [{"file": name, "title": name, "subject": "English"} for name in ("sounds.md", "later.pdf")]
+    (folder / "manifest.json").write_text(json.dumps(entries), encoding="utf-8")
+
+
+def _import_with_worksheet(db_session, content_file, name):
+    """Import `_curriculum()` with `worksheet: name` on its first lesson; the sheet it is then linked to."""
+    from helpers.content import import_questions
+    from models import Lesson
+
+    data = _curriculum()
+    if name is not None:
+        data[1]["topics"][0]["lessons"][0]["worksheet"] = name
+    content_file(data)
+    import_questions(db, content_file.path)
+    db_session.expire_all()
+    return db_session.scalar(select(Lesson).filter_by(title="Sounds lesson")).worksheet
+
+
+def test_a_lesson_links_the_manifest_worksheet_it_names(db_session, content_file, manifest):
+    from tests.support.factories import make_worksheet
+
+    sheet = make_worksheet(db_session, filepath=content_file.storage.key_for("sounds.md"))
+
+    assert _import_with_worksheet(db_session, content_file, "sounds.md") == sheet
+    # Dropping the field takes the step off the lesson again.
+    assert _import_with_worksheet(db_session, content_file, None) is None
+
+
+def test_a_listed_worksheet_with_no_row_yet_is_reported_and_left_unlinked(db_session, content_file, manifest, caplog):
+    assert _import_with_worksheet(db_session, content_file, "later.pdf") is None
+    assert "later.pdf" in caplog.text
 
 
 # ── counts ───────────────────────────────────────────────────────────────────
@@ -489,6 +538,21 @@ def test_a_learner_placed_only_on_a_removed_scale_is_asked_to_take_the_new_test(
     assert learner.subject_levels == {}
     assert learner.completed_map_test is True
     assert learner.map_test_deferred is True
+
+
+def test_pruning_a_lesson_keeps_the_record_of_its_worksheet(db_session, retired_world, content_file):
+    """Done and paid for once: a renamed lesson with the same sheet can't earn its XP again."""
+    from helpers.content import import_questions
+    from models import WorksheetCompletion
+    from tests.support.factories import make_worksheet
+
+    sheet = make_worksheet(db_session)
+    db_session.add(WorksheetCompletion(learner_id=retired_world["learner"].id, worksheet_id=sheet.id))
+    db_session.commit()
+
+    import_questions(db, content_file.path, prune=True)
+
+    assert _count(db_session, WorksheetCompletion) == 1
 
 
 def test_pruning_twice_removes_nothing_the_second_time(db_session, retired_world, content_file):

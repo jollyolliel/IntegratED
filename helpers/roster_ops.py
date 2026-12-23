@@ -30,6 +30,7 @@ from models import (
     User,
     Volunteer,
     WorksheetAssignment,
+    WorksheetCompletion,
 )
 
 __all__ = ["LastAdministratorError", "delete_user"]
@@ -47,8 +48,9 @@ def _clear_learner(learner: Learner) -> None:
     db.session.execute(
         db.update(Attendance).where(Attendance.partner_id == learner.id).values(partner_id=None)
     )
-    # Worksheet assignments and learning sessions are theirs alone, dropped outright.
+    # Worksheet assignments, completions and learning sessions are theirs alone, dropped outright.
     db.session.execute(db.delete(WorksheetAssignment).where(WorksheetAssignment.learner_id == learner.id))
+    db.session.execute(db.delete(WorksheetCompletion).where(WorksheetCompletion.learner_id == learner.id))
     db.session.execute(db.delete(LearningSession).where(LearningSession.learner_id == learner.id))
     # Cleared for symmetry with the row being gone — a re-created account with
     # the same username should not resume with someone else's progress.

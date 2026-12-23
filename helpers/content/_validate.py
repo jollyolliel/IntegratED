@@ -16,7 +16,7 @@ from helpers.content._schema import (
 from helpers.learning._games import GAMES
 from helpers.problems import ProblemsError
 
-__all__ = ["ContentError", "validate_content"]
+__all__ = ["ContentError", "unknown_worksheets", "validate_content"]
 
 _TOPIC_KEYS = ("title", "icon", "description", "overview_markdown")
 _LESSON_KEYS = ("title", "icon", "description")
@@ -109,6 +109,9 @@ def _check_lesson(lesson: Any, topic_path: str, index: int, problems: list[str])
     if "gamified" in lesson:
         # The old flag for Rocket; importing would silently make the lesson a quiz instead.
         problems.append(f"{path}: 'gamified' is no longer read; set \"game_type\": \"rocket\" instead")
+    worksheet = lesson.get("worksheet")
+    if worksheet is not None and not isinstance(worksheet, str):
+        problems.append(f"{path}: 'worksheet' must be a file name from worksheets/manifest.json")
     game_type = lesson.get("game_type")
     if game_type not in GAMES:
         known = ", ".join(sorted(name for name in GAMES if name))
@@ -270,3 +273,21 @@ def validate_content(data: Any) -> list[str]:
                 problems.append(f"placement scale '{scale}': no placement questions at level {level}")
     _check_bands(courses, levels_by_scale, problems)
     return problems
+
+
+def unknown_worksheets(data: list[Any], files: Iterable[str]) -> list[str]:
+    """A problem for each lesson whose `worksheet` is not one of `files`, the manifest's.
+
+    Args:
+        data (list[Any]): Content `validate_content` found no problem in.
+        files (Iterable[str]): The `file` of every `worksheets/manifest.json` entry.
+    """
+    known = set(files)
+    return [
+        f"{course['name']} > {topic['title']} > {lesson['title']}: "
+        f"worksheet {lesson['worksheet']!r} is not in worksheets/manifest.json"
+        for course in data
+        for topic in course.get("topics", [])
+        for lesson in topic.get("lessons", [])
+        if lesson.get("worksheet") is not None and lesson["worksheet"] not in known
+    ]
