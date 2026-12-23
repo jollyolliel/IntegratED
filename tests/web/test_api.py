@@ -16,6 +16,7 @@ from tests.support.factories import (
     make_teacher,
     make_volunteer,
 )
+from tests.support.storage import FakeBucket
 
 pytestmark = pytest.mark.web
 
@@ -484,9 +485,22 @@ def test_the_placement_test_serves_a_first_question(client, db_session, authenti
     assert payload.get("question_text") or payload.get("completed")
 
 
-def test_an_audio_only_placement_question_points_at_its_audio(client, db_session, authenticated_learner):
+def _store_clips(monkeypatch, *texts):
+    """Audio storage holding a clip for each of `texts`, and nothing else."""
+    from helpers import audio_cache, eleven_labs
+
+    bucket = FakeBucket()
+    for text in texts:
+        bucket.write_key(eleven_labs.audio_key(eleven_labs.audio_filename(text)), b"mp3")
+    monkeypatch.setattr(audio_cache, "get_bucket", lambda: bucket)
+
+
+def test_an_audio_only_placement_question_points_at_its_audio(
+    client, db_session, authenticated_learner, monkeypatch
+):
     from helpers import audio_cache
 
+    _store_clips(monkeypatch, "Select the word book")
     subject = make_subject(db_session)
     make_map_question(
         db_session, subject, level=1, question_prompt="Listen and choose",
@@ -501,6 +515,23 @@ def test_an_audio_only_placement_question_points_at_its_audio(client, db_session
     assert payload["options"] == ["bee", "book", "bat"]
     # The page hides the words, but keeps them to show if the audio cannot play.
     assert payload["question_text"] == "Select the word book"
+
+
+def test_a_placement_question_with_no_clip_yet_is_not_audio_only(
+    client, db_session, authenticated_learner, monkeypatch
+):
+    # The page would draw the big speaker, get a 404 and swap it for the small one.
+    _store_clips(monkeypatch)
+    subject = make_subject(db_session)
+    make_map_question(
+        db_session, subject, level=1, question_text="Select the word book",
+        question_sound=True, audio_only=True,
+    )
+
+    payload = assert_success(client.post("/api/map/question", json={})).get_json()
+
+    assert payload["audio_only"] is False
+    assert payload["question_sound_url"]  # still tapped for: the page then uses the browser's voice
 
 
 def test_a_placement_question_is_only_audio_only_if_it_has_sound(client, db_session, authenticated_learner):

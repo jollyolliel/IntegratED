@@ -152,9 +152,9 @@ questions per level (see below), and real lessons in place of `"…"`.
   is what the voice says, e.g. "Select the word book."). It needs
   `question_sound: true` and `multiple_choice`. Every level 1 and 2 question
   is one, since those learners cannot read the prompt; higher levels mix them
-  in as listening checks. If its audio cannot be played,
-  the page shows the written question instead, so a learner is never left
-  with a question they can neither hear nor read.
+  in as listening checks. If its audio has not been
+  generated or cannot be played, the page shows the written question instead,
+  so a learner is never left with a question they can neither hear nor read.
 - An emoji inside `question_text` is drawn large on the placement page.
 - Only **`multiple_choice`** and **`open_answer`** work here: the placement
   page shows nothing else. Both are graded by exact match on `answer`,

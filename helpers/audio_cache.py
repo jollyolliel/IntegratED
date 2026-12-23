@@ -60,6 +60,12 @@ def audio_url(text: str | None) -> str | None:
     return f"/audio/{eleven_labs.audio_filename(spoken)}" if spoken else None
 
 
+def has_audio(text: str | None) -> bool:
+    """Whether the file behind `audio_url(text)` has been generated."""
+    spoken = spoken_form(text)
+    return bool(spoken) and get_bucket().exists(eleven_labs.audio_key(eleven_labs.audio_filename(spoken)))
+
+
 def _strings(values: object) -> list[str]:
     return [value for value in values if isinstance(value, str)] if isinstance(values, list) else []
 

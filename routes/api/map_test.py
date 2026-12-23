@@ -4,7 +4,7 @@ from flask import jsonify, request, url_for
 
 from extensions import db
 from helpers.analytics import capture_event
-from helpers.audio_cache import audio_url
+from helpers.audio_cache import audio_url, has_audio
 from helpers.current_user import current_learner as current_user
 from helpers.learning import _placement_test as placement
 from helpers.learning import get_recommended_start
@@ -49,11 +49,12 @@ def api_map_question():
     db.session.commit()
     _capture_answer(user_id, graded)
     # A listening question's words are hidden on the page, which keeps them to show if the audio
-    # cannot play. It is only one when there is sound to listen to.
+    # cannot play. It is only one when there is sound to listen to: with no clip generated the page
+    # would draw the big speaker, get a 404 and swap it for the small one.
     return jsonify({
         "id": question.id,
         "content_type": question.content_type,
-        "audio_only": bool(question.audio_only and question.question_sound),
+        "audio_only": bool(question.audio_only and question.question_sound and has_audio(question.question_text)),
         "question_prompt": question.question_prompt,
         "question_text": question.question_text,
         "options": question.options if question.content_type == "multiple_choice" else [],
