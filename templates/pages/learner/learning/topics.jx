@@ -1,13 +1,15 @@
 {#- Two lists on one page: a subject's topics (each a <TopicCard> in the state the route worked
     out), or, with `is_lesson`, one topic's lessons, each badged with
-    its game and offering a redo once finished. Topic and lesson icons are Font Awesome names
+    its game and offering a redo once finished, then its worksheet, if it has one, as an indented
+    optional step. Topic and lesson icons are Font Awesome names
     stored on the row. -#}
 {#import "components/shell/page.jx" as Page #}
 {#import "components/shell/main.jx" as Main #}
 {#import "components/topic_card.jx" as TopicCard #}
 {#import "components/base/button.jx" as Button #}
+{#import "components/base/icon.jx" as Icon #}
 {#import "components/empty_state.jx" as EmptyState #}
-{#def is_lesson, subject=None, topics=None, topic_states=None, lessons=None, completed_lesson_ids=None, lesson_badge=None #}
+{#def is_lesson, subject=None, topics=None, topic_states=None, lessons=None, completed_lesson_ids=None, lesson_badge=None, completed_worksheet_ids=() #}
 {%- macro head() %}
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css" />
 {%- endmacro %}
@@ -106,6 +108,24 @@
               </div>
               {% endif %}
             </a>
+            {% if lesson.worksheet %}
+            {% set sheet_done = lesson.worksheet_id in completed_worksheet_ids %}
+            <a class="topic-card ms-8 sm:ms-12" href="{{ url_for('learner.learner_lesson_worksheet', lesson_id=lesson.id) }}">
+              <div class="topic-icon {{ 'topic-icon-completed' if sheet_done else 'topic-icon-default' }}">
+                <i class="fas {{ 'fa-check' if sheet_done else 'fa-pencil' }}" aria-hidden="true"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2 flex-wrap mb-1">
+                  <h3 class="display-font text-lg font-bold {{ 'text-accent-dark' if sheet_done else 'text-sky-950' }}">{{ t('learner.topics.worksheet_step') }}</h3>
+                  {% if sheet_done %}
+                  <span class="finished-pill"><i class="fas fa-check" aria-hidden="true"></i>{{ t('learner.topics.finished') }}</span>
+                  {% endif %}
+                </div>
+                <p class="text-sm {{ 'text-accent' if sheet_done else 'text-ink-muted' }} leading-relaxed">{{ lesson.worksheet.title }}</p>
+              </div>
+              <div class="arrow-circle flex-shrink-0"><Icon name="chevron-right" size="5" /></div>
+            </a>
+            {% endif %}
             {% endfor %}
           </div>
 

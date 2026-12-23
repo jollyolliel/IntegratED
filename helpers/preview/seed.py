@@ -86,8 +86,9 @@ def _load_content() -> None:
     assert isinstance(bucket, LocalBucket)
     bucket.seed_from(FILES_DIR)
     with staged_content(bucket) as folder:
-        import_questions(db, os.path.join(folder, "questions.json"))
+        # Worksheets first: a lesson links the row of the sheet it names.
         sync_worksheet_manifest(bucket, os.path.join(folder, "worksheets"))
+        import_questions(db, os.path.join(folder, "questions.json"))
 
 
 def _survey(rng: random.Random) -> dict[str, object]:
@@ -181,7 +182,13 @@ def _create_personas():
 
 def _give_the_pair_a_history(teacher, volunteer, learner) -> None:
     from helpers.utils import utcnow_naive
-    from models import Attendance, Worksheet, WorksheetAssignment
+    from models import (
+        Attendance,
+        Lesson,
+        Worksheet,
+        WorksheetAssignment,
+        WorksheetCompletion,
+    )
 
     sheets = db.session.scalars(db.select(Worksheet).order_by(Worksheet.id).limit(2)).all()
     for index, sheet in enumerate(sheets):
@@ -190,6 +197,13 @@ def _give_the_pair_a_history(teacher, volunteer, learner) -> None:
             teacher_id=teacher.id, learner_id=learner.id, volunteer_id=volunteer.id, worksheet_id=sheet.id,
             completed=done, completed_at=utcnow_naive() if done else None,
         ))
+    # Also the worksheet step of the first lesson they finished that has one.
+    step = db.session.scalars(
+        db.select(Lesson.worksheet_id)
+        .where(Lesson.id.in_(learner.completed_lesson_ids), Lesson.worksheet_id.is_not(None)).order_by(Lesson.id)
+    ).first()
+    if step is not None:
+        db.session.add(WorksheetCompletion(learner_id=learner.id, worksheet_id=step))
     for week in range(1, 4):
         for person, partner in ((learner, volunteer), (volunteer, learner)):
             db.session.add(Attendance(

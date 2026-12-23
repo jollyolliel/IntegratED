@@ -7,7 +7,8 @@ Layout:
                   (CONFIRM, FLOOR_MISSES, apply_map_answer)
   _answer_log.py  the per-lesson answer log: one row per learner and lesson, one
                   entry per try at a unit (a question, or a Match Up pair)
-  _completion.py  lock_learner and record_lesson_completion: XP, progress, next lesson
+  _completion.py  lock_learner and record_lesson_completion: XP, progress, next lesson;
+                  complete_worksheet_step: the optional worksheet after a lesson
   _games.py       GAMES — the quiz and the 5 games as one table — deal (what a run
                   serves and scores), check_match_pair, and complete_lesson
   _run.py         lesson_run (what a run serves, where it resumes) and hint
@@ -22,6 +23,7 @@ Matching algorithm (Hungarian, capacity): `docs/features/matching.md`.
 from helpers.learning import _answer_log as answer_log  # noqa: F401
 from helpers.learning._completion import (  # noqa: F401
     CompletionPayload,
+    complete_worksheet_step,
     lock_learner,
     record_lesson_completion,
 )

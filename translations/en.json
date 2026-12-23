@@ -389,7 +389,8 @@
       "topics_heading": "{subject} Topics",
       "lessons_heading": "{topic} Lessons",
       "no_topics": "No topics here yet",
-      "no_topics_hint": "New topics are on their way. Pick another subject for now."
+      "no_topics_hint": "New topics are on their way. Pick another subject for now.",
+      "worksheet_step": "Practice sheet"
     },
     "worksheet_view": {
       "back_to_dashboard": "Back to Dashboard",
@@ -1145,7 +1146,9 @@
       "no_worksheets": "No worksheets have been assigned to this learner yet.",
       "col_status": "Status",
       "btn_print_outstanding": "Print all outstanding ({count})",
-      "worksheets_view_all": "View all {total}"
+      "worksheets_view_all": "View all {total}",
+      "path_worksheets": "Learning path worksheets done",
+      "path_worksheets_none": "None yet."
     },
     "volunteer_detail": {
       "volunteer_from": "Volunteer from {school}",

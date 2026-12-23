@@ -387,6 +387,7 @@
             "icon": "paw",
             "description": "Cat, dog, fish and more",
             "game_type": null,
+            "worksheet": "first-steps-01-look-and-listen.md",
             "overview_markdown": "### 🐾 Animals\nListen to each animal word and say it with your volunteer.\n\n🐱 cat · 🐶 dog · 🐟 fish · 🐦 bird",
             "questions": [
               {
@@ -661,6 +662,7 @@
             "icon": "seedling",
             "description": "Grow flowers with colours",
             "game_type": "garden_grow",
+            "worksheet": "first-steps-02-colours.md",
             "overview_markdown": "### Colour garden\nGrow flowers with colours.",
             "questions": [
               {
@@ -872,6 +874,7 @@
             "icon": "hand",
             "description": "Greet people",
             "game_type": null,
+            "worksheet": "everyday-01-hello-and-goodbye.md",
             "overview_markdown": "### Hello!\nGreet people.",
             "questions": [
               {
@@ -932,6 +935,7 @@
             "icon": "map-pin",
             "description": "Vowels and where things are",
             "game_type": null,
+            "worksheet": "grammar-book-alphabet.pdf",
             "overview_markdown": "### Letters and places\nVowels and where things are.",
             "questions": [
               {

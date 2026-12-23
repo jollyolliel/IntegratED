@@ -8,7 +8,7 @@ Every push to `master` builds and deploys through `.github/workflows/deploy.yml`
 `DOCKERFILE` (uppercase — the only spelling git tracks, and Linux CI is
 case-sensitive) with `GIT_SHA` baked in, pushes it tagged with the commit
 SHA, runs the `integrated-release` job on that image (`flask release`:
-back up, migrate, import content, sync worksheets —
+back up, migrate, sync worksheets, import content —
 [database.md](database.md); a failure stops the deploy here), runs
 `gcloud run deploy integrated --image …:<sha>`, and points the
 `integrated-backup` job at the new image. The footer shows that SHA, linked

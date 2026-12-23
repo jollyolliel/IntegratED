@@ -140,6 +140,12 @@ questions per level (see below), and real lessons in place of `"…"`.
   `description`, `questions`, optional `overview_markdown`.
 - `game_type`: `null` (quiz), `rocket`, `word_storm`, `match_up`,
   `garden_grow`, `potion_workshop`. Anything else fails the import.
+- `worksheet` (optional): the `file` of an entry in `worksheets/manifest.json`,
+  shown as an optional step after the lesson
+  ([../features/worksheets.md](../features/worksheets.md#in-the-learning-path)).
+  The import links it to the library row, so sync the worksheets first;
+  `flask release` and dev seeding do. A listed sheet whose file is not in the
+  bucket yet is logged and left off until the next import.
 
 ### Placement questions (`"Map Test"`)
 
@@ -232,7 +238,8 @@ content_type 'fill_gap'`). `flask import-questions` exits 1. It refuses:
 
 - a missing required key, an unknown `content_type` or `game_type`, the
   retired `gamified` flag (use `"game_type": "rocket"`), a `text_group` inside
-  a `text_group`, a choice question whose `answer` isn't among its `options`,
+  a `text_group`, a `worksheet` that `worksheets/manifest.json` (beside the
+  file) does not list, a choice question whose `answer` isn't among its `options`,
   and a type missing its required fields;
 - a placement question of a type other than `multiple_choice` /
   `open_answer`, and a scale with a level that has no questions
@@ -251,7 +258,7 @@ content_type 'fill_gap'`). `flask import-questions` exits 1. It refuses:
   `question_text`). Renaming any of these creates a second copy, and the old
   one stays until you prune.
 - **On re-import only some fields refresh**: a course's band and whether a
-  subject is placement-only, a topic's `level`, a lesson's `game_type`, and
+  subject is placement-only, a topic's `level`, a lesson's `game_type` and `worksheet`, and
   every field of a question or placement question. A course's, topic's or
   lesson's icon, description and overview keep their first-imported values.
 - Without `--prune` nothing is ever deleted.
@@ -295,7 +302,7 @@ nothing.
 that in one transaction (all or nothing). For each learner it:
 
 - drops removed lessons and topics from `completed_lesson_ids` /
-  `completed_topic_ids`. XP already earned is kept, and a new lesson can't
+  `completed_topic_ids`. XP already earned and worksheets done are kept, and a new lesson can't
   inherit a removed lesson's "done";
 - drops removed scales from `subject_levels`. A learner whose only result was
   on a removed scale becomes *deferred*: the dashboard asks them to take the

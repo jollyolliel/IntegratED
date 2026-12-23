@@ -31,7 +31,14 @@ from helpers.refusal import refusal_message
 from helpers.render import render_template
 from helpers.teacher_ops import MAX_VOLUNTEER_CAPACITY
 from helpers.utils import day_bounds, utcnow_naive, wants_json
-from models import Attendance, Learner, Topic, Volunteer, WorksheetAssignment
+from models import (
+    Attendance,
+    Learner,
+    Topic,
+    Volunteer,
+    WorksheetAssignment,
+    WorksheetCompletion,
+)
 from routes.teacher import teacher_bp, worksheet_assignments
 
 # How long a finished worksheet still counts as "just done" on the learner page
@@ -325,6 +332,11 @@ def teacher_learner_detail(learner_id):
         attendance_total=attendance_total,
         completed_topics=db.session.scalars(
             db.select(Topic).where(Topic.id.in_(learner.completed_topic_ids or []))
+        ).all(),
+        path_worksheets=db.session.scalars(
+            db.select(WorksheetCompletion).filter_by(learner_id=learner.id)
+            .options(joinedload(WorksheetCompletion.worksheet))
+            .order_by(WorksheetCompletion.completed_at.desc())
         ).all(),
         position=position,
         worksheets=worksheets,

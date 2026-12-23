@@ -8,7 +8,7 @@ from sqlalchemy.orm import Mapped, relationship
 from extensions import db
 
 if TYPE_CHECKING:
-    from models import Learner
+    from models import Learner, Worksheet
 
 
 # ======================
@@ -85,8 +85,9 @@ class Topic(db.Model):
 # ======================
 class Lesson(db.Model):
     """A unit of content within a Topic — either a quiz (`game_type` None)
-    or one of the minigames (`game_type` set, see `is_gamified`). Deleting
-    a Lesson cascades to its Questions."""
+    or one of the minigames (`game_type` set, see `is_gamified`), with an
+    optional worksheet step after it. Deleting a Lesson cascades to its
+    Questions."""
 
     __tablename__ = "lessons"
 
@@ -99,12 +100,18 @@ class Lesson(db.Model):
     title: Mapped[str] = db.Column(db.String(150), nullable=False)
     overview_markdown: Mapped[str | None] = db.Column(db.Text, nullable=True)
     game_type: Mapped[str | None] = db.Column(db.String(50), nullable=True)
+    #: Read `worksheet`, not this, to know whether there is a step: SQLite keeps a deleted sheet's id.
+    worksheet_id: Mapped[int | None] = db.Column(
+        db.Integer, db.ForeignKey("worksheets.id", name="fk_lessons_worksheet_id_worksheets", ondelete="SET NULL"),
+        nullable=True,
+    )
 
     @property
     def is_gamified(self) -> bool:
         return self.game_type is not None
 
     topic: Mapped[Topic] = relationship("Topic", back_populates="lessons")
+    worksheet: Mapped[Worksheet | None] = relationship("Worksheet")
 
     questions: Mapped[list[Question]] = relationship(
         "Question", back_populates="lesson_rel", cascade="all, delete-orphan"

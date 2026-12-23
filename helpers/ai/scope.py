@@ -89,6 +89,7 @@ DESCRIPTIONS = {
     "Teacher": "The teacher themselves.",
     "Attendance": "One person's own record of one session on one day (user_id owns it, partner_id is who they sat with). is_present false always carries duration 0.",
     "WorksheetAssignment": "A worksheet given to a learner, with its completion state.",
+    "WorksheetCompletion": "A worksheet a learner marked done as a step of their learning path, not one a teacher assigned.",
     "LearningSession": "In-progress or finished learning activity — placement test, quiz, or one of the games.",
     "School": "The teacher's school.",
 }

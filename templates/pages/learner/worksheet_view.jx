@@ -1,20 +1,22 @@
-{#- One worksheet a teacher assigned to this learner: a header card with its subject, title and
+{#- One worksheet: one a teacher assigned (`assigned_at` given) or a step in the learning path. The
+    route passes the links that differ: `back_url`, `complete_url` and `file_url`, the PDF if any.
+    A header card with its subject, title and
     a "mark as done" button (or the completed pill), then the worksheet itself: the PDF embedded
     with a full-screen link (an open button stands in where the browser can't show PDFs inline),
-    the rendered markdown, or a placeholder when there is no content. -#}
+    the rendered markdown (with a link to its PDF, to print), or a placeholder when there is no content. -#}
 {#import "components/shell/page.jx" as Page #}
 {#import "components/worksheet_prose.jx" as WorksheetProse #}
+{#import "components/base/button.jx" as Button #}
 {#import "components/base/icon.jx" as Icon #}
 {#import "components/shell/main.jx" as Main #}
-{#def assignment, worksheet_html #}
-{%- set worksheet = assignment.worksheet %}
+{#def worksheet, worksheet_html, completed, back_url, complete_url, file_url=None, assigned_at=None #}
 <Page title={{ worksheet.title ~ " - IntegratED" }} styles="learning-nav">
   <Main width="3xl">
 
     <div class="mb-6">
-      <a href="{{ url_for('learner.learner_dashboard') }}" class="breadcrumb-link">
+      <a href="{{ back_url }}" class="breadcrumb-link">
         <Icon name="chevron-left" />
-        {{ t('learner.worksheet_view.back_to_dashboard') }}
+        {{ t('learner.worksheet_view.back_to_dashboard') if assigned_at else t('components.completion.return_to_lessons') }}
       </a>
     </div>
 
@@ -29,17 +31,19 @@
             {%- endif %}
           </div>
           <h1 class="display-font text-2xl md:text-3xl font-extrabold text-sky-950 leading-tight">{{ worksheet.title }}</h1>
-          <p class="text-sm text-ink-muted mt-2 font-medium">{{ t('learner.worksheet_view.assigned_on') }} {{ assignment.assigned_at.strftime('%Y-%m-%d') }}</p>
+          {%- if assigned_at %}
+          <p class="text-sm text-ink-muted mt-2 font-medium">{{ t('learner.worksheet_view.assigned_on') }} {{ assigned_at.strftime('%Y-%m-%d') }}</p>
+          {%- endif %}
         </div>
 
         <div class="flex-shrink-0">
-          {%- if assignment.completed %}
+          {%- if completed %}
           <span class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-green-50 border-2 border-[var(--color-card-green-border)] text-accent-dark text-sm font-bold shadow-[2px_2px_0_var(--color-card-green-shadow)]">
             <Icon name="check" />
             {{ t('learner.worksheet_view.completed') }}
           </span>
           {%- else %}
-          <form method="post" action="{{ url_for('learner.learner_complete_worksheet', assignment_id=assignment.id) }}">
+          <form method="post" action="{{ complete_url }}">
             <button type="submit" class="wv-btn-accent">
               <Icon name="check" />
               {{ t('learner.worksheet_view.mark_as_done') }}
@@ -51,22 +55,21 @@
     </div>
 
     {%- if worksheet.file_type == 'pdf' %}
-    {%- set pdf_url = url_for('learner.learner_worksheet_file', assignment_id=assignment.id) %}
     <div class="wv-card wv-card-flush">
-      <object data="{{ pdf_url }}#view=FitH" type="application/pdf" aria-label="{{ worksheet.title }}" class="block w-full h-[75vh] bg-sky-50">
+      <object data="{{ file_url }}#view=FitH" type="application/pdf" aria-label="{{ worksheet.title }}" class="block w-full h-[75vh] bg-sky-50">
         <div class="text-center py-12 px-6">
           <div class="w-16 h-16 mx-auto rounded-2xl bg-sky-50 border-2 border-primary-light flex items-center justify-center mb-4 shadow-[3px_3px_0_var(--color-sky-200)]">
             <Icon name="document" size="8" class="text-sky-500" />
           </div>
           <p class="text-ink-muted text-sm mb-6 font-medium">{{ t('learner.worksheet_view.pdf_note') }}</p>
-          <a href="{{ pdf_url }}" target="_blank" class="wv-btn-accent">
+          <a href="{{ file_url }}" target="_blank" class="wv-btn-accent">
             <Icon name="arrow-top-right-on-square" />
             {{ t('learner.worksheet_view.open_pdf') }}
           </a>
         </div>
       </object>
       <div class="flex items-center justify-end gap-3 px-4 py-3 border-t-2 border-sky-100 bg-white">
-        <a href="{{ pdf_url }}" target="_blank" class="inline-flex items-center gap-2 text-sm font-bold text-sky-600 hover:text-sky-800">
+        <a href="{{ file_url }}" target="_blank" class="inline-flex items-center gap-2 text-sm font-bold text-sky-600 hover:text-sky-800">
           <Icon name="arrow-top-right-on-square" />
           {{ t('learner.worksheet_view.open_full_screen') }}
         </a>
@@ -74,6 +77,11 @@
     </div>
 
     {%- elif worksheet_html %}
+    {%- if file_url %}
+    <div class="flex justify-end mb-4">
+      <Button variant="sky" icon="printer" target="_blank" href={{ file_url }}>{{ t('learner.worksheet_view.open_pdf') }}</Button>
+    </div>
+    {%- endif %}
     <WorksheetProse tag="article" class="wv-card prose prose-sm max-w-none prose-headings:font-bold prose-headings:text-sky-950 prose-p:leading-relaxed prose-li:leading-relaxed prose-table:rounded-xl prose-th:bg-sky-50">
       {{ worksheet_html | safe }}
     </WorksheetProse>

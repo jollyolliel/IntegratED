@@ -730,6 +730,24 @@ class WorksheetAssignment(db.Model):
         return self.volunteer or (self.learner.volunteer_match if self.learner else None)
 
 
+class WorksheetCompletion(db.Model):
+    """A learner's own "done" for a worksheet they met as a step in the learning
+    path (`Lesson.worksheet`), at most one per sheet; its XP is awarded with the
+    row. Separate from `WorksheetAssignment`, which is a teacher handing one out."""
+
+    __tablename__ = "worksheet_completions"
+    __table_args__ = (
+        db.UniqueConstraint("learner_id", "worksheet_id", name="uq_worksheet_completions_learner_worksheet"),
+    )
+
+    id: Mapped[int] = db.Column(db.Integer, primary_key=True)
+    learner_id: Mapped[int] = db.Column(db.Integer, db.ForeignKey("learners.id"), nullable=False)
+    worksheet_id: Mapped[int] = db.Column(db.Integer, db.ForeignKey("worksheets.id"), nullable=False)
+    completed_at: Mapped[datetime] = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(UTC))
+
+    worksheet: Mapped[Worksheet] = relationship("Worksheet")
+
+
 # ======================
 # AI Assistant
 # ======================
@@ -955,6 +973,7 @@ __all__ = [
     "Volunteer",
     "Worksheet",
     "WorksheetAssignment",
+    "WorksheetCompletion",
     "attendance_hours",
 ]
 

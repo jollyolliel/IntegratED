@@ -14,6 +14,7 @@ Audio is not generated on import: it is made in a batch by
 
 from __future__ import annotations
 
+import os
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
@@ -29,7 +30,12 @@ from helpers.content._schema import (
     load_content,
 )
 from helpers.content._upsert import upsert
-from helpers.content._validate import ContentError, validate_content
+from helpers.content._validate import (
+    ContentError,
+    unknown_worksheets,
+    validate_content,
+)
+from helpers.worksheet_manifest import read_manifest
 
 __all__ = [
     "CHOICE_TYPES",
@@ -57,14 +63,19 @@ class ImportResult:
 
 
 def read_content(path: str) -> list[Any]:
-    """Load `questions.json` and check it whole.
+    """Load `questions.json` and check it whole, with the worksheets its lessons name against the
+    `worksheets/manifest.json` beside it.
 
     Raises:
         ContentError: The file breaks the content contract.
+        ManifestError: The worksheet manifest breaks its own format.
         FileNotFoundError: There is no file at `path`.
     """
     data = load_content(path)
     problems = validate_content(data)
+    if not problems:
+        entries = read_manifest(os.path.join(os.path.dirname(path), "worksheets")) or []
+        problems = unknown_worksheets(data, (entry["file"] for entry in entries))
     if problems:
         raise ContentError(problems)
     return data

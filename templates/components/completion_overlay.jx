@@ -1,7 +1,8 @@
 {#- The end-of-lesson celebration on every game page: a sky stage where the celebrate.svg star
     pops out of its party popper (trophy.svg after a topic's last lesson) and confetti bursts
-    across the screen, then XP earned and the practice score as two stickers, then the next topic
-    or the way back. `xpBoosted` / `boostEarned` (the completion response's `xp_boosted` /
+    across the screen, then XP earned and the practice score as two stickers, then the lesson's
+    worksheet when it has one, and the next topic or the way back.
+    `xpBoosted` / `boostEarned` (the completion response's `xp_boosted` /
     `boost_earned`) add a golden potion row: this XP was doubled / the next lesson's will be.
     `CompletionOverlay.confetti(el, {count, layer})` is the shared burst. Hidden until
     `window.CompletionOverlay.show({xpEarned, scoreText, nextLessonData, isLast, leveledUp,
@@ -75,6 +76,19 @@
           </span>
         </Card>
       </div>
+
+      {%- if lesson.worksheet %}
+      <div class="completion-reveal">
+        <Card tone="sky" class="!p-3 flex items-center gap-3 text-start" href={{ url_for("learner.learner_lesson_worksheet", lesson_id=lesson.id) }}>
+          <IconBox icon="pencil" tone="sky" />
+          <span class="flex-1 min-w-0">
+            <span class="block text-[11px] uppercase tracking-widest font-extrabold text-primary">{{ t("learner.topics.worksheet_step") }}</span>
+            <span class="display-font font-bold text-lg leading-tight text-ink-heading line-clamp-2 break-words">{{ lesson.worksheet.title }}</span>
+          </span>
+          <IconBox icon="arrow-right" tone="sky" />
+        </Card>
+      </div>
+      {%- endif %}
 
       <div id="nextLessonSection" class="completion-reveal space-y-3">
         <Card tone="green" clickable id="nextLessonCard" class="hidden !p-3 w-full text-start flex items-center gap-3">

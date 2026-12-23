@@ -47,11 +47,12 @@ Each deploy brings the database in line with the image and the bucket's
    the migration or the prune can change anything. If it fails in production
    the job fails here. On SQLite it does nothing.
 3. `flask db upgrade`.
-4. Import `content/questions.json` with pruning
+4. Sync the worksheet library from `content/worksheets/manifest.json`
+   ([../features/worksheets.md](../features/worksheets.md)), before the lessons
+   that link to it.
+5. Import `content/questions.json` with pruning
    ([../learning/content.md](../learning/content.md)). The prune plan is
    printed to the job log before it is applied.
-5. Sync the worksheet library from `content/worksheets/manifest.json`
-   ([../features/worksheets.md](../features/worksheets.md)).
 6. Generate missing read-aloud audio, only when the job has
    `TTS_ENABLED=true` and `ELEVEN_API_KEY`. A failure here is logged and
    never fails the deploy ([../learning/content.md](../learning/content.md)).

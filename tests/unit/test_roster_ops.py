@@ -49,12 +49,19 @@ def pair(db_session):
 
 def test_deleting_a_learner_removes_their_own_records(db_session, pair):
     from helpers import roster_ops
-    from models import Attendance, LearningSession, WorksheetAssignment
+    from models import (
+        Attendance,
+        LearningSession,
+        WorksheetAssignment,
+        WorksheetCompletion,
+    )
 
     learner, teacher = pair["learner"], pair["teacher"]
     make_attendance(db_session, teacher, learner, duration=1.0)
     make_learning_session(db_session, learner, session_type="quiz")
     make_worksheet_assignment(db_session, teacher, learner, make_worksheet(db_session))
+    db_session.add(WorksheetCompletion(learner_id=learner.id, worksheet_id=make_worksheet(db_session).id))
+    db_session.commit()
     learner_id = learner.id
 
     roster_ops.delete_user(learner)
@@ -62,6 +69,7 @@ def test_deleting_a_learner_removes_their_own_records(db_session, pair):
     assert db_session.scalar(select(func.count()).select_from(Attendance).filter_by(user_id=learner_id)) == 0
     assert db_session.scalar(select(func.count()).select_from(LearningSession).filter_by(learner_id=learner_id)) == 0
     assert db_session.scalar(select(func.count()).select_from(WorksheetAssignment).filter_by(learner_id=learner_id)) == 0
+    assert db_session.scalar(select(func.count()).select_from(WorksheetCompletion).filter_by(learner_id=learner_id)) == 0
 
 
 def test_deleting_a_learner_keeps_the_partners_own_record(db_session, pair):
