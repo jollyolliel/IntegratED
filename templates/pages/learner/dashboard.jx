@@ -331,14 +331,41 @@
       avTab(tabs[next]);
       tabs[next].focus();
     }
+    // A <use> pointed at another file is blank until that file arrives, which flashes. So a newly worn
+    // item's art is copied into the page first, and the layers then switch to that copy at once.
+    const avArt = {};
+    function avLoad(root, item) {
+      avArt[item] ??= fetch(root.dataset.art + item + '.svg')
+        .then(resp => { if (!resp.ok) throw new Error('avatar art ' + resp.status); return resp.text(); })
+        .then(text => {
+          const art = document.importNode(new DOMParser().parseFromString(text, 'image/svg+xml').getElementById('art'), true);
+          art.id = 'av-' + item + '.svg';  // keeps "<item>." in the href, which dashboard.css matches on
+          let sprite = document.getElementById('av-sprite');
+          if (!sprite) {
+            sprite = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            sprite.id = 'av-sprite';
+            sprite.setAttribute('aria-hidden', 'true');
+            sprite.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+            document.body.append(sprite);
+          }
+          sprite.append(art);
+        })
+        .catch(e => { delete avArt[item]; console.error('avatar art error', e); });
+      return avArt[item];
+    }
     function avPaint(root) {
       const base = root.dataset.art;
       root.dataset.colour = faceState.colour || '';
       Object.keys(faceState).forEach(slot => {
         const item = faceState[slot];
         root.querySelectorAll('[data-layer="' + slot + '"]').forEach(u => {
-          if (item) { u.setAttribute('href', base + item + '.svg#art'); u.removeAttribute('hidden'); }
-          else u.setAttribute('hidden', '');
+          if (!item) { u.setAttribute('hidden', ''); return; }
+          // Setting an href again reloads it, so a layer that already shows the item is left alone.
+          if (!u.getAttribute('href').includes(item + '.svg')) {
+            const copy = 'av-' + item + '.svg';
+            u.setAttribute('href', document.getElementById(copy) ? '#' + copy : base + item + '.svg#art');
+          }
+          u.removeAttribute('hidden');
         });
         root.querySelectorAll('[data-item-type="' + slot + '"]').forEach(b => {
           const on = b.hasAttribute('data-none') ? !item : b.dataset.itemId === item;
@@ -355,6 +382,7 @@
       const required = root.dataset.required.split(',');
       if (!itemId || (required.includes(type) && faceState[type] === itemId) || root.dataset.busy) return;
       root.dataset.busy = '1';
+      const art = type === 'colour' ? null : avLoad(root, itemId);
       try {
         const resp = await fetch('/api/equip-item', {
           method: 'POST',
@@ -366,6 +394,7 @@
         if (data.status !== 'ok') return;
         const equipped = data.equipped || {};
         Object.keys(faceState).forEach(k => { if (k in equipped) faceState[k] = equipped[k]; });
+        await art;
         avPaint(root);
         window.analytics?.trackEvent?.('wardrobe_item_equipped', { item_id: itemId, item_type: type, equipped: faceState[type] === itemId });
       } catch (e) {
