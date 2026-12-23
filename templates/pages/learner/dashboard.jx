@@ -171,7 +171,9 @@
         {%- set art = url_for('static', filename='svg/avatar/') %}
         {%- set sp = face_equipped.get('species') or 'face_species_cat' %}
         {%- set required = ['species', 'top', 'bottom', 'shoes', 'colour'] %}
-        {%- set crop = {'species': '16 6 168 168', 'hair': '8 0 184 184', 'extra': '8 0 184 184', 'eyes': '58 62 84 84', 'mouth': '70 100 60 60', 'top': '38 138 124 124', 'bottom': '50 196 100 100', 'shoes': '56 228 88 88', 'colour': '38 138 124 124'} %}
+        {%- set crop = {'species': '16 2 168 168', 'hair': '8 -14 184 184', 'extra': '8 -14 184 184', 'eyes': '58 62 84 84', 'mouth': '70 100 60 60', 'top': '38 138 124 124', 'bottom': '50 196 100 100', 'shoes': '56 228 88 88', 'colour': '38 138 124 124'} %}
+        {#- Eyes and mouth as worn, so the species, hair and extras pictures show a whole face. -#}
+        {%- set worn_face %}{% for layer in ['eyes', 'mouth'] %}{% set lid = face_equipped.get(layer) %}<use data-layer="{{ layer }}" href="{{ art ~ lid ~ '.svg#art' if lid else '' }}"{{ '' if lid else ' hidden' }} />{% endfor %}{% endset %}
         {%- set slot_names = {'species': t('learner.character.slot_species'), 'eyes': t('learner.character.slot_eyes'), 'mouth': t('learner.character.slot_mouth'), 'hair': t('learner.character.slot_hair'), 'extra': t('learner.character.slot_extra'), 'top': t('learner.character.slot_top'), 'bottom': t('learner.character.slot_bottom'), 'shoes': t('learner.character.slot_shoes'), 'colour': t('learner.character.slot_colour')} %}
         <div class="av wardrobe" data-av data-art="{{ art }}" data-colour="{{ face_equipped.get('colour') or '' }}" data-required="{{ required | join(',') }}">
           <Card class="av-stage !p-0 overflow-hidden">
@@ -203,7 +205,7 @@
             <div class="av-ftabs" role="tablist" aria-label="{{ t('learner.character.wardrobe') }}" data-av-tabs="group" onkeydown="avTabKey(event)">
               {%- for key, label, cats in groups %}
               <button type="button" role="tab" class="av-ftab" data-av-tab="{{ key }}" aria-selected="{{ 'true' if loop.first else 'false' }}" tabindex="{{ '0' if loop.first else '-1' }}" onclick="avTab(this)">
-                <span class="av-ico">{%- if key == 'colour' %}<span class="av-dot"></span>{%- else %}<svg class="av-thumb" viewBox="{{ crop[cats[0]] }}" aria-hidden="true">{%- if cats[0] != 'species' %}<use data-layer="species" href="{{ art ~ sp }}.svg#art" />{%- endif %}<use data-layer="{{ cats[0] }}" href="{{ art ~ face_equipped.get(cats[0]) ~ '.svg#art' if face_equipped.get(cats[0]) else '' }}"{{ '' if face_equipped.get(cats[0]) else ' hidden' }} /></svg>{%- endif %}</span>
+                <span class="av-ico">{%- if key == 'colour' %}<span class="av-dot"></span>{%- else %}<svg class="av-thumb" viewBox="{{ crop[cats[0]] }}" aria-hidden="true">{%- if cats[0] != 'species' %}<use data-layer="species" href="{{ art ~ sp }}.svg#art" />{%- endif %}<use data-layer="{{ cats[0] }}" href="{{ art ~ face_equipped.get(cats[0]) ~ '.svg#art' if face_equipped.get(cats[0]) else '' }}"{{ '' if face_equipped.get(cats[0]) else ' hidden' }} />{{ worn_face if cats[0] == 'species' }}</svg>{%- endif %}</span>
                 {{ label }}
               </button>
               {%- endfor %}
@@ -215,7 +217,7 @@
                 <div class="av-stabs" role="tablist" aria-label="{{ label }}" data-av-tabs="{{ key }}" onkeydown="avTabKey(event)">
                   {%- for c in cats %}
                   <button type="button" role="tab" class="av-stab" data-av-tab="{{ c }}" aria-selected="{{ 'true' if loop.first else 'false' }}" tabindex="{{ '0' if loop.first else '-1' }}" onclick="avTab(this)">
-                    <span class="av-ico"><svg class="av-thumb" viewBox="{{ crop[c] }}" aria-hidden="true">{%- if c != 'species' %}<use data-layer="species" href="{{ art ~ sp }}.svg#art" />{%- endif %}<use data-layer="{{ c }}" href="{{ art ~ face_equipped.get(c) ~ '.svg#art' if face_equipped.get(c) else '' }}"{{ '' if face_equipped.get(c) else ' hidden' }} /></svg></span>
+                    <span class="av-ico"><svg class="av-thumb" viewBox="{{ crop[c] }}" aria-hidden="true">{%- if c != 'species' %}<use data-layer="species" href="{{ art ~ sp }}.svg#art" />{%- endif %}{{ worn_face if c == 'extra' }}<use data-layer="{{ c }}" href="{{ art ~ face_equipped.get(c) ~ '.svg#art' if face_equipped.get(c) else '' }}"{{ '' if face_equipped.get(c) else ' hidden' }} />{{ worn_face if c in ['species', 'hair'] }}</svg></span>
                     {{ slot_names[c] }}
                   </button>
                   {%- endfor %}
@@ -238,7 +240,7 @@
                   <button type="button" class="av-tile{{ ' is-on' if on else '' }}{{ ' is-locked' if locked else '' }}" data-item-id="{{ item.id }}" data-item-type="{{ cat }}"{% if cat == 'colour' %} data-colour="{{ item.id }}"{% endif %} aria-pressed="{{ 'true' if on else 'false' }}"{% if locked %} aria-disabled="true" title="{{ t('learner.character.locked_until', n=need) }}"{% endif %} onclick="avEquip(this)">
                     <span class="av-tile-art">
                       {%- if cat == 'colour' %}<svg class="av-thumb" viewBox="{{ crop.top }}" aria-hidden="true"><use data-layer="species" href="{{ art ~ sp }}.svg#art" /><use data-layer="top" href="{{ art ~ face_equipped.top }}.svg#art" /></svg>
-                      {%- else %}<svg class="av-thumb" viewBox="{{ crop[cat] }}" aria-hidden="true">{%- if cat != 'species' %}<use data-layer="species" href="{{ art ~ sp }}.svg#art" />{%- endif %}<use href="{{ art ~ item.id }}.svg#art" /></svg>
+                      {%- else %}<svg class="av-thumb" viewBox="{{ crop[cat] }}" aria-hidden="true">{%- if cat != 'species' %}<use data-layer="species" href="{{ art ~ sp }}.svg#art" />{%- endif %}{{ worn_face if cat == 'extra' }}<use href="{{ art ~ item.id }}.svg#art" />{{ worn_face if cat in ['species', 'hair'] }}</svg>
                       {%- endif %}
                     </span>
                     <span class="av-label">{{ item.label }}</span>
@@ -339,14 +341,41 @@
       avTab(tabs[next]);
       tabs[next].focus();
     }
+    // A <use> pointed at another file is blank until that file arrives, which flashes. So a newly worn
+    // item's art is copied into the page first, and the layers then switch to that copy at once.
+    const avArt = {};
+    function avLoad(root, item) {
+      avArt[item] ??= fetch(root.dataset.art + item + '.svg')
+        .then(resp => { if (!resp.ok) throw new Error('avatar art ' + resp.status); return resp.text(); })
+        .then(text => {
+          const art = document.importNode(new DOMParser().parseFromString(text, 'image/svg+xml').getElementById('art'), true);
+          art.id = 'av-' + item + '.svg';  // keeps "<item>." in the href, which dashboard.css matches on
+          let sprite = document.getElementById('av-sprite');
+          if (!sprite) {
+            sprite = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            sprite.id = 'av-sprite';
+            sprite.setAttribute('aria-hidden', 'true');
+            sprite.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+            document.body.append(sprite);
+          }
+          sprite.append(art);
+        })
+        .catch(e => { delete avArt[item]; console.error('avatar art error', e); });
+      return avArt[item];
+    }
     function avPaint(root) {
       const base = root.dataset.art;
       root.dataset.colour = faceState.colour || '';
       Object.keys(faceState).forEach(slot => {
         const item = faceState[slot];
         root.querySelectorAll('[data-layer="' + slot + '"]').forEach(u => {
-          if (item) { u.setAttribute('href', base + item + '.svg#art'); u.removeAttribute('hidden'); }
-          else u.setAttribute('hidden', '');
+          if (!item) { u.setAttribute('hidden', ''); return; }
+          // Setting an href again reloads it, so a layer that already shows the item is left alone.
+          if (!u.getAttribute('href').includes(item + '.svg')) {
+            const copy = 'av-' + item + '.svg';
+            u.setAttribute('href', document.getElementById(copy) ? '#' + copy : base + item + '.svg#art');
+          }
+          u.removeAttribute('hidden');
         });
         root.querySelectorAll('[data-item-type="' + slot + '"]').forEach(b => {
           const on = b.hasAttribute('data-none') ? !item : b.dataset.itemId === item;
@@ -363,6 +392,7 @@
       const required = root.dataset.required.split(',');
       if (!itemId || (required.includes(type) && faceState[type] === itemId) || root.dataset.busy) return;
       root.dataset.busy = '1';
+      const art = type === 'colour' ? null : avLoad(root, itemId);
       try {
         const resp = await fetch('/api/equip-item', {
           method: 'POST',
@@ -374,6 +404,7 @@
         if (data.status !== 'ok') return;
         const equipped = data.equipped || {};
         Object.keys(faceState).forEach(k => { if (k in equipped) faceState[k] = equipped[k]; });
+        await art;
         avPaint(root);
         window.analytics?.trackEvent?.('wardrobe_item_equipped', { item_id: itemId, item_type: type, equipped: faceState[type] === itemId });
       } catch (e) {
