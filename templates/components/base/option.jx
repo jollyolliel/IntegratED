@@ -1,0 +1,7 @@
+{#- One choice among several: a `clay-option` button, which lifts and presses while its shadow's
+    edge stays put. `pressed` marks the current choice (`aria-pressed`); the page's
+    script keeps it in step. The page sizes and lays it out; re-point the `--opt-*` vars for a state's
+    colours, never the border or shadow. <McOptions> builds the same button in JS. -#}
+{#def pressed=False #}
+{%- do attrs.setdefault(type="button") -%}
+<button {{ attrs.render(class="clay-option", aria_pressed="true" if pressed else "false") }}>{{ content }}</button>

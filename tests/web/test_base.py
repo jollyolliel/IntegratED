@@ -126,6 +126,17 @@ def _by_id(page, element_id):
     return next(el for el in page.find_all() if el.attrs.get("id") == element_id)
 
 
+def test_the_donation_choices_are_shared_options(client, db_session):
+    make_school(db_session, name="Option School")
+
+    root = parse(client.get("/donations").get_data(as_text=True))
+    buttons = [el for el in root.find_all() if el.tag == "button"]
+    choices = [el for el in buttons if "data-school" in el.attrs or "data-amount" in el.attrs]
+
+    assert len(choices) > 6
+    assert all("clay-option" in el.classes and "aria-pressed" in el.attrs for el in choices)
+
+
 def test_the_donations_page_preselects_the_school_in_the_link(client, db_session):
     make_school(db_session, name="Alpha School")
     chosen = make_school(db_session, name="Riverside")

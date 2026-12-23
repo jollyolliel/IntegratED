@@ -373,6 +373,12 @@ def test_mc_options_defines_its_styles_and_script_api(render_jx):
     assert "window.MCOptions" in html or "MCOptions =" in html
 
 
+def test_mc_options_answers_are_shared_options(render_jx):
+    html = render_jx(_imports("McOptions") + "<McOptions />")
+
+    assert 'btn.className = "clay-option mc-option"' in html
+
+
 def test_mc_options_enlarges_emoji_only_answers(render_jx):
     html = render_jx(_imports("McOptions") + "<McOptions />")
 

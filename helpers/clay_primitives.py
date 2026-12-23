@@ -173,6 +173,7 @@ COMPONENTS: dict[str, Spec] = {
         props={"type": Prop(("checkbox", "radio"), "checkbox")},
         classes=frozenset({"choice-label", "choice-text"}),
     ),
+    "Option": Spec(file="templates/components/base/option.jx", classes=frozenset({"clay-option"})),
     "Field": Spec(file="templates/components/base/field.jx", classes=frozenset({"error-msg"})),
     "Table": Spec(file="templates/components/base/table.jx", classes=frozenset({"clay-table-wrap", "clay-table"})),
     "ProgressBar": Spec(

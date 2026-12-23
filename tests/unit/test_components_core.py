@@ -200,6 +200,18 @@ def test_a_clickable_card_without_href_is_a_button(render_jx):
     assert "disabled" in button.attrs
 
 
+# ── Option ───────────────────────────────────────────────────────────
+
+
+@pytest.mark.parametrize(("markup", "pressed"), [("<Option>A</Option>", "false"), ("<Option pressed>A</Option>", "true")])
+def test_an_option_is_a_button_that_says_whether_it_is_chosen(render_jx, markup, pressed):
+    button = parse(render_jx(_imports("Option") + markup)).find("button")
+
+    assert button.classes == ["clay-option"]
+    assert button.attrs["type"] == "button"
+    assert button.attrs["aria-pressed"] == pressed
+
+
 def test_a_clickable_card_has_no_purple(render_jx):
     with pytest.raises(ValueError, match="Card.*tone.*purple"):
         render_jx(_imports("Card") + '<Card tone="purple" href="/x">x</Card>')
