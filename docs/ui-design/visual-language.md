@@ -98,13 +98,15 @@ re-pointing a role there re-themes the whole app.
   one; new work includes it.
 - Motion is feedback, not decoration: a press, a correct answer flying to
   where it counts, a progress tick turning green. Games use GSAP for this
-  (loaded by `<GamePage>`).
+  (loaded by `<GamePage>`); every other page's small answers — a tick landing,
+  a tab settling, a bar filling — are in `static/css/components/motion.css`.
 
 ## Type
 
 - Headings `h1`–`h4` are Baloo 2 automatically (`base.css`); `display-font`
   gives Baloo 2 to non-headings such as big numbers and the logo.
-- Body is the system font stack.
+- Body is Nunito; scripts it lacks (Arabic, Greek, Tigrinya…) fall to the
+  device's own font. Both faces are self-hosted in `static/fonts/`.
 - Fluid `clamp()` type belongs to the public pages, where it is set large.
 
 ## Icons

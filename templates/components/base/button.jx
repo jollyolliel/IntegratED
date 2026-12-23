@@ -13,5 +13,5 @@
 {%- do attrs.setdefault(type="button") -%}
 <button {{ attrs.render(class=classes, disabled=(true if disabled else false)) }}>
 {%- endif -%}
-{% if icon %}<Icon name={{ icon }} />{% endif %}{{ content }}{% if icon_end %}<Icon name={{ icon_end }} />{% endif %}
+{% if icon %}<Icon name={{ icon }} />{% endif %}{{ content }}{% if icon_end %}<Icon name={{ icon_end }} class={{ "icon-nudge" if icon_end in ("arrow-right", "arrow-long-right", "chevron-right") else "" }} />{% endif %}
 {%- if href is not none %}</a>{% else %}</button>{% endif %}

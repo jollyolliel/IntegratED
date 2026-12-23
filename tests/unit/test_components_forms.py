@@ -181,4 +181,4 @@ def test_a_language_row_without_levels_is_a_single_muted_choice(render_jx):
 
     assert not row.find_all("div", "lang-level-group")
     assert row.find("input").attrs["id"] == "lang-none"
-    assert "text-sky-400" in row.find("span").classes
+    assert "text-ink-muted" in row.find("span").classes

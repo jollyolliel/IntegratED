@@ -20,7 +20,7 @@
       <p class="text-sm mt-1 text-ink-heading/60">{{ t('admin.dashboard.platform_wide_overview') }}</p>
     </div>
 
-    <div class="grid grid-cols-2 md:grid-cols-6 gap-4 mb-8">
+    <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4 mb-8">
       <StatTile label={{ t('admin.dashboard.stat_schools') }} value={{ total_schools }} />
       <StatTile label={{ t('admin.dashboard.stat_learners') }} value={{ total_learners }} />
       <StatTile tone="green" label={{ t('admin.dashboard.stat_volunteers') }} value={{ total_volunteers }} />
@@ -46,10 +46,7 @@
 
     {%- if recent_donations %}
     <div class="mb-10">
-      <div class="flex items-center gap-3 mb-4">
-        <SectionBadge>{{ t('admin.dashboard.recent_donations') }}</SectionBadge>
-        <h2 class="display-font text-xl font-bold text-sky-900">{{ t('admin.dashboard.recent_donations') }}</h2>
-      </div>
+      <h2 class="display-font text-xl font-bold text-sky-900 mb-4">{{ t('admin.dashboard.recent_donations') }}</h2>
       <Table>
         <thead>
           <tr>
@@ -97,7 +94,7 @@
     </section>
 
     <div class="grid md:grid-cols-2 gap-8">
-      <section>
+      <section class="min-w-0">
         <div class="flex justify-between items-center mb-4">
           <h3 class="display-font text-lg font-bold text-sky-900">{{ t('admin.dashboard.team_members') }}</h3>
           <Button flat href={{ url_for('administrator.create_team_member') }}>{{ t('admin.dashboard.add_member') }}</Button>
@@ -127,7 +124,7 @@
         </Table>
       </section>
 
-      <section>
+      <section class="min-w-0">
         <div class="flex justify-between items-center mb-4">
           <h3 class="display-font text-lg font-bold text-sky-900">{{ t('admin.dashboard.articles') }} ({{ article_count }})</h3>
           <Button variant="sky" flat href={{ url_for('administrator.create_article') }}>{{ t('admin.dashboard.new_article') }}</Button>

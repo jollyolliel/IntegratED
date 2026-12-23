@@ -387,7 +387,9 @@
       "start_here": "از اینجا شروع کنید",
       "in_progress": "در حال انجام",
       "topics_heading": "{subject} Topics",
-      "lessons_heading": "{topic} Lessons"
+      "lessons_heading": "{topic} Lessons",
+      "no_topics": "No topics here yet",
+      "no_topics_hint": "New topics are on their way. Pick another subject for now."
     },
     "worksheet_view": {
       "back_to_dashboard": "بازگشت به داشبورد",
@@ -431,7 +433,8 @@
       "unlock_one": "۱ مورد تازه در سطح {level} باز می‌شود",
       "unlock_many": "{count} مورد تازه در سطح {level} باز می‌شوند",
       "recommended_start_course_hint": "{course} · بر اساس آزمون تعیین سطح شما — برای شروع لمس کنید.",
-      "top_level": "You've reached the top level!"
+      "top_level": "You've reached the top level!",
+      "continue_learning": "Continue learning"
     },
     "map_intro": {
       "title": "MAP Assessment - IntegratED",

@@ -1,6 +1,13 @@
 {#- The <head> essentials on every page: PostHog (production only), the analytics shim, the shared
     page behaviour (data-cta clicks, scroll reveal, counters), instant.page,
     the built Tailwind stylesheet and the universal input styles. Plain Jinja with no props. -#}
+{#- Opts in to the fade between pages (base.css). Inline and first: the browser reads it before the
+    stylesheet has arrived, and a page not opted in by then drops the fade. -#}
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+  }
+</style>
 {% if config['SETTINGS'].analytics_enabled %}
 <!-- PostHog Analytics -->
 <link
@@ -200,6 +207,15 @@
       if (event.error) {
         trackError(event.error, { source: "window_error" });
       }
+    });
+
+    // The fade between pages (base.css) is cut short whenever someone moves on quickly. Its promises
+    // then reject, which is not an error worth reporting.
+    ["pageswap", "pagereveal"].forEach((name) => {
+      window.addEventListener(name, (event) => {
+        event.viewTransition?.ready.catch(() => {});
+        event.viewTransition?.finished.catch(() => {});
+      });
     });
 
     window.addEventListener("unhandledrejection", (event) => {
