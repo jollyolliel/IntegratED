@@ -12,7 +12,6 @@
 {#import "components/icon_box.jx" as IconBox #}
 {#import "components/base/button.jx" as Button #}
 {#def lesson #}
-{%- set art = url_for('static', filename='svg/') %}
 {%- set sparkle_d = "M12 0C12 7 17 12 24 12C17 12 12 17 12 24C12 17 7 12 0 12C7 12 12 7 12 0Z" %}
 {%- macro lesson_name() %}<span class="completion-lesson" id="completedLessonName">{{ lesson.title }}</span>{% endmacro -%}
 <div id="completionScreen" class="hidden fixed inset-0 z-50 flex p-4 overflow-y-auto bg-primary/[0.22] backdrop-blur-[8px]">
@@ -25,7 +24,7 @@
       <svg class="completion-sparkle completion-sparkle-b" viewBox="0 0 24 24"><path d="{{ sparkle_d }}" /></svg>
       <svg class="completion-sparkle completion-sparkle-c" viewBox="0 0 24 24"><path d="{{ sparkle_d }}" /></svg>
       <span class="completion-art-bob">
-        <img id="completionArt" class="completion-art" src="{{ art }}celebrate.svg" data-lesson-art="{{ art }}celebrate.svg" data-topic-art="{{ art }}trophy.svg" alt="" width="200" height="200" />
+        <img id="completionArt" class="completion-art" src="{{ url_for('static', filename='svg/celebrate.svg') }}" data-lesson-art="{{ url_for('static', filename='svg/celebrate.svg') }}" data-topic-art="{{ url_for('static', filename='svg/trophy.svg') }}" alt="" width="200" height="200" />
       </span>
       <svg class="completion-wave" viewBox="0 0 400 28" preserveAspectRatio="none">
         <path d="M0 14 C40 0 60 0 100 12 C140 24 160 24 200 12 C240 0 260 0 300 12 C340 24 360 24 400 10 L400 28 L0 28 Z" />
@@ -41,14 +40,14 @@
       <div class="grid grid-cols-2 gap-3 sm:gap-4">
         <Card tone="amber" class="completion-sticker relative !p-3 sm:!p-4 flex flex-col items-center">
           <span id="completionBoostChip" class="completion-boost-chip hidden" role="img" aria-label="{{ t('components.completion.boost_chip') }}" title="{{ t('components.completion.boost_chip') }}">
-            <img src="{{ art }}potion-gold.svg" alt="" width="200" height="200" /><span dir="ltr">&times;2</span>
+            <img src="{{ url_for('static', filename='svg/potion-gold.svg') }}" alt="" width="200" height="200" /><span dir="ltr">&times;2</span>
           </span>
-          <img class="completion-sticker-art" src="{{ art }}star.svg" alt="" width="200" height="200" />
+          <img class="completion-sticker-art" src="{{ url_for('static', filename='svg/star.svg') }}" alt="" width="200" height="200" />
           <p id="completionXP" class="display-font text-3xl font-extrabold text-amber-600 leading-none" dir="ltr">+0 XP</p>
           <p class="text-[11px] uppercase tracking-widest font-extrabold text-amber-800 mt-1.5">{{ t("components.completion.xp_earned") }}</p>
         </Card>
         <Card tone="green" class="completion-sticker !p-3 sm:!p-4 flex flex-col items-center">
-          <img class="completion-sticker-art" src="{{ art }}tick.svg" alt="" width="200" height="200" />
+          <img class="completion-sticker-art" src="{{ url_for('static', filename='svg/tick.svg') }}" alt="" width="200" height="200" />
           <p id="completionScore" class="display-font text-3xl font-extrabold text-accent leading-none" dir="ltr">0 / 0</p>
           <p class="text-[11px] uppercase tracking-widest font-extrabold text-accent-dark mt-1.5">{{ t("components.completion.practice_results") }}</p>
         </Card>
@@ -57,7 +56,7 @@
       {#- Golden potion boost: spent on this lesson, and/or saved for the next one. -#}
       <div class="completion-reveal space-y-2" id="completionBoosts">
         <Card tone="amber" id="completionBoostUsed" class="hidden !p-3 flex items-center gap-3 text-start">
-          <img class="completion-boost-art" src="{{ art }}potion-gold.svg" alt="" width="200" height="200" />
+          <img class="completion-boost-art" src="{{ url_for('static', filename='svg/potion-gold.svg') }}" alt="" width="200" height="200" />
           <span class="flex-1 min-w-0">
             <span class="block display-font text-xl font-extrabold text-amber-700 leading-none" dir="ltr">&times;2 XP</span>
             <span class="block text-sm text-amber-900 mt-1">{{ t("components.completion.boost_used") }}</span>
@@ -65,9 +64,9 @@
         </Card>
         <Card tone="amber" id="completionBoostEarned" class="hidden !p-3 flex items-center gap-3 text-start">
           <span class="completion-boost-pair flex-shrink-0" aria-hidden="true">
-            <img class="completion-boost-art" src="{{ art }}potion-gold.svg" alt="" width="200" height="200" />
+            <img class="completion-boost-art" src="{{ url_for('static', filename='svg/potion-gold.svg') }}" alt="" width="200" height="200" />
             <svg class="completion-boost-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-            <img class="completion-boost-art" src="{{ art }}book.svg" alt="" width="200" height="200" />
+            <img class="completion-boost-art" src="{{ url_for('static', filename='svg/book.svg') }}" alt="" width="200" height="200" />
           </span>
           <span class="flex-1 min-w-0">
             <span class="block display-font text-xl font-extrabold text-amber-700 leading-none" dir="ltr">&times;2 XP</span>
@@ -78,7 +77,7 @@
 
       <div id="nextLessonSection" class="completion-reveal space-y-3">
         <Card tone="green" clickable id="nextLessonCard" class="hidden !p-3 w-full text-start flex items-center gap-3">
-          <img class="w-12 h-12 flex-shrink-0" src="{{ art }}book.svg" alt="" width="200" height="200" />
+          <img class="w-12 h-12 flex-shrink-0" src="{{ url_for('static', filename='svg/book.svg') }}" alt="" width="200" height="200" />
           <span class="flex-1 min-w-0">
             <span class="block text-[11px] uppercase tracking-widest font-extrabold text-accent">{{ t("components.completion.next_topic_heading") }}</span>
             <span class="display-font font-bold text-lg leading-tight text-ink-heading line-clamp-2 break-words" id="nextLessonTitle">{{ t("components.completion.next_topic") }}</span>
@@ -91,7 +90,7 @@
 
       <div id="completedAllSection" class="completion-reveal hidden space-y-3">
         <Card tone="amber" class="!p-3 flex items-center gap-3 text-start">
-          <img class="w-11 h-11 flex-shrink-0" src="{{ art }}star.svg" alt="" width="200" height="200" />
+          <img class="w-11 h-11 flex-shrink-0" src="{{ url_for('static', filename='svg/star.svg') }}" alt="" width="200" height="200" />
           <p class="display-font text-lg font-bold leading-snug text-amber-900">{{ t("components.completion.completed_all") }}</p>
         </Card>
         <Button href={{ url_for("learner.learner_topic_lessons", topic_id=lesson.topic_id) }} class="w-full" id="completionReturn">{{ t("components.completion.return_to_lessons") }}</Button>

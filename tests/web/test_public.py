@@ -103,13 +103,13 @@ def test_home_demo_finishes_on_the_celebration_stage(client, db_session):
     assert len(done) == 1 and "hidden" in done[0].classes
     stage = done[0].find("div", "lp-done-stage")
     assert stage.attrs["aria-hidden"] == "true"
-    assert stage.find("img", "lp-done-art").attrs["src"] == "/static/svg/celebrate.svg"
+    assert str(stage.find("img", "lp-done-art").attrs["src"]).startswith("/static/svg/celebrate.svg?v=")
     assert done[0].find("button").attrs["id"] == "demoAgain"
 
 
 def test_home_page_stylesheets_all_resolve(client, db_session):
     html = client.get("/").get_data(as_text=True)
-    sheets = set(re.findall(r'href="(/static/css/pages/[\w-]+\.css)"', html))
+    sheets = set(re.findall(r'href="(/static/css/pages/[\w-]+\.css)\?v=\w+"', html))
 
     assert {"/static/css/pages/public.css", "/static/css/pages/landing.css"} <= sheets
     for sheet in sheets:

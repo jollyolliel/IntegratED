@@ -176,7 +176,7 @@ def test_the_about_page_content_is_plain_data_not_database_rows(app, db_session,
     assert all(isinstance(member, dict) for member in content["team_members"])
 
 
-def test_self_hosted_fonts_are_cached_for_good_but_other_static_files_revalidate(client):
+def test_self_hosted_fonts_are_cached_for_good_but_bare_static_paths_revalidate(client):
     font = client.get("/static/fonts/nunito-latin.woff2")
     art = client.get("/static/svg/star.svg")
 

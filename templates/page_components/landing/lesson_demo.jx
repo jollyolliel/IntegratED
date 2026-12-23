@@ -8,7 +8,6 @@
 {#import "components/base/card.jx" as Card #}
 {#import "components/base/button.jx" as Button #}
 {#def demo_questions #}
-{%- set art = url_for('static', filename='svg/') %}
 {%- set sparkle_d = "M12 0C12 7 17 12 24 12C17 12 12 17 12 24C12 17 7 12 0 12C7 12 12 7 12 0Z" %}
 <section id="try-it" class="py-20 md:py-28 bg-white">
   <div class="container mx-auto px-4">
@@ -30,11 +29,11 @@
         <div id="demoPlay">
           <div class="grid md:grid-cols-5 gap-6 p-6 md:p-8">
             <div class="md:col-span-2 lp-demo-picture" id="demoPicture" aria-hidden="true">
-              <img class="lp-pic" data-picture="sun" src="{{ art }}sun.svg" alt="" />
-              <img class="lp-pic hidden" data-picture="letters" src="{{ art }}letters.svg" alt="" />
+              <img class="lp-pic" data-picture="sun" src="{{ url_for('static', filename='svg/sun.svg') }}" alt="" />
+              <img class="lp-pic hidden" data-picture="letters" src="{{ url_for('static', filename='svg/letters.svg') }}" alt="" />
               <div class="lp-pic lp-pic-table flex hidden" data-picture="book_on_table">
-                <img class="lp-pic-book" src="{{ art }}book.svg" alt="" />
-                <img class="lp-pic-tabletop" src="{{ art }}table.svg" alt="" />
+                <img class="lp-pic-book" src="{{ url_for('static', filename='svg/book.svg') }}" alt="" />
+                <img class="lp-pic-tabletop" src="{{ url_for('static', filename='svg/table.svg') }}" alt="" />
               </div>
             </div>
             <div class="md:col-span-3" dir="ltr" lang="en">
@@ -49,7 +48,7 @@
 
           <div class="lp-demo-feedback" id="demoFeedback" aria-live="polite">
             <span class="flex items-center gap-3">
-              <img class="lp-feedback-icon hidden" id="demoFeedbackIcon" src="{{ art }}star.svg" alt="" />
+              <img class="lp-feedback-icon hidden" id="demoFeedbackIcon" src="{{ url_for('static', filename='svg/star.svg') }}" alt="" />
               <span id="demoFeedbackText">{{ t('index.demo_idle') }}</span>
             </span>
             <span class="flex items-center gap-4">
@@ -64,7 +63,7 @@
             <svg class="lp-sparkle lp-sparkle-a" viewBox="0 0 24 24" fill="currentColor"><path d="{{ sparkle_d }}" /></svg>
             <svg class="lp-sparkle lp-sparkle-b" viewBox="0 0 24 24" fill="currentColor"><path d="{{ sparkle_d }}" /></svg>
             <svg class="lp-sparkle lp-sparkle-c" viewBox="0 0 24 24" fill="currentColor"><path d="{{ sparkle_d }}" /></svg>
-            <img class="lp-done-art" id="demoDoneArt" src="{{ art }}celebrate.svg" alt="" width="200" height="200" />
+            <img class="lp-done-art" id="demoDoneArt" src="{{ url_for('static', filename='svg/celebrate.svg') }}" alt="" width="200" height="200" />
             <svg class="lp-done-wave" viewBox="0 0 400 28" preserveAspectRatio="none">
               <path d="M0 14 C40 0 60 0 100 12 C140 24 160 24 200 12 C240 0 260 0 300 12 C340 24 360 24 400 10 L400 28 L0 28 Z" />
             </svg>

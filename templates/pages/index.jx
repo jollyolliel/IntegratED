@@ -15,8 +15,6 @@
 {%- macro head() %}
   <meta name="description" content="{{ t('index.meta_description') }}" />
 {%- endmacro %}
-{%- set art = url_for('static', filename='svg/') %}
-{%- set photos = url_for('static', filename='img/') %}
 {%- set sparkle_d = "M12 0C12 7 17 12 24 12C17 12 12 17 12 24C12 17 7 12 0 12C7 12 12 7 12 0Z" %}
 <Page title={{ t('index.title') }} styles="public landing" head={{ head() }}>
   <main class="flex-1">
@@ -34,7 +32,7 @@
           {%- if not current_user.is_authenticated %}
           <Card tone="green" href={{ url_for('auth.register') }} data-cta="join_with_code" data-cta-location="hero">
             <span class="lp-door is-lead">
-              <span class="lp-door-art lp-door-chat lp-tint-green"><img src="{{ art }}chat.svg" alt="" /></span>
+              <span class="lp-door-art lp-door-chat lp-tint-green"><img src="{{ url_for('static', filename='svg/chat.svg') }}" alt="" /></span>
               <span>
                 <span class="lp-door-title display-font">{{ t('index.door_code_title') }}</span>
                 <span class="lp-door-text">{{ t('index.door_code_text') }}</span>
@@ -52,7 +50,7 @@
             {%- for tone, picture, key, href, cta in doors %}
             <Card tone={{ tone }} href={{ href }} data-cta={{ cta }} data-cta-location="hero">
               <span class="lp-door">
-                <span class="lp-door-art lp-door-{{ picture }} lp-tint-{{ tone }}"><img src="{{ art }}{{ picture }}.svg" alt="" /></span>
+                <span class="lp-door-art lp-door-{{ picture }} lp-tint-{{ tone }}"><img src="{{ url_for('static', filename='svg/' ~ picture ~ '.svg') }}" alt="" /></span>
                 <span>
                   <span class="lp-door-title display-font">{{ t('index.' ~ key ~ '_title') }}</span>
                   <span class="lp-door-text">{{ t('index.' ~ key ~ '_text') }}</span>
@@ -76,7 +74,7 @@
             <p class="pub-lead text-ink-body max-w-2xl mx-auto lg:mx-0">{{ t('index.mission_detail') }}</p>
           </div>
           <div class="lg:col-span-2 reveal delay-200">
-            <img class="lp-mission-art" src="{{ art }}globe.svg" alt="" />
+            <img class="lp-mission-art" src="{{ url_for('static', filename='svg/globe.svg') }}" alt="" />
           </div>
         </div>
       </div>
@@ -96,7 +94,7 @@
             ('green', 'lp-tint-green', 'clipboard', 'text-accent-dark', 'who_teachers')
           ] %}
           <Card tone={{ tone }} class={{ "lp-who-card !p-6 md:!p-8 reveal delay-" ~ loop.index * 100 }}>
-            <div class="lp-who-art {{ tint }}"><img src="{{ art }}{{ picture }}.svg" alt="" /></div>
+            <div class="lp-who-art {{ tint }}"><img src="{{ url_for('static', filename='svg/' ~ picture ~ '.svg') }}" alt="" /></div>
             <h3 class="lp-h3 display-font font-bold text-ink-heading">{{ t('index.' ~ key ~ '_title') }}</h3>
             <p class="lp-who-tag {{ tag_colour }}">{{ t('index.' ~ key ~ '_tag') }}</p>
             <p class="lp-body text-ink-muted">{{ t('index.' ~ key ~ '_text') }}</p>
@@ -113,10 +111,10 @@
           <div class="lg:col-span-5 reveal">
             <div class="lp-session-photo">
               <figure>
-                <img src="{{ photos }}photo-session.jpg" alt="{{ t('index.photo_session_alt') }}" loading="lazy" width="720" height="900" />
+                <img src="{{ url_for('static', filename='img/photo-session.jpg') }}" alt="{{ t('index.photo_session_alt') }}" loading="lazy" width="720" height="900" />
               </figure>
-              <div class="lp-session-badge lp-session-badge-a" aria-hidden="true"><img src="{{ art }}heart.svg" alt="" /></div>
-              <div class="lp-session-badge lp-session-badge-b" aria-hidden="true"><img src="{{ art }}star.svg" alt="" /></div>
+              <div class="lp-session-badge lp-session-badge-a" aria-hidden="true"><img src="{{ url_for('static', filename='svg/heart.svg') }}" alt="" /></div>
+              <div class="lp-session-badge lp-session-badge-b" aria-hidden="true"><img src="{{ url_for('static', filename='svg/star.svg') }}" alt="" /></div>
             </div>
           </div>
           <div class="lg:col-span-7">
@@ -135,7 +133,7 @@
               <li class="lp-tl-step" style="--i: {{ loop.index0 }}">
                 <span class="lp-tl-num display-font {{ tint }}">{{ loop.index }}</span>
                 <Card tone={{ tone }} class="lp-tl-card !p-4 md:!p-5">
-                  <div class="lp-tl-art {{ tint }}"><img src="{{ art }}{{ picture }}.svg" alt="" /></div>
+                  <div class="lp-tl-art {{ tint }}"><img src="{{ url_for('static', filename='svg/' ~ picture ~ '.svg') }}" alt="" /></div>
                   <div>
                     <h3 class="display-font text-2xl font-bold text-ink-heading mb-1">{{ t('index.session_' ~ loop.index ~ '_title') }}</h3>
                     <p class="lp-body text-ink-muted">{{ t('index.session_' ~ loop.index ~ '_text') }}</p>
@@ -169,7 +167,7 @@
               ('rose', 'lp-tint-rose', 'star', 'feature_retry')
             ] %}
             <Card tone={{ tone }} class={{ "md:!p-7 flex flex-col gap-5 reveal delay-" ~ loop.index * 100 }}>
-              <div class="lp-feature-art {{ tint }}"><img src="{{ art }}{{ picture }}.svg" alt="" /></div>
+              <div class="lp-feature-art {{ tint }}"><img src="{{ url_for('static', filename='svg/' ~ picture ~ '.svg') }}" alt="" /></div>
               <div>
                 <h3 class="lp-h3 display-font font-bold text-ink-heading mb-2">{{ t('index.' ~ key ~ '_title') }}</h3>
                 <p class="lp-body text-ink-muted">{{ t('index.' ~ key ~ '_text') }}</p>
@@ -214,7 +212,7 @@
           ] %}
           <Card tone={{ tone }} class={{ "!p-5 reveal delay-" ~ loop.index * 100 ~ (" col-span-2 lg:col-span-1" if loop.last else "") }}>
             <div class="lp-game-art {{ tint }}" aria-hidden="true">
-              <span class="lp-game-stage lp-game-{{ picture }}">{%- if picture == 'lantern' %}<svg class="lp-game-fig" viewBox="0 0 120 150"><use href="{{ url_for('static', filename='svg/games/word_storm/lanterns.svg') }}#lantern-a" /></svg>{%- else %}<img class="lp-game-fig" src="{{ art }}{{ picture }}.svg" alt="" />{%- endif %}<span class="lp-game-bit"></span><span class="lp-game-bit"></span><span class="lp-game-bit"></span></span>
+              <span class="lp-game-stage lp-game-{{ picture }}">{%- if picture == 'lantern' %}<svg class="lp-game-fig" viewBox="0 0 120 150"><use href="{{ url_for('static', filename='svg/games/word_storm/lanterns.svg') }}#lantern-a" /></svg>{%- else %}<img class="lp-game-fig" src="{{ url_for('static', filename='svg/' ~ picture ~ '.svg') }}" alt="" />{%- endif %}<span class="lp-game-bit"></span><span class="lp-game-bit"></span><span class="lp-game-bit"></span></span>
             </div>
             <h3 class="display-font text-2xl font-bold text-ink-heading mb-1">{{ t('index.' ~ key ~ '_title') }}</h3>
             <p class="lp-body text-ink-muted">{{ t('index.' ~ key ~ '_text') }}</p>
@@ -242,7 +240,7 @@
                   ('school', 'partner_schools', stats.schools, 'text-rose-500', 'stat_schools')
                 ] %}
                 <li>
-                  <img src="{{ art }}{{ picture }}.svg" alt="" />
+                  <img src="{{ url_for('static', filename='svg/' ~ picture ~ '.svg') }}" alt="" />
                   <span class="lp-post-num {{ colour }}" data-stat="{{ stat }}" data-counter="{{ count }}">{{ count }}</span>
                   <span class="lp-post-label">{{ t('index.' ~ key) }}</span>
                 </li>
@@ -251,11 +249,11 @@
             </div>
             <div class="lp-post-side">
               <div class="lp-post-top">
-                <div class="lp-post-stamp"><div class="lp-post-stamp-inner"><img src="{{ art }}bridge.svg" alt="" /></div></div>
+                <div class="lp-post-stamp"><div class="lp-post-stamp-inner"><img src="{{ url_for('static', filename='svg/bridge.svg') }}" alt="" /></div></div>
               </div>
               <div class="lp-post-address">
-                <div><small>{{ t('index.postcard_from') }}</small><img src="{{ art }}school.svg" alt="" /><strong>{{ t('index.partner_acs') }}</strong></div>
-                <div><small>{{ t('index.postcard_to') }}</small><img src="{{ art }}house.svg" alt="" /><strong>{{ t('index.partner_home') }}</strong></div>
+                <div><small>{{ t('index.postcard_from') }}</small><img src="{{ url_for('static', filename='svg/school.svg') }}" alt="" /><strong>{{ t('index.partner_acs') }}</strong></div>
+                <div><small>{{ t('index.postcard_to') }}</small><img src="{{ url_for('static', filename='svg/house.svg') }}" alt="" /><strong>{{ t('index.partner_home') }}</strong></div>
               </div>
             </div>
           </div>
@@ -296,7 +294,7 @@
             ('amber', 'backpack', 'involve_learn', url_for('auth.register') ~ '?role=learner', 'sky', 'cta_start_learning', 'start_learning')
           ] %}
           <Card tone={{ tone }} class={{ "md:!p-8 flex flex-col items-center text-center reveal delay-" ~ loop.index * 100 }}>
-            <img class="lp-involve-art" src="{{ art }}{{ picture }}.svg" alt="" />
+            <img class="lp-involve-art" src="{{ url_for('static', filename='svg/' ~ picture ~ '.svg') }}" alt="" />
             <h3 class="lp-h3 display-font font-bold text-ink-heading mb-3">{{ t('index.' ~ key ~ '_title') }}</h3>
             <p class="lp-body text-ink-muted mb-7 flex-1">{{ t('index.' ~ key ~ '_text') }}</p>
             <Button variant={{ variant }} size="lg" href={{ href }} data-cta={{ cta }} data-cta-location="get_involved">{{ t('index.' ~ label) }}</Button>
@@ -305,7 +303,7 @@
         </div>
         {%- else %}
         <div class="text-center max-w-3xl mx-auto reveal">
-          <img class="lp-involve-art mx-auto" src="{{ art }}heart.svg" alt="" />
+          <img class="lp-involve-art mx-auto" src="{{ url_for('static', filename='svg/heart.svg') }}" alt="" />
           <h2 class="pub-h2 display-font font-extrabold text-ink-heading mb-4">{{ t('index.commitment_heading') }}</h2>
           <p class="pub-lead text-ink-muted">{{ t('index.commitment_text') }}</p>
         </div>

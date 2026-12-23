@@ -109,6 +109,22 @@ Locally all of these come from `.env` (OS variables win). Only the variables
 marked required stop startup when missing; an optional key left empty degrades
 its one feature instead of breaking boot — keep new integrations that way.
 
+## Static files, images and CDN
+
+Nothing in this repository puts a CDN or load balancer in front of Cloud Run,
+so caching is the browser's:
+
+| What | Served by | Browser cache |
+|---|---|---|
+| `static/` through `url_for` (`?v=<content hash>`), and `static/fonts/` | the container | a year, `immutable` |
+| `static/` by a bare or stale URL (a CSS `url()`) | the container | revalidated each time |
+| Article images `/news/images/…` and question audio `/audio/…` | the bucket, through Flask | a year, `immutable` |
+
+The hash is what makes the year safe: an edited file gets a new URL
+(`helpers/static_files.py`). So name each file in the `url_for` call; a URL
+built by appending to a folder carries no hash. Static responses set no cookie
+and no `Vary: Cookie`, which a shared cache needs too.
+
 ## Logs
 
 In production, logs are JSON lines with a `severity` field; anything printed
