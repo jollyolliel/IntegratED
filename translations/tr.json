@@ -717,7 +717,8 @@
     "game": {
       "save_failed": "Your progress didn't save. Check your connection and try again.",
       "save_retry": "Try again",
-      "check_failed": "Couldn't check that — try again."
+      "check_failed": "Couldn't check that — try again.",
+      "exit": "Leave the game"
     }
   },
   "volunteer": {

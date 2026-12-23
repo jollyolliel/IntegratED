@@ -17141,6 +17141,24 @@
         "tr",
         "uk"
       ]
+    },
+    "learner.game.exit": {
+      "en": "Leave the game",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
     }
   }
 }

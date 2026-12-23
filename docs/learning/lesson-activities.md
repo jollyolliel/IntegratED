@@ -57,28 +57,32 @@ modal.
 All five are calm (no timer, nothing lost on a wrong answer) and pair the
 question with a living illustrated scene that each right answer changes.
 
-- **Garden Grow** (building): a jungle clearing. A correct answer earns a
+- **Garden Grow** (building): a cottage garden. A correct answer earns a
   water drop the learner chooses to spend — plant a seed or make it rain on
-  the whole clearing, which grows every plant a stage and harvests
-  already-full super blooms as grains. The 8 plots persist on
+  the whole garden, which grows every plant a stage and harvests
+  already-full plants as grains. The 8 plots persist on
   `Learner.garden_state` across lessons (`GET/POST /api/garden`); each plot
-  has a fixed spot and species (`SPOTS` in the page script). The scene is
+  has a fixed bed and species (`SPOTS` in the page script), and animals
+  move in as beds fill (`data-needs`). The scene is
   display-only; the two spend buttons are the only controls.
 - **Potion Workshop** (choice): questions are chunked into recipes of two
   (three for the last on odd counts) that the learner brews in any order;
-  answers are ingredient bottles poured into the cauldron in a cottage
-  workshop; a recipe with no mistakes is a golden potion on the mantel, and
+  answers are ingredient bottles poured into the cauldron in a wizard's
+  tower, where star lamps light as potions are made; a recipe with no mistakes is a golden potion on the mantel, and
   one golden potion doubles the XP of the learner's next lesson.
 - **Rocket** (journey): a star voyage — each right answer flies the rocket a
-  hop along a route of moons; the last lands it on the home planet. A wrong
+  hop along a route of sleeping worlds, each of which wakes when it lands;
+  the last hop lands it on the home planet. A wrong
   answer makes it sputter and wait.
 - **Word Storm** (shown as "Lantern Sky"): the answers are lanterns
-  drifting on a gusty wind over a night lake (never leaving the stage while
-  the learner chooses); the right one rises and lights a star of a
-  constellation, the rest blow away and the next set blows in. Its lantern
+  drifting on a gusty wind over a river town at night (never leaving the stage while
+  the learner chooses); the right one rises, lights a star of a
+  constellation and part of the town, the rest blow away and the next set
+  blows in. Its lantern
   drift, wind and burst effect are the model for anything floating.
 - **Match Up** (building): tap a word, then its partner; each pair couples a
-  carriage labelled with it onto a train, which leaves when complete.
+  wagon labelled with it, and its animal passengers, onto a train that rides
+  on through one of three landscapes and leaves when complete.
 
 New games follow the same pattern — see
 [../ui-design/designing-for-learners.md](../ui-design/designing-for-learners.md).
@@ -98,7 +102,8 @@ back to the quiz somewhere:
    page route (endpoint `learner_<type>`), the overview's start button and the
    lesson list's badge.
 3. `templates/pages/learner/learning/<type>.jx` on `<GamePage styles="game-<slug>">`,
-   calling `GameKit.init({lessonId, game})`, with its `.<prefix>-*` rules in
+   with `body_class="min-h-screen flex flex-col game-tone-<tone>"`, `<GameHud>` and the shared
+   `.game-layout`, calling `GameKit.init({lessonId, game})`, with its `.<prefix>-*` rules in
    `static/css/pages/game-<slug>.css`.
 4. A `.game-badge-<type>` colour in `learning-nav.css`.
 5. `learner.<type>.*` translation keys.
@@ -119,7 +124,7 @@ What a game page already has to hand (read `garden_grow.jx` for a calm game
 using all of it): `GameKit` (`components/game_kit.jx`) — `questions()`,
 `check()` / `checkPair()` (true, false, or null when the request failed: say
 "try again", never count it wrong), `finish(bonus, {after})`, `progress()`
-for the HUD, an unbiased `shuffle()`, `speak()` / `speakQuestion()` and
+for the steps of `<GameHud>`, `answers()` / `markAnswer()` for the answer buttons, an unbiased `shuffle()`, `speak()` / `speakQuestion()` and
 `track('game_answer', {first_try})` — plus a `pageRect()` function for flying
 elements (each game page carries its own copy), `<AudioButton>` and GSAP.
 
@@ -127,7 +132,7 @@ elements (each game page carries its own copy), `<AudioButton>` and GSAP.
 
 - Flying elements live on `<body>` in page coordinates
   ([../ui-design/designing-for-learners.md](../ui-design/designing-for-learners.md)).
-- Answer buttons are the shared clickable card (`<Card clickable>`, or the
-  `quick-action-card` class when built in script), sized per instance.
+- Plain answer buttons come from `GameKit.answers()`; answers that are objects in the scene
+  (lanterns, bottles) are the game's own, built on the shared clickable card.
 - Speech: `GameKit.speak` / `speakQuestion` go through `window.ReadAloud`: the
   pre-generated AI clip, else `speechSynthesis` when it is missing or fails.

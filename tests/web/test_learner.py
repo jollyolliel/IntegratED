@@ -843,6 +843,21 @@ def test_a_game_page_renders_for_its_own_lesson(client, db_session, authenticate
 
 
 @pytest.mark.parametrize("game_type,url", GAME_PAGES)
+def test_every_game_shares_one_hud_with_steps_and_a_way_out(client, db_session, authenticated_learner, game_type, url):
+    _subject, _topic, lesson, _question = make_learning_content(db_session, game_type=game_type)
+
+    body = assert_success(client.get(url.format(lesson_id=lesson.id))).get_data(as_text=True)
+
+    assert body.count('class="game-hud"') == 1
+    assert [i for i in ("gameTicks", "progressLabel", "streakNote") if body.count(f'id="{i}"') != 1] == []
+    exit_link = re.search(r'<a [^>]*class="[^"]*game-exit[^"]*"[^>]*>', body)
+    assert exit_link and f'href="/learner/learn/overview/{lesson.id}"' in exit_link.group()
+    assert 'aria-label="Leave the game"' in exit_link.group()
+    # A replay notice belongs to finished lessons only.
+    assert 'class="game-note"' not in body
+
+
+@pytest.mark.parametrize("game_type,url", GAME_PAGES)
 def test_a_game_page_redirects_when_the_lesson_is_a_plain_quiz(
     client, db_session, authenticated_learner, game_type, url
 ):
