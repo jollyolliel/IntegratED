@@ -1,13 +1,13 @@
 {#- Create a school and, optionally, its first School Admin login. -#}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@components/back_link.jx" as BackLink #}
-{#import "@components/section_badge.jx" as SectionBadge #}
-{#import "@components/base/card.jx" as Card #}
-{#import "@components/base/field.jx" as Field #}
-{#import "@components/base/input.jx" as Input #}
-{#import "@components/base/textarea.jx" as Textarea #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/shell/main.jx" as Main #}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/back_link.jx" as BackLink #}
+{#import "components/section_badge.jx" as SectionBadge #}
+{#import "components/base/card.jx" as Card #}
+{#import "components/base/field.jx" as Field #}
+{#import "components/base/input.jx" as Input #}
+{#import "components/base/textarea.jx" as Textarea #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/shell/main.jx" as Main #}
 <Page title="New School — Admin">
   <Main>
     <div class="mb-6">

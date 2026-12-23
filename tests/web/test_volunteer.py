@@ -123,6 +123,13 @@ def test_the_profile_lists_the_survey_answers(client, db_session, school):
         assert answer in body
 
 
+def test_the_profile_opens_with_a_survey_that_predates_a_question(client, db_session, school):
+    teacher = make_teacher(db_session, school)
+    login_as(client, make_volunteer(db_session, school, teacher, survey_data={"hobbies": ["Music"]}))
+
+    assert "Music" in assert_success(client.get("/volunteer/profile")).get_data(as_text=True)
+
+
 def test_a_new_volunteer_sees_the_survey_step_and_an_editable_name(client, db_session, school):
     teacher = make_teacher(db_session, school)
     fresh = make_volunteer(db_session, school, teacher, completed_survey=False)

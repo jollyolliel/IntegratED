@@ -2,12 +2,12 @@
     "More" overflow, language menus, mobile menu, the toast host (window.showToast), the confirm
     modal (window.confirmDelete) and, when given, the feature announcement; the teacher's AI
     assistant panel. `announcement` is the dashboard route's `pending_announcement`. -#}
-{#import "@components/shell/nav_link.jx" as NavLink #}
-{#import "@components/shell/nav_button.jx" as NavButton #}
-{#import "@components/base/card.jx" as Card #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/feature_announcement.jx" as FeatureAnnouncement #}
-{#import "@components/assistant_panel.jx" as AssistantPanel #}
+{#import "components/shell/nav_link.jx" as NavLink #}
+{#import "components/shell/nav_button.jx" as NavButton #}
+{#import "components/base/card.jx" as Card #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/feature_announcement.jx" as FeatureAnnouncement #}
+{#import "components/assistant_panel.jx" as AssistantPanel #}
 {#def announcement=None #}
 {#- Each role's nav links, once, for the desktop bar and the mobile menu: (endpoint, label key,
     whether this page lights it up). None: signed in as a role with no nav. The learner's Learn link

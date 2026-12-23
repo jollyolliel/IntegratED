@@ -14,7 +14,7 @@ translations, and the automatic checks that will stop you.
 - Copy `.env.example` to `.env`; `APP_ENV=development` is required.
 - `uv run main.py` — dev server on `127.0.0.1:5000` with a Tailwind watcher;
   SQLite at `instance/site.db` and a local bucket at `instance/bucket/`, both
-  filled on first run from `seed/`. Restart it after adding a new `.jx` file.
+  filled on first run from `seed/`.
 - **`seed/` and `instance/` hold throwaway development data.** The questions,
   worksheets, schools and users in them are samples; delete
   `instance/` and they come back.

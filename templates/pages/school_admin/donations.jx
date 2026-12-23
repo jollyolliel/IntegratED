@@ -1,11 +1,11 @@
 {#- The school's donation ledger. The headline totals cover every donation; the pager swaps only
     the table. -#}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@components/back_link.jx" as BackLink #}
-{#import "@components/section_badge.jx" as SectionBadge #}
-{#import "@components/stat_tile.jx" as StatTile #}
-{#import "@page_components/school_admin/donations_results.jx" as DonationsResults #}
-{#import "@components/shell/main.jx" as Main #}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/back_link.jx" as BackLink #}
+{#import "components/section_badge.jx" as SectionBadge #}
+{#import "components/stat_tile.jx" as StatTile #}
+{#import "page_components/school_admin/donations_results.jx" as DonationsResults #}
+{#import "components/shell/main.jx" as Main #}
 {#def school, donations, donation_count, total, page, page_count #}
 <Page title={{ "Donations — " ~ school.name }}>
   <Main>

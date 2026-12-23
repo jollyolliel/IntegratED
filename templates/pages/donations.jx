@@ -1,10 +1,10 @@
 {#- The public donation form: a sky hero with the programme's numbers, then three steps (school,
     amount, optional details) and a summary that unlocks the submit, which goes to Stripe. -#}
-{#import "@page_components/public/school_photo.jx" as SchoolPhoto #}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@components/base/field.jx" as Field #}
-{#import "@components/base/icon.jx" as Icon #}
-{#import "@components/base/card.jx" as Card #}
+{#import "page_components/public/school_photo.jx" as SchoolPhoto #}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/base/field.jx" as Field #}
+{#import "components/base/icon.jx" as Icon #}
+{#import "components/base/card.jx" as Card #}
 {#def stats, schools, selected, impact_lines #}
 <Page title={{ t('donations.page_title') }} styles="donations">
   <main class="flex-1">
@@ -25,7 +25,7 @@
         <div class="donate-hero-stats">
           <Card class="px-4 py-3"><span class="donate-hero-num text-primary">{{ stats.learners }}</span><span class="donate-hero-label">{{ t('donations.learners_enrolled') }}</span></Card>
           <Card tone="amber" class="px-4 py-3"><span class="donate-hero-num text-amber-600">{{ stats.hours | round | int }}h</span><span class="donate-hero-label">{{ t('donations.learning_hours') }}</span></Card>
-          <Card tone="rose" class="px-4 py-3"><span class="donate-hero-num text-rose-500">{{ schools | length }}</span><span class="donate-hero-label">{{ t('donations.partner_school') }}</span></Card>
+          <Card tone="rose" class="px-4 py-3"><span class="donate-hero-num text-rose-500">{{ schools | len }}</span><span class="donate-hero-label">{{ t('donations.partner_school') }}</span></Card>
         </div>
       </div>
       <svg class="donate-hero-wave" viewBox="0 0 1440 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40V20C180 0 360 0 540 20S900 40 1080 20 1440 0 1440 20V40Z" /></svg>
@@ -101,9 +101,9 @@
 
           <div class="donation-step-card give-card p-6 md:p-8">
             <img class="give-art" src="{{ url_for('static', filename='svg/heart.svg') }}" alt="" />
-            {%- set summary_amount %}<span class="give-amount" id="summary-amount">—</span>{% endset %}
-            {%- set summary_school %}<span class="give-school" id="summary-school">{{ selected.name if selected else '' }}</span>{% endset %}
-            <p id="submit-summary" class="hidden give-summary" aria-live="polite">{{ t('donations.summary_line', amount=summary_amount, school=summary_school) | safe }}</p>
+            {%- macro summary_amount() %}<span class="give-amount" id="summary-amount">—</span>{% endmacro %}
+            {%- macro summary_school() %}<span class="give-school" id="summary-school">{{ selected.name if selected else '' }}</span>{% endmacro %}
+            <p id="submit-summary" class="hidden give-summary" aria-live="polite">{{ t('donations.summary_line', amount=summary_amount(), school=summary_school()) | safe }}</p>
             <p class="give-wait">{{ t('donations.choose_amount_to_continue') }}</p>
             <button type="submit" id="donate-btn" disabled class="donation-submit-btn give-btn">
               <Icon name="heart" size="5" />

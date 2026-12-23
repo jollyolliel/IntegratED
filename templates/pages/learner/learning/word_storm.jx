@@ -2,21 +2,21 @@
     right one rises into the sky and becomes a star; the stars join into a constellation that
     turns into a bird when the lesson is done. No timer, no hearts: a wrong lantern dims and
     drifts back, and the learner tries again. Score counts first-try answers only. -#}
-{#import "@components/shell/game_page.jx" as GamePage #}
-{#import "@components/audio_button.jx" as AudioButton #}
-{#import "@components/game_hud.jx" as GameHud #}
-{#import "@components/base/button.jx" as Button #}
+{#import "components/shell/game_page.jx" as GamePage #}
+{#import "components/audio_button.jx" as AudioButton #}
+{#import "components/game_hud.jx" as GameHud #}
+{#import "components/base/button.jx" as Button #}
 {#def lesson, already_completed=False #}
-{%- set head %}
+{%- macro head() %}
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css"/>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.getElementById('questionText'),{delimiters:[{left:'$',right:'$',display:false}]})"></script>
-{%- endset %}
-<GamePage title={{ t('learner.word_storm.title') ~ ' — ' ~ lesson.title ~ ' - IntegratED' }} lesson={{ lesson }} head={{ head }}
+{%- endmacro %}
+<GamePage title={{ t('learner.word_storm.title') ~ ' — ' ~ lesson.title ~ ' - IntegratED' }} lesson={{ lesson }} head={{ head() }}
   styles="game-word-storm" body_class="min-h-screen flex flex-col game-tone-indigo">
     <main class="game-layout is-stacked ws-layout" id="page-content">
-      {% set badge %}<svg width="20" height="24" viewBox="0 0 120 150"><use href="{{ url_for('static', filename='svg/games/word_storm/lanterns.svg') }}#lantern-a" class="ws-lantern-tone-a"/></svg>{% endset %}
-      <GameHud title={{ t('learner.word_storm.title') }} lesson={{ lesson }} badge={{ badge }}
+      {% macro badge() %}<svg width="20" height="24" viewBox="0 0 120 150"><use href="{{ url_for('static', filename='svg/games/word_storm/lanterns.svg') }}#lantern-a" class="ws-lantern-tone-a"/></svg>{% endmacro %}
+      <GameHud title={{ t('learner.word_storm.title') }} lesson={{ lesson }} badge={{ badge() }}
         notice={{ (t('learner.word_storm.already_completed') ~ ' ' ~ t('learner.word_storm.replay_no_xp')) if already_completed else '' }} />
 
         <div id="errorState" class="hidden py-8 text-center rounded-2xl p-6 bg-red-50 border-2 border-red-200">

@@ -63,7 +63,7 @@ def home():
     ).all()
 
     return render_template(
-        "@pages/index.jx",
+        "pages/index.jx",
         stats=programme_stats(),
         latest_articles=latest_articles,
         demo_questions=LANDING_DEMO_QUESTIONS,
@@ -141,18 +141,17 @@ def schools():
         "page_count": page_count,
     }
     if wants_fragment():
-        return render_template("@page_components/public/schools_results.jx", **ctx)
-    return render_template("@pages/schools.jx", **ctx)
+        return render_template("page_components/public/schools_results.jx", **ctx)
+    return render_template("pages/schools.jx", **ctx)
 
 
 @base_bp.route("/schools/<int:id>")
 def school_detail(id):
-    """One school's public page: photo, logo, mission and its own impact,
-    counted from its learners, volunteers, attendance and donations."""
+    """One school's public page: photo, logo, mission and its own impact."""
     school = db.get_or_404(School, id)
     capture_event(None, "page_viewed", properties={"page": "school_detail", "school_id": school.id})
 
-    return render_template("@pages/school_detail.jx", school=school, impact=programme_stats(school.id))
+    return render_template("pages/school_detail.jx", school=school, impact=programme_stats(school.id))
 
 
 @base_bp.route("/about")
@@ -162,7 +161,7 @@ def about():
     content = about_content()
 
     return render_template(
-        "@pages/about.jx",
+        "pages/about.jx",
         stats=programme_stats(),
         team_members=content["team_members"],
         site_content=content["site_content"],
@@ -172,7 +171,7 @@ def about():
 @base_bp.route("/error")
 def cause_error():
     """Renders the error page directly (no exception raised) for manual style checks."""
-    return render_template("@pages/error.jx")
+    return render_template("pages/error.jx")
 
 
 @base_bp.route("/news")
@@ -189,8 +188,8 @@ def articles_list():
     ).all()
     ctx = {"articles": articles, "page": page, "page_count": page_count}
     if wants_fragment():
-        return render_template("@page_components/public/articles_results.jx", **ctx)
-    return render_template("@pages/articles.jx", **ctx)
+        return render_template("page_components/public/articles_results.jx", **ctx)
+    return render_template("pages/articles.jx", **ctx)
 
 
 @base_bp.route("/news/<int:id>")
@@ -198,7 +197,7 @@ def article_detail(id):
     """Public single-article page; 404s on an unknown id."""
     from models import Article
     article = db.get_or_404(Article, id)
-    return render_template("@pages/article_detail.jx", article=article)
+    return render_template("pages/article_detail.jx", article=article)
 
 
 @base_bp.route("/news/images/<filename>")
@@ -227,11 +226,11 @@ def legacy_articles(id=None):
 def terms():
     """Static terms-of-service page."""
     capture_event(None, "page_viewed", properties={"page": "terms"})
-    return render_template("@pages/legal/terms.jx")
+    return render_template("pages/legal/terms.jx")
 
 
 @base_bp.route("/privacy")
 def privacy():
     """Static privacy-policy page."""
     capture_event(None, "page_viewed", properties={"page": "privacy"})
-    return render_template("@pages/legal/privacy.jx")
+    return render_template("pages/legal/privacy.jx")

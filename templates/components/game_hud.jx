@@ -1,10 +1,10 @@
 {#- The top bar every minigame shares: the way back to the lesson, the game's badge and name, one
     progress step per question, the streak note, then the game's own counters as content.
-    `badge` is the game's small picture, built with {% set %}. `notice` adds the "already
+    `badge` is the game's small picture, built with a `macro`. `notice` adds the "already
     completed" strip under the bar. GameKit.progress() drives #progressLabel, #gameTicks and
     #streakNote; the steps carry the spoken summary, so the visible label is aria-hidden. -#}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/base/icon.jx" as Icon #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/base/icon.jx" as Icon #}
 {#def title, lesson, badge="", notice="" #}
 <div class="game-top">
   <header class="game-hud">

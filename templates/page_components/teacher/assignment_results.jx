@@ -3,13 +3,13 @@
     `X-Fragment` request. One form holds every row's checkbox; its buttons pick their own
     action (`formaction`), so print and complete work with JavaScript off and the page's script
     only upgrades complete/reopen to in-place requests. `next_url` brings a plain post back here. -#}
-{#import "@components/base/badge.jx" as Badge #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/base/table.jx" as Table #}
-{#import "@components/pagination.jx" as Pagination #}
-{#import "@components/empty_state.jx" as EmptyState #}
+{#import "components/base/badge.jx" as Badge #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/base/table.jx" as Table #}
+{#import "components/pagination.jx" as Pagination #}
+{#import "components/empty_state.jx" as EmptyState #}
 {#def assignments, filters, page_args, page, page_count, page_size, result_count, now, stale_after_days, next_url #}
-{%- set is_filtered = page_args | length > 0 %}
+{%- set is_filtered = page_args | len > 0 %}
 <div data-swap-region>
   {%- if assignments %}
   <form method="post" action="{{ url_for('teacher.teacher_complete_assignments') }}" data-assignment-form>
@@ -105,7 +105,7 @@
     label={{ t('teacher.worksheet_tracker.pagination_label') }} class="mt-4" />
   {%- set first = (page - 1) * page_size + 1 %}
   <p class="text-xs text-ink-faint text-center mt-3">
-    {{ t('teacher.worksheet_tracker.showing', start=first, end=first + assignments|length - 1, total=result_count) }}
+    {{ t('teacher.worksheet_tracker.showing', start=first, end=first + assignments|len - 1, total=result_count) }}
   </p>
   {%- elif is_filtered %}
   <EmptyState message={{ t('teacher.worksheet_tracker.empty_filtered') }} />

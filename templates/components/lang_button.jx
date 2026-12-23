@@ -1,5 +1,5 @@
 {#- One language in the settings picker grid; the active one carries a check. -#}
-{#import "@components/base/icon.jx" as Icon #}
+{#import "components/base/icon.jx" as Icon #}
 {#def active=False #}
 {%- do attrs.setdefault(type="button") -%}
 <button {{ attrs.render(class="btn-lang active" if active else "btn-lang") }}>

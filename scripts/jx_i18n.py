@@ -1,7 +1,7 @@
 """What counts as hard-coded text in a `.jx` template, for the i18n scanner
 (scripts/translation_audit.py: its --report and its fixes).
 
-jx's own parser (`jx.parse_ast`, as scripts/lint_jx.py uses it) reads the jx parts exactly:
+scripts/jx_ast.py (as scripts/lint_jx.py uses it) reads the jx parts exactly:
 `{#def}` / `{#import}` / `{# … #}` comments, component tags and their props. Plain HTML stays
 opaque `Text` to it, so each scanner keeps its own HTML regexes and runs them over `markup`: the
 source with comments and component tags blanked, newlines kept so line numbers still line up.
@@ -13,9 +13,16 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-import jx
-from jx.lexer import AttrKind
-from jx.nodes import Block, Comment, Component, Document, Fill, Slot, Text
+from scripts.jx_ast import (
+    AttrKind,
+    Block,
+    Comment,
+    Component,
+    Document,
+    Text,
+    parse,
+    walk,
+)
 
 TEMPLATES_DIR = Path(__file__).resolve().parents[1] / "templates"
 
@@ -100,7 +107,7 @@ def _outside_html(markup: str) -> bool:
 def _component_texts(node, owner: Component | None, plain: str, scripts: list[tuple[int, int]]) -> list[JxText]:
     """Bare text whose nearest enclosing tag is a component (`owner`): outside every HTML element
     opened inside that component (text in those is the HTML regexes' job) and outside <script> and
-    <style>. Jinja blocks, fills and slots are transparent. jx splits text around each `{{ }}`, so
+    <style>. Jinja blocks, fills and slots are transparent. The tree splits text around each `{{ }}`, so
     where a run sits is read from `plain`, the source with Jinja and component tags blanked."""
     found: list[JxText] = []
     if isinstance(node, Component):
@@ -109,9 +116,8 @@ def _component_texts(node, owner: Component | None, plain: str, scripts: list[tu
     elif isinstance(node, Document):
         for child in node.children:
             found += _component_texts(child, None, plain, scripts)
-    elif isinstance(node, (Block, Fill, Slot)):
-        children = node.children if isinstance(node, Block) else node.body if isinstance(node, Fill) else node.default
-        for child in children:
+    elif isinstance(node, Block):
+        for child in node.children:
             found += _component_texts(child, owner, plain, scripts)
     elif isinstance(node, Text) and owner is not None:
         for run in re.finditer(r"[^<>]+", node.value):
@@ -126,10 +132,10 @@ def _component_texts(node, owner: Component | None, plain: str, scripts: list[tu
 
 def scan_jx(source: str, name: str) -> tuple[str, list[JxText]]:
     """(`markup` for the HTML regexes, the hard-coded text found in jx syntax) of one `.jx` file."""
-    document = jx.parse_ast(source, name=name)
+    document = parse(source, name)
     blanked: list[tuple[int, int]] = []
     items: list[JxText] = []
-    for node in jx.walk(document)[1:]:
+    for node in walk(document):
         if isinstance(node, Comment):
             blanked.append((node.span.start, node.span.end))
         elif isinstance(node, Component):

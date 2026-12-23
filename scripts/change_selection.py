@@ -304,8 +304,7 @@ class _RefCollector(ast.NodeVisitor):
             if node.value.startswith("/"):
                 self.literals.add(node.value)
             elif node.value.endswith((".html", ".jinja", ".jx")):
-                # A jx name is `@` + its path under templates/ (helpers/jx_catalog.py).
-                self.templates.add(node.value.removeprefix("@"))
+                self.templates.add(node.value)
 
 
 def _collect(nodes) -> _RefCollector:

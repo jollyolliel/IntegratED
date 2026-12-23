@@ -1,9 +1,9 @@
 {#- The public News index of articles. The pager swaps only the cards. -#}
-{# import "@components/shell/page.jx" as Page #}
-{# import "@page_components/public/articles_results.jx" as ArticlesResults #}
-{#import "@components/shell/main.jx" as Main #}
+{# import "components/shell/page.jx" as Page #}
+{# import "page_components/public/articles_results.jx" as ArticlesResults #}
+{#import "components/shell/main.jx" as Main #}
 {# def articles, page, page_count #}
-{%- set head %}
+{%- macro head() %}
 <style>
   .articles-masthead { text-align: center; margin-bottom: clamp(36px, 5vw, 56px); }
   .articles-masthead-rules { padding-block: 18px 14px; border-block: 4px double var(--color-sky-300); margin-bottom: 18px; }
@@ -30,8 +30,8 @@
   .article-card:hover { transform: translate(-2px,-2px); box-shadow: 5px 5px 0 var(--color-sky-300); border-color: var(--color-sky-300); }
   .article-card:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 var(--color-sky-300); }
 </style>
-{%- endset %}
-<Page title={{ t('articles.heading') ~ " - IntegratED" }} styles="public" head={{ head }}>
+{%- endmacro %}
+<Page title={{ t('articles.heading') ~ " - IntegratED" }} styles="public" head={{ head() }}>
   <Main width="5xl">
     <div class="articles-masthead">
       <div class="articles-masthead-rules">

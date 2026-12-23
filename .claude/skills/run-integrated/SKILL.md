@@ -16,8 +16,8 @@ uv run main.py
 ```
 
 It serves `http://127.0.0.1:5000` with a Tailwind watcher, SQLite at `instance/site.db` and a
-local bucket at `instance/bucket/`, both filled from `seed/` on first run. Restart it after
-adding a new `.jx` file. A new migration needs `uv run flask db upgrade` first.
+local bucket at `instance/bucket/`, both filled from `seed/` on first run. A new migration
+needs `uv run flask db upgrade` first.
 
 ## Sign in as a role
 

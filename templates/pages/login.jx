@@ -3,15 +3,15 @@
     invite-code join button closing the card. After a failed sign-in the username comes back filled
     in (`kept_username`) and the password field takes focus; under it, a learner who forgot their
     password is told their teacher can reset it. -#}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@components/google_button.jx" as GoogleButton #}
-{#import "@components/base/field.jx" as Field #}
-{#import "@components/base/input.jx" as Input #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/base/card.jx" as Card #}
-{#import "@components/base/icon.jx" as Icon #}
-{#import "@components/icon_box.jx" as IconBox #}
-{#import "@components/shell/main.jx" as Main #}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/google_button.jx" as GoogleButton #}
+{#import "components/base/field.jx" as Field #}
+{#import "components/base/input.jx" as Input #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/base/card.jx" as Card #}
+{#import "components/base/icon.jx" as Icon #}
+{#import "components/icon_box.jx" as IconBox #}
+{#import "components/shell/main.jx" as Main #}
 {#def kept_username="" #}
 <Page title={{ t('nav.login') ~ " - IntegratED" }} styles="auth">
   <Main layout="centered" width="4xl">

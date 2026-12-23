@@ -1,10 +1,10 @@
 {#- The attendance table and its pager: the swap region on
     `pages/school_admin/attendance.jx`. `routes/school_admin.py` renders it alone for an
     `X-Fragment` request. -#}
-{#import "@components/base/icon.jx" as Icon #}
-{#import "@components/base/table.jx" as Table #}
-{#import "@components/pagination.jx" as Pagination #}
-{#import "@components/empty_state.jx" as EmptyState #}
+{#import "components/base/icon.jx" as Icon #}
+{#import "components/base/table.jx" as Table #}
+{#import "components/pagination.jx" as Pagination #}
+{#import "components/empty_state.jx" as EmptyState #}
 {#def records, page, page_count, page_args #}
 <div data-swap-region>
 {%- if records %}

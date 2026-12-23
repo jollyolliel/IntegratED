@@ -3,10 +3,10 @@
     the card has two actions (preview + assign), otherwise one full-width sky one (a grid of green
     buttons would have no primary).
     `highlighted` marks a recommended worksheet in amber. Its level and tags, when set, sit under the topic. -#}
-{#import "@components/base/badge.jx" as Badge #}
-{#import "@components/base/card.jx" as Card #}
-{#import "@components/file_type_badge.jx" as FileTypeBadge #}
-{#import "@components/base/button.jx" as Button #}
+{#import "components/base/badge.jx" as Badge #}
+{#import "components/base/card.jx" as Card #}
+{#import "components/file_type_badge.jx" as FileTypeBadge #}
+{#import "components/base/button.jx" as Button #}
 {#def ws, primary_url, primary_label, matched_pairs=None, assign_url="", assign_label="", highlighted=False #}
 <Card tag="article" tone={{ "amber" if highlighted else "sky" }}
   id={{ "ws-card-" ~ ws.id }} data-title={{ ws.title | lower }} data-subject={{ ws.subject | lower }}
@@ -35,17 +35,17 @@
   </div>
   {%- if matched_pairs is not none %}
   <div class="flex-1 pt-3 mt-1 border-t-[1.5px] border-primary-soft">
-    {%- set suggested = namespace(count=0) %}
+    {%- set suggested_count = 0 %}
     {%- for pair in matched_pairs if ws in pair.worksheets %}
     {%- if loop.index <= 2 %}
     {%- if loop.first %}
     <p class="text-[10px] uppercase tracking-widest text-ink-faint font-bold mb-1.5">{{ t("teacher.worksheets.suggested_for") }}</p>
     {%- endif %}
     <p class="text-xs text-gray-600 leading-snug">{{ pair.learner.name or pair.learner.username }} &amp; {{ pair.volunteer.name or pair.volunteer.email.split("@")[0] }}</p>
-    {%- set suggested.count = suggested.count + 1 %}
+    {%- set suggested_count = suggested_count + 1 %}
     {%- endif %}
     {%- endfor %}
-    {%- if suggested.count == 0 %}
+    {%- if suggested_count == 0 %}
     <p class="text-xs text-ink-faint">{{ t("teacher.worksheets.no_pair_rec") }}</p>
     {%- endif %}
   </div>

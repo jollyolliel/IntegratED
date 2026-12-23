@@ -1,10 +1,10 @@
 {#- Dev-only (routes/auth/_oauth.py): stands in for Google's account picker on a local dev server.
     The email goes through the same sign-in and registration logic as a real Google callback.
     English only, no translation keys: it is a developer tool. -#}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@components/base/field.jx" as Field #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/shell/main.jx" as Main #}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/base/field.jx" as Field #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/shell/main.jx" as Main #}
 {#def google_configured=False #}
 <Page title="Google sign-in (dev) - IntegratED" styles="auth">
   <Main layout="centered" width="md">

@@ -1,14 +1,15 @@
 {#- The landing page's "see a lesson" section: real lesson questions (`demo_questions`, from
     LANDING_DEMO_QUESTIONS in routes/base/_public.py) answered through the same <McOptions> buttons
     the quiz uses, with the finish stage and its script. Its `lp-*` styles are in landing.css. -#}
-{#import "@components/section_badge.jx" as SectionBadge #}
-{#import "@components/audio_button.jx" as AudioButton #}
-{#import "@components/mc_options.jx" as McOptions #}
-{#import "@components/read_aloud.jx" as ReadAloud #}
-{#import "@components/base/card.jx" as Card #}
-{#import "@components/base/button.jx" as Button #}
+{#import "components/section_badge.jx" as SectionBadge #}
+{#import "components/audio_button.jx" as AudioButton #}
+{#import "components/mc_options.jx" as McOptions #}
+{#import "components/read_aloud.jx" as ReadAloud #}
+{#import "components/base/card.jx" as Card #}
+{#import "components/base/button.jx" as Button #}
 {#def demo_questions #}
 {%- set art = url_for('static', filename='svg/') %}
+{%- set sparkle_d = "M12 0C12 7 17 12 24 12C17 12 12 17 12 24C12 17 7 12 0 12C7 12 12 7 12 0Z" %}
 <section id="try-it" class="py-20 md:py-28 bg-white">
   <div class="container mx-auto px-4">
     <div class="text-center max-w-3xl mx-auto mb-12 reveal">
@@ -20,7 +21,7 @@
     <div class="max-w-5xl mx-auto reveal delay-100">
       <Card class="lp-demo" id="demo">
         <div class="lp-demo-top">
-          <span class="lp-demo-count" id="demoCount">1 / {{ demo_questions | length }}</span>
+          <span class="lp-demo-count" id="demoCount">1 / {{ demo_questions | len }}</span>
           <div class="lp-ticks" id="demoTicks" aria-hidden="true">
             {%- for q in demo_questions %}<span class="lp-tick{% if loop.first %} is-current{% endif %}"></span>{% endfor %}
           </div>

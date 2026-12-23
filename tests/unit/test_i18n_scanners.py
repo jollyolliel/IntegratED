@@ -8,10 +8,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-import jx
 import pytest
 
-from scripts import jx_i18n, translation_audit
+from scripts import jx_ast, jx_i18n, translation_audit
 
 pytestmark = pytest.mark.unit
 
@@ -71,7 +70,7 @@ def test_markup_blanks_declarations_comments_and_component_tags_but_keeps_lines(
     source = fixture_source()
     markup, _ = jx_i18n.scan_jx(source, FIXTURE_NAME)
     assert markup.count("\n") == source.count("\n")
-    for gone in ("Doc comment words", "@components/base/button.jx", "heading_text",
+    for gone in ("Doc comment words", "components/base/button.jx", "heading_text",
                  "A template comment", "<Button", "</Button>", "<Page", "</Page>", "Back to start"):
         assert gone not in markup
     assert line_of(markup, "<h1") == line_of(source, "<h1")
@@ -194,7 +193,7 @@ def test_translation_audit_fix_patches_jx_props_and_text(tmp_path, monkeypatch):
     assert '<Button variant="gray" icon="clock">{{ t(\'fixture.save\') }}</Button>' in content
     assert "<h1 class=\"text-xl\">{{ t('fixture.hello') }}</h1>" in content
     assert 'data-live-label="Live variant name"' in content
-    jx.parse_ast(content, name=FIXTURE_NAME)
+    jx_ast.parse(content, FIXTURE_NAME)
 
 
 @pytest.mark.parametrize("arg", ["pages/about.jx", "templates/pages/about.jx"])

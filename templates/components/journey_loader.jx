@@ -16,8 +16,8 @@
     While it works, a ring spins round the scene's disc and three dots bounce under the line; the
     payoff turns the ring green and sends it out once.
     `step` is the stop being finished. Styles: `static/css/components/journey.css`. -#}
-{#import "@components/journey_scene.jx" as JourneyScene #}
-{#import "@components/base/icon.jx" as Icon #}
+{#import "components/journey_scene.jx" as JourneyScene #}
+{#import "components/base/icon.jx" as Icon #}
 {#def scene, step, working, done="", total=3 #}
 {%- set keys = ["account", "about", "quiz"][:total] -%}
 {%- set next = t('journey.next', step=t('auth.steps.' ~ keys[step])) if step < total else t('journey.finished') -%}

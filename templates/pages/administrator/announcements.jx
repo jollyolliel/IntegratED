@@ -1,13 +1,13 @@
 {#- Every "what's new" popup: live and scheduled first, then drafts, then retired ones kept as
     history. Delete removes its row in place (`js-ajax-form`); retire reloads the page. The table stays unpaged: a
     programme publishes a handful of these a term. -#}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@components/back_link.jx" as BackLink #}
-{#import "@components/base/badge.jx" as Badge #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/base/table.jx" as Table #}
-{#import "@components/empty_state.jx" as EmptyState #}
-{#import "@components/shell/main.jx" as Main #}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/back_link.jx" as BackLink #}
+{#import "components/base/badge.jx" as Badge #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/base/table.jx" as Table #}
+{#import "components/empty_state.jx" as EmptyState #}
+{#import "components/shell/main.jx" as Main #}
 {#def announcements, school_names, local_time #}
 {%- set tones = {"live": "green", "scheduled": "amber", "draft": "sky", "retired": "red"} %}
 <Page title={{ t('admin.announcements.heading') ~ " — Admin" }}>
@@ -52,7 +52,7 @@
             <p>{% for role in content.get('roles', []) %}{{ t('admin.announcements.role_' ~ role) }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
             <p class="text-ink-faint">
               {%- if content.get('school_ids') -%}
-              {{ content['school_ids'] | map('extract', school_names) | select | join(', ') }}
+              {{ content['school_ids'] | map(school_names.get) | select | join(', ') }}
               {%- else -%}
               {{ t('admin.announcements.all_schools') }}
               {%- endif -%}

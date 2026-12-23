@@ -1,28 +1,24 @@
 {#- The learner's onboarding survey (step 2 of 3), and the same form refilled for a redo, with the
     name locked to the saved one. The script ties each language's level radios to its checkbox and
     checks every multi-choice group before submit. -#}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@components/step_indicator.jx" as StepIndicator #}
-{#import "@components/form_heading.jx" as FormHeading #}
-{#import "@components/language_row.jx" as LanguageRow #}
-{#import "@components/base/field.jx" as Field #}
-{#import "@components/base/choice.jx" as Choice #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/shell/main.jx" as Main #}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/step_indicator.jx" as StepIndicator #}
+{#import "components/form_heading.jx" as FormHeading #}
+{#import "components/language_row.jx" as LanguageRow #}
+{#import "components/base/field.jx" as Field #}
+{#import "components/base/choice.jx" as Choice #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/shell/main.jx" as Main #}
 {#def has_completed, languages, survey #}
 {#- Four values below carry a line break and an indent ("Kind &\n…Supportive"): the old template
     wrapped its list literals mid-string, saved surveys hold the values that way, and the redo form
     only re-checks an answer whose value is the same string. -#}
-{%- set personalities = {"Outgoing & Social": t('learner.survey.personality_outgoing'), "Quiet & Thoughtful": t('learner.survey.personality_quiet'), "Creative & Expressive": t('learner.survey.personality_creative'), "Logical & Analytical": t('learner.survey.personality_logical'), "Kind &
-                  Supportive": t('learner.survey.personality_kind'), "Adventurous & Curious": t('learner.survey.personality_adventurous')} %}
+{%- set personalities = {"Outgoing & Social": t('learner.survey.personality_outgoing'), "Quiet & Thoughtful": t('learner.survey.personality_quiet'), "Creative & Expressive": t('learner.survey.personality_creative'), "Logical & Analytical": t('learner.survey.personality_logical'), "Kind &\n                  Supportive": t('learner.survey.personality_kind'), "Adventurous & Curious": t('learner.survey.personality_adventurous')} %}
 {%- set traits = {"Patient": t('learner.survey.trait_patient'), "Problem-solver": t('learner.survey.trait_problem_solver'), "Goal-oriented": t('learner.survey.trait_goal_oriented'), "Collaborative": t('learner.survey.trait_collaborative')} %}
-{%- set hobbies = {"Sports": t('learner.survey.hobby_sports'), "Music": t('learner.survey.hobby_music'), "Arts & Crafts": t('learner.survey.hobby_arts_crafts'), "Reading &
-              Writing": t('learner.survey.hobby_reading_writing'), "Cooking & Baking": t('learner.survey.hobby_cooking'), "Video Games": t('learner.survey.hobby_video_games'), "Outdoor Activities": t('learner.survey.hobby_outdoor'), "Science & Tech": t('learner.survey.hobby_science_tech'), "Nature & Gardening": t('learner.survey.hobby_nature'), "Movies & TV": t('learner.survey.hobby_movies_tv'), "Traveling": t('learner.survey.hobby_traveling'), "Photography": t('learner.survey.hobby_photography')} %}
+{%- set hobbies = {"Sports": t('learner.survey.hobby_sports'), "Music": t('learner.survey.hobby_music'), "Arts & Crafts": t('learner.survey.hobby_arts_crafts'), "Reading &\n              Writing": t('learner.survey.hobby_reading_writing'), "Cooking & Baking": t('learner.survey.hobby_cooking'), "Video Games": t('learner.survey.hobby_video_games'), "Outdoor Activities": t('learner.survey.hobby_outdoor'), "Science & Tech": t('learner.survey.hobby_science_tech'), "Nature & Gardening": t('learner.survey.hobby_nature'), "Movies & TV": t('learner.survey.hobby_movies_tv'), "Traveling": t('learner.survey.hobby_traveling'), "Photography": t('learner.survey.hobby_photography')} %}
 {%- set language_names = {"English": t('learner.survey.language_english'), "Arabic": t('learner.survey.language_arabic'), "Greek": t('learner.survey.language_greek'), "Spanish": t('learner.survey.language_spanish'), "French": t('learner.survey.language_french'), "German": t('learner.survey.language_german'), "Chinese": t('learner.survey.language_chinese'), "Italian": t('learner.survey.language_italian')} %}
-{%- set techs = {"Coding": t('learner.survey.tech_coding'), "Web Design": t('learner.survey.tech_web_design'), "Game Development": t('learner.survey.tech_game_dev'), "Video Editing": t('learner.survey.tech_video_editing'), "Graphic Design": t('learner.survey.tech_graphic_design'), "Digital Marketing": t('learner.survey.tech_digital_marketing'), "Basic
-                  Computer Skills": t('learner.survey.tech_basic_computer'), "AI & Robotics": t('learner.survey.tech_ai_robotics')} %}
-{%- set activities = {"Language Practice": t('learner.survey.activity_language_practice'), "Tech Projects": t('learner.survey.activity_tech_projects'), "Playing
-                  Games": t('learner.survey.activity_playing_games'), "Creative Projects": t('learner.survey.activity_creative_projects'), "Mathematics": t('learner.survey.activity_mathematics'), "Storytelling": t('learner.survey.activity_storytelling')} %}
+{%- set techs = {"Coding": t('learner.survey.tech_coding'), "Web Design": t('learner.survey.tech_web_design'), "Game Development": t('learner.survey.tech_game_dev'), "Video Editing": t('learner.survey.tech_video_editing'), "Graphic Design": t('learner.survey.tech_graphic_design'), "Digital Marketing": t('learner.survey.tech_digital_marketing'), "Basic\n                  Computer Skills": t('learner.survey.tech_basic_computer'), "AI & Robotics": t('learner.survey.tech_ai_robotics')} %}
+{%- set activities = {"Language Practice": t('learner.survey.activity_language_practice'), "Tech Projects": t('learner.survey.activity_tech_projects'), "Playing\n                  Games": t('learner.survey.activity_playing_games'), "Creative Projects": t('learner.survey.activity_creative_projects'), "Mathematics": t('learner.survey.activity_mathematics'), "Storytelling": t('learner.survey.activity_storytelling')} %}
 {%- set level_labels = {"Beginner": t('learner.survey.lang_beginner'), "Intermediate": t('learner.survey.lang_intermediate'), "Advanced": t('learner.survey.lang_advanced')} %}
 {#- The choice grids sit 1rem under their prompt, as before Field's tighter label margin. -#}
 {%- set grid = "grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2.5" %}

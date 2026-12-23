@@ -1,16 +1,16 @@
 {#- One teacher at the admin's school: profile, headline stats, and a preview of the sessions they
     logged, linking out to the full attendance ledger. -#}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@components/back_link.jx" as BackLink #}
-{#import "@components/page_header.jx" as PageHeader #}
-{#import "@components/icon_box.jx" as IconBox #}
-{#import "@components/section_badge.jx" as SectionBadge #}
-{#import "@components/stat_tile.jx" as StatTile #}
-{#import "@components/empty_state.jx" as EmptyState #}
-{#import "@components/base/card.jx" as Card #}
-{#import "@components/base/table.jx" as Table #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/shell/main.jx" as Main #}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/back_link.jx" as BackLink #}
+{#import "components/page_header.jx" as PageHeader #}
+{#import "components/icon_box.jx" as IconBox #}
+{#import "components/section_badge.jx" as SectionBadge #}
+{#import "components/stat_tile.jx" as StatTile #}
+{#import "components/empty_state.jx" as EmptyState #}
+{#import "components/base/card.jx" as Card #}
+{#import "components/base/table.jx" as Table #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/shell/main.jx" as Main #}
 {#def school, teacher, attendance_records, attendance_total, total_hours #}
 <Page title={{ (teacher.name or teacher.email) ~ " — " ~ school.name }}>
   <Main>
@@ -25,9 +25,9 @@
 
     <div class="grid grid-cols-3 gap-4 mb-8">
       <StatTile icon="users" label={{ t('school_admin.teacher_detail.stat_learners') }}
-        value={{ teacher.managed_learners|length }} />
+        value={{ teacher.managed_learners|len }} />
       <StatTile tone="green" icon="user-group" label={{ t('school_admin.teacher_detail.stat_volunteers') }}
-        value={{ teacher.managed_volunteers|length }} />
+        value={{ teacher.managed_volunteers|len }} />
       <StatTile tone="amber" icon="book-open" label={{ t('school_admin.teacher_detail.stat_hours_logged') }}
         value={{ total_hours }} />
     </div>
@@ -56,7 +56,7 @@
         {%- endfor %}
       </tbody>
     </Table>
-    {%- if attendance_total > attendance_records|length %}
+    {%- if attendance_total > attendance_records|len %}
     <div class="text-end mt-2">
       <Button variant="sky" flat href={{ url_for('school_admin.attendance', teacher=teacher.id) }}>
         {{- t('school_admin.teacher_detail.view_all', count=attendance_total) -}}

@@ -2,52 +2,52 @@
     shared component in every allowed value, read from the source of truth (`spec`). With a
     `shell` it renders that page shell on its own, since shells are whole documents; the gallery
     frames each one. `?lang=ar` flips it to RTL. -#}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@components/shell/game_page.jx" as GamePage #}
-{#import "@components/game_hud.jx" as GameHud #}
-{#import "@components/shell/legal_page.jx" as LegalPage #}
-{#import "@components/shell/worksheet_library.jx" as WorksheetLibrary #}
-{#import "@components/shell/nav_link.jx" as NavLink #}
-{#import "@components/shell/nav_button.jx" as NavButton #}
-{#import "@components/base/icon.jx" as Icon #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/base/card.jx" as Card #}
-{#import "@components/base/badge.jx" as Badge #}
-{#import "@components/base/input.jx" as Input #}
-{#import "@components/base/textarea.jx" as Textarea #}
-{#import "@components/base/choice.jx" as Choice #}
-{#import "@components/base/field.jx" as Field #}
-{#import "@components/base/table.jx" as Table #}
-{#import "@components/base/progress_bar.jx" as ProgressBar #}
-{#import "@components/page_header.jx" as PageHeader #}
-{#import "@components/google_button.jx" as GoogleButton #}
-{#import "@components/lang_button.jx" as LangButton #}
-{#import "@components/audio_button.jx" as AudioButton #}
-{#import "@components/icon_box.jx" as IconBox #}
-{#import "@components/stat_tile.jx" as StatTile #}
-{#import "@components/quick_action.jx" as QuickAction #}
-{#import "@components/empty_state.jx" as EmptyState #}
-{#import "@components/section_badge.jx" as SectionBadge #}
-{#import "@components/count_pill.jx" as CountPill #}
-{#import "@components/status_pill.jx" as StatusPill #}
-{#import "@components/file_type_badge.jx" as FileTypeBadge #}
-{#import "@components/section_title.jx" as SectionTitle #}
-{#import "@components/match_score_chip.jx" as MatchScoreChip #}
-{#import "@components/form_heading.jx" as FormHeading #}
-{#import "@components/language_row.jx" as LanguageRow #}
-{#import "@components/step_indicator.jx" as StepIndicator #}
-{#import "@components/back_link.jx" as BackLink #}
-{#import "@components/pagination.jx" as Pagination #}
-{#import "@components/worksheet_viewer.jx" as WorksheetViewer #}
-{#import "@components/worksheet_prose.jx" as WorksheetProse #}
-{#import "@components/worksheet_meta.jx" as WorksheetMeta #}
-{#import "@components/worksheet_card.jx" as WorksheetCard #}
-{#import "@components/topic_card.jx" as TopicCard #}
-{#import "@components/mc_options.jx" as McOptions #}
-{#import "@components/journey_scene.jx" as JourneyScene #}
-{#import "@components/journey_loader.jx" as JourneyLoader #}
-{#import "@components/assistant_panel.jx" as AssistantPanel #}
-{#import "@components/shell/main.jx" as Main #}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/shell/game_page.jx" as GamePage #}
+{#import "components/game_hud.jx" as GameHud #}
+{#import "components/shell/legal_page.jx" as LegalPage #}
+{#import "components/shell/worksheet_library.jx" as WorksheetLibrary #}
+{#import "components/shell/nav_link.jx" as NavLink #}
+{#import "components/shell/nav_button.jx" as NavButton #}
+{#import "components/base/icon.jx" as Icon #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/base/card.jx" as Card #}
+{#import "components/base/badge.jx" as Badge #}
+{#import "components/base/input.jx" as Input #}
+{#import "components/base/textarea.jx" as Textarea #}
+{#import "components/base/choice.jx" as Choice #}
+{#import "components/base/field.jx" as Field #}
+{#import "components/base/table.jx" as Table #}
+{#import "components/base/progress_bar.jx" as ProgressBar #}
+{#import "components/page_header.jx" as PageHeader #}
+{#import "components/google_button.jx" as GoogleButton #}
+{#import "components/lang_button.jx" as LangButton #}
+{#import "components/audio_button.jx" as AudioButton #}
+{#import "components/icon_box.jx" as IconBox #}
+{#import "components/stat_tile.jx" as StatTile #}
+{#import "components/quick_action.jx" as QuickAction #}
+{#import "components/empty_state.jx" as EmptyState #}
+{#import "components/section_badge.jx" as SectionBadge #}
+{#import "components/count_pill.jx" as CountPill #}
+{#import "components/status_pill.jx" as StatusPill #}
+{#import "components/file_type_badge.jx" as FileTypeBadge #}
+{#import "components/section_title.jx" as SectionTitle #}
+{#import "components/match_score_chip.jx" as MatchScoreChip #}
+{#import "components/form_heading.jx" as FormHeading #}
+{#import "components/language_row.jx" as LanguageRow #}
+{#import "components/step_indicator.jx" as StepIndicator #}
+{#import "components/back_link.jx" as BackLink #}
+{#import "components/pagination.jx" as Pagination #}
+{#import "components/worksheet_viewer.jx" as WorksheetViewer #}
+{#import "components/worksheet_prose.jx" as WorksheetProse #}
+{#import "components/worksheet_meta.jx" as WorksheetMeta #}
+{#import "components/worksheet_card.jx" as WorksheetCard #}
+{#import "components/topic_card.jx" as TopicCard #}
+{#import "components/mc_options.jx" as McOptions #}
+{#import "components/journey_scene.jx" as JourneyScene #}
+{#import "components/journey_loader.jx" as JourneyLoader #}
+{#import "components/assistant_panel.jx" as AssistantPanel #}
+{#import "components/shell/main.jx" as Main #}
 {#def spec, demo, shell=None #}
 
 {#- ── Page shells, one per request, framed by the gallery below ── #}
@@ -115,10 +115,10 @@
 ] -%}
 {%- set label = "text-[11px] font-mono text-ink-muted" -%}
 {%- set heading = "text-2xl font-extrabold text-sky-950" -%}
-{%- set gallery_head %}
+{%- macro gallery_head() %}
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css" />
-{%- endset %}
-<Page title="Component gallery" styles="survey admin learning-nav" head={{ gallery_head }}>
+{%- endmacro %}
+<Page title="Component gallery" styles="survey admin learning-nav" head={{ gallery_head() }}>
   <Main>
     <PageHeader badge="Dev only" title="Component gallery"
       subtitle="Every shared component in templates/components/, by layer, in every allowed value.">
@@ -527,7 +527,7 @@
 
           <section id="TopicCard" data-component="TopicCard" class="scroll-mt-24 space-y-4">
             <h3 class="{{ heading }}">TopicCard <span class="{{ label }}">learning-nav partial + Font Awesome</span></h3>
-            {%- set demo_topic = {"id": 1, "title": "Fractions", "description": "Parts of a whole", "icon": "star", "level": 2} %}
+            {%- set demo_topic = {"id": 1, "title": "Fractions", "description": "Parts of a whole", "icon": "star", "level": 2, "subject_id": 1} %}
             {%- for state in spec.TopicCard.props.state.allowed %}
             <span class="{{ label }}">state={{ state }}</span>
             <TopicCard topic={{ demo_topic }} state={{ state }} href="#TopicCard" />

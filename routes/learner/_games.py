@@ -118,7 +118,7 @@ def _game_page(game_type: str, launch: GameLaunch):
             properties={"lesson_id": lesson_id, "lesson_name": lesson.title},
         )
         return render_template(
-            f"@pages/learner/learning/{game_type}.jx",
+            f"pages/learner/learning/{game_type}.jx",
             lesson=lesson,
             already_completed=lesson_id in (current_user.completed_lesson_ids or []),
             **launch.context,

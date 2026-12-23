@@ -2,17 +2,17 @@
     out), or, with `is_lesson`, one topic's lessons, each badged with
     its game and offering a redo once finished. Topic and lesson icons are Font Awesome names
     stored on the row. -#}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@components/shell/main.jx" as Main #}
-{#import "@components/topic_card.jx" as TopicCard #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/empty_state.jx" as EmptyState #}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/shell/main.jx" as Main #}
+{#import "components/topic_card.jx" as TopicCard #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/empty_state.jx" as EmptyState #}
 {#def is_lesson, subject=None, topics=None, topic_states=None, lessons=None, completed_lesson_ids=None, lesson_badge=None #}
-{%- set head %}
+{%- macro head() %}
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css" />
-{%- endset %}
+{%- endmacro %}
 <Page title={{ (t('learner.topics.lessons_heading', topic=lessons[0].topic.title) if is_lesson else t('learner.topics.topics_heading', subject=subject.name)) ~ ' - IntegratED' }}
-  styles="learning-nav" head={{ head }}>
+  styles="learning-nav" head={{ head() }}>
     {% if not is_lesson %}
     <!-- ── TOPICS view ── -->
     <Main>

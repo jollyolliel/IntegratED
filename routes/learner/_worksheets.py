@@ -23,7 +23,7 @@ def learner_worksheet_view(assignment_id):
         properties={"page": "learner_worksheet_view", "assignment_id": assignment_id},
     )
     return render_template(
-        "@pages/learner/worksheet_view.jx",
+        "pages/learner/worksheet_view.jx",
         assignment=assignment,
         worksheet_html=render_worksheet_html(assignment.worksheet),
     )

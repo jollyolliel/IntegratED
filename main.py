@@ -25,7 +25,6 @@ from helpers.utils import (
     inject_version,
     is_cross_site_write,
     one_line,
-    render_markdown,
     safe_local_path,
     same_site_referrer_path,
 )
@@ -171,22 +170,14 @@ def create_app(config_class=None):
         from routes.preview import init_preview
         init_preview(app)
 
-    # Template Filters & Context Processors
-    app.template_filter("markdown")(render_markdown)
-    from helpers.announcements import announcement_body
-    app.template_filter("announcement_body")(announcement_body)
+    # Context processors
     app.context_processor(inject_now)
     app.context_processor(inject_version)
     app.context_processor(inject_site_settings)
     app.context_processor(i18n_context_processor)
 
-    # jx components share Flask's env. Flask picks autoescape by extension, so
-    # `.jx` must join the list before any component compiles — a compiled
-    # template keeps the escaping it was compiled with.
-    app.jinja_env.autoescape = lambda name: name is None or name.endswith(
-        (".html", ".htm", ".xml", ".xhtml", ".svg", ".jx"))
     # `app.debug` is still False here in dev (app.run(debug=…) comes later).
-    app.extensions["jx"] = build_catalog(app.jinja_env, auto_reload=settings.is_development)
+    app.extensions["jx"] = build_catalog(auto_reload=settings.is_development)
 
     @app.route("/health")
     def health():
@@ -374,7 +365,7 @@ def create_app(config_class=None):
         except Exception as rollback_error:  # noqa: BLE001 - rolling back a session already broken by an unhandled exception can fail its own unpredictable ways; this handler must never itself raise
             app.logger.debug("Second rollback in handle_exception failed: %s", rollback_error)
         try:
-            return render_template("@pages/error.jx", error_code=status_code, error_message=error_message), status_code
+            return render_template("pages/error.jx", error_code=status_code, error_message=error_message), status_code
         except Exception:
             app.logger.exception("error page render failed on %s %s", one_line(request.method), one_line(request.path))
             return (

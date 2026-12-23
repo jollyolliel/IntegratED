@@ -1,11 +1,11 @@
 {#- The public about page: a hero, the mission beside an illustration, the mission-statement band,
     "who we are" with the get-involved buttons, impact stats and the team wall. The mission and
     how-we-work copy is editable site content. -#}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/base/icon.jx" as Icon #}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/base/icon.jx" as Icon #}
 {#def stats, team_members, site_content #}
-{%- set head %}
+{%- macro head() %}
 <style>
   .about-hero { position: relative; overflow: hidden; padding-block: clamp(52px, 7vw, 108px) clamp(44px, 6vw, 88px); background: linear-gradient(var(--color-primary-tint), var(--color-surface-page)); text-align: center; }
   .about-hero-inner { max-width: 60rem; margin-inline: auto; padding-inline: clamp(20px, 6vw, 56px); }
@@ -104,8 +104,8 @@
     .about-hero-sticker, .about-mission-pair { animation: none; }
   }
 </style>
-{%- endset %}
-<Page title={{ t('about.heading') ~ " - IntegratED" }} head={{ head }} styles="public">
+{%- endmacro %}
+<Page title={{ t('about.heading') ~ " - IntegratED" }} head={{ head() }} styles="public">
   <main class="flex-1">
 
     <section class="about-hero">

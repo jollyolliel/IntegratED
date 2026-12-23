@@ -105,4 +105,4 @@ def settings():
             return redirect(url_for("base.home"))
 
     capture_event(str(current_user.id) if current_user.is_authenticated else None, "page_viewed", properties={"page": "settings"})
-    return render_template("@pages/settings.jx")
+    return render_template("pages/settings.jx")

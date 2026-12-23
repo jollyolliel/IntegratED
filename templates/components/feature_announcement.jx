@@ -5,9 +5,9 @@
     keeps the hidden inputs it fills. Its layout follows the form's `layout` radios. One markup
     for both, so what the admin edits is what people see. Content is authored English and is NOT
     run through t() — only the chrome is. See docs/ui-design/page-behaviour.md. -#}
-{#import "@components/section_badge.jx" as SectionBadge #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/base/icon.jx" as Icon #}
+{#import "components/section_badge.jx" as SectionBadge #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/base/icon.jx" as Icon #}
 {#def announcement=None, mode=None, upload_url=None #}
 {%- set mode = prop("FeatureAnnouncement", "mode", mode) -%}
 {%- set editing = mode == "editor" -%}
@@ -16,7 +16,7 @@
 {%- set frames = {"text_only": "announce-frame-text", "text_image_top": "announce-frame-top", "text_image_side": "announce-frame-side"} -%}
 {%- set show_media = editing or (layout != "text_only" and content.get("image_url")) -%}
 
-{%- set card %}
+{%- macro card() %}
   <div class="announce-card {{ 'announce-card-wide' if layout == 'text_image_side' else 'announce-card-narrow' }}"
        {%- if editing %} data-announce-editor data-upload-url="{{ upload_url }}" data-upload-error="{{ t('admin.announcements.ed_upload_failed') }}"{% endif %}>
     {%- if not editing %}
@@ -76,7 +76,7 @@
       </div>
     </div>
   </div>
-{%- endset %}
+{%- endmacro %}
 
 {%- if editing %}
 {#- What the form submits: the editor script copies each edited piece in here. -#}
@@ -84,7 +84,7 @@
 <input type="hidden" name="{{ name }}" value="{{ content.get(name, '') }}" data-edit-input="{{ name }}" />
 {%- endfor %}
 <input type="hidden" name="body_html" value="{{ content | announcement_body | forceescape }}" data-edit-input="body" />
-<div class="announce-stage">{{ card }}</div>
+<div class="announce-stage">{{ card() }}</div>
 <script>
   (function () {
     const card = document.currentScript.previousElementSibling.querySelector("[data-announce-editor]");
@@ -184,7 +184,7 @@
      class="announce-overlay"
      data-announcement-id="{{ announcement.id }}"
      role="dialog" aria-modal="true" aria-labelledby="feature-announcement-title">
-  {{ card }}
+  {{ card() }}
 </div>
 
 <script>

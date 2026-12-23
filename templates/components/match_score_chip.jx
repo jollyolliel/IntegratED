@@ -1,7 +1,7 @@
 {#- The matcher's score for one pair, beside the partner's name on the person pages. `match` is the
     {score, band} the teacher detail routes build; falsy (unmatched) renders nothing. The colour
     carries the band (`.match-score-*`, static/css/pages/admin.css) and the title carries the words. -#}
-{#import "@components/base/icon.jx" as Icon #}
+{#import "components/base/icon.jx" as Icon #}
 {#def match=None #}
 {%- if match -%}
 {%- set band = prop("MatchScoreChip", "band", match.band) -%}

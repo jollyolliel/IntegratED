@@ -1,12 +1,12 @@
 {#- Add (`member` is None) or edit one "About" page team member. -#}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@components/back_link.jx" as BackLink #}
-{#import "@components/base/card.jx" as Card #}
-{#import "@components/base/field.jx" as Field #}
-{#import "@components/base/input.jx" as Input #}
-{#import "@components/base/textarea.jx" as Textarea #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/shell/main.jx" as Main #}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/back_link.jx" as BackLink #}
+{#import "components/base/card.jx" as Card #}
+{#import "components/base/field.jx" as Field #}
+{#import "components/base/input.jx" as Input #}
+{#import "components/base/textarea.jx" as Textarea #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/shell/main.jx" as Main #}
 {#def member=None #}
 {%- set heading = t('admin.team.edit_heading') if member else t('admin.team.add_heading') %}
 <Page title={{ heading ~ " — Admin" }}>
@@ -17,11 +17,10 @@
         <h1 class="display-font text-4xl font-extrabold text-sky-950 mt-1">{{ heading }}</h1>
       </div>
 
-      {%- with messages = get_flashed_messages(with_categories=true) %}
+      {%- set messages = get_flashed_messages(with_categories=true) %}
       {%- for category, message in messages %}
       <div class="mb-4 p-4 rounded-xl text-red-700 font-medium bg-red-50 border-2 border-red-200">{{ message }}</div>
       {%- endfor %}
-      {%- endwith %}
 
       <Card>
         <form method="POST" class="space-y-6">

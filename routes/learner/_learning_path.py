@@ -22,7 +22,7 @@ def learner_subjects():
     )
     subjects = db.session.scalars(db.select(Subject).filter_by(map_test_only=False)).all()
     return render_template(
-        "@pages/learner/learning/subjects.jx", subjects=subjects, recommended_subject_id=recommended_subject_id
+        "pages/learner/learning/subjects.jx", subjects=subjects, recommended_subject_id=recommended_subject_id
     )
 
 
@@ -58,7 +58,7 @@ def learner_subject_topics(subject_id):
         properties={"page": "learner_subject_topics", "subject_id": subject_id},
     )
     return render_template(
-        "@pages/learner/learning/topics.jx",
+        "pages/learner/learning/topics.jx",
         topics=topics,
         subject=subject,
         is_lesson=False,
@@ -77,7 +77,7 @@ def learner_topic_lessons(topic_id):
         properties={"page": "learner_topic_lessons", "topic_id": topic_id},
     )
     return render_template(
-        "@pages/learner/learning/topics.jx",
+        "pages/learner/learning/topics.jx",
         lessons=lessons,
         is_lesson=True,
         completed_lesson_ids=completed_lesson_ids,
@@ -105,7 +105,7 @@ def learner_overview(lesson_id):
     )
 
     return render_template(
-        "@pages/learner/learning/overview.jx",
+        "pages/learner/learning/overview.jx",
         lesson=lesson,
         start=lesson_start(lesson),
         topic_lessons=all_lessons,
@@ -125,4 +125,4 @@ def learner_questions(lesson_id):
         "quiz_started",
         properties={"lesson_id": lesson_id, "lesson_name": lesson.title},
     )
-    return render_template("@pages/learner/learning/quiz.jx", lesson=lesson)
+    return render_template("pages/learner/learning/quiz.jx", lesson=lesson)

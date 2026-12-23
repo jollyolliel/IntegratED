@@ -46,7 +46,7 @@ def create_team_member():
 
         if not name:
             flash("Name is required.", "error")
-            return render_template("@pages/administrator/edit_team.jx", member=None)
+            return render_template("pages/administrator/edit_team.jx", member=None)
 
         member = TeamMember(name=name, job=job, strengths=strengths, bio=bio)
         db.session.add(member)
@@ -55,7 +55,7 @@ def create_team_member():
         flash("Team member added successfully!", "success")
         return redirect(url_for("administrator.dashboard"))
 
-    return render_template("@pages/administrator/edit_team.jx", member=None)
+    return render_template("pages/administrator/edit_team.jx", member=None)
 
 @administrator_bp.route("/team/edit/<int:id>", methods=["GET", "POST"])
 @login_required
@@ -73,7 +73,7 @@ def edit_team_member(id):
         flash("Team member updated successfully!", "success")
         return redirect(url_for("administrator.dashboard"))
 
-    return render_template("@pages/administrator/edit_team.jx", member=member)
+    return render_template("pages/administrator/edit_team.jx", member=member)
 
 @administrator_bp.route("/team/delete/<int:id>", methods=["POST"])
 @login_required
@@ -151,7 +151,7 @@ def create_article():
         if not title or not content or error:
             flash(error or "Title and content are required.", "error")
             draft = SimpleNamespace(title=title or "", content_markdown=content or "", hero_image=None)
-            return render_template("@pages/administrator/edit_article.jx", article=None, draft=draft)
+            return render_template("pages/administrator/edit_article.jx", article=None, draft=draft)
 
         article = Article(title=title, content_markdown=content, author_id=current_user.id)
         _apply_hero_image(article, upload)
@@ -162,7 +162,7 @@ def create_article():
         flash("Article created successfully!", "success")
         return redirect(url_for("administrator.dashboard"))
 
-    return render_template("@pages/administrator/edit_article.jx", article=None)
+    return render_template("pages/administrator/edit_article.jx", article=None)
 
 @administrator_bp.route("/articles/edit/<int:id>", methods=["GET", "POST"])
 @login_required
@@ -178,7 +178,7 @@ def edit_article(id):
 
         if not article.title or not article.content_markdown or error:
             flash(error or "Title and content are required.", "error")
-            return render_template("@pages/administrator/edit_article.jx", article=article)
+            return render_template("pages/administrator/edit_article.jx", article=article)
 
         replaced = _apply_hero_image(article, upload)
         db.session.commit()
@@ -188,7 +188,7 @@ def edit_article(id):
         flash("Article updated successfully!", "success")
         return redirect(url_for("administrator.dashboard"))
 
-    return render_template("@pages/administrator/edit_article.jx", article=article)
+    return render_template("pages/administrator/edit_article.jx", article=article)
 
 @administrator_bp.route("/articles/delete/<int:id>", methods=["POST"])
 @login_required

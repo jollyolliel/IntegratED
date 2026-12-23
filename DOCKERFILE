@@ -71,6 +71,9 @@ COPY --chown=appuser:appuser . .
 COPY --chown=appuser:appuser --from=tailwind-builder /build/static/css/tailwind.css static/css/tailwind.css
 USER appuser
 
+# Compile every .jx page, so the server never does and a template error fails the build.
+RUN python -m helpers.jx_catalog
+
 # Expose port (GCP Cloud Run uses 8080, but we'll support both)
 EXPOSE 8080
 

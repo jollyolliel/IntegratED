@@ -1,10 +1,10 @@
 {#- The donations table and its pager: the swap region on
     `pages/administrator/donations.jx`. `routes/administrator/people.py` renders it alone for an
     `X-Fragment` request. -#}
-{#import "@components/section_badge.jx" as SectionBadge #}
-{#import "@components/base/table.jx" as Table #}
-{#import "@components/pagination.jx" as Pagination #}
-{#import "@components/empty_state.jx" as EmptyState #}
+{#import "components/section_badge.jx" as SectionBadge #}
+{#import "components/base/table.jx" as Table #}
+{#import "components/pagination.jx" as Pagination #}
+{#import "components/empty_state.jx" as EmptyState #}
 {#def donations, page, page_count, page_args #}
 <div data-swap-region>
 {%- if donations %}

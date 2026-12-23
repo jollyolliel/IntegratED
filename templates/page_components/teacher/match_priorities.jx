@@ -12,9 +12,9 @@
    `weight_level_count` and `spread_level_count` from the rendering route, and
    opens off `#priorities-btn`, which the page's toolbar owns because it sits
    beside Auto-Match rather than inside the dialog it opens. -#}
-{#import "@components/section_badge.jx" as SectionBadge #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/base/icon.jx" as Icon #}
+{#import "components/section_badge.jx" as SectionBadge #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/base/icon.jx" as Icon #}
 {#def match_factors, match_levels, weight_level_count, spread_level_count #}
 <div id="priorities-overlay" class="mp-overlay hidden" role="dialog" aria-modal="true"
      aria-labelledby="priorities-title">

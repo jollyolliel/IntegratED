@@ -1,14 +1,14 @@
 {#- The school's rosters: three tables, each with its own pager, in one swap region
     under the page heading. -#}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@components/back_link.jx" as BackLink #}
-{#import "@components/section_badge.jx" as SectionBadge #}
-{#import "@page_components/school_admin/people_results.jx" as PeopleResults #}
-{#import "@components/shell/main.jx" as Main #}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/back_link.jx" as BackLink #}
+{#import "components/section_badge.jx" as SectionBadge #}
+{#import "page_components/school_admin/people_results.jx" as PeopleResults #}
+{#import "components/shell/main.jx" as Main #}
 {#def school, teachers, learners, volunteers, teacher_count, learner_count, volunteer_count,
       teacher_page, teacher_page_count, learner_page, learner_page_count,
       volunteer_page, volunteer_page_count, common_args #}
-{%- set head %}
+{%- macro head() %}
   <style>
     /* Teachers amber, volunteers green. The wrapper rule ties with .clay-table-wrap and comes
        later; the thead rules are more specific than .clay-table's. */
@@ -19,8 +19,8 @@
     .people-table-green .clay-table thead tr { background: var(--color-green-50); }
     .people-table-green .clay-table thead th { color: var(--color-green-800); }
   </style>
-{%- endset %}
-<Page title={{ "People — " ~ school.name }} head={{ head }}>
+{%- endmacro %}
+<Page title={{ "People — " ~ school.name }} head={{ head() }}>
   <Main>
     <BackLink href={{ url_for('school_admin.dashboard') }} label="Dashboard" />
 

@@ -34,7 +34,9 @@ Two stages build production; a third, `preview`, exists only for PR previews
    needs one would have to build in its own stage. `uv` is pinned once as the
    `uv` stage, inside the `required-version` range in `pyproject.toml`. Dependencies install with `uv sync --locked --no-dev` into
    `/opt/venv`, outside `/app`. The code is copied with `--chown`, never a
-   recursive `chown`, which would store a second copy of it. Runs as non-root
+   recursive `chown`, which would store a second copy of it. The build then compiles every `.jx`
+   (`python -m helpers.jx_catalog`), so a template error fails the deploy, not a
+   page. Runs as non-root
    `appuser`, port 8080.
 
 `.dockerignore` keeps out `.env`, tests, scripts (except `tailwind.py`),

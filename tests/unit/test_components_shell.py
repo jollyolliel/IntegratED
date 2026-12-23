@@ -122,3 +122,14 @@ def test_theme_loads_posthog_only_in_production(app, monkeypatch, render_jx, db_
     assert ("posthog.init" in html) is production
     assert ('"phc_test"' in html) is production
     assert "css/tailwind.css" in html
+
+
+@pytest.mark.parametrize("role", ["learner", "volunteer", "teacher", "school_admin", "admin"])
+def test_theme_identifies_every_role_in_production(app, monkeypatch, request, render_jx, db_session, role):
+    """Staff have no username and learners no email; the script renders in production only."""
+    use_environment(app, monkeypatch, "production", posthog_api_key="phc_test")
+    user = request.getfixturevalue(role)
+    html = render_jx(_imports("Theme") + "<Theme />", user=user)
+
+    assert f'posthog.identify("{user.posthog_id}"' in html
+    assert f'"{getattr(user, "username", None) or user.email}"' in html

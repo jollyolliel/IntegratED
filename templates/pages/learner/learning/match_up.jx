@@ -4,16 +4,16 @@
     pairs matched first time. The scene (.mu-world: valley, dunes or night sky, by lesson id) is
     decoration only — no ids, no JS hooks; the train layer between its back and front SVGs is
     what the script draws. -#}
-{#import "@components/shell/game_page.jx" as GamePage #}
-{#import "@components/audio_button.jx" as AudioButton #}
-{#import "@components/game_hud.jx" as GameHud #}
-{#import "@components/base/button.jx" as Button #}
+{#import "components/shell/game_page.jx" as GamePage #}
+{#import "components/audio_button.jx" as AudioButton #}
+{#import "components/game_hud.jx" as GameHud #}
+{#import "components/base/button.jx" as Button #}
 {#def lesson, already_completed=False #}
 <GamePage title={{ t('learner.match_up.title') ~ ' — ' ~ lesson.title ~ ' - IntegratED' }} lesson={{ lesson }} styles="game-match-up"
   body_class="min-h-screen flex flex-col game-tone-sky">
   <main class="game-layout is-stacked is-natural mu-layout" id="page-content">
-    {% set badge %}<svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 15V8a3 3 0 0 1 3-3h7v10Z" fill="currentColor"/><path d="M14 9h4l2 3v3h-6Z" fill="currentColor" opacity=".7"/><circle cx="8" cy="17" r="2.2" fill="currentColor"/><circle cx="16.5" cy="17" r="2.2" fill="currentColor"/></svg>{% endset %}
-    <GameHud title={{ t('learner.match_up.title') }} lesson={{ lesson }} badge={{ badge }}
+    {% macro badge() %}<svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 15V8a3 3 0 0 1 3-3h7v10Z" fill="currentColor"/><path d="M14 9h4l2 3v3h-6Z" fill="currentColor" opacity=".7"/><circle cx="8" cy="17" r="2.2" fill="currentColor"/><circle cx="16.5" cy="17" r="2.2" fill="currentColor"/></svg>{% endmacro %}
+    <GameHud title={{ t('learner.match_up.title') }} lesson={{ lesson }} badge={{ badge() }}
       notice={{ (t('learner.match_up.already_completed') ~ ' ' ~ t('learner.match_up.replay_no_xp')) if already_completed else '' }} />
 
     <div id="errorState" class="hidden py-10 text-center rounded-2xl p-6 bg-red-50 border-2 border-red-200">

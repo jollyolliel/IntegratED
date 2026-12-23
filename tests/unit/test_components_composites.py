@@ -284,7 +284,8 @@ def test_section_title_pairs_an_icon_heading_and_count(render_jx, tone):
 
 
 def _worksheet(**overrides):
-    fields = {"id": 5, "title": "Fractions 1", "subject": "Maths", "topic": "Fractions", "file_type": "pdf"}
+    fields = {"id": 5, "title": "Fractions 1", "subject": "Maths", "topic": "Fractions", "file_type": "pdf",
+              "level": None, "tags": None}
     return SimpleNamespace(**{**fields, **overrides})
 
 
@@ -468,7 +469,7 @@ def test_completion_overlays_topic_finished_line_sits_on_an_amber_card(render_jx
 
 
 def _topic():
-    return SimpleNamespace(id=7, title="Fractions", description="Parts of a whole", icon="star", level=2)
+    return SimpleNamespace(id=7, title="Fractions", description="Parts of a whole", icon="star", level=2, subject_id=1)
 
 
 def _topic_card(render_jx, state):

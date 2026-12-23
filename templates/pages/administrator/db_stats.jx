@@ -1,15 +1,15 @@
 {#- The DB console's landing page: row counts per table, the read-only SQL console and its
     results, and the JSON import modal. `db_query` re-renders it with a result or an error. -#}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@components/back_link.jx" as BackLink #}
-{#import "@components/section_badge.jx" as SectionBadge #}
-{#import "@components/base/card.jx" as Card #}
-{#import "@components/base/table.jx" as Table #}
-{#import "@components/base/textarea.jx" as Textarea #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/shell/main.jx" as Main #}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/back_link.jx" as BackLink #}
+{#import "components/section_badge.jx" as SectionBadge #}
+{#import "components/base/card.jx" as Card #}
+{#import "components/base/table.jx" as Table #}
+{#import "components/base/textarea.jx" as Textarea #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/shell/main.jx" as Main #}
 {#def stats, db_size, all_tables, query_result=None, query_error=None, query_sql="" #}
-{%- set head %}
+{%- macro head() %}
   <style>
     .modal-card { background: white; border-radius: 24px; border: 2px solid var(--color-sky-200); box-shadow: 6px 6px 0 var(--color-sky-100); }
 
@@ -17,8 +17,8 @@
     .import-option:has(input:checked) { border-color: var(--color-primary); background: var(--color-sky-50); }
     .import-option:hover { border-color: var(--color-sky-300); }
   </style>
-{%- endset %}
-<Page title="Database — Admin" styles="admin" head={{ head }}>
+{%- endmacro %}
+<Page title="Database — Admin" styles="admin" head={{ head() }}>
   <Main width="7xl">
     <div class="mb-6 flex items-end justify-between gap-4 flex-wrap">
       <div>
@@ -82,7 +82,7 @@
         <div id="queryResults" class="mt-6 min-w-0">
         <div class="mb-4">
           <SectionBadge>Results</SectionBadge>
-          <h2 class="display-font text-lg font-bold text-sky-900">Query Results ({{ query_result.rows|length }} row{{ 's' if query_result.rows|length != 1 }})</h2>
+          <h2 class="display-font text-lg font-bold text-sky-900">Query Results ({{ query_result.rows|len }} row{{ 's' if query_result.rows|len != 1 }})</h2>
         </div>
         {%- if query_result.rows %}
         <Table wrap_class="overflow-x-auto" class="font-mono text-xs min-w-max">

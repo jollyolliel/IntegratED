@@ -1,7 +1,7 @@
 {#- One article in a reading list (`<ul class="article-list">`): its hero image (else book art), title,
     a two-line plain-text excerpt and the date. Used by the News index and the landing page's latest
     news; styles in public.css. -#}
-{#import "@components/base/icon.jx" as Icon #}
+{#import "components/base/icon.jx" as Icon #}
 {#def article #}
 <a href="{{ url_for('base.article_detail', id=article.id) }}" class="article-row">
   <span class="article-row-thumb">

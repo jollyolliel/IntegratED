@@ -44,7 +44,7 @@ People are deleted only through `helpers/roster_ops.py`
 
 ## Rendering — `helpers/render.py`
 
-`render_template("@pages/…jx", **ctx)` for every page (Flask's own is banned
+`render_template("pages/…jx", **ctx)` for every page (Flask's own is banned
 by ruff). Context processors (`t`, `ui_dir`, `app_version`, `now`…) reach
 every component; a route's own keyword wins over a global of the same name.
 

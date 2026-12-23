@@ -1,13 +1,13 @@
 {#- Every user across schools. The filters reload the page; the pager swaps only the table
    . -#}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@components/back_link.jx" as BackLink #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/base/card.jx" as Card #}
-{#import "@page_components/administrator/users_results.jx" as UsersResults #}
-{#import "@components/shell/main.jx" as Main #}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/back_link.jx" as BackLink #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/base/card.jx" as Card #}
+{#import "page_components/administrator/users_results.jx" as UsersResults #}
+{#import "components/shell/main.jx" as Main #}
 {#def users, user_type, schools, selected_school_id, page, page_count, page_args, total_users #}
-{%- set head %}
+{%- macro head() %}
   <style>
     .badge-learner   { background: var(--color-blue-50); color: var(--color-blue-700); border-color: var(--color-blue-200); }
     .badge-volunteer { background: var(--color-green-50); color: var(--color-accent-dark); border-color: var(--color-green-300); }
@@ -15,8 +15,8 @@
     .badge-school_admin { background: var(--color-orange-50); color: var(--color-orange-700); border-color: var(--color-orange-300); }
     .badge-other     { background: var(--color-gray-50); color: var(--color-ink-muted); border-color: var(--color-line); }
   </style>
-{%- endset %}
-<Page title={{ t('admin.users.heading') ~ " — Admin" }} styles="admin" head={{ head }}>
+{%- endmacro %}
+<Page title={{ t('admin.users.heading') ~ " — Admin" }} styles="admin" head={{ head() }}>
   <Main>
     {%- set type_options = [
       ("all", "admin.users.filter_all_types"), ("learner", "admin.users.filter_learners"),
@@ -47,7 +47,7 @@
       </form>
     </Card>
 
-    <p class="text-sm font-medium mb-4 text-ink-heading/55">{{ t('admin.users.showing_count').replace('{count}', total_users|string) }}</p>
+    <p class="text-sm font-medium mb-4 text-ink-heading/55">{{ t('admin.users.showing_count').replace('{count}', total_users|str) }}</p>
 
     <UsersResults users={{ users }} page={{ page }} page_count={{ page_count }} page_args={{ page_args }} />
   </Main>

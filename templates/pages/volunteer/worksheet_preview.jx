@@ -1,14 +1,14 @@
 {#- One worksheet from the library as the volunteer sees it: the viewer, and beside it the subject,
     topic and (for a PDF) a download button. -#}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@components/back_link.jx" as BackLink #}
-{#import "@components/section_badge.jx" as SectionBadge #}
-{#import "@components/file_type_badge.jx" as FileTypeBadge #}
-{#import "@components/worksheet_viewer.jx" as WorksheetViewer #}
-{#import "@components/worksheet_meta.jx" as WorksheetMeta #}
-{#import "@components/base/card.jx" as Card #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/shell/main.jx" as Main #}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/back_link.jx" as BackLink #}
+{#import "components/section_badge.jx" as SectionBadge #}
+{#import "components/file_type_badge.jx" as FileTypeBadge #}
+{#import "components/worksheet_viewer.jx" as WorksheetViewer #}
+{#import "components/worksheet_meta.jx" as WorksheetMeta #}
+{#import "components/base/card.jx" as Card #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/shell/main.jx" as Main #}
 {#def worksheet, worksheet_html #}
 {%- set file_url = url_for('volunteer.volunteer_worksheet_file', worksheet_id=worksheet.id) %}
 <Page title={{ worksheet.title ~ " - IntegratED" }}>

@@ -1,10 +1,10 @@
 {#- The public school directory: a hero, then the top three and the searchable A–Z grid, a region
     that swaps in place when the pager is used (its styles live here, so they survive the swap). -#}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@page_components/public/schools_results.jx" as SchoolsResults #}
-{#import "@components/base/icon.jx" as Icon #}
+{#import "components/shell/page.jx" as Page #}
+{#import "page_components/public/schools_results.jx" as SchoolsResults #}
+{#import "components/base/icon.jx" as Icon #}
 {#def school_stats, page, page_count, top_schools=[], school_count=0, q="" #}
-{%- set head %}
+{%- macro head() %}
   <style>
     .schools-hero { padding-block: clamp(48px, 7vw, 104px); background: var(--color-primary-tint); border-bottom: var(--clay-border-width) solid var(--color-card-sky-border); overflow: hidden; }
     .schools-hero-grid { max-width: 1180px; margin-inline: auto; padding-inline: clamp(20px, 6vw, 56px); display: grid; gap: 48px; align-items: center; }
@@ -52,8 +52,8 @@
     .rank-3 { background: var(--color-rose-200); color: var(--color-rose-800); border: 2px solid var(--color-rose-300); box-shadow: 2px 2px 0 var(--color-rose-300); }
     .rank-n { background: var(--color-sky-50); color: var(--color-sky-700); border: 2px solid var(--color-sky-200); box-shadow: 2px 2px 0 var(--color-sky-200); }
   </style>
-{%- endset %}
-<Page head={{ head }} title={{ t('schools.heading') ~ " - IntegratED" }} styles="public">
+{%- endmacro %}
+<Page head={{ head() }} title={{ t('schools.heading') ~ " - IntegratED" }} styles="public">
   <main class="flex-1">
     <section class="schools-hero">
       <div class="schools-hero-grid">

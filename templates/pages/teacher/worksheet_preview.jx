@@ -1,15 +1,15 @@
 {#- One worksheet as the teacher sees it: the viewer, and beside it a panel that assigns it to one of
     their pairs (preselected when the link came from a learner's page) — "Assign & print" opens the
     stamped PDF in a new tab and keeps the teacher here — who already has it, and its metadata. -#}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@components/back_link.jx" as BackLink #}
-{#import "@components/file_type_badge.jx" as FileTypeBadge #}
-{#import "@components/worksheet_viewer.jx" as WorksheetViewer #}
-{#import "@components/worksheet_meta.jx" as WorksheetMeta #}
-{#import "@components/base/card.jx" as Card #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/base/badge.jx" as Badge #}
-{#import "@components/shell/main.jx" as Main #}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/back_link.jx" as BackLink #}
+{#import "components/file_type_badge.jx" as FileTypeBadge #}
+{#import "components/worksheet_viewer.jx" as WorksheetViewer #}
+{#import "components/worksheet_meta.jx" as WorksheetMeta #}
+{#import "components/base/card.jx" as Card #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/base/badge.jx" as Badge #}
+{#import "components/shell/main.jx" as Main #}
 {#def worksheet, worksheet_html, matched_pairs, preselected_pair, already_assigned=() #}
 <Page title={{ worksheet.title ~ " - IntegratED" }}>
   <Main>
@@ -90,7 +90,7 @@
           <WorksheetMeta rows={{ [
             {"label": t('teacher.worksheet_preview.subject_label'), "value": worksheet.subject},
             {"label": t('teacher.worksheet_preview.topic_label'), "value": worksheet.topic or t('teacher.worksheet_preview.general_practice')},
-            {"label": t('teacher.worksheet_preview.matched_pairs_label'), "value": matched_pairs|length},
+            {"label": t('teacher.worksheet_preview.matched_pairs_label'), "value": matched_pairs|len},
           ] }} />
         </div>
       </Card>

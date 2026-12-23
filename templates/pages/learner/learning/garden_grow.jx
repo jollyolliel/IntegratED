@@ -5,17 +5,17 @@
     answer. The backdrop (.gg-world: the garden in the morning, at sunset or by moonlight, by lesson
     id) is decoration only — no ids, no JS hooks; the plants layer
     between its back and front SVGs is what the script draws. -#}
-{#import "@components/shell/game_page.jx" as GamePage #}
-{#import "@components/audio_button.jx" as AudioButton #}
-{#import "@components/game_hud.jx" as GameHud #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/base/card.jx" as Card #}
+{#import "components/shell/game_page.jx" as GamePage #}
+{#import "components/audio_button.jx" as AudioButton #}
+{#import "components/game_hud.jx" as GameHud #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/base/card.jx" as Card #}
 {#def lesson, garden_plots, already_completed=False #}
 <GamePage title={{ t('learner.garden_grow.title') ~ ' — ' ~ lesson.title ~ ' - IntegratED' }} lesson={{ lesson }} styles="game-garden-grow"
   body_class="min-h-screen flex flex-col game-tone-green">
   <main class="game-layout" id="page-content">
-    {% set badge %}<svg class="w-5 h-5" viewBox="0 0 24 24"><path d="M12 21V11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M12 12C12 7 8.5 4 3.5 4 3.5 9 7 12 12 12Z" fill="currentColor"/><path d="M12 14C12 10 15 7.5 20.5 7.5 20.5 12 17 14 12 14Z" fill="currentColor" opacity=".7"/></svg>{% endset %}
-    <GameHud title={{ t('learner.garden_grow.title') }} lesson={{ lesson }} badge={{ badge }}
+    {% macro badge() %}<svg class="w-5 h-5" viewBox="0 0 24 24"><path d="M12 21V11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M12 12C12 7 8.5 4 3.5 4 3.5 9 7 12 12 12Z" fill="currentColor"/><path d="M12 14C12 10 15 7.5 20.5 7.5 20.5 12 17 14 12 14Z" fill="currentColor" opacity=".7"/></svg>{% endmacro %}
+    <GameHud title={{ t('learner.garden_grow.title') }} lesson={{ lesson }} badge={{ badge() }}
       notice={{ (t('learner.garden_grow.already_completed') ~ ' ' ~ t('learner.garden_grow.replay_no_xp')) if already_completed else '' }}>
       <span class="game-stat-pill sky" title="{{ t('learner.garden_grow.drops_label') }}">
         <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c3.5 4.6 7 8.4 7 12.5a7 7 0 11-14 0c0-4.1 3.5-7.9 7-12.5z"/></svg>

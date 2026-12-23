@@ -1,14 +1,14 @@
 {#- The volunteer's onboarding survey (step 2 of 2), and the same form refilled for a redo, with the
     name locked to the saved one. The script ties each language's level radios to its checkbox and
     checks every required group before submit. -#}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@components/step_indicator.jx" as StepIndicator #}
-{#import "@components/form_heading.jx" as FormHeading #}
-{#import "@components/language_row.jx" as LanguageRow #}
-{#import "@components/base/field.jx" as Field #}
-{#import "@components/base/choice.jx" as Choice #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/shell/main.jx" as Main #}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/step_indicator.jx" as StepIndicator #}
+{#import "components/form_heading.jx" as FormHeading #}
+{#import "components/language_row.jx" as LanguageRow #}
+{#import "components/base/field.jx" as Field #}
+{#import "components/base/choice.jx" as Choice #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/shell/main.jx" as Main #}
 {#def has_completed, languages, survey #}
 {%- set motivations = [
   ("Help learn language", "motivation_help_language"),

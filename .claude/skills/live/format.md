@@ -10,7 +10,7 @@ The script owns the wrapper that lands in the template; never write or edit that
 {# knobs [{"id": "scale", "kind": "range", "label": "Heading size", "min": 0.85, "max": 1.3, "step": 0.05, "default": 1}] #}
 <style>.hero-title{font-size:calc(var(--p-scale,1)*3rem)}</style>
 <section class="hero …">
-  …one top-level element, full Jinja/jx allowed…
+  …one top-level element, full jx allowed…
 </section>
 {# variant name="Calmer, more air" #}
 <section class="hero …">…</section>

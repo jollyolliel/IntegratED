@@ -1,12 +1,12 @@
 {#- One of the teacher's volunteers: hours, their learners with each pair's score, the learner limit,
     delete, survey answers, and the newest sessions linking out to the history page. -#}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@components/back_link.jx" as BackLink #}
-{#import "@components/match_score_chip.jx" as MatchScoreChip #}
-{#import "@components/base/card.jx" as Card #}
-{#import "@components/base/table.jx" as Table #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/shell/main.jx" as Main #}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/back_link.jx" as BackLink #}
+{#import "components/match_score_chip.jx" as MatchScoreChip #}
+{#import "components/base/card.jx" as Card #}
+{#import "components/base/table.jx" as Table #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/shell/main.jx" as Main #}
 {#def volunteer, match_scores, attendance, attendance_total, session_partners, max_capacity #}
 <Page title={{ "Volunteer Profile - " ~ (volunteer.name or volunteer.email) }} styles="admin">
   <Main>
@@ -39,7 +39,7 @@
 
             <div class="flex justify-between items-center py-2 border-b border-green-200">
               <span class="text-sm text-ink-muted font-medium">{{ t('teacher.volunteer_detail.learner_limit') }}</span>
-              <span class="display-font text-xl font-extrabold text-accent-dark">{{ volunteer.learner_matches|length }} / {{ volunteer.capacity }}</span>
+              <span class="display-font text-xl font-extrabold text-accent-dark">{{ volunteer.learner_matches|len }} / {{ volunteer.capacity }}</span>
             </div>
 
             {%- if volunteer.learner_matches %}

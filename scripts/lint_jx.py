@@ -1,7 +1,7 @@
-"""Component-tag lint for `.jx` files, on jx's own parser (`jx.parse_ast` + `jx.walk`).
+"""Component-tag lint for `.jx` files, on the tree scripts/jx_ast.py reads.
 
-ast-grep's HTML parser loses attributes after an unquoted `{{ a > b }}`; jx's
-parser reads every attribute exactly. What each component allows comes from
+ast-grep's HTML parser loses attributes after an unquoted `{{ a > b }}`; this
+tree has every attribute exactly. What each component allows comes from
 helpers/clay_primitives.py. Run over the repo by tests/unit/test_lint_jx.py.
 
 A component under templates/components/ may restyle the bases it builds on:
@@ -18,16 +18,14 @@ import re
 import sys
 from dataclasses import dataclass
 
-import jx
 import yaml
-from jx.lexer import AttrKind
-from jx.nodes import Comment, Component, Raw
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
 from helpers.clay_primitives import COMPONENTS, Spec
+from scripts.jx_ast import AttrKind, Comment, Component, Raw, parse, walk
 
 
 @dataclass(frozen=True)
@@ -185,10 +183,8 @@ def _overrides(comments: list[Comment], path: str) -> tuple[set[int], list[Findi
 
 #: ast-grep's HTML parser reads a <Script>/<Style> body as raw text, so no rule would see inside.
 RESERVED_NAMES = frozenset({"Script", "Style"})
-#: `{#import "<jx name>" as <Alias> #}`
-IMPORT_RE = re.compile(r"""^\s*["']([^"']+)["']\s+as\s+(\w+)\s*$""")
-#: A constrained component by its jx name: `@` + its path under templates/ (helpers/jx_catalog.py).
-BY_JX_NAME = {"@" + spec.file.removeprefix("templates/"): spec for spec in COMPONENTS.values()}
+#: A constrained component by its jx name: its path under templates/ (helpers/jx_catalog.py).
+BY_JX_NAME = {spec.file.removeprefix("templates/"): spec for spec in COMPONENTS.values()}
 
 
 def _reserved(name: str, line: int, path: str) -> list[Finding]:
@@ -215,15 +211,13 @@ def _quoted_expressions(tag: Component, path: str) -> list[Finding]:
 
 def lint_jx(source: str, path: str) -> list[Finding]:
     """Every finding in one `.jx` file, in source order."""
-    document = jx.parse_ast(source, name=path)
+    document = parse(source, path)
     findings: list[Finding] = []
     imported: dict[str, str] = {}  # alias -> jx name
-    for declaration in document.declarations:
-        match = IMPORT_RE.match(declaration.expr) if declaration.keyword == "import" else None
-        if match:
-            imported[match.group(2)] = match.group(1)
-            findings += _reserved(match.group(2), declaration.span.line, path)
-    nodes = jx.walk(document)
+    for declared in document.imports:
+        imported[declared.alias] = declared.path
+        findings += _reserved(declared.alias, declared.span.line, path)
+    nodes = walk(document)
     overridden, override_findings = _overrides([node for node in nodes if isinstance(node, Comment)], path)
     findings += override_findings
     in_component = path.replace(os.sep, "/").startswith(COMPONENT_FOLDER)

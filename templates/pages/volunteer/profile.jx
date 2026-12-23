@@ -1,15 +1,15 @@
 {#- The volunteer's own profile, read-only: a sidebar with hours and match status, their basic
     details, their survey answers (or a prompt to take the survey) and their partnership. -#}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@components/back_link.jx" as BackLink #}
-{#import "@components/section_badge.jx" as SectionBadge #}
-{#import "@components/icon_box.jx" as IconBox #}
-{#import "@components/base/card.jx" as Card #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/base/icon.jx" as Icon #}
-{#import "@components/shell/main.jx" as Main #}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/back_link.jx" as BackLink #}
+{#import "components/section_badge.jx" as SectionBadge #}
+{#import "components/icon_box.jx" as IconBox #}
+{#import "components/base/card.jx" as Card #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/base/icon.jx" as Icon #}
+{#import "components/shell/main.jx" as Main #}
 {#def volunteer #}
-{%- set head %}
+{%- macro head() %}
   <style>
     .avatar-img { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 3px solid var(--color-sky-200); box-shadow: 3px 3px 0 var(--color-sky-200); }
     .info-label { display: block; font-size: 0.72rem; font-weight: 700; color: var(--color-ink-faint); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
@@ -17,7 +17,7 @@
     .tag-sky { display: inline-block; background: var(--color-sky-50); color: var(--color-primary); font-size: 0.75rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--color-sky-200); }
     .tag-gray { display: inline-block; background: var(--color-gray-100); color: var(--color-ink-muted); font-size: 0.75rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--color-line); }
   </style>
-{%- endset %}
+{%- endmacro %}
 {%- set survey = volunteer.survey_data %}
 {#- Survey answers shown as a row of tags: (key, label key, tag class). -#}
 {%- set tag_answers = [
@@ -25,7 +25,7 @@
   ("traits", "personality_traits", "tag-gray"),
   ("hobbies", "hobbies_interests", "tag-gray"),
 ] %}
-<Page title={{ t('volunteer.profile.title') }} styles="admin" head={{ head }}>
+<Page title={{ t('volunteer.profile.title') }} styles="admin" head={{ head() }}>
   <Main>
     <BackLink href={{ url_for('volunteer.volunteer_dashboard') }} label="Dashboard" />
 
@@ -103,26 +103,26 @@
             <h3 class="font-bold text-sky-900 text-lg">{{ t('volunteer.profile.about_you') }}</h3>
           </div>
           <div class="space-y-5 text-sm">
-            {%- if survey.age %}
+            {%- if survey.get('age') %}
             <div>
               <span class="info-label">{{ t('volunteer.profile.age') }}</span>
-              <p class="info-value">{{ survey.age }}</p>
+              <p class="info-value">{{ survey.get('age') }}</p>
             </div>
             {%- endif %}
 
-            {%- if survey.personality %}
+            {%- if survey.get('personality') %}
             <div>
               <span class="info-label">{{ t('volunteer.profile.personality_type') }}</span>
-              <p class="info-value">{{ survey.personality }}</p>
+              <p class="info-value">{{ survey.get('personality') }}</p>
             </div>
             {%- endif %}
 
             {%- for key, label, tag in tag_answers %}
-            {%- if survey[key] %}
+            {%- if survey.get(key) %}
             <div>
               <span class="info-label">{{ t('volunteer.profile.' ~ label) }}</span>
               <div class="mt-1.5 flex flex-wrap gap-2">
-                {%- for item in survey[key] %}
+                {%- for item in survey.get(key) %}
                 <span class="{{ tag }}">{{ item }}</span>
                 {%- endfor %}
               </div>
@@ -130,11 +130,11 @@
             {%- endif %}
             {%- endfor %}
 
-            {%- if survey.languages %}
+            {%- if survey.get('languages') %}
             <div>
               <span class="info-label">{{ t('volunteer.profile.languages') }}</span>
               <div class="mt-2 space-y-1">
-                {%- for lang_obj in survey.languages %}
+                {%- for lang_obj in survey.get('languages') %}
                 <p class="info-value">
                   {{ lang_obj.language }} <span class="text-ink-faint font-normal">— {{ lang_obj.level }}</span>
                 </p>
@@ -144,11 +144,11 @@
             {%- endif %}
 
             {%- for key, label in [("practice_method", "practice_methods"), ("match_activities", "match_activities")] %}
-            {%- if survey[key] %}
+            {%- if survey.get(key) %}
             <div>
               <span class="info-label">{{ t('volunteer.profile.' ~ label) }}</span>
               <div class="mt-1.5 flex flex-wrap gap-2">
-                {%- for item in survey[key] %}
+                {%- for item in survey.get(key) %}
                 <span class="tag-gray">{{ item }}</span>
                 {%- endfor %}
               </div>
@@ -180,7 +180,7 @@
               {{ t('volunteer.profile.matched_with') }}
               {% for l in volunteer.learner_matches %}<strong class="text-sky-900">{{ l.name or l.username }}</strong>{% if not loop.last %}, {% endif %}{% endfor %}
             </p>
-            <p class="text-xs text-ink-faint font-semibold mt-2">{{ t('volunteer.profile.learner_limit', count=volunteer.learner_matches|length, limit=volunteer.capacity) }}</p>
+            <p class="text-xs text-ink-faint font-semibold mt-2">{{ t('volunteer.profile.learner_limit', count=volunteer.learner_matches|len, limit=volunteer.capacity) }}</p>
           </div>
           {%- else %}
           <div class="bg-amber-50 rounded-xl p-4 border-[1.5px] border-card-amber-border">

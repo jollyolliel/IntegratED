@@ -1,12 +1,12 @@
 {#- The school admin's home: the school's headline totals, quick links to its people, attendance,
     donations and settings, then its most recent donations. -#}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@components/page_header.jx" as PageHeader #}
-{#import "@components/section_badge.jx" as SectionBadge #}
-{#import "@components/stat_tile.jx" as StatTile #}
-{#import "@components/quick_action.jx" as QuickAction #}
-{#import "@components/base/table.jx" as Table #}
-{#import "@components/shell/main.jx" as Main #}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/page_header.jx" as PageHeader #}
+{#import "components/section_badge.jx" as SectionBadge #}
+{#import "components/stat_tile.jx" as StatTile #}
+{#import "components/quick_action.jx" as QuickAction #}
+{#import "components/base/table.jx" as Table #}
+{#import "components/shell/main.jx" as Main #}
 {#def school, learner_count, volunteer_count, teacher_count, total_hours, total_donations, recent_donations,
     pending_announcement=None #}
 <Page title={{ school.name ~ " — School Admin" }} announcement={{ pending_announcement }}>

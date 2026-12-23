@@ -3,7 +3,7 @@
     and `title` (what's missing, e.g. "No learners yet"), with `message` saying what belongs here.
     Content, when given, follows the message: put the next-step action there, or the whole body
     for a custom layout. -#}
-{#import "@components/icon_box.jx" as IconBox #}
+{#import "components/icon_box.jx" as IconBox #}
 {#def message="", icon=None, title="", tone=None #}
 <div {{ attrs.render(class="empty-state") }}>
   {%- if icon %}

@@ -1,6 +1,6 @@
 {#- Fixture for the i18n scanners: Doc comment words are not text. -#}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/shell/page.jx" as Page #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/shell/page.jx" as Page #}
 {#def heading_text, items #}
 <Page title={{ t('fixture.page_title') }} styles="admin">
   {# A template comment is not text either #}

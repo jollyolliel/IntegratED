@@ -2,15 +2,15 @@
     username and password or the volunteer's Google sign-up. The code step tells teachers they
     need no sign-up. All of it is step 1 of the sign-up
     journey; the script swaps in the two-step journey once the volunteer path is chosen. -#}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@components/step_indicator.jx" as StepIndicator #}
-{#import "@components/google_button.jx" as GoogleButton #}
-{#import "@components/base/card.jx" as Card #}
-{#import "@components/base/field.jx" as Field #}
-{#import "@components/base/input.jx" as Input #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@components/base/icon.jx" as Icon #}
-{#import "@components/shell/main.jx" as Main #}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/step_indicator.jx" as StepIndicator #}
+{#import "components/google_button.jx" as GoogleButton #}
+{#import "components/base/card.jx" as Card #}
+{#import "components/base/field.jx" as Field #}
+{#import "components/base/input.jx" as Input #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/base/icon.jx" as Icon #}
+{#import "components/shell/main.jx" as Main #}
 <Page title={{ t('auth.join') ~ " - IntegratED" }} styles="auth">
   <Main layout="centered" width="lg">
 
@@ -131,11 +131,10 @@
           <h2 class="display-font text-2xl font-extrabold text-sky-950 mb-2">{{ t('auth.volunteer_reg') }}</h2>
           <p class="text-sm mb-4 text-ink-heading/65">{{ t('auth.volunteer_google_note') }}</p>
         </div>
-        {%- with messages = get_flashed_messages(with_categories=true) %}
+        {%- set messages = get_flashed_messages(with_categories=true) %}
           {%- for category, message in messages %}
             <div class="text-danger text-sm font-medium text-center bg-rose-50 rounded-xl px-4 py-3 border border-rose-200">{{ message }}</div>
           {%- endfor %}
-        {%- endwith %}
         <form method="POST" action="{{ url_for('auth.start_volunteer_register') }}" class="space-y-4">
           <input type="hidden" name="invite_code" id="volunteer_invite_code" />
           <GoogleButton type="submit">{{ t('auth.sign_up_google') }}</GoogleButton>

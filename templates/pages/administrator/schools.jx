@@ -1,9 +1,9 @@
 {#- Every school on the platform. The pager swaps only the table. -#}
-{#import "@components/shell/page.jx" as Page #}
-{#import "@components/back_link.jx" as BackLink #}
-{#import "@components/base/button.jx" as Button #}
-{#import "@page_components/administrator/schools_results.jx" as SchoolsResults #}
-{#import "@components/shell/main.jx" as Main #}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/back_link.jx" as BackLink #}
+{#import "components/base/button.jx" as Button #}
+{#import "page_components/administrator/schools_results.jx" as SchoolsResults #}
+{#import "components/shell/main.jx" as Main #}
 {#def school_stats, page, page_count #}
 <Page title="Schools — Admin">
   <Main>
