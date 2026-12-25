@@ -740,14 +740,15 @@ CERTIFICATE_CODE_LENGTH = 12
 class Certificate(db.Model):
     """One person's certificate for one school year. `name`, `role` and `school_name` are copied when
     it is issued, so a later rename does not change it. Revoking only sets `revoked_at`: the code keeps
-    answering, as revoked, and the person can then be issued a new one."""
+    answering, as revoked, and the person can then be issued a new one. It outlives its holder's
+    account, with no `holder` and only the `public_name` left (`roster_ops`)."""
 
     __tablename__ = "certificates"
 
     id: Mapped[int] = db.Column(db.Integer, primary_key=True)
     #: Upper case, no dashes (`helpers.certificates.normalize_code`).
     code: Mapped[str] = db.Column(db.String(CERTIFICATE_CODE_LENGTH), nullable=False, unique=True)
-    holder_id: Mapped[int] = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False, index=True)
+    holder_id: Mapped[int | None] = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=True, index=True)
     role: Mapped[str] = db.Column(db.String(50), nullable=False)  # the holder's user_type
     name: Mapped[str] = db.Column(db.String(100), nullable=False)
     school_name: Mapped[str] = db.Column(db.String(200), nullable=False)
@@ -755,7 +756,7 @@ class Certificate(db.Model):
     issued_at: Mapped[datetime] = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(UTC))
     revoked_at: Mapped[datetime | None] = db.Column(db.DateTime, nullable=True)
 
-    holder: Mapped[User] = relationship("User", foreign_keys=[holder_id])
+    holder: Mapped[User | None] = relationship("User", foreign_keys=[holder_id])
 
     __table_args__ = (
         # At most one valid certificate per person and year, even when two submits race.

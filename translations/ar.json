@@ -1839,7 +1839,8 @@
     "redo_survey_link": "إعادة الاستبيان",
     "section_personalization": "التخصيص",
     "section_personalization_description": "قم بتحديث إجابات الاستطلاع المستخدمة لتخصيص تجربتك ومطابقاتك.",
-    "saving": "Saving…"
+    "saving": "Saving…",
+    "delete_keeps_certificates": "Certificates you were given stay. Their codes will still work and show only your first name and last initial, your role, school and school year."
   },
   "terms": {
     "page_title": "شروط الاستخدام"

@@ -1840,7 +1840,8 @@
     "redo_survey_link": "Refaire l'enquête",
     "section_personalization": "Personnalisation",
     "section_personalization_description": "Mettez à jour les réponses à l'enquête utilisées pour personnaliser votre expérience et vos correspondances.",
-    "saving": "Saving…"
+    "saving": "Saving…",
+    "delete_keeps_certificates": "Certificates you were given stay. Their codes will still work and show only your first name and last initial, your role, school and school year."
   },
   "terms": {
     "page_title": "Conditions d'utilisation"

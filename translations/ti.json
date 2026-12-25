@@ -1840,7 +1840,8 @@
     "redo_survey_link": "መጽናዕቲ ደጊምካ ግበር",
     "section_personalization": "ብፍላይ ምምሕያሽ",
     "section_personalization_description": "ተመክሮኻን ምትእስሳርካን ንምምሕያሽ ዝጥቀመሉ ናይ መጽናዕቲ መልስታት ሓድስ።",
-    "saving": "Saving…"
+    "saving": "Saving…",
+    "delete_keeps_certificates": "Certificates you were given stay. Their codes will still work and show only your first name and last initial, your role, school and school year."
   },
   "terms": {
     "page_title": "ውዕል ኣጠቓቕማ"

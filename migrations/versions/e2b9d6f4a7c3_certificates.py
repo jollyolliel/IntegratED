@@ -5,7 +5,8 @@ Revises: d7a2e5c94b18
 Create Date: 2026-12-23
 
 End-of-year certificates (issue #14). The partial unique index allows one valid certificate per
-person and school year, and any number of revoked ones. A database built by `db.create_all()`
+person and school year, and any number of revoked ones. `holder_id` is NULL once
+the holder's account is deleted. A database built by `db.create_all()`
 already has the table, so it is checked for first.
 """
 
@@ -25,7 +26,7 @@ def upgrade():
         "certificates",
         sa.Column("id", sa.Integer(), nullable=False),
         sa.Column("code", sa.String(length=12), nullable=False),
-        sa.Column("holder_id", sa.Integer(), nullable=False),
+        sa.Column("holder_id", sa.Integer(), nullable=True),
         sa.Column("role", sa.String(length=50), nullable=False),
         sa.Column("name", sa.String(length=100), nullable=False),
         sa.Column("school_name", sa.String(length=200), nullable=False),

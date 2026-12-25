@@ -1841,7 +1841,8 @@
     "redo_survey_link": "Anketi Yeniden Yap",
     "section_personalization": "Kişiselleştirme",
     "section_personalization_description": "Deneyiminizi ve eşleşmelerinizi kişiselleştirmek için kullanılan anket yanıtlarını güncelleyin.",
-    "saving": "Saving…"
+    "saving": "Saving…",
+    "delete_keeps_certificates": "Certificates you were given stay. Their codes will still work and show only your first name and last initial, your role, school and school year."
   },
   "terms": {
     "page_title": "Kullanım Koşulları"

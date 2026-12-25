@@ -1731,7 +1731,8 @@
     "redo_survey_link": "Redo Survey",
     "section_personalization": "Personalization",
     "section_personalization_description": "Update the survey answers used to personalize your experience and matches.",
-    "saving": "Saving…"
+    "saving": "Saving…",
+    "delete_keeps_certificates": "Certificates you were given stay. Their codes will still work and show only your first name and last initial, your role, school and school year."
   },
   "terms": {
     "page_title": "Terms of Use"

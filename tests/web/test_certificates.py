@@ -248,6 +248,38 @@ def test_a_revoked_certificate_says_so(client, db_session, public_certificate):
     assert 'data-result="revoked"' in page and 'data-result="valid"' not in page
 
 
+def test_a_code_still_checks_out_after_the_holder_is_deleted(client, public_certificate):
+    from helpers import roster_ops
+
+    roster_ops.delete_user(public_certificate.holder)
+
+    response = client.get("/verify/CDFGHJKMNPQR")
+    page = response.get_data(as_text=True)
+    assert response.status_code == 200
+    assert 'data-result="valid"' in page
+    assert "Amina H." in page and "Harbour School" in page
+
+
+def test_no_teacher_opens_a_deleted_persons_certificate(client, db_session, roster):
+    from helpers import roster_ops
+
+    certificate = make_certificate(db_session, roster["learner"])
+    certificate_id = certificate.id
+    roster_ops.delete_user(roster["learner"])
+
+    assert client.get(f"/teacher/certificates/{certificate_id}").status_code == 403
+    assert client.post(f"/teacher/certificates/{certificate_id}/revoke").status_code == 403
+    assert client.get("/teacher/certificates").status_code == 200
+
+
+def test_settings_says_what_stays_only_to_someone_with_a_certificate(client, db_session, authenticated_learner, learner):
+    note = "first name and last initial"
+
+    assert note not in client.get("/settings").get_data(as_text=True)
+    make_certificate(db_session, learner)
+    assert note in client.get("/settings").get_data(as_text=True)
+
+
 @pytest.mark.parametrize("url", ["/verify/CDFG-HJKM-NPQT", "/verify/x", "/verify/%00", "/verify?code=%3Cscript%3Ealert(1)%3C/script%3E"])
 def test_an_unknown_code_is_plainly_not_found(client, public_certificate, url):
     response = client.get(url)

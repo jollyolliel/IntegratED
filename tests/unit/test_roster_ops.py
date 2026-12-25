@@ -65,17 +65,28 @@ def test_deleting_a_learner_removes_their_own_records(db_session, pair):
 
 
 @pytest.mark.parametrize("role", ["learner", "volunteer"])
-def test_deleting_a_person_deletes_their_certificates(db_session, pair, role):
+def test_deleting_a_person_keeps_their_certificates_without_the_full_name(db_session, pair, role):
     from helpers import roster_ops
-    from models import Certificate
+    from models import Certificate, User
     from tests.support.factories import make_certificate
 
-    make_certificate(db_session, pair[role])
-    make_certificate(db_session, pair[role], revoked=True)
+    person_id = pair[role].id
+    make_certificate(db_session, pair[role], code="CDFGHJKMNPQR", name="Hassan, Amina Noor")
+    make_certificate(db_session, pair[role], code="CDFGHJKMNPQT", name="Amina Noor Hassan", revoked=True)
+    other = pair["volunteer" if role == "learner" else "learner"]
+    make_certificate(db_session, other, code="CDFGHJKMNPQV", name="Sam Full Name")
+    other_id = other.id
 
     roster_ops.delete_user(pair[role])
 
-    assert db_session.query(Certificate).count() == 0
+    db_session.expire_all()
+    assert db_session.get(User, person_id) is None
+    kept = {c.code: (c.holder_id, c.name, c.revoked_at is not None) for c in db_session.scalars(select(Certificate))}
+    assert kept == {
+        "CDFGHJKMNPQR": (None, "Amina H.", False),
+        "CDFGHJKMNPQT": (None, "Amina H.", True),
+        "CDFGHJKMNPQV": (other_id, "Sam Full Name", False),
+    }
 
 
 def test_deleting_a_learner_keeps_the_partners_own_record(db_session, pair):

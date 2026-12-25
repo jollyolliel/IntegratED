@@ -1840,7 +1840,8 @@
     "redo_survey_link": "بررسی مجدد",
     "section_personalization": "شخصی سازی",
     "section_personalization_description": "پاسخ‌های نظرسنجی را که برای شخصی‌سازی تجربه و موارد منطبق استفاده می‌شود، به‌روزرسانی کنید.",
-    "saving": "Saving…"
+    "saving": "Saving…",
+    "delete_keeps_certificates": "Certificates you were given stay. Their codes will still work and show only your first name and last initial, your role, school and school year."
   },
   "terms": {
     "page_title": "شرایط استفاده"

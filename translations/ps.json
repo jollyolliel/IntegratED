@@ -1840,7 +1840,8 @@
     "redo_survey_link": "سروې بیا ترسره کړئ",
     "section_personalization": "شخصي کول",
     "section_personalization_description": "هغه سروې ځوابونه تازه کړئ چې ستاسو تجربه او جوړښتونه پرې شخصي کیږي.",
-    "saving": "Saving…"
+    "saving": "Saving…",
+    "delete_keeps_certificates": "Certificates you were given stay. Their codes will still work and show only your first name and last initial, your role, school and school year."
   },
   "terms": {
     "page_title": "د کارونې شرایط"

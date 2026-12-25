@@ -19,6 +19,7 @@ Smaller features need no file of their own:
   roster at `/teacher/certificates` (`helpers/teacher_ops/_certificates.py`),
   for this school year or the last (it starts in September): one valid
   certificate per person per year, revocable, a replacement getting a new code.
+  It outlives the holder's account, but nobody can open, print or revoke it then.
   The page is printed by the browser; the holder opens it from their dashboard.
   `/verify` checks a code with no login and shows a first name, last initial,
   role, school and year only: many holders are refugee minors, so never add to

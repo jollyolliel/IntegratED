@@ -18041,6 +18041,24 @@
         "tr",
         "uk"
       ]
+    },
+    "settings.delete_keeps_certificates": {
+      "en": "Certificates you were given stay. Their codes will still work and show only your first name and last initial, your role, school and school year.",
+      "added": "2026-12-25",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
     }
   }
 }

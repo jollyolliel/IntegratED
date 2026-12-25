@@ -12,7 +12,7 @@ from helpers.auth_utils import (
 )
 from helpers.current_user import current_user
 from helpers.render import render_template
-from models import User
+from models import Certificate, User
 from routes.base import base_bp
 
 
@@ -105,4 +105,7 @@ def settings():
             return redirect(url_for("base.home"))
 
     capture_event(str(current_user.id) if current_user.is_authenticated else None, "page_viewed", properties={"page": "settings"})
-    return render_template("pages/settings.jx")
+    has_certificates = db.session.scalar(
+        db.select(db.exists().where(Certificate.holder_id == current_user.id))
+    )
+    return render_template("pages/settings.jx", has_certificates=has_certificates)
