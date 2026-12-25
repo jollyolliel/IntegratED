@@ -1,0 +1,98 @@
+{#- End-of-year certificates: the teacher's volunteers and learners, each with their certificate for
+    one school year. Tick people to issue; a person with a valid one is opened or revoked instead.
+    The ticks belong to the issue form through `form=`, as each row's revoke is a form of its own. -#}
+{#import "components/shell/page.jx" as Page #}
+{#import "components/shell/main.jx" as Main #}
+{#import "components/page_header.jx" as PageHeader #}
+{#import "components/empty_state.jx" as EmptyState #}
+{#import "components/base/badge.jx" as Badge #}
+{#import "components/base/button.jx" as Button #}
+{#import "components/base/table.jx" as Table #}
+{#def rows, years, school_year #}
+<Page title={{ t('teacher.certificates.title') }} styles="admin">
+  <Main>
+    <PageHeader badge={{ t('teacher.portal_badge') }} title={{ t('teacher.certificates.heading') }}
+      subtitle={{ t('teacher.certificates.subheading') }} />
+
+    <div class="att-toolbar items-center mb-4">
+      <form method="get" action="{{ url_for('teacher.teacher_certificates') }}" class="flex flex-wrap items-end gap-3">
+        <div class="att-field">
+          <label for="schoolYear">{{ t('certificate.school_year') }}</label>
+          <select id="schoolYear" name="school_year" onchange="this.form.requestSubmit()">
+            <button><selectedcontent></selectedcontent></button>
+            {%- for year in years %}
+            <option value="{{ year }}" {% if year == school_year %}selected{% endif %}>&lrm;{{ year }}–{{ year + 1 }}</option>
+            {%- endfor %}
+          </select>
+        </div>
+        <noscript><Button variant="sky" flat type="submit">{{ t('teacher.certificates.btn_show') }}</Button></noscript>
+      </form>
+      {%- if rows %}
+      <form method="post" action="{{ url_for('teacher.teacher_issue_certificates') }}" id="issueForm" class="att-toolbar-actions">
+        <input type="hidden" name="school_year" value="{{ school_year }}" />
+        <Button type="submit" icon="academic-cap">{{ t('teacher.certificates.btn_issue') }}</Button>
+      </form>
+      {%- endif %}
+    </div>
+
+    {%- if rows %}
+    <Table>
+      <thead>
+        <tr>
+          <th class="w-10"><input type="checkbox" class="w-4 h-4 accent-primary" id="selectAll" aria-label="{{ t('teacher.certificates.select_all') }}" /></th>
+          <th>{{ t('teacher.certificates.col_name') }}</th>
+          <th>{{ t('teacher.certificates.col_role') }}</th>
+          <th>{{ t('teacher.certificates.col_certificate') }}</th>
+          <th class="text-end">{{ t('teacher.certificates.col_actions') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {%- for person, certificate, blocker in rows %}
+        {%- set valid = certificate is not none and certificate.revoked_at is none %}
+        {%- set name = person.name or (person.username if person.user_type == 'learner' else person.short_name) %}
+        <tr>
+          <td>
+            {%- if not valid and not blocker %}
+            <input type="checkbox" class="w-4 h-4 accent-primary" name="people" value="{{ person.id }}" form="issueForm"
+                   aria-label="{{ t('teacher.certificates.select_person', name=name) }}" />
+            {%- endif %}
+          </td>
+          <td class="font-semibold text-sky-900">{{ name }}</td>
+          <td class="text-ink-muted">{{ t('certificate.role_' ~ person.user_type) }}</td>
+          <td>
+            {%- if valid %}
+            <Badge tone="green">{{ t('teacher.certificates.status_issued', date=certificate.issued_at.strftime('%d %b %Y')) }}</Badge>
+            {%- elif blocker %}
+            <Badge tone="amber">{{ t('teacher.certificates.needs_' ~ blocker) }}</Badge>
+            {%- elif certificate %}
+            <Badge tone="red">{{ t('teacher.certificates.status_revoked', date=certificate.revoked_at.strftime('%d %b %Y')) }}</Badge>
+            {%- else %}
+            <span class="text-ink-faint">{{ t('teacher.certificates.status_none') }}</span>
+            {%- endif %}
+          </td>
+          <td>
+            {%- if valid %}
+            <div class="flex items-center justify-end gap-2">
+              <Button variant="sky" flat icon="printer" href={{ url_for('teacher.teacher_certificate', certificate_id=certificate.id) }}>{{ t('teacher.certificates.btn_open') }}</Button>
+              <form method="post" action="{{ url_for('teacher.teacher_revoke_certificate', certificate_id=certificate.id) }}"
+                    data-confirm="{{ t('confirm.revoke_certificate', name=name) }}">
+                <Button variant="danger" flat type="submit">{{ t('teacher.certificates.btn_revoke') }}</Button>
+              </form>
+            </div>
+            {%- endif %}
+          </td>
+        </tr>
+        {%- endfor %}
+      </tbody>
+    </Table>
+    {%- else %}
+    <EmptyState icon="academic-cap" title={{ t('teacher.certificates.empty_title') }} message={{ t('teacher.certificates.empty') }} />
+    {%- endif %}
+  </Main>
+
+  <script>
+    document.getElementById("selectAll")?.addEventListener("change", (event) => {
+      document.querySelectorAll('input[name="people"]').forEach((box) => { box.checked = event.target.checked; });
+    });
+  </script>
+</Page>

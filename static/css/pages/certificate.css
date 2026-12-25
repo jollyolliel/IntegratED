@@ -1,0 +1,43 @@
+/* pages/certificate.jx — one landscape A4 sheet. Type is sized in cqw (1% of the sheet's width), so
+   the screen shows the printed page in miniature; the px floors keep it readable on a phone, where
+   the sheet grows taller than A4 instead. */
+.cert-sheet {
+  container-type: inline-size; width: 100%; max-width: 1000px; margin-inline: auto;
+  background: white; box-shadow: 4px 4px 0 var(--color-sky-200); border-radius: 12px;
+}
+.cert-frame {
+  box-sizing: border-box; min-height: calc(100cqw * 210 / 297); padding: 5cqw 6cqw;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 2cqw;
+  text-align: center; color: var(--color-ink-heading); overflow-wrap: anywhere;
+  border: 1.2cqw solid var(--color-sky-200); outline: 2px solid var(--color-primary); outline-offset: -2.2cqw;
+  border-radius: inherit;
+}
+.cert-brand { display: inline-flex; align-items: center; gap: 0.4em; font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: max(18px, 2.4cqw); color: var(--color-sky-700); }
+.cert-brand img { width: 1.4em; height: 1.4em; }
+.cert-title { font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: max(24px, 5cqw); line-height: 1.1; color: var(--color-sky-950); }
+.cert-text { font-size: max(14px, 1.9cqw); text-wrap: balance; }
+.cert-name {
+  font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: max(26px, 5cqw); line-height: 1.15;
+  color: var(--color-primary); text-wrap: balance; padding-inline: 1em; border-bottom: 2px solid var(--color-sky-200);
+}
+.cert-facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 4cqw; }
+.cert-facts > div { max-width: 40cqw; }
+.cert-facts dt { font-size: max(11px, 1.2cqw); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-ink-muted); }
+.cert-facts dd { font-size: max(14px, 1.7cqw); font-weight: 700; }
+.cert-code { white-space: nowrap; }
+/* A name or school near its column limit still has to leave room for the code on one printed page. */
+.is-long .cert-name { font-size: max(20px, 3cqw); }
+.is-long .cert-facts > div { max-width: 30cqw; }
+.is-long .cert-facts dd { font-size: max(12px, 1.3cqw); }
+.cert-verify { font-size: max(12px, 1.3cqw); color: var(--color-ink-muted); }
+.cert-verify a { color: var(--color-primary); font-weight: 700; }
+
+@page { size: A4 landscape; margin: 0; }
+@media print {
+  /* Everything but the sheet: header, footer, toasts, assistant. */
+  body > :not(.cert-main), .cert-toolbar { display: none !important; }
+  body { display: block; min-height: 0; background: white; }
+  .cert-main { max-width: none; padding: 0; margin: 0; }
+  .cert-sheet { max-width: none; width: 297mm; height: 209mm; overflow: hidden; border-radius: 0; box-shadow: none; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .cert-frame { height: 209mm; min-height: 0; }
+}

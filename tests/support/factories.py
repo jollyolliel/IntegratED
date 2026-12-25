@@ -247,6 +247,23 @@ def make_worksheet_assignment(session, teacher, learner, worksheet, *, volunteer
     return _save(session, WorksheetAssignment(**fields), persist)
 
 
+def make_certificate(session, holder, *, code=None, school_year=2025, revoked=False, persist=True, **overrides):
+    from helpers.certificates import new_code
+    from models import Certificate
+
+    fields = {
+        "code": code or new_code(),
+        "holder_id": holder.id,
+        "role": holder.user_type,
+        "name": holder.name,
+        "school_name": "Test School",
+        "school_year": school_year,
+        "revoked_at": datetime.now(UTC) if revoked else None,
+    }
+    fields.update(overrides)
+    return _save(session, Certificate(**fields), persist)
+
+
 def make_learning_session(session, learner, *, session_type="placement", lesson=None, persist=True, **overrides):
     from models import LearningSession
 

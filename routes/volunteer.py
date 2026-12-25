@@ -11,6 +11,11 @@ from extensions import db, limiter
 from helpers.analytics import capture_event
 from helpers.announcements import get_pending_announcement
 from helpers.auth_utils import match_required
+from helpers.certificates import (
+    certificate_page,
+    holder_certificate,
+    valid_certificates,
+)
 from helpers.current_user import current_volunteer as current_user
 from helpers.documents import render_worksheet_html
 from helpers.learning import get_pair_learning_snapshot
@@ -70,6 +75,7 @@ def volunteer_dashboard():
         "partners": partners,
         # First partner drives the single-value stat tiles at the top.
         "matched_learner": matched_learners[0] if matched_learners else None,
+        "certificates": valid_certificates(volunteer),
         "pending_announcement": get_pending_announcement(volunteer),
     }
 
@@ -126,6 +132,13 @@ def volunteer_my_partner():
 def volunteer_profile():
     capture_event(str(current_user.id), "page_viewed", properties={"page": "volunteer_profile"})
     return render_template("pages/volunteer/profile.jx", volunteer=current_user)
+
+@volunteer_bp.route("/certificates/<int:certificate_id>")
+@match_required(completed_survey=True, redirect_to="volunteer.volunteer_survey")
+def volunteer_certificate(certificate_id):
+    certificate = holder_certificate(current_user, certificate_id)
+    capture_event(str(current_user.id), "page_viewed", properties={"page": "certificate"})
+    return certificate_page(certificate, url_for("volunteer.volunteer_dashboard"))
 
 @volunteer_bp.route("/resources")
 @match_required(completed_survey=True, redirect_to="volunteer.volunteer_survey")

@@ -17159,6 +17159,906 @@
         "tr",
         "uk"
       ]
+    },
+    "certificate.page_title": {
+      "en": "Certificate - IntegratED",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "certificate.back": {
+      "en": "Back",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "certificate.btn_print": {
+      "en": "Print or save as PDF",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "certificate.heading": {
+      "en": "Certificate of Participation",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "certificate.certifies": {
+      "en": "This certifies that",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "certificate.took_part_volunteer": {
+      "en": "took part in the Youth-to-Youth (Y2Y) learning programme as a volunteer tutor.",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "certificate.took_part_learner": {
+      "en": "took part in the Youth-to-Youth (Y2Y) learning programme as a learner.",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "certificate.name": {
+      "en": "Name",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "certificate.role": {
+      "en": "Role",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "certificate.school": {
+      "en": "School",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "certificate.school_year": {
+      "en": "School year",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "certificate.issued": {
+      "en": "Issued",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "certificate.code": {
+      "en": "Certificate code",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "certificate.role_volunteer": {
+      "en": "Volunteer",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "certificate.role_learner": {
+      "en": "Learner",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "certificate.verify_at": {
+      "en": "Check this certificate at",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "certificate.yours": {
+      "en": "Your certificate",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "certificate.verify_title": {
+      "en": "Check a certificate - IntegratED",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "certificate.verify_heading": {
+      "en": "Check a certificate",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "certificate.verify_intro": {
+      "en": "Enter the code printed on an IntegratED certificate.",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "certificate.btn_verify": {
+      "en": "Check",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "certificate.result_valid": {
+      "en": "Valid certificate",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "certificate.result_valid_desc": {
+      "en": "IntegratED issued this certificate. To protect the holder, only part of their name is shown.",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "certificate.result_revoked": {
+      "en": "Revoked certificate",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "certificate.result_revoked_desc": {
+      "en": "This certificate was withdrawn and is no longer valid.",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "certificate.result_not_found": {
+      "en": "Certificate not found",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "certificate.result_not_found_desc": {
+      "en": "No certificate has this code. Check it and try again.",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "teacher.dashboard.certificates_desc": {
+      "en": "Give your volunteers and learners a certificate for the school year.",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "teacher.certificates.title": {
+      "en": "Certificates - IntegratED",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "teacher.certificates.heading": {
+      "en": "Certificates",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "teacher.certificates.subheading": {
+      "en": "Issue end-of-year certificates to the people on your roster. Each has a code anyone can check.",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "teacher.certificates.btn_show": {
+      "en": "Show",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "teacher.certificates.btn_issue": {
+      "en": "Issue to selected",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "teacher.certificates.btn_open": {
+      "en": "Open",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "teacher.certificates.btn_revoke": {
+      "en": "Revoke",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "teacher.certificates.select_all": {
+      "en": "Select everyone",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "teacher.certificates.select_person": {
+      "en": "Select {name}",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "teacher.certificates.col_name": {
+      "en": "Name",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "teacher.certificates.col_role": {
+      "en": "Role",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "teacher.certificates.col_certificate": {
+      "en": "Certificate",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "teacher.certificates.col_actions": {
+      "en": "Actions",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "teacher.certificates.status_issued": {
+      "en": "Issued {date}",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "teacher.certificates.status_revoked": {
+      "en": "Revoked {date}",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "teacher.certificates.status_none": {
+      "en": "Not issued",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "teacher.certificates.needs_name": {
+      "en": "No name yet",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "teacher.certificates.needs_school": {
+      "en": "No school yet",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "teacher.certificates.empty_title": {
+      "en": "No one on your roster yet",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "teacher.certificates.empty": {
+      "en": "Volunteers and learners appear here once they join with your school's invite code.",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "confirm.revoke_certificate": {
+      "en": "Revoke {name}'s certificate? Its code will show as revoked, and this cannot be undone.",
+      "added": "2026-12-23",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
+    },
+    "settings.delete_keeps_certificates": {
+      "en": "Certificates you were given stay. Their codes will still work and show only your first name and last initial, your role, school and school year.",
+      "added": "2026-12-25",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
     }
   }
 }

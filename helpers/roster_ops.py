@@ -6,7 +6,8 @@ different ownership checks (teacher_id / school_id / unscoped-admin). The
 cascade itself — what "delete this person" means — is one invariant, not
 three: unmatch, drop the person's own records, keep their partner's record
 with `partner_id` nulled rather than orphaned or deleted, clear worksheet
-assignments, wipe learning progress. `delete_user` takes the row the caller
+assignments, wipe learning progress, keep their certificates without the full
+name. `delete_user` takes the row the caller
 already scoped, runs the whole cascade for its role and commits once — or rolls
 the whole of it back. It reads no request state, so any caller — a route or a
 CLI command — gets the identical cascade.
@@ -23,6 +24,7 @@ from models import (
     AssistantConversation,
     AssistantMessage,
     Attendance,
+    Certificate,
     Learner,
     LearningSession,
     SchoolAdmin,
@@ -39,8 +41,18 @@ class LastAdministratorError(ValueError):
     """Deleting this administrator would leave none; nothing was changed."""
 
 
+def _release_certificates(holder: Learner | Volunteer) -> None:
+    # A certificate is proof the person may still need, so its code keeps working. The full
+    # name goes with the account: only what the public check shows is kept.
+    for certificate in db.session.scalars(db.select(Certificate).filter_by(holder_id=holder.id)):
+        certificate.name = certificate.public_name
+        certificate.holder_id = None
+    db.session.flush()
+
+
 def _clear_learner(learner: Learner) -> None:
     learner.unmatch()
+    _release_certificates(learner)
     db.session.execute(db.delete(Attendance).where(Attendance.user_id == learner.id))
     # A volunteer's own row that named this learner as partner survives,
     # partner_id nulled so it no longer points at a row about to be gone.
@@ -58,6 +70,7 @@ def _clear_learner(learner: Learner) -> None:
 
 def _clear_volunteer(volunteer: Volunteer) -> None:
     volunteer.release_learners()
+    _release_certificates(volunteer)
     db.session.execute(db.delete(Attendance).where(Attendance.user_id == volunteer.id))
     # A learner's own row that named this volunteer as partner survives, partner_id nulled.
     db.session.execute(

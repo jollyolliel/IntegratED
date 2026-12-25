@@ -55,13 +55,15 @@
     <div class="mb-2">
       <SectionBadge>{{ t('teacher.dashboard.quick_actions') }}</SectionBadge>
     </div>
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-10">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
       <QuickAction href={{ url_for('teacher.teacher_people') }} icon="users"
         title={{ t('teacher.dashboard.manage_people') }} description={{ t('teacher.dashboard.manage_people_desc') }} />
       <QuickAction tone="green" href={{ url_for('teacher.teacher_attendance') }} icon="check-circle"
         title={{ t('teacher.dashboard.log_attendance') }} description={{ t('teacher.dashboard.log_attendance_desc') }} />
       <QuickAction tone="amber" href={{ url_for('teacher.teacher_worksheets') }} icon="book-open"
         title={{ t('teacher.dashboard.view_worksheets') }} description={{ t('teacher.dashboard.view_worksheets_desc') }} />
+      <QuickAction href={{ url_for('teacher.teacher_certificates') }} icon="academic-cap"
+        title={{ t('teacher.certificates.heading') }} description={{ t('teacher.dashboard.certificates_desc') }} />
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">

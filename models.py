@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import re
 from collections.abc import Collection
 from datetime import UTC, datetime
 from typing import Any, ClassVar
@@ -731,6 +732,61 @@ class WorksheetAssignment(db.Model):
 
 
 # ======================
+# Certificates
+# ======================
+CERTIFICATE_CODE_LENGTH = 12
+
+
+class Certificate(db.Model):
+    """One person's certificate for one school year. `name`, `role` and `school_name` are copied when
+    it is issued, so a later rename does not change it. Revoking only sets `revoked_at`: the code keeps
+    answering, as revoked, and the person can then be issued a new one. It outlives its holder's
+    account, with no `holder` and only the `public_name` left (`roster_ops`)."""
+
+    __tablename__ = "certificates"
+
+    id: Mapped[int] = db.Column(db.Integer, primary_key=True)
+    #: Upper case, no dashes (`helpers.certificates.normalize_code`).
+    code: Mapped[str] = db.Column(db.String(CERTIFICATE_CODE_LENGTH), nullable=False, unique=True)
+    holder_id: Mapped[int | None] = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=True, index=True)
+    role: Mapped[str] = db.Column(db.String(50), nullable=False)  # the holder's user_type
+    name: Mapped[str] = db.Column(db.String(100), nullable=False)
+    school_name: Mapped[str] = db.Column(db.String(200), nullable=False)
+    school_year: Mapped[int] = db.Column(db.Integer, nullable=False)  # the year it starts in: 2026 is 2026–2027
+    issued_at: Mapped[datetime] = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(UTC))
+    revoked_at: Mapped[datetime | None] = db.Column(db.DateTime, nullable=True)
+
+    holder: Mapped[User | None] = relationship("User", foreign_keys=[holder_id])
+
+    __table_args__ = (
+        # At most one valid certificate per person and year, even when two submits race.
+        db.Index(
+            "uq_certificates_valid_holder_year", "holder_id", "school_year", unique=True,
+            postgresql_where=db.text("revoked_at IS NULL"), sqlite_where=db.text("revoked_at IS NULL"),
+        ),
+    )
+
+    @property
+    def display_code(self) -> str:
+        """The code in groups of four, as people read and type it."""
+        return "-".join(self.code[i:i + 4] for i in range(0, len(self.code), 4))
+
+    @property
+    def school_year_label(self) -> str:
+        # The left-to-right mark keeps the years in order on an Arabic, Farsi or Pashto page.
+        return f"\u200e{self.school_year}–{self.school_year + 1}"
+
+    @property
+    def public_name(self) -> str:
+        """First name and last initial: all of the name that anyone holding the code may see."""
+        surname, comma, first = self.name.partition(",")  # "Hassan, Amina"
+        full = f"{first} {surname}" if comma else self.name
+        # Also split at the dots and digits of a name typed as a username, "amina.hassan2".
+        words = [word for word in re.split(r"[\s\d.,_@()/]+", full) if word[:1].isalpha()]
+        return " ".join([*words[:1], *(f"{word[0].upper()}." for word in words[1:][-1:])])
+
+
+# ======================
 # AI Assistant
 # ======================
 ASSISTANT_CHANGE_STATUSES = ("pending", "applied", "rejected", "stale")
@@ -931,12 +987,14 @@ from models_learning import (
 # Lists the re-exports above, so linters and CodeQL read them as this module's API, not unused.
 __all__ = [
     "ASSISTANT_CHANGE_STATUSES",
+    "CERTIFICATE_CODE_LENGTH",
     "Administrator",
     "Article",
     "AssistantChange",
     "AssistantConversation",
     "AssistantMessage",
     "Attendance",
+    "Certificate",
     "Donation",
     "FeatureAnnouncement",
     "Learner",

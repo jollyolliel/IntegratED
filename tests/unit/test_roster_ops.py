@@ -64,6 +64,31 @@ def test_deleting_a_learner_removes_their_own_records(db_session, pair):
     assert db_session.scalar(select(func.count()).select_from(WorksheetAssignment).filter_by(learner_id=learner_id)) == 0
 
 
+@pytest.mark.parametrize("role", ["learner", "volunteer"])
+def test_deleting_a_person_keeps_their_certificates_without_the_full_name(db_session, pair, role):
+    from helpers import roster_ops
+    from models import Certificate, User
+    from tests.support.factories import make_certificate
+
+    person_id = pair[role].id
+    make_certificate(db_session, pair[role], code="CDFGHJKMNPQR", name="Hassan, Amina Noor")
+    make_certificate(db_session, pair[role], code="CDFGHJKMNPQT", name="Amina Noor Hassan", revoked=True)
+    other = pair["volunteer" if role == "learner" else "learner"]
+    make_certificate(db_session, other, code="CDFGHJKMNPQV", name="Sam Full Name")
+    other_id = other.id
+
+    roster_ops.delete_user(pair[role])
+
+    db_session.expire_all()
+    assert db_session.get(User, person_id) is None
+    kept = {c.code: (c.holder_id, c.name, c.revoked_at is not None) for c in db_session.scalars(select(Certificate))}
+    assert kept == {
+        "CDFGHJKMNPQR": (None, "Amina H.", False),
+        "CDFGHJKMNPQT": (None, "Amina H.", True),
+        "CDFGHJKMNPQV": (other_id, "Sam Full Name", False),
+    }
+
+
 def test_deleting_a_learner_keeps_the_partners_own_record(db_session, pair):
     """The volunteer's row survives with `partner_id` nulled, not orphaned."""
 

@@ -15,6 +15,15 @@ Smaller features need no file of their own:
   (`routes/teacher/attendance.py` → `helpers/teacher_ops/_attendance.py`).
   The record model and the hours rule: [../backend/data-model.md](../backend/data-model.md).
   The register's UI traps: [../ui-design/page-stylesheets.md](../ui-design/page-stylesheets.md) (`admin.css`).
+- **Certificates** — a teacher issues end-of-year certificates to their own
+  roster at `/teacher/certificates` (`helpers/teacher_ops/_certificates.py`),
+  for this school year or the last (it starts in September): one valid
+  certificate per person per year, revocable, a replacement getting a new code.
+  It outlives the holder's account, but nobody can open, print or revoke it then.
+  The page is printed by the browser; the holder opens it from their dashboard.
+  `/verify` checks a code with no login and shows a first name, last initial,
+  role, school and year only: many holders are refugee minors, so never add to
+  it. The code is kept out of analytics.
 - **Donations** — Stripe Checkout from `/donations`, recorded by the signed
   webhook (`routes/base/_donations.py`); see the data-model note on how a
   donation finds its school.
