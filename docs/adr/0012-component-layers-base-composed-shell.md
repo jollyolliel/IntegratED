@@ -7,8 +7,8 @@ owned a near-identical class, and `<Display tag="h2">` wrapped every heading
 just to set a font.
 
 Components now sit in three folders under `templates/components/`. `base/`
-holds the building blocks: Icon, Button, Card (static, or clickable through
-`href` / `clickable`), Badge, Input, Textarea, Choice, Field (with its
+holds the building blocks: Icon, Button, Card (static, or a link through
+`href`), Option (a tile to tap), Badge, Input, Textarea, Choice, Field (with its
 error message), Table and ProgressBar. Composed components at the top level are
 built from bases and add utilities to reach their look: a StatTile is a Card
 with tighter padding and a thicker border, and SectionBadge, CountPill,

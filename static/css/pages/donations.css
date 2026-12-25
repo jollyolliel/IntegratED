@@ -48,12 +48,11 @@
   box-shadow: 2px 2px 0 var(--color-amber-800);
 }
 
-/* Step 1 — each school is a <Card clickable> (components/cards.css owns its shape, shadow and
-   motion); the chosen one only re-points the card's own colour vars to sky-600. */
+/* Step 1 — each school is an <Option> (components/buttons.css owns its border, shadow and states). */
 .school-grid { display: grid; gap: 16px; }
 @media (min-width: 640px) { .school-grid { grid-template-columns: 1fr 1fr; } }
-.school-tile[aria-pressed="true"] { --qa-border: var(--color-primary); --qa-hover: var(--color-primary-dark); }
-.school-tile:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 3px; }
+.school-tile { border-radius: var(--radius-card); }
+.school-tile[aria-pressed="true"] { --opt-edge-hi: var(--color-primary-dark); }
 .school-pic { position: relative; display: grid; place-items: center; height: 220px; background-color: var(--color-sky-50); background-image: radial-gradient(rgb(var(--color-primary-rgb) / 0.12) 2px, transparent 2.5px); background-size: 22px 22px; }
 .school-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .school-art { width: 36%; }
@@ -64,53 +63,21 @@
 .school-check.hidden { display: none; }
 .school-empty { border-radius: 20px; display: grid; place-items: center; padding: 32px; text-align: center; min-height: 220px; border: 2px dashed var(--color-primary-light); color: var(--color-ink-muted); font-weight: 600; }
 
-/* Step 2 — amount tiles. Each state only re-points the --pick-* vars, so border and shadow
-   can't drift apart; hover/press derive from the clay geometry tokens. */
+/* Step 2 — amount tiles, each an <Option>. */
 .amount-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
 .amount-btn {
-  --pick-edge: var(--color-sky-200);
-  --pick-edge-hi: var(--color-sky-300);
-  --pick-fill: white;
-  --pick-fill-hi: var(--color-sky-50);
-  --pick-fill-press: var(--color-sky-100);
-
-  min-height: 48px; padding: 12px 8px; border-radius: 14px;
-  border: 2.5px solid var(--pick-edge);
-  box-shadow: var(--clay-offset) var(--clay-offset) 0 var(--pick-edge);
+  min-height: 48px; padding: 12px 8px;
   font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 800; font-size: 1.15rem;
-  font-variant-numeric: tabular-nums; text-align: center;
-  background: var(--pick-fill); color: var(--color-primary); cursor: pointer;
-  transition: transform 150ms ease-out, box-shadow 150ms ease-out,
-              border-color 150ms, background 150ms, color 150ms;
+  font-variant-numeric: tabular-nums; text-align: center; color: var(--color-primary);
 }
-.amount-btn:hover {
-  transform: translate(calc(-1 * var(--clay-lift)), calc(-1 * var(--clay-lift)));
-  box-shadow: calc(var(--clay-offset) + var(--clay-lift)) calc(var(--clay-offset) + var(--clay-lift)) 0 var(--pick-edge-hi);
-  border-color: var(--pick-edge-hi);
-  background: var(--pick-fill-hi);
-}
-.amount-btn:active {
-  transform: translate(var(--clay-press), var(--clay-press));
-  box-shadow: calc(var(--clay-offset) - var(--clay-press)) calc(var(--clay-offset) - var(--clay-press)) 0 var(--pick-edge-hi);
-  border-color: var(--pick-edge-hi);
-  background: var(--pick-fill-press);
-}
-.amount-btn:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 3px; }
-/* Active keeps the solid sky-600 fill (it reads as the chosen amount at a
-   glance in a 6-up grid) but locks its edge so hover/press can't drift. */
-.amount-btn.active {
-  --pick-edge: var(--color-primary-dark);
-  --pick-edge-hi: var(--color-primary-dark);
-  --pick-fill: var(--color-primary);
-  --pick-fill-hi: var(--color-sky-700);
-  --pick-fill-press: var(--color-primary-dark);
+/* The chosen amount is a solid sky-600 fill, so it reads at a glance in a 6-up grid. */
+.amount-btn[aria-pressed="true"] {
+  --opt-edge: var(--color-primary-dark);
+  --opt-edge-hi: var(--color-primary-dark);
+  --opt-fill: var(--color-primary);
+  --opt-fill-hi: var(--color-sky-700);
+  --opt-fill-press: var(--color-primary-dark);
   color: white;
-}
-@media (prefers-reduced-motion: reduce) {
-  .amount-btn, .school-tile {
-    transition: box-shadow 150ms, border-color 150ms, background 150ms;
-    transform: none !important;
-  }
 }
 .amount-custom { position: relative; }
 .amount-custom span { position: absolute; inset-inline-start: 16px; top: 50%; translate: 0 -50%; font-weight: 800; font-size: 1.15rem; color: var(--color-primary); pointer-events: none; }

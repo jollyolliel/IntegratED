@@ -9,6 +9,8 @@ to reproduce the look its old standalone class had (ADR 0012).
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from tests.support.html import parse
@@ -190,13 +192,29 @@ def test_a_card_with_href_is_a_clickable_link_in_each_tone(render_jx, tone, cls)
     assert link.attrs["href"] == "/x"
 
 
-def test_a_clickable_card_without_href_is_a_button(render_jx):
-    html = render_jx(_imports("Card") + '<Card clickable data-value="salt" disabled>Salt</Card>')
-    button = parse(html).find("button")
+def test_no_page_puts_the_link_cards_look_on_a_button():
+    """A card is a panel or a link; a thing to tap is an <Option>, in page scripts too."""
+    pages = (Path(__file__).parents[2] / "templates").rglob("*.jx")
 
-    assert button.classes == ["quick-action-card"]
+    assert not [p.name for p in pages if "quick-action-card" in p.read_text(encoding="utf-8")]
+
+
+# ── Option ───────────────────────────────────────────────────────────
+
+
+@pytest.mark.parametrize(("markup", "pressed"), [("<Option pressed={{ False }}>A</Option>", "false"), ("<Option pressed>A</Option>", "true")])
+def test_an_option_is_a_button_that_says_whether_it_is_chosen(render_jx, markup, pressed):
+    button = parse(render_jx(_imports("Option") + markup)).find("button")
+
+    assert button.classes == ["clay-option"]
     assert button.attrs["type"] == "button"
-    assert button.attrs["data-value"] == "salt"
+    assert button.attrs["aria-pressed"] == pressed
+
+
+def test_an_option_that_acts_at_once_has_no_chosen_state(render_jx):
+    button = parse(render_jx(_imports("Option") + "<Option disabled>Plant</Option>")).find("button")
+
+    assert "aria-pressed" not in button.attrs
     assert "disabled" in button.attrs
 
 

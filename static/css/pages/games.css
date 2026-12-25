@@ -293,12 +293,12 @@
 }
 .game-tap-hint { font-size: 0.85rem; font-weight: 700; color: var(--color-ink-muted); text-align: center; }
 
-/* The answers (GameKit.answers): the shared clickable card owns border, shadow and press; this
+/* The answers (GameKit.answers): each is a .clay-option, which owns border, shadow and press; this
    lays out its inside and its verdict. Rows share the panel's spare height up to a limit. */
 .game-answers { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(64px, 1fr); gap: 12px; }
 .game-answers.is-paired { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .game-answer {
-  display: flex; align-items: center; gap: 14px; width: 100%; padding: 8px 16px; text-align: start;
+  display: flex; align-items: center; gap: 14px; width: 100%; padding: 8px 16px; border-radius: var(--radius-card); text-align: start;
   font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 800; font-size: 1.3rem; line-height: 1.2;
   color: var(--color-ink-heading);
 }
@@ -315,10 +315,10 @@
 .game-answer-4 .game-answer-badge { color: var(--color-emerald-600); }
 .game-answer-5 .game-answer-badge { color: var(--color-orange-600); }
 .game-answer-mark { flex: none; display: none; width: 32px; height: 32px; padding: 6px; border-radius: 50%; color: var(--color-surface); }
-.game-answer.is-correct { --qa-border: var(--color-emerald-400); --qa-hover: var(--color-emerald-400); background: var(--color-emerald-50); }
+.game-answer.is-correct { --opt-edge: var(--color-emerald-400); --opt-edge-hi: var(--color-emerald-400); --opt-fill: var(--color-emerald-50); }
 .game-answer.is-correct:disabled { opacity: 1; }
 .game-answer.is-correct .game-answer-mark { display: block; background: var(--color-accent); }
-.game-answer.is-wrong { --qa-border: var(--color-rose-300); background: var(--color-rose-50); }
+.game-answer.is-wrong { --opt-edge: var(--color-rose-300); --opt-edge-hi: var(--color-rose-300); --opt-fill: var(--color-rose-50); }
 .game-answer.is-wrong .game-answer-mark { display: block; background: var(--color-rose-500); }
 @media (min-width: 900px) {
   .game-panel .game-question { flex: 2 1 auto; max-height: 180px; padding: 18px 22px; }

@@ -298,7 +298,7 @@ async function loadPairs() {
 function tile(word, side, idx) {
   const b = document.createElement("button");
   b.type = "button";
-  b.className = "quick-action-card mu-tile mu-tile-" + side;
+  b.className = "clay-option mu-tile mu-tile-" + side;
   b.dataset.idx = idx;
   b.innerHTML = `<span class="mu-tile-word"></span><span class="mu-tile-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span>`;
   if (!/[\p{L}\p{N}]/u.test(word)) b.classList.add("is-picture");
@@ -385,8 +385,8 @@ async function tryPair() {
 // Slide the matched right tile onto its left partner's row, swapping with whichever
 // tile is there. That tile is never already matched: a matched right tile sits on
 // its own partner's row, and this left tile had no partner until now. FLIP with
-// the Web Animations `translate` property, which the clay card's transform
-// transition and the gsap tweens on `transform` don't touch. Resolves once the
+// the Web Animations `translate` property, which the option's own transform
+// and the gsap tweens on `transform` don't touch. Resolves once the
 // pair sits side by side and the bridge between them starts to draw.
 function connectPair(L, R, ms) {
   const join = () => { L.classList.add("is-joined"); };

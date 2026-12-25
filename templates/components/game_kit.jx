@@ -197,7 +197,7 @@ window.GameKit = (function () {
         const slot = k % ANSWER_SHAPES.length;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'quick-action-card game-answer game-answer-' + slot;
+        btn.className = 'clay-option game-answer game-answer-' + slot;
         // An answer drawn only with emoji is the picture to find, so it is shown big.
         if (!/[\p{L}\p{N}]/u.test(word)) btn.classList.add('is-picture');
         btn.setAttribute('aria-label', LETTERS[slot] + ': ' + word);

@@ -42,9 +42,9 @@
 .page-header-box { background: linear-gradient(135deg, var(--color-sky-50) 0%, var(--color-sky-100) 100%); border-radius: var(--radius-card); padding: 28px 32px; border: var(--clay-border-width-thin) solid var(--color-card-sky-border); box-shadow: var(--clay-static-offset) var(--clay-static-offset) 0 var(--color-card-sky-shadow); margin-bottom: 28px; }
 
 /* ---- Quick Action Cards ----
-   These ARE clickable (navigation). Hard offset shadow + lift-on-hover +
+   These ARE clickable: links (navigation), never buttons — a tile to tap is a .clay-option. Hard offset shadow + lift-on-hover +
    border-color shift = the app's "tap me" signal — keep this look exclusive
-   to clickable cards/buttons so it stays meaningful.
+   to clickable things so it stays meaningful.
 
    quick-action-card-green/amber/rose are standalone classes, same pattern as
    clay-card above — use ONE class alone in HTML, never
@@ -66,12 +66,6 @@
 .quick-action-card:active, .quick-action-card-green:active, .quick-action-card-amber:active, .quick-action-card-rose:active {
   transform: translate(1px, 1px); box-shadow: 2px 2px 0 var(--qa-hover);
 }
-/* Only matters when the class is on a real <button> (e.g. potion_workshop.jx's
-   ingredient bottles) — :disabled has no effect on the <a> usage. */
-.quick-action-card:disabled, .quick-action-card-green:disabled, .quick-action-card-amber:disabled, .quick-action-card-rose:disabled {
-  opacity: 0.55; pointer-events: none; cursor: default;
-}
-
 /* Reduced motion: no lift or press; the border colour still answers the pointer. */
 @media (prefers-reduced-motion: reduce) {
   .quick-action-card, .quick-action-card-green, .quick-action-card-amber, .quick-action-card-rose { transition: border-color 150ms; }

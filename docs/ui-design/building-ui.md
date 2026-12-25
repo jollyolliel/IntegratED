@@ -46,6 +46,7 @@ components, this file is all you need.
 | Icon | `<Icon name="…">` (heroicons outline names), `<IconBox>` for a tinted tile |
 | Progress | `<ProgressBar value tone size>` |
 | Read-aloud button | `<AudioButton label=…>` (`size="lg"` for a 96px hero) |
+| A tile to tap: one choice among several | `<Option pressed=…>`, never a `<Card>`; `<McOptions>` for quiz-style answers |
 | "Back to …" link | `<BackLink href label>` |
 
 Allowed prop values are in `helpers/clay_primitives.py`; an unknown value

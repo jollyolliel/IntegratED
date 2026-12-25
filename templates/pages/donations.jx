@@ -5,6 +5,7 @@
 {#import "components/base/field.jx" as Field #}
 {#import "components/base/icon.jx" as Icon #}
 {#import "components/base/card.jx" as Card #}
+{#import "components/base/option.jx" as Option #}
 {#def stats, schools, selected, impact_lines #}
 <Page title={{ t('donations.page_title') }} styles="donations">
   <main class="flex-1">
@@ -44,7 +45,7 @@
             </div>
             <div class="school-grid" id="school-cards">
               {%- for school in schools %}
-              <Card clickable class="school-tile p-0 overflow-hidden w-full text-start" data-school={{ school.name }} aria-pressed={{ 'true' if school == selected else 'false' }}>
+              <Option pressed={{ school == selected }} class="school-tile block overflow-hidden w-full text-start" data-school={{ school.name }}>
                 <span class="school-pic">
                   <SchoolPhoto school={{ school }} variant="tile" />
                   <span class="school-plate">
@@ -53,7 +54,7 @@
                   </span>
                   <span class="school-check{% if school != selected %} hidden{% endif %}"><Icon name="check" size="5" /></span>
                 </span>
-              </Card>
+              </Option>
               {%- endfor %}
               {%- if not schools %}
               <div class="school-empty"><p>{{ t('donations.more_schools_soon') }}</p></div>
@@ -68,7 +69,7 @@
             </div>
             <div class="amount-grid">
               {%- for amt in [10, 25, 50, 100, 250, 500] %}
-              <button type="button" class="amount-btn" data-amount="{{ amt }}" aria-pressed="false">${{ amt }}</button>
+              <Option pressed={{ False }} class="amount-btn" data-amount={{ amt }}>${{ amt }}</Option>
               {%- endfor %}
             </div>
             <div class="amount-custom">
@@ -153,9 +154,7 @@
       document.getElementById("amount-input").value = amt;
 
       document.querySelectorAll(".amount-btn").forEach((b) => {
-        const active = parseInt(b.dataset.amount) === amt;
-        b.classList.toggle("active", active);
-        b.setAttribute("aria-pressed", active ? "true" : "false");
+        b.setAttribute("aria-pressed", parseInt(b.dataset.amount) === amt ? "true" : "false");
       });
 
       const msg = amt > 0 ? IMPACT.find(([min]) => amt >= min)[1] : null;
@@ -167,7 +166,6 @@
 
     function selectCustomAmount(val) {
       document.querySelectorAll(".amount-btn").forEach((b) => {
-        b.classList.remove("active");
         b.setAttribute("aria-pressed", "false");
       });
       const num = parseFloat(val);

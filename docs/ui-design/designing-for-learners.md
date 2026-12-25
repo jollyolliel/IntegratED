@@ -47,7 +47,7 @@ row is one `role="img"` with a spoken summary, and the visual readout beside
 it is `aria-hidden`, so a screen reader hears it once.
 
 **Big targets, one thing at a time.** Answer options are large clay buttons
-(`<McOptions>`, `<Card clickable>`), with letters A–F as a second cue beside
+(`<McOptions>`, `<Option>`), with letters A–F as a second cue beside
 colour. One question on screen. The primary action is the one green button.
 
 **Suggest, never block.** The placement test recommends a course and a starting

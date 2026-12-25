@@ -133,6 +133,6 @@ elements (each game page carries its own copy), `<AudioButton>` and GSAP.
 - Flying elements live on `<body>` in page coordinates
   ([../ui-design/designing-for-learners.md](../ui-design/designing-for-learners.md)).
 - Plain answer buttons come from `GameKit.answers()`; answers that are objects in the scene
-  (lanterns, bottles) are the game's own, built on the shared clickable card.
+  (lanterns, bottles) are the game's own, built on the shared `clay-option`.
 - Speech: `GameKit.speak` / `speakQuestion` go through `window.ReadAloud`: the
   pre-generated AI clip, else `speechSynthesis` when it is missing or fails.

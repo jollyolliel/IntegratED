@@ -16,6 +16,7 @@
 {#import "components/base/input.jx" as Input #}
 {#import "components/base/textarea.jx" as Textarea #}
 {#import "components/base/choice.jx" as Choice #}
+{#import "components/base/option.jx" as Option #}
 {#import "components/base/field.jx" as Field #}
 {#import "components/base/table.jx" as Table #}
 {#import "components/base/progress_bar.jx" as ProgressBar #}
@@ -104,7 +105,7 @@
 {#- ── The gallery, one group per layer (helpers/clay_primitives.py) ── #}
 {%- set layers = [
   ("base", "Base", "templates/components/base/ — the building blocks. Everything else is built from these.",
-    ["Type", "Icon", "Button", "Card", "Badge", "Input", "Textarea", "Choice", "Field", "Table", "ProgressBar"]),
+    ["Type", "Icon", "Button", "Card", "Badge", "Input", "Textarea", "Choice", "Option", "Field", "Table", "ProgressBar"]),
   ("composed", "Composed", "templates/components/ — bases plus a class or two, or a few bases together.",
     ["IconBox", "StatTile", "QuickAction", "EmptyState", "PageHeader", "SectionTitle", "SectionBadge", "CountPill",
      "StatusPill", "FileTypeBadge", "MatchScoreChip", "GoogleButton", "LangButton", "AudioButton", "FormHeading",
@@ -220,13 +221,11 @@
               <Card tag={{ tag }} class="p-3"><span class="{{ label }}">tag={{ tag }}</span></Card>
               {%- endfor %}
             </div>
-            <p class="{{ label }}">clickable: href, or clickable without one</p>
+            <p class="{{ label }}">href: the whole card is a link</p>
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {%- for tone in spec.Card.props.tone.looks.clickable %}
               <Card tone={{ tone }} href="#Card"><span class="{{ label }}">href, tone={{ tone }}</span><p class="font-bold">A link card</p></Card>
               {%- endfor %}
-              <Card tone="green" clickable class="text-start"><span class="{{ label }}">clickable</span><p class="font-bold">A button card</p></Card>
-              <Card tone="amber" clickable disabled class="text-start"><span class="{{ label }}">clickable disabled</span><p class="font-bold">A dimmed button card</p></Card>
             </div>
           </section>
 
@@ -265,6 +264,15 @@
               <Choice type={{ kind }} name={{ "gallery-" ~ kind }} value="a" label={{ kind ~ ", checked" }} checked />
               <Choice type={{ kind }} name={{ "gallery-" ~ kind }} value="b" label={{ kind }} />
               {%- endfor %}
+            </div>
+          </section>
+
+          <section id="Option" data-component="Option" class="scroll-mt-24 space-y-4">
+            <h3 class="{{ heading }}">Option</h3>
+            <div class="grid gap-3 sm:grid-cols-2 max-w-2xl">
+              <Option class="p-4" pressed>chosen</Option>
+              <Option class="p-4" pressed={{ False }}>not chosen</Option>
+              <Option class="p-4" disabled>disabled</Option>
             </div>
           </section>
 
