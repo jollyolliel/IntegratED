@@ -9,7 +9,7 @@
 {#import "components/audio_button.jx" as AudioButton #}
 {#import "components/game_hud.jx" as GameHud #}
 {#import "components/base/button.jx" as Button #}
-{#import "components/base/card.jx" as Card #}
+{#import "components/base/option.jx" as Option #}
 {#def lesson, garden_plots, already_completed=False #}
 <GamePage title={{ t('learner.garden_grow.title') ~ ' — ' ~ lesson.title ~ ' - IntegratED' }} lesson={{ lesson }} styles="game-garden-grow"
   body_class="min-h-screen flex flex-col game-tone-green">
@@ -59,16 +59,16 @@
           </div>
         </div>
         <div class="gg-spend-row">
-          <Card tone="green" clickable id="plantBtn" class="gg-spend">
+          <Option id="plantBtn" class="gg-spend gg-spend-plant">
             <span class="gg-spend-icon" id="plantIcon" aria-hidden="true"></span>
             <span class="gg-action-label">{{ t('learner.garden_grow.action_plant') }}</span>
             <span class="gg-action-hint">{{ t('learner.garden_grow.action_plant_hint') }}</span>
-          </Card>
-          <Card clickable id="waterBtn" class="gg-spend">
+          </Option>
+          <Option id="waterBtn" class="gg-spend">
             <span class="gg-spend-icon" id="waterIcon" aria-hidden="true"></span>
             <span class="gg-action-label">{{ t('learner.garden_grow.action_water') }}</span>
             <span class="gg-action-hint">{{ t('learner.garden_grow.action_water_hint') }}</span>
-          </Card>
+          </Option>
         </div>
         <p class="gg-full-note" id="fullNote" hidden>{{ t('learner.garden_grow.full_note') }}</p>
       </div>

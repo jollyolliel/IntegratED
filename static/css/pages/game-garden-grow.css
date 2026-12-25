@@ -119,7 +119,11 @@
 .gg-spend-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .gg-spend {
   display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
-  gap: 2px; min-height: 168px; padding: 12px 8px 14px; text-align: center; width: 100%;
+  gap: 2px; min-height: 168px; padding: 12px 8px 14px; border-radius: var(--radius-card); text-align: center; width: 100%;
+}
+.gg-spend-plant {
+  --opt-edge: var(--color-emerald-200); --opt-edge-hi: var(--color-emerald-300);
+  --opt-fill-hi: var(--color-emerald-50); --opt-fill-press: var(--color-emerald-100);
 }
 .gg-spend-icon { width: 76px; height: 84px; display: flex; align-items: flex-end; justify-content: center; }
 .gg-spend-icon svg { width: 100%; height: 100%; display: block; overflow: visible; }

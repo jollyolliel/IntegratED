@@ -395,21 +395,22 @@ function renderBook() {
   const grid = document.getElementById("recipeGrid");
   grid.innerHTML = "";
   recipes.forEach((r, i) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
+    // A brewed recipe is a picture on a card; one still to brew is a button.
+    const tile = document.createElement(r.done ? "div" : "button");
     if (r.done) {
-      btn.className = "clay-card-green pw-scroll";
-      btn.disabled = true;
+      tile.className = "clay-card-green pw-scroll";
+      tile.setAttribute("role", "img");
     } else {
-      btn.className = "quick-action-card pw-scroll";
-      btn.style.setProperty("--qa-border", mix(r.color, "#FFFFFF", 0.55));
-      btn.style.setProperty("--qa-hover", r.color);
+      tile.type = "button";
+      tile.className = "clay-option pw-scroll";
+      tile.style.setProperty("--opt-edge", mix(r.color, "#FFFFFF", 0.55));
+      tile.style.setProperty("--opt-edge-hi", r.color);
     }
-    btn.setAttribute("aria-label", r.name + (r.done ? " — " + T.brewed + (r.golden ? ", " + T.golden : "")
+    tile.setAttribute("aria-label", r.name + (r.done ? " — " + T.brewed + (r.golden ? ", " + T.golden : "")
       : " — " + T.ingredientsCount.replace("{n}", r.steps.length)));
-    btn.innerHTML = scrollArt(r) + `<span class="pw-scroll-name">${r.name}</span>`;
-    if (!r.done) btn.addEventListener("click", () => startRecipe(i));
-    grid.appendChild(btn);
+    tile.innerHTML = scrollArt(r) + `<span class="pw-scroll-name">${r.name}</span>`;
+    if (!r.done) tile.addEventListener("click", () => startRecipe(i));
+    grid.appendChild(tile);
   });
   if (!REDUCED) gsap.from(grid.children, { y: 18, rotation: (i) => (i % 2 ? 3 : -3), opacity: 0, stagger: 0.08, duration: 0.4, ease: "back.out(1.6)", clearProps: "transform,translate,rotate,scale,opacity" });
 }
@@ -486,7 +487,7 @@ function renderStep() {
 
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "quick-action-card pw-bottle";
+    btn.className = "clay-option pw-bottle";
     btn.setAttribute("aria-label", LETTERS[i % LETTERS.length] + ": " + word);
     btn.innerHTML = `<span class="pw-letter pw-letter-${i % LETTERS.length}" aria-hidden="true">${LETTERS[i % LETTERS.length]}</span>`
       + bottleSVG(i);

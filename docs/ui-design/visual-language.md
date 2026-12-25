@@ -31,8 +31,9 @@ tokens are `card-<tone>-border` / `card-<tone>-shadow` (a 200 border over a
 100 shadow). A container holding clickable children (a word bank, a dropdown
 menu, a tray of answer bottles) is itself static; only the children move.
 
-`<Card>` encodes this: static by default, clickable only with `href` or
-`clickable` — and a clickable card has no purple or pink tone.
+`<Card>` encodes this: static by default, clickable only as a link, with
+`href` — and a link card has no purple or pink tone. A tile that is tapped rather
+than followed is an `<Option>`, never a card.
 
 ## Shadow maths is exact
 

@@ -143,8 +143,8 @@
 .btn-lang.active:hover  { box-shadow: 3px 3px 0 var(--color-amber-300); }
 .btn-lang.active:active { box-shadow: 0.5px 0.5px 0 var(--color-amber-300); }
 
-/* clay-option — one choice among several (<Option>, and the answer buttons MCOptions builds): placement
-   and quiz answers, the donation form's school and amount. It lifts 1.5px on hover and sinks 2px on
+/* clay-option — one choice among several (<Option>, and the answer buttons MCOptions builds): placement,
+   quiz and game answers, the donation form's school and amount. It lifts 1.5px on hover and sinks 2px on
    press while the shadow's far edge stays put: --opt-shift drives both the movement and the shadow
    (offset - shift), so they cannot drift apart mid-animation. A state re-points the --opt-* colour
    vars, never the border or shadow. Registered so the browser can animate them. */
@@ -179,7 +179,7 @@
 .clay-option:active { --opt-shift: var(--clay-press); --opt-edge-now: var(--opt-edge-hi); border-color: var(--opt-edge-hi); background: var(--opt-fill-press); }
 .clay-option:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 3px; }
 /* pointer-events:none stops :hover/:active firing at all, so a locked option can't lift or press. */
-.clay-option:disabled { --opt-shift: 0px; cursor: default; pointer-events: none; }
+.clay-option:disabled { --opt-shift: 0px; opacity: 0.55; cursor: default; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) {
   .clay-option { --opt-shift: 0px !important; transition: --opt-edge-now 150ms, border-color 150ms, background 150ms; }
 }

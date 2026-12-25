@@ -72,12 +72,12 @@
 .mu-tile-left { grid-column: 1; }
 .mu-tile-right { grid-column: 2; }
 
-/* A tile = the shared clickable clay card; this lays out its inside and its states.
+/* A tile = a .clay-option; this lays out its inside and its states.
    Left tiles carry a round tab on their inline-end edge, right tiles a notch on their
    inline-start edge, so the two sides read as halves that fit together. */
 .mu-tile {
   position: relative; display: flex; align-items: center; justify-content: center; gap: 8px;
-  min-height: 60px; padding: 4px 16px; text-align: center;
+  min-height: 60px; padding: 4px 16px; border-radius: var(--radius-card); text-align: center;
   font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 800; font-size: 1.35rem; line-height: 1.15;
   color: var(--color-ink-heading);
 }
@@ -90,14 +90,14 @@
 }
 .mu-tile-left::after { inset-inline-end: -9px; }
 .mu-tile-right::after { inset-inline-start: -9px; background: var(--color-surface); border-color: var(--color-sky-200); }
-/* Picked: the card fills sky and its tab lights up, waiting for its partner. Colour only —
-   the clay card keeps its own border, shadow and press motion. */
-.mu-tile.is-picked { --qa-border: var(--color-primary); --qa-hover: var(--color-primary); background: var(--color-sky-100); color: var(--color-primary-dark); }
+/* Picked: the tile fills sky and its tab lights up, waiting for its partner. Colour only —
+   the option keeps its own border, shadow and press motion. */
+.mu-tile.is-picked { --opt-fill: var(--color-sky-100); color: var(--color-primary-dark); }
 .mu-tile.is-picked::after { background: var(--color-primary); width: 18px; height: 18px; }
-.mu-tile.is-wrong { --qa-border: var(--color-rose-300); background: var(--color-rose-50); }
+.mu-tile.is-wrong { --opt-edge: var(--color-rose-300); --opt-edge-hi: var(--color-rose-300); --opt-fill: var(--color-rose-50); --opt-fill-hi: var(--color-rose-50); }
 .mu-tile.is-matched, .mu-tile.is-matched:disabled {
-  --qa-border: color-mix(in srgb, var(--pc) 55%, white);
-  background: color-mix(in srgb, var(--pc) 14%, white); opacity: 1; cursor: default;
+  --opt-edge: color-mix(in srgb, var(--pc) 55%, white);
+  --opt-fill: color-mix(in srgb, var(--pc) 14%, white); opacity: 1;
 }
 .mu-tile.is-matched::after { background: var(--pc); border-color: var(--color-surface); }
 /* Joined: a bar in the pair's colour bridges the gap from the left tile's tab to its

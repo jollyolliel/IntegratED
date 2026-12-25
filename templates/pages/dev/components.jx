@@ -221,13 +221,11 @@
               <Card tag={{ tag }} class="p-3"><span class="{{ label }}">tag={{ tag }}</span></Card>
               {%- endfor %}
             </div>
-            <p class="{{ label }}">clickable: href, or clickable without one</p>
+            <p class="{{ label }}">href: the whole card is a link</p>
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {%- for tone in spec.Card.props.tone.looks.clickable %}
               <Card tone={{ tone }} href="#Card"><span class="{{ label }}">href, tone={{ tone }}</span><p class="font-bold">A link card</p></Card>
               {%- endfor %}
-              <Card tone="green" clickable class="text-start"><span class="{{ label }}">clickable</span><p class="font-bold">A button card</p></Card>
-              <Card tone="amber" clickable disabled class="text-start"><span class="{{ label }}">clickable disabled</span><p class="font-bold">A dimmed button card</p></Card>
             </div>
           </section>
 
@@ -273,7 +271,7 @@
             <h3 class="{{ heading }}">Option</h3>
             <div class="grid gap-3 sm:grid-cols-2 max-w-2xl">
               <Option class="p-4" pressed>chosen</Option>
-              <Option class="p-4">not chosen</Option>
+              <Option class="p-4" pressed={{ False }}>not chosen</Option>
               <Option class="p-4" disabled>disabled</Option>
             </div>
           </section>

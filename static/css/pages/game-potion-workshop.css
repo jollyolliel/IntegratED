@@ -107,9 +107,9 @@
   .pw-scroll-grid .pw-scroll-art { max-width: 160px; }
   .pw-scroll-grid .pw-scroll-name { font-size: 1.15rem; }
 }
-/* Clay card (quick-action-card / clay-card-green) sized for a scroll illustration. */
+/* A recipe to brew (.clay-option) or already brewed (a green card), sized for a scroll illustration. */
 .pw-scroll {
-  width: 100%; padding: 10px 8px 12px;
+  width: 100%; padding: 10px 8px 12px; border-radius: var(--radius-card);
   display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center;
 }
 .pw-scroll-art { width: 100%; max-width: 132px; height: auto; display: block; }
@@ -117,7 +117,6 @@
   font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 800; font-size: 1rem; line-height: 1.15;
   color: var(--color-ink-heading);
 }
-.pw-scroll:disabled { cursor: default; }
 
 /* ── Brewing ───────────────────────────────────────────────────────── */
 .pw-stir {
@@ -143,9 +142,9 @@
   grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); /* three abreast on the smallest phone */
 }
 .pw-bottle-slot { position: relative; }
-/* Clay answer card sized for a bottle: letter, bottle, word. */
+/* A .clay-option sized for a bottle: letter, bottle, word. */
 .pw-bottle {
-  width: 100%; min-height: 148px; padding: 10px 8px 12px; position: relative;
+  width: 100%; min-height: 148px; padding: 10px 8px 12px; border-radius: var(--radius-card); position: relative;
   display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px;
 }
 .pw-bottle-art { width: 62px; height: 76px; display: block; overflow: visible; }

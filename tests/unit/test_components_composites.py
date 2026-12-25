@@ -454,9 +454,9 @@ def test_completion_overlay_shows_xp_as_a_gold_sticker_and_the_score_as_a_green_
     assert "clay-card-green" in score.classes and score.find("p").attrs["id"] == "completionScore"
 
 
-def test_completion_overlays_next_topic_is_the_green_clickable_card_hidden_until_shown(render_jx):
+def test_completion_overlays_next_topic_is_a_green_link_card_hidden_until_shown(render_jx):
     _, root = _completion_overlay(render_jx)
-    nxt = root.find("button", "quick-action-card-green")
+    nxt = root.find("a", "quick-action-card-green")
 
     assert nxt.attrs["id"] == "nextLessonCard"
     assert "hidden" in nxt.classes
