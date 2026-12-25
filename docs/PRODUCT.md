@@ -37,7 +37,7 @@ A learning app built for someone who cannot read the screen, run by teenagers tu
 - Learners: phone-first, often low-end devices, in any of 13 languages, with or without a tutor beside them. Read-aloud audio on questions; minigames are calm, with no timers and free retries.
 - Teachers: a weekly rhythm. Open the dashboard and claim sign-ups, run Auto-Match and approve pairs, log each session's attendance on one register, assign and print worksheets, and ask the AI assistant, which stages changes for approval and never acts alone.
 - Physical sessions: learners and volunteers meet in person. Attendance records each person's own account of the day.
-- Infrastructure: one Flask monolith on Google Cloud Run with Neon Postgres. Both scale to zero, so cold starts show a "starting up" page. PostHog (EU) analytics, Stripe donations, Gemini for the assistant, ElevenLabs for speech.
+- Infrastructure: one Flask monolith on Google Cloud Run with Neon Postgres. Both scale to zero, so the first request after a quiet spell is slow and can hit an error page while the database wakes. PostHog (EU) analytics, Stripe donations, Gemini for the assistant, ElevenLabs for speech.
 
 ## Capabilities and Constraints
 

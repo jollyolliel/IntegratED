@@ -8,10 +8,10 @@ production-only failures.
 ## Neon sleeps
 
 Neon suspends compute when idle and wakes on the next connection, taking a
-few seconds. The app fails that first connect fast and shows a self-refreshing
-"starting up" page ([../backend/request-lifecycle.md](../backend/request-lifecycle.md),
-ADR 0010). That covers a sleeping database; a cold *container* is Cloud Run's
-own wait. Turning off Neon's scale-to-zero removes the wake at the cost of
+few seconds. The app fails that first connect fast, as an ordinary error page
+([../backend/request-lifecycle.md](../backend/request-lifecycle.md),
+ADR 0010), and a reload finds the database awake. A cold *container* is Cloud
+Run's own wait. Turning off Neon's scale-to-zero removes the wake at the cost of
 idle compute.
 
 ## Migrations in production

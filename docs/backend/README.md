@@ -17,7 +17,7 @@ attendance, worksheets, money, content, assistant) and `models_learning.py`
 | Changing who can see or do something; anything with roles, schools, invite codes, login | [access-control.md](access-control.md) |
 | Changing `models.py` / `models_learning.py`, writing a migration, a query over people or attendance | [data-model.md](data-model.md) |
 | Writing a mutation, sending analytics, storing a file, returning JSON vs HTML, dates | [shared-services.md](shared-services.md) |
-| Touching startup, error pages, caching, rate limits, or chasing a "starting up" page | [request-lifecycle.md](request-lifecycle.md) |
+| Touching startup, error pages, caching or rate limits | [request-lifecycle.md](request-lifecycle.md) |
 
 Feature-specific backends: learning in [../learning/](../learning/README.md),
 matching / worksheets / AI assistant in

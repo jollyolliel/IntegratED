@@ -21,4 +21,6 @@ client to retry — accepted because a fast, honest "starting up" beats a long
 silent hang, and because failing fast frees the request thread instead of
 holding it hostage to the wake.
 
-Status: accepted.
+Status: accepted for the fail-fast connect. The dedicated handler and loading
+page are removed: with migrations run at deploy (ADR 0015) the page mostly
+showed for real faults, so a failed connect is now an ordinary 500.

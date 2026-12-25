@@ -8,8 +8,7 @@ dotenv.load_dotenv(override=False)
 
 from pathlib import Path
 
-from flask import Flask, abort, jsonify, make_response, request
-from sqlalchemy.exc import InterfaceError, OperationalError
+from flask import Flask, abort, g, jsonify, request
 from werkzeug.exceptions import HTTPException
 
 from commands import register_commands
@@ -67,8 +66,7 @@ def create_app(config_class=None):
             # Neon serverless suspends compute on idle (scale-to-zero); the first
             # connection after idle blocks while it wakes. A short connect_timeout
             # makes that attempt fail fast (~3s) instead of hanging ~10s — the
-            # failed attempt still triggers the wake, and the OperationalError it
-            # raises is caught below to serve the "starting up" page.
+            # failed attempt still triggers the wake, so a reload finds it awake.
             "connect_args": {"connect_timeout": 3},
         }
     elif settings.is_preview:
@@ -129,7 +127,7 @@ def create_app(config_class=None):
     # content with `flask release` at deploy (ADR 0015),
     # because a query here would hold gunicorn's port shut while Neon wakes.
     if settings.is_development and not app.config["TESTING_DB"]:
-        # Dev: run synchronously — no need for the loading gate locally
+        # Dev: run synchronously
         with app.app_context():
             db.create_all()
             try:
@@ -269,41 +267,10 @@ def create_app(config_class=None):
     def instrument_teardown(exception):
         clear_request_context(exception)
 
-    @app.errorhandler(OperationalError)
-    @app.errorhandler(InterfaceError)
-    def handle_db_unavailable(e):
-        """503 + Retry-After for a DB connection failure — more specific than
-        `handle_exception` below, so Flask routes SQLAlchemy connection
-        errors here instead. Why the connect is set up to fail fast rather
-        than hang for the full wake: ADR 0010."""
-        # DB unreachable — in prod this is almost always Neon serverless compute
-        # waking from scale-to-zero (the first request after idle). Rather than a
-        # 500, serve a friendly auto-refreshing "starting up" page. The failed
-        # connect already kicked the wake, so a refresh or two lands on the real
-        # page. More specific than the generic Exception handler below, so Flask
-        # routes connection errors here.
-        try:
-            db.session.rollback()
-        except Exception as rollback_error:  # noqa: BLE001 - rolling back a session already broken by a DB outage can fail its own unpredictable ways; this handler must never itself raise
-            app.logger.debug("Rollback in handle_db_unavailable failed: %s", rollback_error)
-        app.logger.warning("DB unavailable (cold start / waking) on %s %s: %s",
-                           one_line(request.method), one_line(request.path), one_line(e))
-
-        # JSON for API / AJAX callers so they can retry; HTML page for browsers.
-        if request.path.startswith('/api/') or request.is_json or request.headers.get('X-Requested-With') == 'XMLHttpRequest':
-            resp = jsonify({'error': 'starting_up', 'message': 'Server is starting, please retry shortly.'})
-        else:
-            resp = make_response(render_template("starting_up.html"))
-        resp.status_code = 503
-        resp.headers["Retry-After"] = "3"
-        resp.headers["Cache-Control"] = "no-store"
-        return resp
-
     @app.errorhandler(Exception)
     def handle_exception(e):
-        """Catch-all for anything `handle_db_unavailable` didn't (a bare 4xx/5xx,
-        or a DB error too generic to be `OperationalError`/`InterfaceError`,
-        e.g. `PendingRollbackError`). Logs/captures it, then returns JSON for
+        """Catch-all: a bare 4xx/5xx or any unhandled exception, a database that
+        cannot be reached included. Logs/captures it, then returns JSON for
         API/AJAX callers or renders `pages/error.jx` for a browser — see the
         inline comment before the `render_template` call below for why that
         render is itself wrapped in a rollback-and-retry."""
@@ -315,8 +282,11 @@ def create_app(config_class=None):
             app.logger.debug("Rollback in handle_exception failed: %s", rollback_error)
         try:
             user_id = str(current_user.id) if current_user.is_authenticated else None
-        except Exception:  # noqa: BLE001 - current_user can fail loading in unpredictable ways (e.g. a still-broken session); this is only used for exception reporting, must never itself raise
+        except Exception:  # noqa: BLE001 - current_user can fail loading in unpredictable ways (e.g. a still-broken session); this must never itself raise
             user_id = None
+            # Flask-Login would retry the load on every later touch of current_user, so the
+            # error page's header would fail too, and a signed-in browser get the bare fallback.
+            g._login_user = login_manager.anonymous_user()
         try:
             status_code = int(getattr(e, "code", 500) or 500)
         except (TypeError, ValueError):
