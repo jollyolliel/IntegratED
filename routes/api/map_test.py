@@ -4,7 +4,7 @@ from flask import jsonify, request, url_for
 
 from extensions import db
 from helpers.analytics import capture_event
-from helpers.audio_cache import audio_url
+from helpers.audio_cache import audio_url, has_audio, read_text
 from helpers.current_user import current_learner as current_user
 from helpers.learning import _placement_test as placement
 from helpers.learning import get_recommended_start
@@ -48,17 +48,24 @@ def api_map_question():
 
     db.session.commit()
     _capture_answer(user_id, graded)
+    sound_on = question.question_sound is not False
+    text = read_text(question)
+    sound_url = audio_url(text) if sound_on and has_audio(text) else None
+    if sound_on and not sound_url:
+        capture_event(user_id, "question_audio_missing", {
+            "question_ids": [question.id], "listening": bool(question.audio_only),
+        })
     # A listening question's words are hidden on the page, which keeps them to show if the audio
-    # cannot play. It is only one when there is sound to listen to.
+    # cannot play. It is only one when there is a clip to listen to: without it, it is asked in writing.
     return jsonify({
         "id": question.id,
         "content_type": question.content_type,
-        "audio_only": bool(question.audio_only and question.question_sound),
+        "audio_only": bool(question.audio_only and sound_url),
         "question_prompt": question.question_prompt,
         "question_text": question.question_text,
         "options": question.options if question.content_type == "multiple_choice" else [],
-        "question_sound": question.question_sound,
-        "question_sound_url": audio_url(question.question_text),
+        "question_sound": sound_on,
+        "question_sound_url": sound_url,
         "count": session.count,
     })
 

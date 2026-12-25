@@ -361,7 +361,8 @@
         "content_type": "open_answer",
         "question_prompt": "Type the missing word",
         "question_text": "I would like two ___, please. (apple)",
-        "answer": "apples"
+        "answer": "apples",
+        "question_sound": false
       }
     ]
   },

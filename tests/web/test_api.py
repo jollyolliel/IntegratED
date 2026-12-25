@@ -484,9 +484,10 @@ def test_the_placement_test_serves_a_first_question(client, db_session, authenti
     assert payload.get("question_text") or payload.get("completed")
 
 
-def test_an_audio_only_placement_question_points_at_its_audio(client, db_session, authenticated_learner):
+def test_an_audio_only_placement_question_points_at_its_audio(client, db_session, authenticated_learner, clips):
     from helpers import audio_cache
 
+    clips("Select the word book")
     subject = make_subject(db_session)
     make_map_question(
         db_session, subject, level=1, question_prompt="Listen and choose",
@@ -503,6 +504,25 @@ def test_an_audio_only_placement_question_points_at_its_audio(client, db_session
     assert payload["question_text"] == "Select the word book"
 
 
+def test_a_listening_question_with_no_clip_is_asked_in_writing_and_reported(
+    client, db_session, authenticated_learner, clips, monkeypatch
+):
+    from routes.api import map_test
+
+    events = []
+    monkeypatch.setattr(map_test, "capture_event", lambda user, name, properties=None: events.append((name, properties)))
+    question = make_map_question(
+        db_session, make_subject(db_session), level=1, question_text="Select the word book", audio_only=True,
+    )
+
+    payload = assert_success(client.post("/api/map/question", json={})).get_json()
+
+    assert payload["audio_only"] is False
+    assert payload["question_sound_url"] is None
+    assert payload["question_text"] == "Select the word book"
+    assert ("question_audio_missing", {"question_ids": [question.id], "listening": True}) in events
+
+
 def test_a_placement_question_is_only_audio_only_if_it_has_sound(client, db_session, authenticated_learner):
     subject = make_subject(db_session)
     make_map_question(db_session, subject, level=1, question_sound=False, audio_only=True)
@@ -512,16 +532,26 @@ def test_a_placement_question_is_only_audio_only_if_it_has_sound(client, db_sess
     assert payload["audio_only"] is False
 
 
-def test_a_placement_question_without_a_sound_flag_still_points_at_its_audio(
-    client, db_session, authenticated_learner
-):
-    from helpers import audio_cache
-
+def test_a_placement_question_with_its_audio_off_has_nothing_to_play(client, db_session, authenticated_learner):
     subject = make_subject(db_session)
-    make_map_question(db_session, subject, level=1, question_text="Which word is a colour?", question_sound=False)
+    make_map_question(db_session, subject, level=1, question_sound=False)
 
     payload = assert_success(client.post("/api/map/question", json={})).get_json()
 
+    assert payload["question_sound"] is False
+    assert payload["question_sound_url"] is None
+
+
+def test_a_placement_question_has_audio_unless_it_is_turned_off(client, db_session, authenticated_learner, clips):
+    from helpers import audio_cache
+
+    clips("Which word is a colour?")
+    subject = make_subject(db_session)
+    make_map_question(db_session, subject, level=1, question_text="Which word is a colour?")
+
+    payload = assert_success(client.post("/api/map/question", json={})).get_json()
+
+    assert payload["question_sound"] is True
     assert payload["question_sound_url"] == audio_cache.audio_url("Which word is a colour?")
 
 

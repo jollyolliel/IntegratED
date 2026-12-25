@@ -32,6 +32,9 @@ class Bucket(Protocol):
     def exists(self, key: str, /) -> bool:
         """Whether anything is stored under `key`."""
 
+    def names(self, prefix: str, /) -> set[str]:
+        """What is stored under `prefix`, each named by the rest of its key. May be some minutes old on GCS."""
+
     def read_text(self, key: str, /) -> str:
         """The UTF-8 text stored under `key`."""
 

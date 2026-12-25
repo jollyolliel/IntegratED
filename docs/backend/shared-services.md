@@ -58,7 +58,7 @@ where every use sits behind that role's gate.
 
 Worksheets, audio, public images, content and backups go through the `Bucket`
 from `get_bucket()`: a local folder in dev, the GCS bucket in production, never
-`None`. It works on bucket keys (`exists`, `read_bytes`, `write`, `send`,
+`None`. It works on bucket keys (`exists`, `names`, `read_bytes`, `write`, `send`,
 `delete`); each caller owns its prefix (`WORKSHEET_PREFIX`, `audio_key`,
 `image_key`). Never build filesystem paths yourself, and never branch on which
 backend is active — ask the object (`prefers_inline_storage`, `is_safe_path`).
@@ -105,8 +105,7 @@ ElevenLabs text-to-speech is called only by the batch that pre-generates
 read-aloud audio (`flask release`, `flask import-questions --sound`;
 `helpers/audio_cache.py`, rules in [../learning/content.md](../learning/content.md)),
 never by a request. The key is read when called, so a missing key disables
-audio without breaking boot; the browser's `speechSynthesis` is the runtime
-fallback.
+audio without breaking boot. A text with no clip has no speaker button.
 
 ## Documents — `helpers/documents.py`, `helpers/md_to_pdf.py`
 

@@ -14,7 +14,7 @@ from flask import jsonify, request
 
 from extensions import db
 from helpers.analytics import capture_event
-from helpers.audio_cache import audio_url
+from helpers.audio_cache import Clips, read_text, tapped_words
 from helpers.current_user import current_learner as current_user
 from helpers.learning import (
     IncompleteLesson,
@@ -37,8 +37,9 @@ class _QuestionPayload(TypedDict):
     question_prompt: str | None
     question_subtext: str | None
     question_text: str | None
-    question_sound: bool | None
+    question_sound: bool
     question_sound_url: str | None
+    word_sounds: dict[str, str]
     options: object
     context_text: str | None
     context_image: str | None
@@ -47,16 +48,24 @@ class _QuestionPayload(TypedDict):
     match_right: NotRequired[list[str]]
 
 
-def _question_payload(q: Question, pairs: list[tuple[str, str]]) -> _QuestionPayload:
-    """One question as the browser may see it — everything needed to show it, nothing that grades it."""
+def _question_payload(q: Question, pairs: list[tuple[str, str]], game_type: str | None, clips: Clips) -> _QuestionPayload:
+    """One question as the browser may see it — everything needed to show it, nothing that grades it.
+
+    Its audio is only what exists: a null `question_sound_url` or a word missing from `word_sounds`
+    has no clip, and the page offers no button for it.
+    """
+    sound_on = q.question_sound is not False
     payload: _QuestionPayload = {
         "id": q.id,
         "content_type": q.content_type,
         "question_prompt": q.question_prompt,
         "question_subtext": q.question_subtext,
         "question_text": q.question_text,
-        "question_sound": q.question_sound,
-        "question_sound_url": audio_url(q.question_text),
+        "question_sound": sound_on,
+        "question_sound_url": clips.url(read_text(q)) if sound_on else None,
+        "word_sounds": {
+            word: url for word in tapped_words(q, game_type) if (url := clips.url(word))
+        } if sound_on else {},
         "options": q.options,
         "context_text": q.context_text,
         "context_image": q.context_image,
@@ -92,8 +101,18 @@ def api_get_lesson_questions(lesson_id):
         properties={"lesson_id": lesson_id, "question_count": len(run.questions), "unit_count": run.unit_count},
     )
 
+    clips = Clips()
+    questions = [_question_payload(q, run.pairs.get(q.id, []), lesson.game_type, clips) for q in run.questions]
+    # Match Up's speaker reads the game's instruction, so a match question has no clip of its own.
+    unvoiced = [
+        q["id"] for q in questions
+        if q["question_sound"] and not q["question_sound_url"] and q["content_type"] != "match"
+    ]
+    if unvoiced:
+        capture_event(str(current_user.id), "question_audio_missing", {"lesson_id": lesson_id, "question_ids": unvoiced})
+
     return jsonify({
-        "questions": [_question_payload(q, run.pairs.get(q.id, [])) for q in run.questions],
+        "questions": questions,
         "progress": {
             "correct_ids": run.correct_ids,
             "resume_index": run.resume_index,

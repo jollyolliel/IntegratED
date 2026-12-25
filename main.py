@@ -188,14 +188,8 @@ def create_app(config_class=None):
             app.logger.exception("Health check could not reach the database")
             return jsonify({"status": "error"}), 503
 
-    # Audio: a cache in front of ElevenLabs — stored file, else generated if listed (helpers/audio_cache.py)
+    # Audio: pre-generated ElevenLabs clips, else a 404 (helpers/audio_cache.py)
     from helpers import audio_cache
-
-    @app.route("/audio/speak")
-    def speak_audio():
-        from flask import request
-
-        return audio_cache.speak_redirect(request.args.get("text"))
 
     @app.route("/audio/<path:filename>")
     def serve_audio(filename):

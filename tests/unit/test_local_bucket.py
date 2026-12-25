@@ -43,6 +43,15 @@ def test_a_written_file_lands_under_its_key_in_the_bucket(bucket, tmp_path):
     assert (tmp_path / "bucket" / "audio" / "a.mp3").read_bytes() == b"ID3"
 
 
+def test_names_lists_what_is_under_a_prefix_and_nothing_when_there_is_none(bucket):
+    assert bucket.names("audio/") == set()
+
+    bucket.write("audio/a.mp3", b"ID3", "audio/mpeg")
+    bucket.write("images/b.png", b"png", "image/png")
+
+    assert bucket.names("audio/") == {"a.mp3"}
+
+
 def test_a_file_is_served_from_the_bucket_as_the_type_asked_for(bucket):
     bucket.write("audio/a.mp3", b"ID3", "audio/mpeg")
     with Flask(__name__).test_request_context():

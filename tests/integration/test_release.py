@@ -226,32 +226,80 @@ def test_release_validates_then_backs_up_before_migrating_and_importing(app, buc
     assert calls == [("backup", True), "upgrade", ("questions", True), "worksheets", "audio"]
 
 
-def test_release_audio_is_skipped_when_tts_is_off(app, monkeypatch):
+def _audio_step(app, monkeypatch, *, tts=True, key="key", generated=(5, 5), missing=()):
+    """Run the release's audio step with these answers and give back what the job log would say."""
     import commands
+    from helpers.audio_cache import SpokenText
 
-    monkeypatch.setattr(commands, "generate_spoken_audio", lambda: pytest.fail("TTS is off"))
-    monkeypatch.setattr("settings.get_settings", lambda: SimpleNamespace(tts_enabled=False))
+    def answer(value):
+        def give():
+            if isinstance(value, Exception):
+                raise value
+            return value
+        return give
 
+    if not isinstance(missing, Exception):
+        missing = ([SpokenText(text, "Course > Topic > Lesson", listening) for text, listening in missing], 5)
+    monkeypatch.setattr("settings.get_settings", lambda: SimpleNamespace(tts_enabled=tts, eleven_api_key=key))
+    monkeypatch.setattr(commands, "generate_spoken_audio", answer(generated))
+    monkeypatch.setattr(commands, "missing_clips", answer(missing))
     with app.app_context():
         commands._release_audio()
 
 
-def test_release_audio_reports_what_it_made_and_never_fails_the_deploy(app, monkeypatch, capsys):
+@pytest.mark.parametrize(("tts", "key", "why"), [(False, "key", "TTS_ENABLED is off"), (True, "", "ELEVEN_API_KEY is not set")])
+def test_release_audio_says_why_it_generated_nothing(app, monkeypatch, capsys, tts, key, why):
+    _audio_step(app, monkeypatch, tts=tts, key=key, generated=AssertionError("must not generate"))
+
+    assert why in capsys.readouterr().out
+
+
+def test_release_audio_reports_what_it_made(app, monkeypatch, capsys):
+    _audio_step(app, monkeypatch)
+
+    out = capsys.readouterr().out
+    assert "5 of 5" in out
+    assert "no clip" not in out
+
+
+@pytest.mark.parametrize("tts", [True, False])
+def test_release_audio_names_the_texts_with_no_clip(app, monkeypatch, capsys, tts):
+    _audio_step(app, monkeypatch, tts=tts, missing=[("Tap the cat", True), ("Hello", False)])
+
+    out = capsys.readouterr().out
+    assert "2 of 5 spoken texts have no clip" in out
+    assert "1 listening question" in out
+    assert "Course > Topic > Lesson: 'Tap the cat'" in out
+
+
+def test_a_long_list_is_cut_short_in_the_release_log(app, monkeypatch, capsys):
+    _audio_step(app, monkeypatch, missing=[(f"text {n}", False) for n in range(50)])
+
+    out = capsys.readouterr().out
+    assert "text 0" in out
+    assert "text 49" not in out
+    assert "flask check-audio" in out
+
+
+@pytest.mark.parametrize("step", ["generated", "missing"])
+def test_release_audio_never_fails_the_deploy(app, monkeypatch, capsys, step):
+    _audio_step(app, monkeypatch, **{step: RuntimeError("bucket unreachable")})
+
+    assert "bucket unreachable" in capsys.readouterr().out
+
+
+def test_check_audio_lists_every_missing_clip_and_exits_zero(app, monkeypatch):
     import commands
+    from helpers.audio_cache import SpokenText
 
-    monkeypatch.setattr("settings.get_settings", lambda: SimpleNamespace(tts_enabled=True))
-    monkeypatch.setattr(commands, "generate_spoken_audio", lambda: (3, 5))
-    with app.app_context():
-        commands._release_audio()
-    assert "3 of 5" in capsys.readouterr().out
+    missing = [SpokenText(f"text {n}", "Somewhere", False) for n in range(50)]
+    monkeypatch.setattr(commands, "missing_clips", lambda: (missing, 60))
 
-    def broken():
-        raise RuntimeError("bucket unreachable")
+    result = app.test_cli_runner().invoke(args=["check-audio"])
 
-    monkeypatch.setattr(commands, "generate_spoken_audio", broken)
-    with app.app_context():
-        commands._release_audio()
-    assert "skipped" in capsys.readouterr().out.lower()
+    assert result.exit_code == 0, result.output
+    assert "50 of 60" in result.output
+    assert "text 49" in result.output
 
 
 def test_release_stops_before_changing_anything_when_the_backup_fails(app, bucket, monkeypatch):

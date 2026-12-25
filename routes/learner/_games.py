@@ -13,6 +13,7 @@ from flask import abort, redirect, url_for
 
 from extensions import db
 from helpers.analytics import capture_event
+from helpers.audio_cache import clip_url
 from helpers.current_user import current_learner as current_user
 from helpers.learning import GARDEN_PLOTS
 from helpers.render import render_template
@@ -47,6 +48,7 @@ GAME_LAUNCH: dict[str, GameLaunch] = {
     "match_up": GameLaunch(
         "match-up", "match_up_started", "learner.match_up.title", "learner.match_up.start_button",
         "fa-link", "M8 9l4-4 4 4m0 6l-4 4-4-4",
+        context={"clip_url": clip_url},
     ),
     "garden_grow": GameLaunch(
         "garden-grow", "garden_grow_started", "learner.garden_grow.title", "learner.garden_grow.start_button",
@@ -61,6 +63,7 @@ GAME_LAUNCH: dict[str, GameLaunch] = {
         "M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05"
         " 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415"
         " 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z",
+        context={"clip_url": clip_url},
     ),
 }
 

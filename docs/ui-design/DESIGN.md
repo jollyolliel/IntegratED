@@ -310,7 +310,7 @@ Tactile and unmistakable: a raised clay tile that visibly pushes in.
 - **Logo mark:** a 34px Classroom Sky rounded square with a 2px dark-sky small-clay shadow, beside the Baloo 2 wordmark.
 
 ### Read-aloud Button
-A 44px square Classroom Sky button with a speaker icon and small-clay physics. It appears beside every learner question and plays the recorded sound or falls back to speech synthesis. It is the system's promise that anything to read can be heard.
+A 44px square Classroom Sky button with a speaker icon and small-clay physics. It appears beside every learner question that has a recorded clip and plays it; with no clip there is no button. It is the system's promise that anything to read can be heard.
 
 ### Toasts and Confirm Modal
 - **Toast:** Field Paper surface, 2.5px tone border, 18px radius, the transient soft shadow, a rounded icon disc in the tone, sliding in from the right with a 400ms ease-out.

@@ -270,12 +270,13 @@
         let draggedWord = null;
 
         const optionLabels = ['A', 'B', 'C', 'D', 'E', 'F'];
-        let currentQuestionAudioURL = null;
 
         function playQuestionAudio() {
           const question = questions[currentQuestionIndex];
           if (!question) return;
-          window.ReadAloud.play(question.question_text || question.question_prompt, { url: currentQuestionAudioURL });
+          window.ReadAloud.play(question.question_sound_url, {
+            onMissing: () => document.getElementById('playQuestionAudio').classList.add('hidden'),
+          });
         }
 
         function renderMath() {
@@ -397,9 +398,7 @@
 
           renderProgress();
 
-          currentQuestionAudioURL = question.question_text ? question.question_sound_url : null;
-          document.getElementById('playQuestionAudio').classList.toggle(
-            'hidden', !(question.question_text || question.question_prompt) || !window.ReadAloud.available(currentQuestionAudioURL));
+          document.getElementById('playQuestionAudio').classList.toggle('hidden', !question.question_sound_url);
 
           const mainLayout = document.getElementById('mainLayout');
           const contextPanel = document.getElementById('contextPanel');
@@ -467,7 +466,7 @@
           } else if (question.content_type === 'vocabulary_audio') {
             qTextEl.innerHTML = DOMPurify.sanitize(question.question_text || QUIZ_T.vocabularyPrompt);
             if (question.word_bank && question.word_bank.length > 0) {
-              renderWordBankAudio(question.word_bank);
+              renderWordBankAudio(question);
             }
           } else if (question.content_type === 'text_comprehension_word_selection') {
             qTextEl.innerHTML = DOMPurify.sanitize(question.question_text || QUIZ_T.wordSelectionPrompt);
@@ -589,21 +588,27 @@
           });
         }
 
-        function renderWordBankAudio(words) {
-          const container = document.getElementById('wordBankContainer');
-          container.classList.remove('hidden');
-          words.forEach((word) => {
-            const chip = document.createElement('button');
+        // A word to tap and hear; one with no clip is only a word to read, not a button.
+        function wordChip(word, url) {
+          const chip = document.createElement(url ? 'button' : 'span');
+          chip.className = "word-audio-chip" + (url ? "" : " pointer-events-none");
+          if (url) {
             chip.type = 'button';
-            chip.className = "word-audio-chip";
             chip.innerHTML = `
               <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5v14l-7-5H3V9h4l7-5zm4 7c0-2.5-1.5-4.5-3.5-5.5v11c2-1 3.5-3 3.5-5.5zm4 0c0-4.5-3-8.5-7-9.5v2c2.5 1 4.5 4 4.5 7.5s-2 6.5-4.5 7.5v2c4-1 7-5 7-9.5z"/></svg>
-              <span class="word-audio-chip-label"></span>
             `;
-            chip.querySelector('.word-audio-chip-label').textContent = word;
-            chip.onclick = () => window.ReadAloud.play(word);
-            container.appendChild(chip);
-          });
+            chip.onclick = () => window.ReadAloud.play(url, { onMissing: () => chip.replaceWith(wordChip(word, null)) });
+          }
+          const label = document.createElement('span');
+          label.textContent = word;
+          chip.appendChild(label);
+          return chip;
+        }
+
+        function renderWordBankAudio(question) {
+          const container = document.getElementById('wordBankContainer');
+          container.classList.remove('hidden');
+          question.word_bank.forEach((word) => container.appendChild(wordChip(word, question.word_sounds[word])));
         }
 
         function dragOver(e) {

@@ -9,6 +9,7 @@ from __future__ import annotations
 import io
 import os
 
+import pytest
 from flask import send_file
 
 from helpers.storage import WORKSHEET_PREFIX
@@ -43,6 +44,9 @@ class FakeBucket:
 
     def exists(self, key):
         return key in self.files
+
+    def names(self, prefix):
+        return set(self.under(prefix))
 
     def read_text(self, key):
         return self.files[key].decode("utf-8")
@@ -91,3 +95,18 @@ def use_fake_storage(monkeypatch, storage=None, *, targets=()):
         if hasattr(target, "get_bucket"):
             monkeypatch.setattr(target, "get_bucket", lambda: storage)
     return storage
+
+
+@pytest.fixture
+def clips(app, monkeypatch):
+    """Store placeholder clips for the given texts; nothing else has one."""
+    from helpers import eleven_labs
+
+    bucket = FakeBucket()
+    monkeypatch.setitem(app.config, "BUCKET", bucket)
+
+    def store(*texts):
+        for text in texts:
+            bucket.write_key("audio/" + eleven_labs.audio_filename(text), b"ID3")
+
+    return store

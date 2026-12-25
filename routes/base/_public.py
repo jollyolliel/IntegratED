@@ -1,9 +1,11 @@
 import os
+from typing import Any
 
 from flask import abort, redirect, request, send_from_directory, url_for
 
 from extensions import db
 from helpers.analytics import capture_event
+from helpers.audio_cache import Clips
 from helpers.images import IMAGE_FILENAME_RE, image_key, image_mimetype
 from helpers.programme_stats import programme_stats
 from helpers.public_content import about_content
@@ -20,13 +22,14 @@ _ARTICLES_PAGE_SIZE = 25
 # demo is the real content a learner meets, not marketing copy. English on
 # purpose: English is the subject being taught. `picture` picks the
 # illustration pages/index.jx shows beside the question.
-LANDING_DEMO_QUESTIONS = [
+LANDING_DEMO_QUESTIONS: list[dict[str, Any]] = [
     {
         "picture": "sun",
         "question_prompt": "Choose the greeting",
         "question_text": "You meet someone in the morning. What do you say?",
         "options": ["Good night", "Good morning", "Goodbye", "See you later"],
         "answer": "Good morning",
+        "question_sound": True,
     },
     {
         "picture": "letters",
@@ -34,6 +37,7 @@ LANDING_DEMO_QUESTIONS = [
         "question_text": "Which one is a vowel?",
         "options": ["B", "C", "E", "G"],
         "answer": "E",
+        "question_sound": True,
     },
     {
         "picture": "book_on_table",
@@ -41,6 +45,7 @@ LANDING_DEMO_QUESTIONS = [
         "question_text": "The book is ___ the table. (The book is touching the top of the table.)",
         "options": ["in", "under", "on", "behind"],
         "answer": "on",
+        "question_sound": True,
     },
 ]
 
@@ -62,11 +67,15 @@ def home():
         db.select(Article).order_by(Article.created_at.desc()).limit(3)
     ).all()
 
+    clips = Clips()
     return render_template(
         "pages/index.jx",
         stats=programme_stats(),
         latest_articles=latest_articles,
-        demo_questions=LANDING_DEMO_QUESTIONS,
+        demo_questions=[
+            {**demo, "question_sound_url": clips.url(demo["question_text"]) if demo["question_sound"] else None}
+            for demo in LANDING_DEMO_QUESTIONS
+        ],
     )
 
 
