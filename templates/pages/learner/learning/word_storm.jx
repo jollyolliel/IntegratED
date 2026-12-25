@@ -28,7 +28,7 @@
         <AudioButton id="speakerBtn" label={{ t('learner.word_storm.read_aloud') }} />
         <div class="min-w-0 flex-1">
           <p id="questionPrompt" class="game-question-prompt"></p>
-          <p id="questionText" class="game-question-text"></p>
+          <p id="questionText" class="game-question-text whitespace-pre-line"></p>
         </div>
         <p class="ws-instruction">{{ t('learner.word_storm.tap_lantern') }}</p>
       </div>

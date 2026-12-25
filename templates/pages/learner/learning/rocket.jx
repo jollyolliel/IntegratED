@@ -26,7 +26,7 @@
             <AudioButton id="speakerBtn" label={{ t('learner.rocket.read_aloud') }} />
             <div class="min-w-0">
               <p id="questionPrompt" class="game-question-prompt"></p>
-              <p id="questionText" class="game-question-text"></p>
+              <p id="questionText" class="game-question-text whitespace-pre-line"></p>
             </div>
           </div>
           <p id="contextText" class="rk-context" hidden></p>

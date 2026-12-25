@@ -110,7 +110,7 @@
                   id="questionSubtext"
                 ></p>
                 <h1
-                  class="display-font text-2xl md:text-3xl font-extrabold leading-tight text-sky-950 mb-2"
+                  class="display-font text-2xl md:text-3xl font-extrabold leading-tight text-sky-950 mb-2 whitespace-pre-line"
                   id="questionText"
                 ></h1>
 

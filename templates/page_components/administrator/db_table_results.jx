@@ -36,7 +36,7 @@
         <td data-col="{{ col }}"><span class="pk-val">{{ shown }}</span></td>
         {%- elif pk_cols %}
         <td data-col="{{ col }}" onclick="startEdit(this)" title="{{ shown }}" class="cursor-pointer">
-          <span class="cell-display {% if cell_val is none %}null-val{% endif %}">{{ shown }}</span>
+          <span class="cell-display {% if col == 'question_text' %}whitespace-pre-line{% endif %} {% if cell_val is none %}null-val{% endif %}">{{ shown }}</span>
           {%- if fk and cell_val is not none %}<a href="{{ url_for('administrator.db_table', table_name=fk[0], focus_col=fk[1], focus_val=cell_val) }}" onclick="event.stopPropagation()" class="fk-link" title="Open {{ fk[0] }} where {{ fk[1] }} = {{ cell_val }}">{{ fk[0] }}:{{ cell_val }} <span aria-hidden="true">→</span></a>{% endif %}
         </td>
         {%- else %}
