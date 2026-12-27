@@ -8,7 +8,8 @@
     @view-transition { navigation: auto; }
   }
 </style>
-{% if config['SETTINGS'].analytics_enabled %}
+{#- Off on the certificate check: PostHog would record the address, and with it the code. -#}
+{% if config['SETTINGS'].analytics_enabled and request.endpoint != 'base.verify_certificate' %}
 <!-- PostHog Analytics -->
 <link
   rel="preconnect"

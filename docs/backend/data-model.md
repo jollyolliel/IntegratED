@@ -53,7 +53,9 @@ hour twice.
 - People are deleted only through `roster_ops.delete_user`, which runs the
   role's whole cascade and **commits once** (or rolls all of it back). A
   learner or volunteer loses their attendance, assignments, sessions and
-  matches; a teacher's roster, attendance and assignments stay with
+  matches; their certificates stay, so the codes still check out, with
+  `holder_id` NULL and the name cut to first name and last initial. A
+  teacher's roster, attendance and assignments stay with
   `teacher_id` NULL (volunteer hours are summed from them) and only their
   assistant history goes; an administrator's articles pass to the `heir`, by
   default the longest-serving other administrator, and the last administrator

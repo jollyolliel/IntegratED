@@ -74,6 +74,7 @@ PUBLIC_PREFIXES = (
     "/articles",  # legacy URLs, 301 to /news
     "/news",
     "/stripe/webhook",
+    "/verify",  # certificate check: no login by design (tests/web/test_certificates.py)
     "/terms",
     "/privacy",
     "/error",

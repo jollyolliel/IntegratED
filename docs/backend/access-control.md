@@ -126,7 +126,7 @@ few existing ones — logout, the dashboard's roster claim and first invite code
 
 Default 300/min per address; blueprints set their own (most 120/min, `/api`
 60/min, `/assistant` and auth POSTs 20/min, login/register/invite checks
-10/min). Storage is per-process memory. Tests switch limiting off; the
+10/min, `/verify` 20/min). Storage is per-process memory. Tests switch limiting off; the
 `rate_limits_on` fixture turns it back on.
 
 ## Dev sign-in

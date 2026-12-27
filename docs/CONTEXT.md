@@ -58,6 +58,11 @@ day — not one shared row for the pair.
   in-flight invite code, and the like), unrelated to learning.
 Say which one; "session" alone is ambiguous in this codebase.
 
+**Certificate**:
+A Learner's or Volunteer's proof that they took part in one school year,
+issued by their Teacher. Anyone can check its code; "revoked" means withdrawn,
+which is not the same as an unknown code.
+
 ### Placement test
 
 **Placement Test** (also "MAP Test"):

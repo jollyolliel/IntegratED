@@ -23,6 +23,7 @@ Layout:
   _worksheets.py  assign_worksheet, set_assignment_completion, complete_assignments, and the
                   tracker's queries (learner_assignments, assignment_summary, pair_rows)
   _attendance.py  update_user_attendance, log_attendance_batch/pair
+  _certificates.py  issue_certificates, revoke_certificate, owned_certificate, certificate_blocker
   _matching.py    volunteer capacity, match settings, match/unmatch_pair, assign_unassigned,
                   and Auto-Match: plan_rebalance plans a run, apply_moves /
                   apply_planned_moves land it (the button and the assistant both)
@@ -35,6 +36,12 @@ from helpers.teacher_ops._attendance import (  # noqa: F401
     validate_log_attendance_batch,
     validate_log_attendance_pair,
     validate_update_user_attendance,
+)
+from helpers.teacher_ops._certificates import (  # noqa: F401
+    certificate_blocker,
+    issue_certificates,
+    owned_certificate,
+    revoke_certificate,
 )
 from helpers.teacher_ops._matching import (  # noqa: F401
     AppliedMoves,
