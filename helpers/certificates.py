@@ -58,11 +58,13 @@ def holder_certificate(holder: User, certificate_id: int) -> Certificate:
     return certificate or abort(404)
 
 
-def certificate_page(certificate: Certificate, back_url: str) -> str:
-    """The print-ready certificate."""
+def certificate_page(certificates: list[Certificate], back_url: str) -> str:
+    """The print-ready page, one sheet for each certificate."""
     return render_template(
         "pages/certificate.jx",
-        certificate=certificate,
-        verify_url=absolute_url("base.verify_certificate", code=certificate.display_code),
+        sheets=[
+            (certificate, absolute_url("base.verify_certificate", code=certificate.display_code))
+            for certificate in certificates
+        ],
         back_url=back_url,
     )

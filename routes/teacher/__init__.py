@@ -5,7 +5,7 @@ Layout:
   attendance.py  marking, history, CRUD
   worksheets.py  browse/assign/upload/print
   worksheet_assignments.py  the assigned-worksheets tracker, batch print/complete
-  certificates.py  end-of-year certificates: issue, open, revoke
+  certificates.py  end-of-year certificates: issue, open, print all, revoke
   matching.py    pair/unmatch/capacity
 
 `teacher_bp` is created here first; each submodule does

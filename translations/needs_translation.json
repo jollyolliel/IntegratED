@@ -18059,6 +18059,24 @@
         "tr",
         "uk"
       ]
+    },
+    "teacher.certificates.btn_print_all": {
+      "en": "Print all",
+      "added": "2026-12-27",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
     }
   }
 }

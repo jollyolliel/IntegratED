@@ -180,6 +180,51 @@ def test_a_teacher_opens_a_certificate_with_its_code_and_address(client, db_sess
     assert "http://localhost/verify/CDFG-HJKM-NPQR" in page
 
 
+# ── printing the whole roster ────────────────────────────────────────────────
+
+
+def test_print_all_has_a_sheet_for_each_valid_certificate_of_the_year(client, db_session, roster, stranger, school, teacher, year):
+    revoked = make_learner(db_session, school, teacher, name="Revoked Person")
+    make_learner(db_session, school, teacher, name="Never Issued")
+    make_certificate(db_session, roster["learner"], school_year=year, code="CDFGHJKMNPQR")
+    make_certificate(db_session, roster["volunteer"], school_year=year, code="CDFGHJKMNPQT")
+    make_certificate(db_session, roster["learner"], school_year=year - 1, code="CDFGHJKMNPQV")
+    make_certificate(db_session, revoked, school_year=year, revoked=True)
+    make_certificate(db_session, stranger, school_year=year)
+
+    page = client.get(f"/teacher/certificates/print?school_year={year}").get_data(as_text=True)
+
+    assert page.count("<article") == 2
+    # The order of the list: volunteers, then learners.
+    assert page.index("Nikos Papadopoulos") < page.index("Amina Hassan")
+    assert "http://localhost/verify/CDFG-HJKM-NPQR" in page and "http://localhost/verify/CDFG-HJKM-NPQT" in page
+    for absent in ("CDFG-HJKM-NPQV", "Revoked Person", "Never Issued", "Not Yours"):
+        assert absent not in page
+
+
+def test_print_all_prints_the_replacement_of_a_revoked_certificate(client, db_session, roster, year):
+    make_certificate(db_session, roster["learner"], school_year=year, code="CDFGHJKMNPQR", revoked=True)
+    make_certificate(db_session, roster["learner"], school_year=year, code="CDFGHJKMNPQT")
+
+    page = client.get(f"/teacher/certificates/print?school_year={year}").get_data(as_text=True)
+
+    assert "CDFG-HJKM-NPQT" in page and "CDFG-HJKM-NPQR" not in page
+
+
+def test_print_all_is_offered_only_when_there_is_something_to_print(client, db_session, roster, year):
+    link = f"/teacher/certificates/print?school_year={year}"
+    certificate = make_certificate(db_session, roster["learner"], school_year=year, revoked=True)
+
+    assert link not in client.get(f"/teacher/certificates?school_year={year}").get_data(as_text=True)
+    response = client.get(link)
+    assert response.status_code == 302
+    assert response.location.endswith(f"/teacher/certificates?school_year={year}")
+
+    certificate.revoked_at = None
+    db_session.commit()
+    assert link in client.get(f"/teacher/certificates?school_year={year}").get_data(as_text=True)
+
+
 @pytest.mark.parametrize("role", ["learner", "volunteer"])
 def test_a_holder_opens_their_own_certificate_from_their_dashboard(client, db_session, school, role):
     make = {"learner": make_learner, "volunteer": make_volunteer}[role]

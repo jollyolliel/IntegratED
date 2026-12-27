@@ -1432,7 +1432,8 @@
       "needs_name": "No name yet",
       "needs_school": "No school yet",
       "empty_title": "No one on your roster yet",
-      "empty": "Volunteers and learners appear here once they join with your school's invite code."
+      "empty": "Volunteers and learners appear here once they join with your school's invite code.",
+      "btn_print_all": "Print all"
     }
   },
   "admin": {

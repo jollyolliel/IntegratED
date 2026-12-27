@@ -20,7 +20,8 @@ Smaller features need no file of their own:
   for this school year or the last (it starts in September): one valid
   certificate per person per year, revocable, a replacement getting a new code.
   It outlives the holder's account, but nobody can open, print or revoke it then.
-  The page is printed by the browser; the holder opens it from their dashboard.
+  The page is printed by the browser; the holder opens it from their dashboard,
+  and *Print all* gives the teacher every valid one for the year, a sheet each.
   `/verify` checks a code with no login and shows a first name, last initial,
   role, school and year only: many holders are refugee minors, so never add to
   it. The code is kept out of analytics.

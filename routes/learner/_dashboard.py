@@ -65,7 +65,7 @@ def learner_dashboard():
 def learner_certificate(certificate_id):
     certificate = holder_certificate(current_user, certificate_id)
     capture_event(str(current_user.id), "page_viewed", properties={"page": "certificate"})
-    return certificate_page(certificate, url_for("learner.learner_dashboard"))
+    return certificate_page([certificate], url_for("learner.learner_dashboard"))
 
 
 @learner_bp.route("/survey", methods=["GET", "POST"])

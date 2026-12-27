@@ -138,7 +138,7 @@ def volunteer_profile():
 def volunteer_certificate(certificate_id):
     certificate = holder_certificate(current_user, certificate_id)
     capture_event(str(current_user.id), "page_viewed", properties={"page": "certificate"})
-    return certificate_page(certificate, url_for("volunteer.volunteer_dashboard"))
+    return certificate_page([certificate], url_for("volunteer.volunteer_dashboard"))
 
 @volunteer_bp.route("/resources")
 @match_required(completed_survey=True, redirect_to="volunteer.volunteer_survey")

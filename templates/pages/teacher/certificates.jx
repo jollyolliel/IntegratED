@@ -8,7 +8,7 @@
 {#import "components/base/badge.jx" as Badge #}
 {#import "components/base/button.jx" as Button #}
 {#import "components/base/table.jx" as Table #}
-{#def rows, years, school_year #}
+{#def rows, years, school_year, can_print #}
 <Page title={{ t('teacher.certificates.title') }} styles="admin">
   <Main>
     <PageHeader badge={{ t('teacher.portal_badge') }} title={{ t('teacher.certificates.heading') }}
@@ -31,6 +31,9 @@
       <form method="post" action="{{ url_for('teacher.teacher_issue_certificates') }}" id="issueForm" class="att-toolbar-actions">
         <input type="hidden" name="school_year" value="{{ school_year }}" />
         <Button type="submit" icon="academic-cap">{{ t('teacher.certificates.btn_issue') }}</Button>
+        {%- if can_print %}
+        <Button variant="sky" icon="printer" href={{ url_for('teacher.teacher_print_certificates', school_year=school_year) }}>{{ t('teacher.certificates.btn_print_all') }}</Button>
+        {%- endif %}
       </form>
       {%- endif %}
     </div>

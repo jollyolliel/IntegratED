@@ -1,4 +1,4 @@
-"""End-of-year certificates for the teacher's own roster: list, issue, open, revoke."""
+"""End-of-year certificates for the teacher's own roster: list, issue, open, print all, revoke."""
 
 from flask import flash, redirect, request, url_for
 from werkzeug.exceptions import Forbidden, NotFound
@@ -10,19 +10,19 @@ from helpers.certificates import certificate_page, school_years
 from helpers.current_user import current_teacher as current_user
 from helpers.refusal import refusal_message
 from helpers.render import render_template
-from models import Certificate
+from models import Certificate, Learner, Teacher, Volunteer
 from routes.teacher import teacher_bp
 
 
-@teacher_bp.route("/certificates")
-def teacher_certificates():
-    """Everyone on the roster with their certificate for `?school_year=` (this year or the last)."""
-    teacher = current_user
+def _chosen_year() -> int:
+    """`?school_year=` when certificates can be issued for it, else this school year."""
     years = school_years()
     school_year = request.args.get("school_year", type=int)
-    if school_year not in years:
-        school_year = years[0]
+    return school_year if school_year in years else years[0]
 
+
+def _roster_certificates(teacher: Teacher, school_year: int) -> list[tuple[Learner | Volunteer, Certificate | None]]:
+    """Everyone on the roster, volunteers first, with their newest certificate for the year."""
     people = [
         *sorted(teacher.managed_volunteers, key=lambda person: person.short_name.lower()),
         *sorted(teacher.managed_learners, key=lambda person: person.sort_name),
@@ -36,13 +36,41 @@ def teacher_certificates():
             .order_by(Certificate.id)
         )
     }
+    return [(person, latest.get(person.id)) for person in people]
+
+
+@teacher_bp.route("/certificates")
+def teacher_certificates():
+    """Everyone on the roster with their certificate for `?school_year=` (this year or the last)."""
+    teacher = current_user
+    school_year = _chosen_year()
+    rows = _roster_certificates(teacher, school_year)
     capture_event(str(teacher.id), "page_viewed", properties={"page": "teacher_certificates"})
     return render_template(
         "pages/teacher/certificates.jx",
-        rows=[(person, latest.get(person.id), teacher_ops.certificate_blocker(person)) for person in people],
-        years=years,
+        rows=[(person, certificate, teacher_ops.certificate_blocker(person)) for person, certificate in rows],
+        years=school_years(),
         school_year=school_year,
+        can_print=any(certificate and certificate.revoked_at is None for _, certificate in rows),
     )
+
+
+@teacher_bp.route("/certificates/print")
+def teacher_print_certificates():
+    """Every valid certificate on the roster for `?school_year=`, one sheet each."""
+    teacher = current_user
+    school_year = _chosen_year()
+    back_url = url_for("teacher.teacher_certificates", school_year=school_year)
+    certificates = [
+        certificate for _, certificate in _roster_certificates(teacher, school_year)
+        if certificate and certificate.revoked_at is None
+    ]
+    if not certificates:
+        return redirect(back_url)
+    capture_event(
+        str(teacher.id), "page_viewed", properties={"page": "certificates_print_all", "count": len(certificates)}
+    )
+    return certificate_page(certificates, back_url)
 
 
 @teacher_bp.route("/certificates", methods=["POST"])
@@ -89,7 +117,7 @@ def teacher_certificate(certificate_id):
     if certificate.revoked_at is not None:
         raise NotFound()
     capture_event(str(current_user.id), "page_viewed", properties={"page": "certificate"})
-    return certificate_page(certificate, url_for("teacher.teacher_certificates", school_year=certificate.school_year))
+    return certificate_page([certificate], url_for("teacher.teacher_certificates", school_year=certificate.school_year))
 
 
 @teacher_bp.route("/certificates/<int:certificate_id>/revoke", methods=["POST"])
