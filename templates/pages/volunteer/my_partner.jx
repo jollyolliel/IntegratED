@@ -49,7 +49,7 @@
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
 
       <div class="md:col-span-1">
-        <Card tone="green" class="sticky top-6">
+        <Card tone="green" class="sticky top-24">
           <div class="text-center mb-4">
             <div class="avatar-circle">
               <Icon name="user" size="10" class="text-sky-300" />
