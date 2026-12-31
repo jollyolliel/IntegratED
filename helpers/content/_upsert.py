@@ -64,7 +64,7 @@ def _upsert_placement_questions(db: SQLAlchemy, entry: dict[str, Any], subjects_
             "question_prompt": q_data["question_prompt"],
             "options": q_data.get("options"),
             "answer": q_data["answer"],
-            "question_sound": q_data.get("question_sound", False),
+            "question_sound": q_data.get("question_sound", True),
             "audio_only": bool(q_data.get("audio_only", False)),
         }, counts)
 
@@ -113,7 +113,7 @@ def _upsert_lesson_question(db: SQLAlchemy, q_data: dict[str, Any], context: dic
         {
             "question_text": question_text,
             "content_type": q_data["content_type"],
-            "question_sound": q_data.get("question_sound", q_data.get("sound", False)),
+            "question_sound": q_data.get("question_sound", q_data.get("sound", True)),
             "option_sound": q_data.get("option_sound", False),
             "question_prompt": key if kind == "match" else q_data.get("question_prompt", ""),
             "question_subtext": q_data.get("question_subtext", ""),

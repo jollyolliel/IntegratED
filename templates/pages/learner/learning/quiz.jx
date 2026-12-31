@@ -399,7 +399,7 @@
 
           currentQuestionAudioURL = question.question_text ? question.question_sound_url : null;
           document.getElementById('playQuestionAudio').classList.toggle(
-            'hidden', !(question.question_text || question.question_prompt) || !window.ReadAloud.available(currentQuestionAudioURL));
+            'hidden', !question.question_sound || !(question.question_text || question.question_prompt) || !window.ReadAloud.available(currentQuestionAudioURL));
 
           const mainLayout = document.getElementById('mainLayout');
           const contextPanel = document.getElementById('contextPanel');

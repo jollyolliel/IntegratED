@@ -2,7 +2,8 @@
 
 A question never stores an audio URL. It points at `/audio/<md5 of "text:voice">.mp3` (`audio_url`).
 `serve` sends that file if it is in storage, and is a 404 otherwise: a request never calls
-ElevenLabs, and the page falls back to the browser's voice.
+ElevenLabs, and the page falls back to the browser's voice. A question whose `question_sound` is
+off has no audio at all: nothing is generated for it and its page shows no speaker.
 
 The files are made in one batch by `flask import-questions --sound` (`generate_spoken_audio`): every
 text the app can read aloud (`spoken_texts`), skipping files that already exist. Run it after each
@@ -80,8 +81,9 @@ def spoken_texts() -> set[str]:
     """Every text the app can read aloud, in its spoken form: what the batch generates.
 
     Returns:
-        set[str]: Lesson question text, options, word banks and Match Up pairs; placement question
-        text and options; the landing demo's questions; and the `SPOKEN_UI_KEYS` lines.
+        set[str]: Of each question with audio (`question_sound` not False): lesson question text,
+        options, word banks and Match Up pairs, placement question text and options, and the
+        landing demo's question text. Then the `SPOKEN_UI_KEYS` lines.
     """
     from models import MapQuestion, Question
     from routes.base._public import LANDING_DEMO_QUESTIONS
@@ -89,6 +91,7 @@ def spoken_texts() -> set[str]:
     texts: set[str] = set()
     rows = db.session.execute(
         db.select(Question.question_text, Question.options, Question.word_bank, Question.match_pairs)
+        .where(Question.question_sound.is_not(False))
     )
     for question_text, options, word_bank, match_pairs in rows:
         texts.add(question_text)
@@ -97,10 +100,13 @@ def spoken_texts() -> set[str]:
         for pair in match_pairs if isinstance(match_pairs, list) else []:
             if isinstance(pair, dict):
                 texts.update(_strings([pair.get("left"), pair.get("right")]))
-    for question_text, options in db.session.execute(db.select(MapQuestion.question_text, MapQuestion.options)):
+    placement_rows = db.session.execute(
+        db.select(MapQuestion.question_text, MapQuestion.options).where(MapQuestion.question_sound.is_not(False))
+    )
+    for question_text, options in placement_rows:
         texts.add(question_text)
         texts.update(_strings(options))
-    texts.update(_strings([demo["question_text"] for demo in LANDING_DEMO_QUESTIONS]))
+    texts.update(_strings([demo["question_text"] for demo in LANDING_DEMO_QUESTIONS if demo["question_sound"]]))
     texts.update(_ui_lines())
     return {spoken for text in texts if (spoken := spoken_form(text))}
 

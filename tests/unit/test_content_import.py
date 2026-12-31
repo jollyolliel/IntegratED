@@ -238,8 +238,23 @@ BROKEN = {
     ),
     "audio-only placement question with no sound to play": (
         lambda d: d[0]["questions"].append(
-            {"subject_name": "English", "level": 1, **_mc("Find the book"), "audio_only": True}),
-        "audio_only needs question_sound",
+            {"subject_name": "English", "level": 1, **_mc("Find the book"), "audio_only": True,
+             "question_sound": False}),
+        "audio_only cannot have question_sound: false",
+    ),
+    "words to tap and hear with the sound turned off": (
+        lambda d: d[1]["topics"][0]["lessons"][0]["questions"].append(
+            {"content_type": "vocabulary_audio", "question_text": "Tap a word", "word_bank": ["cat"], "question_sound": False}),
+        "vocabulary_audio cannot have question_sound: false",
+    ),
+    "lesson question whose question_sound is not true or false": (
+        lambda d: d[1]["topics"][0]["lessons"][0]["questions"].append(_mc("odd", question_sound="false")),
+        "question_sound must be true or false",
+    ),
+    "placement question whose question_sound is not true or false": (
+        lambda d: d[0]["questions"].append(
+            {"subject_name": "English", "level": 1, **_mc("odd"), "question_sound": "false"}),
+        "question_sound must be true or false",
     ),
     "audio-only placement question that is not multiple choice": (
         lambda d: d[0]["questions"].append(

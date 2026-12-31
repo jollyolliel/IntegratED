@@ -108,16 +108,35 @@ def test_a_lesson_question_records_that_it_is_spoken_and_nothing_is_generated(db
     assert audio_storage.under("audio/") == {}
 
 
-def test_a_question_not_marked_for_sound_is_not_spoken(db_session, content_file, audio_storage):
+@pytest.mark.parametrize(("written", "stored"), [({}, True), ({"question_sound": True}, True), ({"question_sound": False}, False)])
+def test_a_question_has_audio_unless_the_file_turns_it_off(db_session, content_file, audio_storage, written, stored):
+    """Learners who can't read must not lose audio because a question says nothing about it."""
     from helpers.content import import_questions
 
-    content_file(_curriculum([_mc("Which is the cat?")]))
+    content_file(_curriculum(
+        [_mc("Which is the cat?", **written)],
+        placement=[{"subject_name": "English", "level": 1, **_mc("Tap the cat", **written)}],
+    ))
 
     import_questions(db, content_file.path)
 
-    question = _question(db_session, "Which is the cat?")
-    assert not question.question_sound
-    assert not question.option_sound
+    assert _question(db_session, "Which is the cat?").question_sound is stored
+    assert _map_question(db_session, "Tap the cat").question_sound is stored
+
+
+def test_an_import_turns_audio_on_for_a_question_stored_before_the_default_changed(
+    db_session, content_file, audio_storage
+):
+    from helpers.content import import_questions
+
+    content_file(_curriculum([_mc("Which is the cat?")]))
+    import_questions(db, content_file.path)
+    _question(db_session, "Which is the cat?").question_sound = False
+    db_session.commit()
+
+    import_questions(db, content_file.path)
+
+    assert _question(db_session, "Which is the cat?").question_sound is True
 
 
 def test_a_placement_question_records_its_sound_and_audio_only_flags(db_session, content_file, audio_storage):
@@ -149,13 +168,14 @@ def test_generating_ahead_makes_every_spoken_text(db_session, content_file, monk
         eleven_labs, "get_settings", lambda: Settings.from_env({**os.environ, "APP_ENV": "development", "TTS_ENABLED": "true"})
     )
     content_file(_curriculum(
-        [_mc("Which is the cat?", question_sound=True, option_sound=True), _mc("Silent question")],
+        [_mc("Which is the cat?", question_sound=True, option_sound=True), _mc("Silent question", question_sound=False)],
         placement=[{"subject_name": "English", "level": 1, **_mc("Tap the cat", question_sound=True)}],
     ))
     import_questions(db, content_file.path)
 
     listed = spoken_texts()
-    assert {"Which is the cat?", "cat", "dog", "Silent question", "Tap the cat"} <= listed
+    assert {"Which is the cat?", "cat", "dog", "Tap the cat"} <= listed
+    assert "Silent question" not in listed
     assert generate_spoken_audio() == (len(listed), len(listed))
     assert set(storage.under("audio/")) == {_name(text) for text in listed}
 

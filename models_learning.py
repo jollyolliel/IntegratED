@@ -136,10 +136,11 @@ class Question(db.Model):
     # Fields
     content_type: Mapped[str] = db.Column(db.String(50), nullable=False)
 
-    # Every question and option is read aloud whatever these flags say (audio is pre-generated from
-    # the text, helpers/audio_cache.py). The *_sound_url columns are no longer read or written
-    # and go in a later migration, so a deploy never drops a column the running revision selects.
-    question_sound: Mapped[bool | None] = db.Column(db.Boolean, default=False)
+    # Whether the question has audio: its text, options, word bank and pairs are read aloud unless this
+    # is False (helpers/audio_cache.py). `option_sound` changes nothing. The *_sound_url columns are no
+    # longer read or written and go in a later migration, so a deploy never drops a column the running
+    # revision selects.
+    question_sound: Mapped[bool | None] = db.Column(db.Boolean, default=True)
     question_sound_url: Mapped[str | None] = db.Column(db.String(500), nullable=True)
 
     option_sound: Mapped[bool | None] = db.Column(db.Boolean, default=False)
@@ -192,7 +193,7 @@ class MapQuestion(db.Model):
     question_text: Mapped[str] = db.Column(db.Text, nullable=False)
     options: Mapped[list[Any] | None] = db.Column(db.JSON, nullable=True)
     answer: Mapped[str | None] = db.Column(db.String(300), nullable=True)
-    question_sound: Mapped[bool | None] = db.Column(db.Boolean, default=False)
+    question_sound: Mapped[bool | None] = db.Column(db.Boolean, default=True)
     question_sound_url: Mapped[str | None] = db.Column(db.String(500), nullable=True)  # unused, see Question
     # Listening question: the learner hears it and sees no prompt text, only the options.
     audio_only: Mapped[bool | None] = db.Column(db.Boolean, default=False)

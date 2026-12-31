@@ -442,6 +442,7 @@ function renderQuestion() {
   mode = "question";
   firstTry = true;
   const q = questions[qi];
+  GameKit.showSpeaker(q);
   document.getElementById("questionPrompt").textContent = GameKit.prompt(q);
   const text = q.question_text || q.question_prompt || "";
   const qText = document.getElementById("questionText");
@@ -491,7 +492,7 @@ async function onAnswer(word, btn) {
   const gold = firstTry;
   if (gold) { streak++; } else { streak = 0; }
   GameKit.markAnswer(btn, true);
-  GameKit.speak(word);
+  GameKit.speakWord(q, word);
   mode = "flying";
   const from = qi, to = qi + 1;
   qi = to;

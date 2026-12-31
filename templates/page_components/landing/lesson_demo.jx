@@ -121,6 +121,7 @@
     function renderQuestion(animate) {
       const q = DEMO[qi];
       firstTry = true;
+      $("demoSpeak").hidden = !q.question_sound;
       $("demoPrompt").textContent = q.question_prompt;
       $("demoQuestion").textContent = q.question_text;
       $("demoCount").textContent = qi + 1 + " / " + DEMO.length;

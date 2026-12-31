@@ -37,7 +37,7 @@ class _QuestionPayload(TypedDict):
     question_prompt: str | None
     question_subtext: str | None
     question_text: str | None
-    question_sound: bool | None
+    question_sound: bool
     question_sound_url: str | None
     options: object
     context_text: str | None
@@ -49,14 +49,15 @@ class _QuestionPayload(TypedDict):
 
 def _question_payload(q: Question, pairs: list[tuple[str, str]]) -> _QuestionPayload:
     """One question as the browser may see it — everything needed to show it, nothing that grades it."""
+    sound_on = q.question_sound is not False
     payload: _QuestionPayload = {
         "id": q.id,
         "content_type": q.content_type,
         "question_prompt": q.question_prompt,
         "question_subtext": q.question_subtext,
         "question_text": q.question_text,
-        "question_sound": q.question_sound,
-        "question_sound_url": audio_url(q.question_text),
+        "question_sound": sound_on,
+        "question_sound_url": audio_url(q.question_text) if sound_on else None,
         "options": q.options,
         "context_text": q.context_text,
         "context_image": q.context_image,

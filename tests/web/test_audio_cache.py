@@ -146,11 +146,15 @@ def test_text_with_nothing_to_say_has_no_audio_url(app, text):
 # ── what the batch voices ────────────────────────────────────────────────────
 
 
-def test_every_question_and_option_is_spoken_whatever_its_sound_flags(db_session):
-    _question(db_session, "First?", options=["cat", "dog"], question_sound=True, option_sound=True)
-    _question(db_session, "Second?", options=["fish", "bird"], question_sound=False, option_sound=False)
+def test_only_a_question_with_audio_is_spoken_with_its_options(db_session):
+    _question(db_session, "On?", options=["cat", "dog"], question_sound=True)
+    _question(db_session, "Never set?", options=["cow", "hen"], question_sound=None)
+    _question(db_session, "Off?", options=["fish", "bird"], question_sound=False)
 
-    assert {"First?", "cat", "dog", "Second?", "fish", "bird"} <= audio_cache.spoken_texts()
+    texts = audio_cache.spoken_texts()
+
+    assert {"On?", "cat", "dog", "Never set?", "cow", "hen"} <= texts
+    assert not {"Off?", "fish", "bird"} & texts
 
 
 def test_word_bank_words_and_match_up_pairs_are_spoken(db_session):
@@ -163,13 +167,17 @@ def test_word_bank_words_and_match_up_pairs_are_spoken(db_session):
     assert {"sun", "moon", "cat", "kitten", "dog", "puppy"} <= audio_cache.spoken_texts()
 
 
-def test_placement_questions_and_their_options_are_spoken(db_session):
+def test_placement_questions_with_audio_are_spoken_with_their_options(db_session):
+    subject = make_subject(db_session)
+    make_map_question(db_session, subject, question_text="Which word is a colour?", options=["green", "dog"])
     make_map_question(
-        db_session, make_subject(db_session), question_text="Which word is a colour?",
-        options=["green", "dog"], question_sound=False,
+        db_session, subject, question_text="Silent?", options=["quiet", "still"], question_sound=False,
     )
 
-    assert {"Which word is a colour?", "green", "dog"} <= audio_cache.spoken_texts()
+    texts = audio_cache.spoken_texts()
+
+    assert {"Which word is a colour?", "green", "dog"} <= texts
+    assert not {"Silent?", "quiet", "still"} & texts
 
 
 def test_the_landing_demo_questions_are_spoken(db_session):
@@ -178,6 +186,14 @@ def test_the_landing_demo_questions_are_spoken(db_session):
     demo_texts = {audio_cache.spoken_form(str(q["question_text"])) for q in LANDING_DEMO_QUESTIONS}
 
     assert demo_texts <= audio_cache.spoken_texts()
+
+
+def test_a_landing_demo_question_with_its_audio_off_is_not_spoken(db_session, monkeypatch):
+    from routes.base._public import LANDING_DEMO_QUESTIONS
+
+    monkeypatch.setitem(LANDING_DEMO_QUESTIONS[0], "question_sound", False)
+
+    assert LANDING_DEMO_QUESTIONS[0]["question_text"] not in audio_cache.spoken_texts()
 
 
 def test_a_spoken_game_line_is_spoken_in_every_language_that_has_it(db_session):
