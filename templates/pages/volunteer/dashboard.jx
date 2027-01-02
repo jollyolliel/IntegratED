@@ -129,7 +129,9 @@
           </div>
           <div class="info-row">
             <span class="info-label">{{ t('volunteer.dashboard.last_active_label') }}</span>
-            <span class="info-value">{{ t('volunteer.dashboard.recently') }}</span>
+            <span class="info-value" data-last-active>
+              {{- partner.last_active.strftime('%Y-%m-%d') if partner.last_active else t('volunteer.dashboard.no_activity') -}}
+            </span>
           </div>
         </div>
       </Card>

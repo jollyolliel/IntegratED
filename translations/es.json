@@ -748,12 +748,12 @@
       "hours_learned_label": "Horas aprendidas:",
       "hours_unit": "horas",
       "last_active_label": "Último activo:",
-      "recently": "Recientemente",
       "no_partnership_title": "Aún no hay ninguna asociación activa",
       "no_partnership_desc": "Actualmente no tienes rival. Su maestro le asignará un compañero de aprendizaje cuando haya uno disponible.",
       "complete_profile": "Completa tu perfil",
       "partner_count": "{count} socios",
-      "plus_more_partners": "+{count} socios más"
+      "plus_more_partners": "+{count} socios más",
+      "no_activity": "No activity yet"
     },
     "my_partner": {
       "eyebrow": "Mi socio",

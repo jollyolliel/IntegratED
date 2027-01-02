@@ -748,12 +748,12 @@
       "hours_learned_label": "ساعات یادگیری:",
       "hours_unit": "ساعت",
       "last_active_label": "آخرین فعالیت:",
-      "recently": "اخیرا",
       "no_partnership_title": "هنوز مشارکت فعالی وجود ندارد",
       "no_partnership_desc": "شما در حال حاضر بی همتا هستید. معلم شما زمانی که شریک یادگیری در دسترس شما قرار گیرد، به شما اختصاص خواهد داد.",
       "complete_profile": "نمایه خود را تکمیل کنید",
       "partner_count": "{count} شریک",
-      "plus_more_partners": "+{count} شریک دیگر"
+      "plus_more_partners": "+{count} شریک دیگر",
+      "no_activity": "No activity yet"
     },
     "my_partner": {
       "eyebrow": "شریک من",

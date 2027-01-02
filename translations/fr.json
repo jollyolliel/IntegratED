@@ -748,12 +748,12 @@
       "hours_learned_label": "Heures apprises :",
       "hours_unit": "heures",
       "last_active_label": "Dernier actif :",
-      "recently": "Récemment",
       "no_partnership_title": "Pas encore de partenariat actif",
       "no_partnership_desc": "Vous êtes actuellement inégalé. Votre professeur vous assignera un partenaire d’apprentissage dès qu’il sera disponible.",
       "complete_profile": "Complétez votre profil",
       "partner_count": "{count} partenaires",
-      "plus_more_partners": "+{count} plus de partenaire(s)"
+      "plus_more_partners": "+{count} plus de partenaire(s)",
+      "no_activity": "No activity yet"
     },
     "my_partner": {
       "eyebrow": "Mon partenaire",

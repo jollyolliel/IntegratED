@@ -748,12 +748,12 @@
       "hours_learned_label": "Hours Learned:",
       "hours_unit": "hours",
       "last_active_label": "Last Active:",
-      "recently": "Recently",
       "no_partnership_title": "No Active Partnership Yet",
       "no_partnership_desc": "You are currently unmatched. Your teacher will assign you a learning partner when one becomes available.",
       "complete_profile": "Complete Your Profile",
       "partner_count": "{count} partners",
-      "plus_more_partners": "+{count} more partner(s)"
+      "plus_more_partners": "+{count} more partner(s)",
+      "no_activity": "No activity yet"
     },
     "my_partner": {
       "title": "My Partner - IntegratED",

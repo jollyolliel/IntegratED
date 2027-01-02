@@ -749,12 +749,12 @@
       "hours_learned_label": "Öğrenilen Saatler:",
       "hours_unit": "saat",
       "last_active_label": "Son Aktif:",
-      "recently": "Yakın zamanda",
       "no_partnership_title": "Henüz Aktif Ortaklık Yok",
       "no_partnership_desc": "Şu anda eşleşmedin. Uygun bir öğrenme partneri olduğunda öğretmenin sana bir partner atayacak.",
       "complete_profile": "Profilini Tamamla",
       "partner_count": "{count} partner",
-      "plus_more_partners": "+{count} partner daha"
+      "plus_more_partners": "+{count} partner daha",
+      "no_activity": "No activity yet"
     },
     "my_partner": {
       "eyebrow": "Partnerim",

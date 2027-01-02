@@ -748,12 +748,12 @@
       "hours_learned_label": "Saacadaha la baray:",
       "hours_unit": "saacadood",
       "last_active_label": "Markii ugu dambaysay ee uu firfircoon ahaa:",
-      "recently": "Dhowaan",
       "no_partnership_title": "Wali iskaashi ma jiro",
       "no_partnership_desc": "Hadda lama isku xidhin. Macallinkaagu wuxuu kuu magacaabi doonaa saaxiib waxbarasho marka uu diyaar noqdo.",
       "complete_profile": "Dhammee profile-kaaga",
       "partner_count": "{count} saaxiib",
-      "plus_more_partners": "+{count} saaxiib oo kale"
+      "plus_more_partners": "+{count} saaxiib oo kale",
+      "no_activity": "No activity yet"
     },
     "my_partner": {
       "eyebrow": "Saaxiibkayga",

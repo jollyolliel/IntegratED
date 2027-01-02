@@ -748,12 +748,12 @@
       "hours_learned_label": "الساعات المستفادة:",
       "hours_unit": "ساعات",
       "last_active_label": "آخر نشاط:",
-      "recently": "مؤخرا",
       "no_partnership_title": "لا توجد شراكة نشطة بعد",
       "no_partnership_desc": "أنت حاليا لا مثيل لها. سيعين لك معلمك شريكًا للتعلم عندما يصبح متاحًا.",
       "complete_profile": "أكمل ملفك الشخصي",
       "partner_count": "{عدد} شركاء",
-      "plus_more_partners": "+{count} شركاء إضافيين"
+      "plus_more_partners": "+{count} شركاء إضافيين",
+      "no_activity": "No activity yet"
     },
     "my_partner": {
       "title": "شريكي - IntegratED",

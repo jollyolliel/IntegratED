@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import re
+from datetime import datetime
 
 import pytest
 
+from models import Attendance
+from models_learning import LearningSession
 from tests.support.assertions import assert_redirects_to, assert_success
 from tests.support.auth import login_as
 from tests.support.factories import (
@@ -455,3 +458,44 @@ def test_the_resource_list_filters_by_level(client, db_session, authenticated_vo
     ).get_data(as_text=True)
 
     assert "Level Three Sheet" in body and "Level Two Sheet" not in body
+
+
+# ── last active ──────────────────────────────────────────────────────────────
+
+
+def _last_active(client) -> str:
+    """The text beside "Last Active:" on the volunteer dashboard."""
+    body = assert_success(client.get("/volunteer/")).get_data(as_text=True)
+    match = re.search(r'data-last-active>\s*(.*?)\s*</span>', body, re.DOTALL)
+    assert match, "no last-active value on the dashboard"
+    return match.group(1)
+
+
+def test_last_active_says_when_the_partner_has_done_nothing(client, db_session, partnered):
+    assert _last_active(client) == "No activity yet"
+
+
+def test_last_active_is_the_newest_lesson_activity_or_attended_session(client, db_session, partnered):
+    learner, teacher = partnered["learner"], partnered["teacher"]
+    db_session.add(LearningSession(
+        learner_id=learner.id, session_type="placement", updated_at=datetime(2026, 3, 1, 10),
+    ))
+    db_session.add(Attendance(
+        user_id=learner.id, teacher_id=teacher.id, date=datetime(2026, 3, 5, 10), duration=1.0, is_present=True,
+    ))
+    db_session.commit()
+
+    assert _last_active(client) == "2026-03-05"
+
+
+def test_last_active_ignores_a_session_the_partner_missed(client, db_session, partnered):
+    learner, teacher = partnered["learner"], partnered["teacher"]
+    db_session.add(LearningSession(
+        learner_id=learner.id, session_type="placement", updated_at=datetime(2026, 3, 1, 10),
+    ))
+    db_session.add(Attendance(
+        user_id=learner.id, teacher_id=teacher.id, date=datetime(2026, 3, 5, 10), duration=0.0, is_present=False,
+    ))
+    db_session.commit()
+
+    assert _last_active(client) == "2026-03-01"

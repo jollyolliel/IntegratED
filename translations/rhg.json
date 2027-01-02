@@ -748,12 +748,12 @@
       "hours_learned_label": "Sikar ghanta hola:",
       "hours_unit": "ghanta",
       "last_active_label": "Shesh sochol chilo:",
-      "recently": "Haal-e",
       "no_partnership_title": "Akhono kono sochol partnership nai",
       "no_partnership_desc": "Tumi ekhon match hao nai. Tomaar shikkhok tomaar jonno sikar partner dibo jokhon paawa jaabe.",
       "complete_profile": "Tomaar profile purno koró",
       "partner_count": "{count}-ta partner",
-      "plus_more_partners": "+{count}-ta aro partner"
+      "plus_more_partners": "+{count}-ta aro partner",
+      "no_activity": "No activity yet"
     },
     "my_partner": {
       "eyebrow": "Amar Partner",

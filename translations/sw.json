@@ -748,12 +748,12 @@
       "hours_learned_label": "Saa Alizojifunza:",
       "hours_unit": "saa",
       "last_active_label": "Alionekana Mara ya Mwisho:",
-      "recently": "Hivi karibuni",
       "no_partnership_title": "Bado Hakuna Ushirikiano",
       "no_partnership_desc": "Kwa sasa hujapangiwa. Mwalimu wako atakupa mwenzi wa kujifunza atakapopatikana.",
       "complete_profile": "Kamilisha Wasifu Wako",
       "partner_count": "{count} wenzi",
-      "plus_more_partners": "+{count} wenzi zaidi"
+      "plus_more_partners": "+{count} wenzi zaidi",
+      "no_activity": "No activity yet"
     },
     "my_partner": {
       "eyebrow": "Mwenzi Wangu",

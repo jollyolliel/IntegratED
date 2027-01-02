@@ -748,12 +748,12 @@
       "hours_learned_label": "ዝተማህሩ ሰዓታት:",
       "hours_unit": "ሰዓታት",
       "last_active_label": "ናይ መወዳእታ ንጥፈት:",
-      "recently": "ቀረባ ግዜ",
       "no_partnership_title": "ገና ሽርክነት ንጡፍ የለን",
       "no_partnership_desc": "ኣብ ሕጂ ዘይተመደብካ ኢኻ። መምህርካ ሽርኽ ምስ ዝረኽብ ክመድበልካ እዩ።",
       "complete_profile": "ፕሮፋይልካ ፈጽም",
       "partner_count": "{count} ሽርኽታት",
-      "plus_more_partners": "+{count} ተወሳኺ ሽርኽ(ታት)"
+      "plus_more_partners": "+{count} ተወሳኺ ሽርኽ(ታት)",
+      "no_activity": "No activity yet"
     },
     "my_partner": {
       "eyebrow": "ሽርኻይ",

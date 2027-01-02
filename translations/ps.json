@@ -748,12 +748,12 @@
       "hours_learned_label": "زده شوي ساعتونه:",
       "hours_unit": "ساعته",
       "last_active_label": "وروستی فعالیت:",
-      "recently": "دمخه",
       "no_partnership_title": "تراوسه فعاله ملګرتیا نشته",
       "no_partnership_desc": "تاسو اوس جوړه نه یاست. کله چې ملګری شتون ولري، ستاسو ښوونکی به تاسو ته زده کړې ملګری وټاکي.",
       "complete_profile": "خپل پروفایل بشپړ کړئ",
       "partner_count": "{count} ملګري",
-      "plus_more_partners": "+{count} نور ملګري"
+      "plus_more_partners": "+{count} نور ملګري",
+      "no_activity": "No activity yet"
     },
     "my_partner": {
       "eyebrow": "زما ملګری",

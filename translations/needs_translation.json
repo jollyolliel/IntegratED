@@ -18077,6 +18077,24 @@
         "tr",
         "uk"
       ]
+    },
+    "volunteer.dashboard.no_activity": {
+      "en": "No activity yet",
+      "added": "2027-01-02",
+      "langs_needing_translation": [
+        "ar",
+        "el",
+        "es",
+        "fa",
+        "fr",
+        "ps",
+        "rhg",
+        "so",
+        "sw",
+        "ti",
+        "tr",
+        "uk"
+      ]
     }
   }
 }

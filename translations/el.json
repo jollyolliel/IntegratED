@@ -748,12 +748,12 @@
       "hours_learned_label": "Ώρες εκμάθησης:",
       "hours_unit": "ώρες",
       "last_active_label": "Τελευταία Ενεργή:",
-      "recently": "Πρόσφατα",
       "no_partnership_title": "Δεν υπάρχει ακόμη ενεργή συνεργασία",
       "no_partnership_desc": "Αυτήν τη στιγμή είστε απαράμιλλος. Ο δάσκαλός σας θα σας αναθέσει έναν συνεργάτη μάθησης όταν γίνει διαθέσιμος.",
       "complete_profile": "Συμπληρώστε το προφίλ σας",
       "partner_count": "{count} συνεργάτες",
-      "plus_more_partners": "+{count} ακόμη συνεργάτες"
+      "plus_more_partners": "+{count} ακόμη συνεργάτες",
+      "no_activity": "No activity yet"
     },
     "my_partner": {
       "title": "Ο συνεργάτης μου - Integrated",

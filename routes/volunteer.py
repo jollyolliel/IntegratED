@@ -1,3 +1,5 @@
+from datetime import date
+
 from flask import (
     Blueprint,
     abort,
@@ -30,7 +32,8 @@ from helpers.worksheet_library import (
     requested_page,
     track_library_view,
 )
-from models import Lesson, Subject, Topic, Worksheet, WorksheetAssignment
+from models import Attendance, Lesson, Subject, Topic, Worksheet, WorksheetAssignment
+from models_learning import LearningSession
 
 volunteer_bp = Blueprint("volunteer", __name__, url_prefix="/volunteer")
 limiter.limit("120 per minute")(volunteer_bp)
@@ -44,6 +47,31 @@ _ASSIGNMENTS_PREVIEW_SIZE = 7
 def limit_to_volunteers():
     if current_user.user_type != "volunteer":
         abort(403)
+
+def _last_active_dates(learner_ids: list[int]) -> dict[int, date]:
+    """The day each learner last did something: a lesson or placement answer, or an attended session.
+
+    Args:
+        learner_ids (list[int]): The learners to look up.
+
+    Returns:
+        dict[int, date]: Learner id to day; a learner with no activity is absent.
+    """
+    latest: dict[int, date] = {}
+    statements = (
+        db.select(LearningSession.learner_id, db.func.max(LearningSession.updated_at))
+        .where(LearningSession.learner_id.in_(learner_ids))
+        .group_by(LearningSession.learner_id),
+        db.select(Attendance.user_id, db.func.max(Attendance.date))
+        .where(Attendance.user_id.in_(learner_ids), Attendance.is_present)
+        .group_by(Attendance.user_id),
+    )
+    for statement in statements:
+        for learner_id, moment in db.session.execute(statement):
+            if moment is not None:
+                latest[learner_id] = max(moment.date(), latest.get(learner_id, date.min))
+    return latest
+
 
 @volunteer_bp.route("/")
 @match_required(completed_survey=True, redirect_to="volunteer.volunteer_survey")
@@ -60,6 +88,7 @@ def volunteer_dashboard():
             .join(Subject, Topic.subject_id == Subject.id)
             .where(Subject.map_test_only == False)
         )
+        last_active = _last_active_dates([learner.id for learner in matched_learners])
         for learner in matched_learners:
             snapshot = get_pair_learning_snapshot(learner)
             partners.append({
@@ -68,6 +97,7 @@ def volunteer_dashboard():
                 "completed_count": len(learner.completed_topic_ids or []),
                 "total_topics": total_topics,
                 "progress_percentage": snapshot["progress"],
+                "last_active": last_active.get(learner.id),
             })
 
     context = {

@@ -246,11 +246,33 @@
         localStorage.setItem(DEFAULT_DURATION_KEY, defaultInput.value);
       });
 
+      // Everything the Save button would send. Comparing it with the sheet as loaded means a
+      // mark undone again is not "unsaved".
+      const sheetState = () => JSON.stringify([
+        ...rows().map((row) => [row.dataset.status, row.querySelector(".att-hours").value, row.querySelector(".att-note").value]),
+        ...Array.from(document.querySelectorAll(".att-group-row")).map((head) => [
+          head.dataset.volunteerStatus,
+          head.querySelector(".att-volunteer-hours")?.value,
+          head.querySelector(".att-volunteer-note")?.value,
+        ]),
+      ]);
+      let savedState = sheetState();
+      window.addEventListener("beforeunload", function (event) {
+        if (sheetState() === savedState) return;
+        event.preventDefault();
+        event.returnValue = "";  // older browsers prompt only when this is set
+      });
+
       // The sheet is one day's register — changing the day reloads it so the
       // rows show what is already recorded for that date.
+      const loadedDate = dateInput?.value;
       dateInput?.addEventListener("change", function () {
-        if (!dateInput.value) return;
-        window.location.href = "{{ url_for('teacher.teacher_attendance') }}?date=" + encodeURIComponent(dateInput.value);
+        const picked = dateInput.value;
+        if (!picked) return;
+        // Put the loaded day back first: if the teacher stays on the unsaved sheet,
+        // Save must not file its marks under the day they only picked.
+        dateInput.value = loadedDate;
+        window.location.href = "{{ url_for('teacher.teacher_attendance') }}?date=" + encodeURIComponent(picked);
       });
 
       function setRowStatus(row, status) {
@@ -472,6 +494,7 @@
             message: attFormat(ATT_T.saved, { present: data.present, absent: data.absent }),
             type: "success",
           }));
+          savedState = sheetState();
           window.location.reload();
         } catch (err) {
           // trackedFetch throws on a non-2xx, so the API's own message (bad

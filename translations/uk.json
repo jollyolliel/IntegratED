@@ -748,12 +748,12 @@
       "hours_learned_label": "Годин навчання:",
       "hours_unit": "годин",
       "last_active_label": "Остання активність:",
-      "recently": "Нещодавно",
       "no_partnership_title": "Поки немає активного партнерства",
       "no_partnership_desc": "Зараз у вас немає пари. Вчитель призначить вам навчального партнера, коли з’явиться можливість.",
       "complete_profile": "Заповніть свій профіль",
       "partner_count": "Партнерів: {count}",
-      "plus_more_partners": "+ще партнерів: {count}"
+      "plus_more_partners": "+ще партнерів: {count}",
+      "no_activity": "No activity yet"
     },
     "my_partner": {
       "eyebrow": "Мій партнер",
